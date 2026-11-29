@@ -1,4 +1,11 @@
-st.run.c){st.run=null;clearInterval(tick);note('Timer stopped and that session deleted.')}keep();writeFile(true);paint()}else{b.dataset.arm=1;b.textContent='Sure?';setTimeout(function(){delete b.dataset.arm;b.textContent='Delete'},3000)}};r.appendChild(b);L.appendChild(r)});
+').textContent=fmtM(weekMin());$('[data-k=streak]').textContent=streak()+(streak()===1?' day':' days');
+  var p=per(),days=[];for(var i=13;i>=0;i--){var x=new Date();x.setDate(x.getDate()-i);days.push(x)}var mx=Math.max(30,Math.max.apply(null,days.map(function(x){return p[ymd(x)]||0})));
+  $('.stchart').innerHTML=days.map(function(x){var m=p[ymd(x)]||0;return '<i class="'+(m?'':'z')+'" style="height:'+(m?Math.max(4,m/mx*100):0)+'%" title="'+ymd(x)+': '+m+' min"></i>'}).join('');
+  $('.stdays').innerHTML=days.map(function(x){return '<span>'+'MTWTFSS'[(x.getDay()+6)%7]+'</span>'}).join('');
+  var L=$('.stlist');L.innerHTML='';var list=st.sessions.slice().sort(function(a,b){return (b.d+b.c).localeCompare(a.d+a.c)}).slice(0,12);
+  if(!list.length)L.innerHTML='<p class="stnote">No sessions yet. Press Start studying when you begin.</p>';
+  list.forEach(function(s){var r=document.createElement('div'),dt=new Date(s.d+'T12:00:00');var lv=!!(st.run&&s.c===st.run.c);r.innerHTML='<span>'+dt.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})+'</span><span>'+esc(s.t)+'</span><b>'+s.m+' min'+(lv?' · live':'')+'</b>';
+   var b=document.createElement('button');b.type='button';b.textContent='Delete';b.onclick=function(){if(b.dataset.arm){st.sessions=st.sessions.filter(function(x){return x!==s});if(st.run&&s.c===st.run.c){st.run=null;clearInterval(tick);note('Timer stopped and that session deleted.')}keep();writeFile(true);paint()}else{b.dataset.arm=1;b.textContent='Sure?';setTimeout(function(){delete b.dataset.arm;b.textContent='Delete'},3000)}};r.appendChild(b);L.appendChild(r)});
   paintClock();paintLink()}
  function paintClock(){var c=$('.stclock'),g=$('[data-a=go]');
   if(st.run){c.textContent=clock(Date.now()-st.run.at);c.classList.add('live');g.textContent='Stop and save';g.classList.add('stop')}else{c.textContent='00:00:00';c.classList.remove('live');g.textContent='Start studying';g.classList.remove('stop')}
@@ -1100,8 +1107,4 @@ var PLAN=(function(){
    var A0=R.querySelector('.placts'),d1=document.createElement('button');d1.type='button';d1.className='plgo';d1.textContent='Homework done → Critical';d1.onclick=hwDone;A0.appendChild(d1);
    var d3=document.createElement('button');d3.type='button';d3.className='plgo alt';d3.textContent='Homework timer';d3.onclick=function(){location.href='homework.html'};A0.appendChild(d3);
    var d2=document.createElement('button');d2.type='button';d2.className='plgo alt';d2.textContent='Cancel';d2.onclick=function(){hwSet(null);paintPill();paint();setTimeout(function(){try{focusSend(true)}catch(_){}},50)};A0.appendChild(d2);return}
-  if(r){var b=DAY(r.day)[r.j]||WEEK()[r.day][r.j],left=r.ends-Date.now();var isRv=b[5]==='rev';R.innerHTML='<p>'+(isRv?'Revision day: timer running':'Today\'s plan is running')+'</p><b>'+esc(r.t||b[0])+' · '+(left>0?fmtLeft(left)+' left':'time\'s up')+'</b><p>'+(isRv?'Do practice rounds on today\'s topics until the time\'s up. If you\'re in the middle of a round, you can finish it first.':'When the time is up you\'ll move to the next part. If you\'re in the middle of a lesson, you can finish it first. Done at least 1 lesson and not up for more? Press Finished early.')+'</p><div class="placts"></div>';
-   var A=R.querySelector('.placts'),x1=document.createElement('button');x1.type='button';x1.className='plgo';x1.textContent=isRv?'Open revision →':'Go to it →';x1.onclick=function(){var a=b[3][0];if(a)go(a,b[0],true);else close()};if(b[3].length)A.appendChild(x1);
-   var x2=document.createElement('button');x2.type='button';x2.className='plgo alt';x2.textContent='Next part now';x2.onclick=function(){var rr=runGet();if(rr){rr.ends=Date.now();runSet(rr);loop();paint()}};if(!isRv)A.appendChild(x2);
-   var x4=document.createElement('button');x4.type='button';x4.className='plgo alt';x4.textContent='Finished early';x4.onclick=function(){finishEarly()};if(!isRv)A.appendChild(x4);
-   var x3=document.createElement('button');x3.type='button';x3.className='plgo alt';x3.t
+  if(r){var b=DAY(r.day)[r.j]||WEEK()[r.

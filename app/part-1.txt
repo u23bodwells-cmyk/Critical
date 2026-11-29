@@ -1,4 +1,10 @@
-has '+sel[2].toFixed(2)+' MeV per nucleon. Look for the highest point.':'Click the highest point on the curve.'}}}};
+r size.'}}}};
+
+var BEDATA=[['H-2',2,1.112],['He-3',3,2.573],['He-4',4,7.074],['Li-6',6,5.33],['Li-7',7,5.606],['Be-9',9,6.463],['C-12',12,7.68],['O-16',16,7.976],['Ne-20',20,8.032],['Si-28',28,8.448],['Ca-40',40,8.551],['Fe-56',56,8.79],['Ni-62',62,8.795],['Kr-92',92,8.513],['Sn-120',120,8.505],['Ba-141',141,8.326],['Pb-208',208,7.868],['U-235',235,7.591],['U-238',238,7.57]];
+WIDGETS.beCurve=function(box){var cv=canvas(box,260),m=msg(box),sel=null,Pp;
+ function draw(){Pp=plot(cv,{x:[0,250],y:[0,10],xl:'nucleon number A',yl:'MeV per nucleon'});Pp.pts(BEDATA.map(function(b){return [b[1],b[2]]}),cssv('--muted'),1.5);BEDATA.forEach(function(b){Pp.dot(b[1],b[2],b===sel?cssv('--coral'):cssv('--accent'),b===sel?7:5)});if(sel)Pp.text(sel[0],sel[1]+4,sel[2]-0.5,cssv('--text'))}
+ cv.addEventListener('click',function(e){var r=cv.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top,best=null,bd=900;BEDATA.forEach(function(b){var d=Math.pow(Pp.X(b[1])-mx,2)+Math.pow(Pp.Y(b[2])-my,2);if(d<bd){bd=d;best=b}});if(!best)return;sel=best;m.set('<b>'+best[0]+'</b>: '+best[2].toFixed(2)+' MeV per nucleon, total binding energy '+(best[2]*best[1]).toFixed(0)+' MeV.');draw()});
+ onDraw(draw);draw();m.set('Click a point.');return {check:function(){return sel&&(sel[0]==='Fe-56'||sel[0]==='Ni-62')?{ok:true}:{ok:false,msg:sel?sel[0]+' has '+sel[2].toFixed(2)+' MeV per nucleon. Look for the highest point.':'Click the highest point on the curve.'}}}};
 
 WIDGETS.decayDrill=function(box){var EL={6:'C',7:'N',9:'F',8:'O',11:'Na',10:'Ne',12:'Mg',19:'K',20:'Ca',18:'Ar',26:'Fe',27:'Co',28:'Ni',36:'Kr',37:'Rb',38:'Sr',39:'Y',52:'Te',53:'I',54:'Xe',55:'Cs',56:'Ba',82:'Pb',84:'Po',86:'Rn',88:'Ra',90:'Th',91:'Pa',92:'U',93:'Np',94:'Pu',95:'Am',83:'Bi',97:'Bk'};
  var QS=[[238,92,'a'],[226,88,'a'],[239,94,'a'],[241,95,'a'],[210,84,'a'],[90,38,'b'],[137,55,'b'],[135,53,'b'],[135,54,'b'],[60,27,'b'],[131,53,'b'],[239,92,'b'],[239,93,'b'],[92,36,'b'],[18,9,'p'],[22,11,'p'],[11,6,'p']],q,streak=0;
@@ -1207,11 +1213,4 @@ var STUDY=(function(){
  document.body.appendChild(sh);
  var $=function(s){return sh.querySelector(s)},tick=null;
  function note(t,bad){var m=$('[data-k=msg]');m.textContent=t;m.style.color=bad?'var(--bad,#c33)':'var(--muted)'}
- function paint(){$('[data-k=today]').textContent=fmtM(todayMin());$('[data-k=week]').textContent=fmtM(weekMin());$('[data-k=streak]').textContent=streak()+(streak()===1?' day':' days');
-  var p=per(),days=[];for(var i=13;i>=0;i--){var x=new Date();x.setDate(x.getDate()-i);days.push(x)}var mx=Math.max(30,Math.max.apply(null,days.map(function(x){return p[ymd(x)]||0})));
-  $('.stchart').innerHTML=days.map(function(x){var m=p[ymd(x)]||0;return '<i class="'+(m?'':'z')+'" style="height:'+(m?Math.max(4,m/mx*100):0)+'%" title="'+ymd(x)+': '+m+' min"></i>'}).join('');
-  $('.stdays').innerHTML=days.map(function(x){return '<span>'+'MTWTFSS'[(x.getDay()+6)%7]+'</span>'}).join('');
-  var L=$('.stlist');L.innerHTML='';var list=st.sessions.slice().sort(function(a,b){return (b.d+b.c).localeCompare(a.d+a.c)}).slice(0,12);
-  if(!list.length)L.innerHTML='<p class="stnote">No sessions yet. Press Start studying when you begin.</p>';
-  list.forEach(function(s){var r=document.createElement('div'),dt=new Date(s.d+'T12:00:00');var lv=!!(st.run&&s.c===st.run.c);r.innerHTML='<span>'+dt.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})+'</span><span>'+esc(s.t)+'</span><b>'+s.m+' min'+(lv?' · live':'')+'</b>';
-   var b=document.createElement('button');b.type='button';b.textContent='Delete';b.onclick=function(){if(b.dataset.arm){st.sessions=st.sessions.filter(function(x){return x!==s});if(st.run&&s.c===
+ function paint(){$('[data-k=today]').textContent=fmtM(todayMin());$('[data-k=week]

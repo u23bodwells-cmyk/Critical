@@ -1,4 +1,22 @@
-opes up, negative slopes down.</p>`),
+ng like 4<sup>1.5</sup>: do the square root first, then the whole-number power.</p><div class="eq">4<sup>1.5</sup> = (√4)³ = 2³ = 8</div>`),
+N(`Work out 9<sup>1.5</sup>.`,27,0.001,'',`√9 = 3, and 3³ = 27.`),
+W('calcDrill',{skill:'idxfrac',need:5},`Write each as a power of x. Get 5 right to master it.`,`Roots are just powers of 0.5.`),
+W('calcDrill',{skill:['idxlaw','idxneg','idxfrac','idxval'],need:8},`The big powers review: every type mixed together. Get 8 right to master it.`,`You've mastered powers. Every calculus rule is built on this.`),
+T(`<h3>Key points</h3><ul><li><b>√x = x⁰·⁵</b>, and 1/√x = x⁻⁰·⁵.</li><li>All three laws still work with decimal powers.</li><li>For values like 4<sup>1.5</sup>: root first, then power.</li></ul>`)])
+]});
+
+U({id:'c1-3',track:'calc',level:1,title:'Gradient of a straight line',icon:'m',color:'#378ADD',desc:'Rise over run, y = mx + c, and what a gradient means as a rate. The idea calculus extends to curves.',lessons:[
+LH('c1-3-1','Rise over run',8,'How to measure the steepness of a straight line with a single number.',[
+T(`<h3>Measuring steepness</h3><p>The <b>gradient</b> of a line is how much it goes up for every 1 you go across.</p><div class="eq">gradient = change in y ÷ change in x</div>${KY([['change in y','how far up (the "rise")',''],['change in x','how far across (the "run")','']],'Often remembered as "rise over run".')}`),
+T(`<h3>An example</h3><p>A line goes through (1, 2) and (4, 11).</p><ul><li>Change in y: 11 − 2 = 9</li><li>Change in x: 4 − 1 = 3</li><li>Gradient: 9 ÷ 3 = <b>3</b></li></ul><p>For every 1 across, the line goes up 3.</p>`),
+N(`Find the gradient of the line through (2, 5) and (6, 13).`,2,0.001,'',`(13 − 5) ÷ (6 − 2) = 8 ÷ 4 = 2.`),
+T(`<h3>What the sign tells you</h3><ul><li><b>Positive</b> gradient: the line goes <b>up</b> from left to right.</li><li><b>Negative</b> gradient: it goes <b>down</b>.</li><li><b>Zero</b> gradient: it's flat (horizontal).</li></ul><p>Bigger numbers mean steeper lines.</p>`),
+Q(`A line has gradient −4. What does it look like?`,[`Steep, going down from left to right`,'Gentle, going up from left to right','Steep, going up from left to right','Gentle, going down from left to right'],0,`Negative means down; 4 is fairly steep.`),
+N(`Find the gradient of the line through (0, 10) and (5, 0).`,-2,0.001,'',`(0 − 10) ÷ (5 − 0) = −10 ÷ 5 = −2.`),
+W('calcDrill',{skill:'gradpts',need:5},`Find the gradient each time. Get 5 right to master it.`,`Change in y ÷ change in x, keeping the points in the same order.`),
+T(`<h3>Key points</h3><ul><li><b>Gradient = change in y ÷ change in x</b>.</li><li>Positive goes up, negative goes down, zero is flat.</li><li>Keep the two points in the same order on top and bottom.</li></ul>`)]),
+LH('c1-3-2','y = mx + c',8,'Read the gradient straight from the equation of a line.',[
+RM(`<p>Gradient = change in y ÷ change in x. Positive slopes up, negative slopes down.</p>`),
 T(`<h3>The equation of a straight line</h3><div class="eq">y = mx + c</div>${KY([['m','the gradient',''],['c','the y-intercept: where it crosses the y-axis','']])}<p>So y = 3x + 2 has gradient 3 and crosses the y-axis at 2.</p>`),
 Q(`What is the gradient of y = 5x − 7?`,[`5`,`−7`,`7`,`−5`],0,`The number in front of x is the gradient.`),
 T(`<h3>Watch out for the order</h3><p>y = 8 − 2x is still a straight line. The gradient is the number multiplying x, including its sign: <b>−2</b>.</p>`),
@@ -967,21 +985,4 @@ RM(`<p>Area between curves = ∫ (top − bottom) dx. Solve f(x) = g(x) to find 
 T(`<h3>Find the limits first</h3><ol><li>Set the curves equal and solve: that gives the <b>limits</b>.</li><li>Test a point between them to see which is <b>on top</b>.</li><li>Integrate top − bottom.</li></ol>`),
 W('stepCalc',{steps:[`Area between y = 6 − x² and y = x`,`They meet when 6 − x² = x, so x² + x − 6 = 0, (x + 3)(x − 2) = 0: x = −3 and x = 2`,`Test x = 0: 6 − 0 = 6 and 0. So 6 − x² is on top.`,`Area = ∫<sub>−3</sub><sup>2</sup> (6 − x² − x) dx = [6x − x³/3 − x²/2] from −3 to 2`,`= (12 − 8/3 − 2) − (−18 + 9 − 4.5) = 7.333 + 13.5 = <b>20.833</b> (125/6)`]},`Find the limits, then integrate.`,`Always check which curve is on top.`),
 Q(`How do you find the limits for the area between two curves?`,[`Solve where the two curves are equal`,`Use x = 0 and x = 1 every time`,`Find where each curve crosses the y-axis`,`Differentiate both curves`],0,`They meet at the edges of the region.`),
-Q(`If the curves swap over in the middle, what should you do?`,[`Split the integral where they cross, and use top − bottom on each part`,`Ignore it and integrate once`,`Take the larger answer`,`Divide the area by two`],0,`Otherwise parts cancel out.`),
-QE(`∫<sub>1</sub><sup>∞</sup> 1/x³ dx = …`,[`½`,`⅓`,`1`,`It diverges`],0,`p = 3: 1/(3 − 1).`),
-T(`<h3>Key points</h3><ul><li>Limits: solve <b>f(x) = g(x)</b>.</li><li>Test a point to find which is on top.</li><li>If they swap, <b>split</b> the integral.</li></ul>`)]),
-LH('c9-1-3','Slicing sideways',9,'Some regions are much easier with horizontal strips: integrate with respect to y.',[
-RM(`<p>Area = ∫ (top − bottom) dx uses vertical strips. A curve like x = y² opens sideways.</p>`),
-T(`<h3>Right minus left</h3><p>If the region is bounded by curves written as x = …, use <b>horizontal</b> strips of height dy:</p><div class="eq">Area = ∫<sub>c</sub><sup>d</sup> (right − left) dy</div><p>The limits are now y values.</p>`),
-W('stepCalc',{steps:[`Area between x = y² and x = y + 2`,`Meet when y² = y + 2: y² − y − 2 = 0, (y − 2)(y + 1) = 0, so y = −1 and y = 2`,`Test y = 0: y² = 0, y + 2 = 2. So x = y + 2 is on the right.`,`Area = ∫<sub>−1</sub><sup>2</sup> (y + 2 − y²) dy = [y²/2 + 2y − y³/3]`,`= (2 + 4 − 8/3) − (½ − 2 + ⅓) = 3.333 + 1.167 = <b>4.5</b>`]},`Integrate with respect to y.`,`With vertical strips this region would need two integrals.`),
-Q(`With horizontal strips, the height of each strip is…`,[`right curve − left curve`,`top − bottom`,`left − right`,`x × y`],0,`Measured sideways.`),
-Q(`When is integrating with respect to y a good idea?`,[`When the curves are easier to write as x = …`,`Always`,`Never`,`Only for circles`],0,`Choose the strips that make it one integral.`),
-T(`<h3>Key points</h3><ul><li><b>Area = ∫ (right − left) dy</b> with horizontal strips.</li><li>Limits are y values.</li><li>Choose the direction that gives the simplest integral.</li></ul>`)])
-]});
-
-U({id:'c9-2',track:'calc',level:9,title:'Volumes of revolution',icon:'⟲',color:'#1D9E75',desc:'Spin a region around an axis: discs, washers and cylindrical shells.',lessons:[
-LH('c9-2-1','Discs',10,'Spin a curve around the x-axis and slice the solid like a salami. Each slice is a disc.',[
-RM(`<p>Area of a circle: πr². An integral adds up thin slices: ∫ (slice) dx.</p>`),
-T(`<h3>Volume by slicing</h3><p>If every slice at position x has cross-section area A(x), the volume is <b>V = ∫ A(x) dx</b>.</p><p>Spin y = f(x) around the x-axis: each slice is a <b>disc</b> of radius y, area πy²:</p><div class="eq">V = π ∫<sub>a</sub><sup>b</sup> y² dx</div>`),
-Q(`Spinning y = f(x) about the x-axis, each slice is a disc with radius…`,[`y`,`x`,`dx`,`πy`],0,`The height of the curve.`),
-W('stepCalc',{steps:[`Prove the volume of a sphere of radius r.`,`The circle x² + y² = r², spun about the x-axis, makes a sphere. y² = r² − x²`,`V = π∫<sub>−r</sub
+Q(`I

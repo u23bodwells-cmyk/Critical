@@ -1,4 +1,17 @@
-){return x[0]===b.dataset.s})[0];if(!goSubOpen(s)){toast('🔒','A-level unlocks after GCSE','Finish the GCSE levels in Learn to open it');return}S.goSub=s[0];save();goRender()}});
+return r};
+function goRender(){var pg=$('page-go');if(!pg)return;var cur=S.goSub||'theory',subs=GO_SUBS.filter(function(s){return s[0]!=='gcs'||UNITS.some(function(u,ui){return trk(ui)==='gcs'})}),G=S.go||{};
+ var sub=subs.filter(function(s){return s[0]===cur})[0]||subs[0];if(!goSubOpen(sub))sub=subs[0];cur=sub[0];var L=goList(cur),last=S.goLast,lastL=last&&UNITS[last.ui]?UNITS[last.ui].lessons[last.li]:null,nx=last?goNext(last.ui,last.li):null;
+ var h='<div class="gohead"><h1>🚗 On the go</h1><p>No maths, no pressure. Pick any lesson and it teaches you, on your phone, wherever you are. It doesn\'t count towards your plan, so do it whenever you like.</p></div>'+
+  '<div class="goopts"><button type="button" class="goopt'+(S.goRead?' on':'')+'" data-o="read">🔊 Read it to me: <b>'+(S.goRead?'on':'off')+'</b></button><button type="button" class="goopt'+(S.goBig?' on':'')+'" data-o="big">🔠 Bigger text: <b>'+(S.goBig?'on':'off')+'</b></button></div>'+
+  (lastL?'<div class="golast"><span>Last time: <b>'+tlEsc(lastL.title)+'</b></span>'+(nx?'<button type="button" class="wbtn pri" data-nx="1">Carry on: '+tlEsc(nx.t)+' →</button>':'')+'</div>':'')+
+  '<div class="gosubs">'+subs.map(function(s){var op=goSubOpen(s);return '<button type="button" class="gosub'+(s[0]===cur?' on':'')+(op?'':' lock')+'" data-s="'+s[0]+'"'+(op?'':' title="Unlocks when you finish GCSE"')+'><span>'+s[1]+'</span>'+tlEsc(s[2])+(op?'':' 🔒')+'</button>'}).join('')+'</div>'+
+  '<div class="gobar"><b>'+tlEsc(sub[2])+'</b><span>'+L.filter(function(x){return G[x.id]}).length+' of '+L.length+' done here</span><button type="button" class="wbtn" data-r="1">🎲 Surprise me</button></div>';
+ var byU={};L.forEach(function(x){(byU[x.ui]=byU[x.ui]||[]).push(x)});var lvs={};Object.keys(byU).forEach(function(ui){var lv=UNITS[ui].level||1;(lvs[lv]=lvs[lv]||[]).push(+ui)});
+ h+=Object.keys(lvs).sort(function(a,b){return a-b}).map(function(lv,k){var us=lvs[lv],tot=0,dn=0;us.forEach(function(ui){byU[ui].forEach(function(x){tot++;if(G[x.id])dn++})});var nm='Level '+lv;try{nm=lvInfo(cur,+lv)[0]}catch(e){}
+   return '<details class="golv"'+(k===0||(last&&us.indexOf(last.ui)>=0)?' open':'')+'><summary><b>Level '+lv+'</b> · '+tlEsc(nm)+'<span>'+dn+'/'+tot+'</span></summary>'+us.map(function(ui){var u=UNITS[ui];return '<div class="gou"><div class="gout">'+tlEsc(u.icon||'')+' '+tlEsc(u.title)+'</div>'+byU[ui].map(function(x){var d=G[x.id];return '<button type="button" class="gol'+(d?' done':'')+'" data-u="'+x.ui+'" data-l="'+x.li+'"><span class="golt">'+tlEsc(x.t)+'</span><span class="golm">'+(d?'✓ ':'')+'~'+x.min+' min</span></button>'}).join('')+'</div>'}).join('')+'</details>'}).join('');
+ if(!L.length)h+='<p class="tlnote">Nothing here yet.</p>';
+ pg.innerHTML='<div class="gow">'+h+'</div>';
+ [].forEach.call(pg.querySelectorAll('[data-s]'),function(b){b.onclick=function(){var s=GO_SUBS.filter(function(x){return x[0]===b.dataset.s})[0];if(!goSubOpen(s)){toast('🔒','A-level unlocks after GCSE','Finish the GCSE levels in Learn to open it');return}S.goSub=s[0];save();goRender()}});
  [].forEach.call(pg.querySelectorAll('[data-o]'),function(b){b.onclick=function(){if(b.dataset.o==='read'){S.goRead=!S.goRead;if(S.goRead&&!window.speechSynthesis)toast('🔊','Read aloud isn\'t available in this browser','')}else S.goBig=!S.goBig;save();goRender()}});
  [].forEach.call(pg.querySelectorAll('.gol'),function(b){b.onclick=function(){goStart(+b.dataset.u,+b.dataset.l)}});
  var nb=pg.querySelector('[data-nx]');if(nb)nb.onclick=function(){goStart(nx.ui,nx.li)};

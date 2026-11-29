@@ -27,7 +27,7 @@ function cleanState(s){
  var uids={};UNITS.forEach(function(u){uids[u.id]=1});o.tests={};if(s.tests&&typeof s.tests==='object')for(var tk in s.tests){var tv=s.tests[tk];if(uids[tk]&&tv&&typeof tv==='object')o.tests[tk]={best:num(tv.best,0,100)||0,passed:!!tv.passed,n:num(tv.n,0,1e5)||0,last:(typeof tv.last==='string'&&dre.test(tv.last))?tv.last:'',lastPct:num(tv.lastPct,0,100)||0}}
  return o}
 var KEEP_FIELDS=['mode','gsub','lvl','lvlOpen','lvtests','seenGcse','seenCalc','seenTheory','plView','exam','plan','habits','dayplan','lacc','hardOff','dayNudge','qsets','lday','pdays','rw','shift','mys'];
-var EXTRA_KEYS={plant:'critical_plant',pslots:'critical_plant_slots',study:'critical_study',shift:'shift-ready-v1',apt:'aptitude-v1',notes:'critical_notes',act:'critical_act',loot:'critical_loot',arena:'critical_arena',lx:'critical_lx'};
+var EXTRA_KEYS={plant:'critical_plant',pslots:'critical_plant_slots',study:'critical_study',shift:'shift-ready-v1',apt:'aptitude-v1',notes:'critical_notes',act:'critical_act',loot:'critical_loot',arena:'critical_arena',lx:'critical_lx',paper:'paperdesk.v1'};
 function readExtras(){var o={};for(var k in EXTRA_KEYS){try{var v=JSON.parse(localStorage.getItem(EXTRA_KEYS[k])||'null');if(v&&typeof v==='object')o[k]=v}catch(e){}}if(o.study)o.study=Object.assign({},o.study,{run:null});return o}
 function writeExtras(x){if(!x)return;for(var k in EXTRA_KEYS)if(x[k]&&typeof x[k]==='object'){var v=x[k];
   /* the running study timer belongs to this device: keep it whatever comes in from sync */
@@ -93,7 +93,16 @@ function mergeExtras(A,B){A=A||{};B=B||{};var o={};
  /* learning extras: newest version of each of your questions, best medal, newest weak-skill schedule, any 'guessed' flag */
  if(A.lx||B.lx){var lxo={myq:{},medal:{},weak:{},conf:{}};[A.lx||{},B.lx||{}].forEach(function(X){var k4;for(k4 in X.myq||{}){var v4=X.myq[k4],c4=lxo.myq[k4];if(v4&&(!c4||(+v4.at||0)>(+c4.at||0)))lxo.myq[k4]=v4}for(k4 in X.medal||{})lxo.medal[k4]=Math.max(lxo.medal[k4]||0,+X.medal[k4]||0);for(k4 in X.weak||{}){var w4=X.weak[k4],cw=lxo.weak[k4];if(w4&&(!cw||(+w4.at||0)>(+cw.at||0)))lxo.weak[k4]=w4}for(k4 in X.conf||{})lxo.conf[k4]=1;for(k4 in X.ghost||{}){var gl=lxo.ghost=lxo.ghost||{},ga=gl[k4]=gl[k4]||[];(X.ghost[k4]||[]).forEach(function(r){if(r&&!ga.some(function(q){return q.at===r.at}))ga.push(r)});ga.sort(function(p,q){return p.at-q.at});if(ga.length>12)ga.splice(1,ga.length-12)}var ee=X.enc;if(ee&&(!lxo.enc||(+ee.f||0)>(+lxo.enc.f||0)||((+ee.f||0)===(+lxo.enc.f||0)&&(+ee.m||0)>(+lxo.enc.m||0))))lxo.enc=ee});o.lx=lxo}
  if(A.notes||B.notes){var ia=(A.notes&&A.notes.items)||{},ib=(B.notes&&B.notes.items)||{},it={};Object.keys(ia).concat(Object.keys(ib)).forEach(function(k){var a=ia[k],b=ib[k];it[k]=!a?b:!b?a:((+b.at||0)>(+a.at||0)?b:a)});o.notes={v:1,items:it}}
+ /* Paper Desk: the account (cash, positions, orders, trade history, drawings, bot) comes from whichever device last changed it
+    (its 'at' stamp only moves on real changes, not price ticks); XP, achievements and explored markets never go backwards */
+ if(A.paper||B.paper){var qa=A.paper||{},qb=B.paper||{},qn=(+qb.at||0)>(+qa.at||0)?qb:qa,qo=qn===qa?qb:qa,pd=Object.assign({},qo,qn);
+  pd.xp=Math.max(+qa.xp||0,+qb.xp||0);pd.ach=Object.assign({},qo.ach||{},qn.ach||{});for(var ka in pd.ach){var a1=qa.ach&&qa.ach[ka],a2=qb.ach&&qb.ach[ka];if(a1&&a2)pd.ach[ka]=Math.min(a1,a2)}
+  pd.catsSeen=[];[qa,qb].forEach(function(X){(X.catsSeen||[]).forEach(function(c){if(pd.catsSeen.indexOf(c)<0)pd.catsSeen.push(c)})});pd.catsSeen.sort();
+  pd.drawCount=Math.max(+qa.drawCount||0,+qb.drawCount||0);pd.simT=Math.max(+qa.simT||0,+qb.simT||0);o.paper=pd}
  return o}
+/* Paper Desk runs on its own page: when it saves real progress (its 'at' stamp moves) while Critical is open in another tab, queue a sync */
+var PD_AT=0;try{PD_AT=(JSON.parse(localStorage.getItem(EXTRA_KEYS.paper)||'null')||{}).at||0}catch(e){}
+window.addEventListener('storage',function(e){if(e.key!==EXTRA_KEYS.paper)return;var a=0;try{a=(JSON.parse(e.newValue||'null')||{}).at||0}catch(_){}if(a&&a!==PD_AT){PD_AT=a;try{if(SYNC&&SYNC.mark)SYNC.mark()}catch(_){}}});
 function saveCode(){var j=JSON.stringify(packSave());return SAVE_PREFIX+btoa(unescape(encodeURIComponent(j)))}
 function readSave(text){text=String(text||'').trim();var obj=null;
  try{if(text.indexOf(SAVE_PREFIX)===0)obj=JSON.parse(decodeURIComponent(escape(atob(text.slice(SAVE_PREFIX.length).replace(/\s+/g,'')))));

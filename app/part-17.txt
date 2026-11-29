@@ -1,4 +1,22 @@
-ce.now();if(!force&&now-SIM.lastUI<120)return;SIM.lastUI=now;var s=SIM.s;if(!s||!SIM.built)return;var r=simRho(s),Tr=simTref(s),cps=s.n*1e11,srOn=s.n<=1e-6,M=MISSIONS[SIM.mi];
+,{},{}]};$('sBrief').innerHTML='<b>Welcome to the control room.</b> Choose a mission and press <b>Start</b>. Mission 1 uses what you learned about 1/M plots and startup rate. If you haven\'t done the reactor theory and kinetics units yet, start there.';$('sTips').innerHTML='<li>Pick a mission from the menu, then press Start.</li>';$('sOneMBox').style.display='';SIM.paused=true;speedUI();simUI(true)}else{simUI(true)}simLoop()}
+function simHide(){SIM.visible=false}
+window.simRedraw=function(){if(SIM.built){drawTrend();drawOneM()}};
+var _simRaf=null;
+function simLoop(){if(_simRaf)return;var last=performance.now();function f(t){_simRaf=null;if(!SIM.visible)return;var dt=Math.min(0.1,(t-last)/1000);last=t;if(!SIM.paused&&SIM.s){simAdvance(dt*SIM.speed);motSimTime(dt)}simUI(false);if(!SIM.paused)_simRaf=requestAnimationFrame(f)}_simRaf=requestAnimationFrame(f)}
+function simAdvance(T){var s=SIM.s;SIM.acc=(SIM.acc||0)+T;var n=Math.floor(SIM.acc/SP.dt);if(n>4000){n=4000;SIM.acc=0}else SIM.acc-=n*SP.dt;for(var i=0;i<n;i++){
+  if(s.pendingTrip!=null&&s.t>=s.pendingTrip){s.pendingTrip=null;simTrip(s,'Main feedwater pump failure: automatic reactor trip')}
+  simStep(s,SP.dt);SIM.srAvg+=(s.n*1e11-SIM.srAvg)*Math.min(1,SP.dt/8);
+  if(s.tripped)SIM.ms.wasTripped=true;
+  var M=MISSIONS[SIM.mi];if(!SIM.result&&M.goals.length){var allDone=true;M.goals.forEach(function(g,k){if(!SIM.ms.g[k]){if(g[1](s,SP.dt,SIM.ms.m[k],SIM.ms.g))SIM.ms.g[k]=true}if(!SIM.ms.g[k])allDone=false});
+   if(allDone){SIM.result='win';var first=!S.missions[M.id];S.missions[M.id]=1;save();try{qProg('mission',1)}catch(_){}if(first)addXP(50);banner('<b>Mission complete!</b> '+(first?'+50 XP. ':'')+'Great operating. Try the next mission from the menu.','good');var o=$('sMis').options[SIM.mi];if(o.text.indexOf('✓')<0)o.text+=' ✓'}
+   else if(s.pc){SIM.result='fail';banner('<b>Prompt critical!</b> Reactivity reached β. In a real reactor this is a severe accident. Restart and add reactivity more slowly: watch the startup rate.','bad')}
+   else if(M.failOnTrip&&s.tripped){SIM.result='fail';banner('<b>Reactor trip: '+s.tripMsg+'.</b> Mission failed. Press Restart to try again.','bad')}}
+  if(s.tripped&&!SIM.lastTrip){SIM.lastTrip=true;$('sLd').value=0;if(!SIM.result)banner('<b>Reactor trip: '+s.tripMsg+'.</b> All rods inserted. Reset the trip once rods are fully in.','bad');setAuto(false)}
+ }
+ var si=Math.max(1,SIM.speed/4);if(s.t-SIM.lastSample>=si){SIM.lastSample=s.t;var r=s.rho||simRho(s);SIM.hist.push([s.t,s.n,s.Tav,simTref(s),s.Thot,r.tot,r.x,s.B]);if(SIM.hist.length>3000)SIM.hist.splice(0,SIM.hist.length-3000)}}
+function lpos(v,lo,hi){return Math.max(0,Math.min(100,(Math.log10(Math.max(v,1e-30))-lo)/(hi-lo)*100))}
+function fmtT(t){t=Math.floor(t);var h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60;return h+':'+(m<10?'0':'')+m+':'+(s<10?'0':'')+s}
+function simUI(force){var now=performance.now();if(!force&&now-SIM.lastUI<120)return;SIM.lastUI=now;var s=SIM.s;if(!s||!SIM.built)return;var r=simRho(s),Tr=simTref(s),cps=s.n*1e11,srOn=s.n<=1e-6,M=MISSIONS[SIM.mi];
  if(!srOn)SIM.srDisp=0;else{var nd=Math.max(0.25,1/Math.max(1,SIM.speed));SIM.srDisp=poissonSample(cps*nd)/nd}
  $('sClock').textContent=fmtT(s.t);
  $('ni_sr').textContent=srOn?Math.round(SIM.srDisp).toLocaleString('en-GB'):'HV off';$('nf_sr').style.width=srOn?lpos(Math.max(SIM.srDisp,1),0,6)+'%':'0%';
@@ -946,14 +964,4 @@ function NSIM(w,h,rnd){
     c.fillStyle='rgba(120,140,170,.45)';c.beginPath();c.ellipse(rx,ry,6*u,15*v,0,0,6.283);c.fill();glow(c,rx,ry+2*v,9*u*Math.max(.2,P),CY,.6+.3*P);hud(c,rx,ry+21*v,'reactor','rgba(220,235,255,.85)',8.5,'center',true);
     c.fillStyle='rgba(255,170,90,.3)';c.fillRect(sgx-4*u,30*v,8*u,30*v);c.strokeStyle='rgba(255,200,150,.7)';c.strokeRect(sgx-4*u,30*v,8*u,30*v);hud(c,sgx,63*v+12,'steam generator','rgba(220,235,255,.85)',8.5,'center',true);
     // secondary
-    var steam=[[sgx,30*v],[sgx,18*v],[tx-7*u,18*v],[tx-7*u,34*v]],feed=[[tx,66*v],[tx,74*v],[sgx+4*u,74*v],[sgx+4*u,56*v]];path(c,steam,5,'rgba(230,240,255,.35)');path(c,feed,5,'rgba(90,150,255,.4)');dots(c,steam,function(){return [235,240,255]},sp*1.6,8);dots(c,feed,function(){return [110,170,255]},sp,6);
-    c.save();c.translate(tx,42*v);c.fillStyle='rgba(143,128,255,.3)';c.beginPath();c.moveTo(-7*u,-8*v);c.lineTo(7*u,-14*v);c.lineTo(7*u,14*v);c.lineTo(-7*u,8*v);c.closePath();c.fill();c.strokeStyle='rgba(190,180,255,.8)';c.stroke();for(var b=0;b<6;b++){var a=rot+b*Math.PI/3;c.strokeStyle='rgba(220,215,255,.7)';c.beginPath();c.moveTo(0,0);c.lineTo(Math.cos(a)*6*u,Math.sin(a)*10*v);c.stroke()}c.restore();hud(c,tx,58*v,'turbine','rgba(220,235,255,.85)',8.5,'center',true);
-    path(c,[[tx+7*u,42*v],[gx-6*u,42*v]],3,'rgba(200,200,220,.6)');c.fillStyle='rgba(120,235,140,.25)';c.beginPath();c.arc(gx,42*v,7*u,0,6.283);c.fill();c.strokeStyle='rgba(150,240,170,.8)';c.stroke();if(P>0&&Math.random()<P)glow(c,gx+(Math.random()-.5)*8*u,42*v+(Math.random()-.5)*8*v,6,YE,.8);hud(c,gx,54*v,'generator','rgba(220,235,255,.85)',8.5,'center',true);
-    var sea=[[95*u,80*v],[66*u,80*v],[66*u,90*v],[95*u,90*v]];c.fillStyle='rgba(90,150,255,.18)';c.fillRect(tx-7*u,62*v,14*u,12*v);hud(c,tx,62*v-3,'condenser','rgba(220,235,255,.7)',8,'center');path(c,sea,5,'rgba(58,212,200,.4)');dots(c,sea,function(u2){return u2<.5?[58,212,200]:[120,220,200]},sp,8);hud(c,82*u,96*v,'sea water','rgba(150,230,220,.85)',8.5,'center',true);
-    if(!nb){arrow(c,gx+8*u,42*v,98*u,42*v,'#ffd65a',2);hud(c,96*u,38*v,'grid','#ffd65a',9,'right',true)}
-    st.t.textContent=fmtInt(4590*P)+' MW';st.e.textContent=fmtInt(1630*P)+' MW';st.s.textContent=fmtInt(2960*P)+' MW';return}
-   if(mode==='balance'){band(c,W,'WHERE THE ENERGY GOES','');var x0=20,x1=W-20,cy2=H*.5,inW=Math.max(4,70*P),eW=inW*.355,sW=inW*.645;c.fillStyle='rgba(255,140,80,.5)';c.fillRect(x0,cy2-inW/2,W*.3,inW);hud(c,x0+4,cy2-inW/2-6,'heat from the reactor '+fmtInt(4590*P)+' MW','#ffaa50',9.5,'left',true);
-    c.fillStyle='rgba(255,214,90,.55)';c.beginPath();c.moveTo(x0+W*.3,cy2-inW/2);c.bezierCurveTo(W*.55,cy2-inW/2,W*.55,cy2-inW/2-30,x1,cy2-inW/2-30);c.lineTo(x1,cy2-inW/2-30+eW);c.bezierCurveTo(W*.55,cy2-inW/2-30+eW,W*.55,cy2-inW/2+eW,x0+W*.3,cy2-inW/2+eW);c.closePath();c.fill();hud(c,x1,cy2-inW/2-36,'electricity '+fmtInt(1630*P)+' MW (35.5%)','#ffd65a',9.5,'right',true);
-    c.fillStyle='rgba(58,212,200,.45)';c.beginPath();c.moveTo(x0+W*.3,cy2-inW/2+eW);c.bezierCurveTo(W*.55,cy2-inW/2+eW,W*.55,cy2+40,x1,cy2+40);c.lineTo(x1,cy2+40+sW);c.bezierCurveTo(W*.55,cy2+40+sW,W*.55,cy2+inW/2,x0+W*.3,cy2+inW/2);c.closePath();c.fill();hud(c,x1,cy2+40+sW+14,'heat to the sea '+fmtInt(2960*P)+' MW (64.5%)','#7ff0e0',9.5,'right',true);
-    for(var i=0;i<24;i++){var uu=(tt/1600+i/24)%1,yy=cy2-inW/2+((i*.37)%1)*inW;c.fillStyle='rgba(255,255,255,.7)';c.beginPath();c.arc(x0+uu*W*.3,yy,1.6,0,6.283);c.fill()}st.t.textContent=fmtInt(4590*P)+' MW';st.e.textContent=fmtInt(1630*P)+' MW';st.s.textContent=fmtInt(2960*P)+' MW';return}
-   if(mode==='rankine'){band(c,W,'THE RANKINE CYCLE · tempe
+    var steam=[[sgx,30*v],[sgx,18*v],[tx-7*u,18*v],[tx-7*u,34*v]],feed=[[tx,66*v],[tx,74*v],[sgx+4*u,74*v],[sgx+4*u,56*v]];path(c,steam,5,'rgba(230,240,255,.35)');path(c,feed,5,'rgba(90,150,255,.4)');dots(c,steam,function(){return [235,240

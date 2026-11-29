@@ -903,7 +903,7 @@ function cleanState(s){
  var uids={};UNITS.forEach(function(u){uids[u.id]=1});o.tests={};if(s.tests&&typeof s.tests==='object')for(var tk in s.tests){var tv=s.tests[tk];if(uids[tk]&&tv&&typeof tv==='object')o.tests[tk]={best:num(tv.best,0,100)||0,passed:!!tv.passed,n:num(tv.n,0,1e5)||0,last:(typeof tv.last==='string'&&dre.test(tv.last))?tv.last:'',lastPct:num(tv.lastPct,0,100)||0}}
  return o}
 var KEEP_FIELDS=['mode','gsub','lvl','lvlOpen','lvtests','seenGcse','seenCalc','seenTheory','plView','exam','plan','habits','dayplan','lacc','hardOff','dayNudge','qsets','lday','pdays','rw','shift','mys'];
-var EXTRA_KEYS={plant:'critical_plant',pslots:'critical_plant_slots',study:'critical_study',shift:'shift-ready-v1',apt:'aptitude-v1',notes:'critical_notes',act:'critical_act',loot:'critical_loot',arena:'critical_arena',lx:'critical_lx'};
+var EXTRA_KEYS={plant:'critical_plant',pslots:'critical_plant_slots',study:'critical_study',shift:'shift-ready-v1',apt:'aptitude-v1',notes:'critical_notes',act:'critical_act',loot:'critical_loot',arena:'critical_arena',lx:'critical_lx',paper:'paperdesk.v1'};
 function readExtras(){var o={};for(var k in EXTRA_KEYS){try{var v=JSON.parse(localStorage.getItem(EXTRA_KEYS[k])||'null');if(v&&typeof v==='object')o[k]=v}catch(e){}}if(o.study)o.study=Object.assign({},o.study,{run:null});return o}
 function writeExtras(x){if(!x)return;for(var k in EXTRA_KEYS)if(x[k]&&typeof x[k]==='object'){var v=x[k];
   /* the running study timer belongs to this device: keep it whatever comes in from sync */
@@ -969,7 +969,16 @@ function mergeExtras(A,B){A=A||{};B=B||{};var o={};
  /* learning extras: newest version of each of your questions, best medal, newest weak-skill schedule, any 'guessed' flag */
  if(A.lx||B.lx){var lxo={myq:{},medal:{},weak:{},conf:{}};[A.lx||{},B.lx||{}].forEach(function(X){var k4;for(k4 in X.myq||{}){var v4=X.myq[k4],c4=lxo.myq[k4];if(v4&&(!c4||(+v4.at||0)>(+c4.at||0)))lxo.myq[k4]=v4}for(k4 in X.medal||{})lxo.medal[k4]=Math.max(lxo.medal[k4]||0,+X.medal[k4]||0);for(k4 in X.weak||{}){var w4=X.weak[k4],cw=lxo.weak[k4];if(w4&&(!cw||(+w4.at||0)>(+cw.at||0)))lxo.weak[k4]=w4}for(k4 in X.conf||{})lxo.conf[k4]=1;for(k4 in X.ghost||{}){var gl=lxo.ghost=lxo.ghost||{},ga=gl[k4]=gl[k4]||[];(X.ghost[k4]||[]).forEach(function(r){if(r&&!ga.some(function(q){return q.at===r.at}))ga.push(r)});ga.sort(function(p,q){return p.at-q.at});if(ga.length>12)ga.splice(1,ga.length-12)}var ee=X.enc;if(ee&&(!lxo.enc||(+ee.f||0)>(+lxo.enc.f||0)||((+ee.f||0)===(+lxo.enc.f||0)&&(+ee.m||0)>(+lxo.enc.m||0))))lxo.enc=ee});o.lx=lxo}
  if(A.notes||B.notes){var ia=(A.notes&&A.notes.items)||{},ib=(B.notes&&B.notes.items)||{},it={};Object.keys(ia).concat(Object.keys(ib)).forEach(function(k){var a=ia[k],b=ib[k];it[k]=!a?b:!b?a:((+b.at||0)>(+a.at||0)?b:a)});o.notes={v:1,items:it}}
+ /* Paper Desk: the account (cash, positions, orders, trade history, drawings, bot) comes from whichever device last changed it
+    (its 'at' stamp only moves on real changes, not price ticks); XP, achievements and explored markets never go backwards */
+ if(A.paper||B.paper){var qa=A.paper||{},qb=B.paper||{},qn=(+qb.at||0)>(+qa.at||0)?qb:qa,qo=qn===qa?qb:qa,pd=Object.assign({},qo,qn);
+  pd.xp=Math.max(+qa.xp||0,+qb.xp||0);pd.ach=Object.assign({},qo.ach||{},qn.ach||{});for(var ka in pd.ach){var a1=qa.ach&&qa.ach[ka],a2=qb.ach&&qb.ach[ka];if(a1&&a2)pd.ach[ka]=Math.min(a1,a2)}
+  pd.catsSeen=[];[qa,qb].forEach(function(X){(X.catsSeen||[]).forEach(function(c){if(pd.catsSeen.indexOf(c)<0)pd.catsSeen.push(c)})});pd.catsSeen.sort();
+  pd.drawCount=Math.max(+qa.drawCount||0,+qb.drawCount||0);pd.simT=Math.max(+qa.simT||0,+qb.simT||0);o.paper=pd}
  return o}
+/* Paper Desk runs on its own page: when it saves real progress (its 'at' stamp moves) while Critical is open in another tab, queue a sync */
+var PD_AT=0;try{PD_AT=(JSON.parse(localStorage.getItem(EXTRA_KEYS.paper)||'null')||{}).at||0}catch(e){}
+window.addEventListener('storage',function(e){if(e.key!==EXTRA_KEYS.paper)return;var a=0;try{a=(JSON.parse(e.newValue||'null')||{}).at||0}catch(_){}if(a&&a!==PD_AT){PD_AT=a;try{if(SYNC&&SYNC.mark)SYNC.mark()}catch(_){}}});
 function saveCode(){var j=JSON.stringify(packSave());return SAVE_PREFIX+btoa(unescape(encodeURIComponent(j)))}
 function readSave(text){text=String(text||'').trim();var obj=null;
  try{if(text.indexOf(SAVE_PREFIX)===0)obj=JSON.parse(decodeURIComponent(escape(atob(text.slice(SAVE_PREFIX.length).replace(/\s+/g,'')))));
@@ -1119,10 +1128,4 @@ WIDGETS.nuclideChart=function(box){var cv=canvas(box,300),m=msg(box),clicks=[],l
  cv.addEventListener('click',function(e){var r=cv.getBoundingClientRect(),N=Pp.inv(e.clientX-r.left),Z=Pp.invY(e.clientY-r.top);if(N<0||Z<0||N>160||Z>100)return;var d=N-nst(Z),txt,frag=Z>=30&&Z<=65&&d>=4;
   if(Z>83)txt='Very heavy (Z = '+Z.toFixed(0)+'): no stable nuclei. Usually alpha decay.';else if(d>=3)txt='Neutron-rich by about '+d.toFixed(0)+' neutrons: beta-minus decay.';else if(d<=-3)txt='Proton-rich: beta-plus decay or electron capture.';else txt='Close to the stable band.';
   clicks.push([N,Z,frag]);last=frag;m.set((frag?'Yes! ':'')+'Z ≈ '+Z.toFixed(0)+', N ≈ '+N.toFixed(0)+'. '+txt,frag?true:null);draw()});
- onDraw(draw);draw();return {check:function(){return last?{ok:true}:{ok:false,msg:'Fission fragments have roughly half of uranium\'s protons (Z ≈ 35–60) but too many neutrons for their size.'}}}};
-
-var BEDATA=[['H-2',2,1.112],['He-3',3,2.573],['He-4',4,7.074],['Li-6',6,5.33],['Li-7',7,5.606],['Be-9',9,6.463],['C-12',12,7.68],['O-16',16,7.976],['Ne-20',20,8.032],['Si-28',28,8.448],['Ca-40',40,8.551],['Fe-56',56,8.79],['Ni-62',62,8.795],['Kr-92',92,8.513],['Sn-120',120,8.505],['Ba-141',141,8.326],['Pb-208',208,7.868],['U-235',235,7.591],['U-238',238,7.57]];
-WIDGETS.beCurve=function(box){var cv=canvas(box,260),m=msg(box),sel=null,Pp;
- function draw(){Pp=plot(cv,{x:[0,250],y:[0,10],xl:'nucleon number A',yl:'MeV per nucleon'});Pp.pts(BEDATA.map(function(b){return [b[1],b[2]]}),cssv('--muted'),1.5);BEDATA.forEach(function(b){Pp.dot(b[1],b[2],b===sel?cssv('--coral'):cssv('--accent'),b===sel?7:5)});if(sel)Pp.text(sel[0],sel[1]+4,sel[2]-0.5,cssv('--text'))}
- cv.addEventListener('click',function(e){var r=cv.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top,best=null,bd=900;BEDATA.forEach(function(b){var d=Math.pow(Pp.X(b[1])-mx,2)+Math.pow(Pp.Y(b[2])-my,2);if(d<bd){bd=d;best=b}});if(!best)return;sel=best;m.set('<b>'+best[0]+'</b>: '+best[2].toFixed(2)+' MeV per nucleon, total binding energy '+(best[2]*best[1]).toFixed(0)+' MeV.');draw()});
- onDraw(draw);draw();m.set('Click a point.');return {check:function(){return sel&&(sel[0]==='Fe-56'||sel[0]==='Ni-62')?{ok:true}:{ok:false,msg:sel?sel[0]+' 
+ onDraw(draw);draw();return {check:function(){return last?{ok:true}:{ok:false,msg:'Fission fragments have roughly half of uranium\'s protons (Z ≈ 35–60) but too many neutrons for thei

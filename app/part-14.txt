@@ -1,4 +1,23 @@
-ution and hypothesis testing, kinematics, and Newton\'s laws.',lessons:[
+fferentiate, set to zero, solve, and check it's a maximum with f″.</p>`),
+T(`<h3>Key points</h3><ul><li>First principles for x² and x³.</li><li>Rewrite, differentiate, substitute.</li><li>Stationary points: f′ = 0; classify with f″.</li></ul>`)]),
+LH('am2-3-2','Integration in Year 12',10,'Integrate powers of x, find areas, and remember the + c.',[
+RM(`<p>∫ xⁿ dx = xⁿ⁺¹/(n + 1) + c (n ≠ −1). Definite integrals give areas.</p>`),
+T(`<h3>The essentials</h3><ul><li><b>Indefinite</b>: add 1 to the power, divide by the new power, + c.</li><li><b>Find c</b> from a given point on the curve.</li><li><b>Definite</b>: [F(x)]ₐᵇ = F(b) − F(a).</li><li>Areas <b>below</b> the axis come out negative: split the integral and use the size.</li></ul>`),
+W('calcDrill',{skill:['intpow','intneg','defint','area'],need:5},`Mixed Year 12 integration. Get 5 right to master it.`,`Up one, divide by the new power.`),
+W('stepCalc',{steps:[`dy/dx = 6x² − 2, and the curve passes through (1, 5). Find y.`,`Integrate: y = 2x³ − 2x + c`,`At (1, 5): 5 = 2 − 2 + c, so c = 5`,`<b>y = 2x³ − 2x + 5</b>`]},`Find the constant.`,`Substitute the point after integrating.`),
+Q(`∫<sub>−1</sub><sup>1</sup> x³ dx = 0. Does that mean there's no area?`,[`No: the areas above and below cancel`,`Yes: the curve is on the axis`,`Yes: x³ has no area`,`It means the integral is wrong`],0,`Split at x = 0.`),
+T(`<h3>Key points</h3><ul><li><b>∫ xⁿ dx = xⁿ⁺¹/(n + 1) + c</b>.</li><li>Use a point to find c.</li><li>Split areas that cross the axis.</li></ul>`)]),
+LH('am2-3-3','Exponentials and logarithms',11,'Growth and decay, and the logs that undo them.',[
+RM(`<p>d/dx(eᵏˣ) = keᵏˣ. ln undoes e: ln(eˣ) = x. log laws: log(ab) = log a + log b, log(aⁿ) = n log a.</p>`),
+T(`<h3>Logs</h3><div class="eq">log<sub>a</sub> b = c &nbsp;⟺&nbsp; aᶜ = b</div><p>To solve aˣ = b, take logs: x = ln b / ln a.</p>`),
+W('calcDrill',{skill:'a_logsolve',need:3},`Solve exponential equations. Get 3 right to master it.`,`x = ln N ÷ ln b.`),
+T(`<h3>Modelling</h3><p>y = Ae<sup>kt</sup> models growth (k > 0) or decay (k < 0). Its rate of change is proportional to its size: dy/dt = ky.</p><p><b>Turning curves into lines</b>: if y = axⁿ, then log y = n log x + log a: a straight line with gradient n. If y = abˣ, then log y = x log b + log a.</p>`),
+Q(`Plotting log y against log x gives a straight line. The model is…`,[`y = axⁿ`,`y = abˣ`,`y = mx + c`,`y = a + bx²`],0,`log y = n log x + log a.`),
+N(`A population P = 200e<sup>0.05t</sup>. Find P when t = 10. (nearest whole number)`,330,0.003,'',`200e<sup>0.5</sup> = 329.7.`),
+T(`<h3>Key points</h3><ul><li><b>log<sub>a</sub> b = c ⟺ aᶜ = b</b>.</li><li>y = Ae<sup>kt</sup>: rate ∝ size.</li><li>Log graphs turn powers and exponentials into straight lines.</li></ul>`)])
+]});
+
+U({id:'am2-4',track:'am',level:2,title:'Statistics and mechanics',icon:'μ',color:'#D85A30',desc:'The binomial distribution and hypothesis testing, kinematics, and Newton\'s laws.',lessons:[
 LH('am2-4-1','The binomial distribution',10,'Fixed number of trials, two outcomes, same chance each time: binomial.',[
 RM(`<p>Independent events: P(A and B) = P(A) × P(B). ⁿCᵣ counts arrangements.</p>`),
 T(`<h3>X ~ B(n, p)</h3><p>Use it when there are: a <b>fixed number</b> n of trials, each with <b>two outcomes</b>, the <b>same probability</b> p each time, and trials are <b>independent</b>.</p><div class="eq">P(X = r) = ⁿCᵣ pʳ(1 − p)ⁿ⁻ʳ</div>`),
@@ -1023,15 +1042,4 @@ LH('qm2-4-1','Stern–Gerlach: spin is quantised',11,'Send atoms through a magne
 T(`<h3>A tiny magnet</h3><p>Electrons behave as if they're tiny spinning magnets. This property is called <b>spin</b>. (Nothing is really spinning, but the name stuck.)</p><p>In 1922 Otto Stern and Walther Gerlach fired silver atoms through an uneven magnetic field. Classically, the little magnets would point every which way, making a smear. Instead the beam split into exactly <b>two</b> spots: "up" and "down".</p><div class="callout">Spin is quantised: measure it along any direction and you only ever get <b>up</b> or <b>down</b>, nothing in between.</div>`),
 Q(`What did Stern and Gerlach see?`,[`The beam split into exactly two spots`,`A smooth smear`,`One spot`,`Three spots`],0,`Two spots: spin up and spin down. Spin is quantised.`),
 W('qSG',{n:2,a2:0},`Try one magnet, then two. Change the angle of magnet 2.`,`Z then Z: every atom stays up. Z then X: half go each way.`),
-T(`<h3>The probabilities</h3><p>An atom that came out "up" along one direction is sent into a second magnet at an angle θ. It comes out "up" with probability:</p><div class="eq">P(up) = cos<sup>2</sup>(θ ÷ 2)</div>${KY([['P(up)','chance of "up" in the second magnet','0 to 1'],['θ','angle between the two magnets','degrees']])}<p>θ = 0°: always up. θ = 180°: always down. θ = 90°: 50/50.</p>`),
-N(`An atom comes out "up" from a Z magnet, then enters a magnet at 60°. What is the chance it comes out up? (as a percentage)`,75,0.02,'%',`cos²(60° ÷ 2) = cos²(30°) = 0.75 = 75%.`),
-W('qSG',{n:3,a2:90,goal:true},`The famous experiment: Z, then X, then Z again.`,``),
-T(`<h3>Measurement changes things</h3><p>After magnet 1 every atom is "Z up". Measuring X forces each one to be either "X up" or "X down", which <b>wipes out</b> its Z information. So magnet 3 finds half of them "Z down" again.</p><p>You can't know a particle's spin along Z and along X at the same time. Just like position and momentum, they're <b>incompatible</b> measurements.</p>`),
-Q(`In Z → X → Z, why do "Z down" atoms come out at the end?`,[`Measuring X destroyed the earlier Z information`,`The magnets are faulty`,`Some atoms sneak past magnet 1`,`Atoms flip randomly on their own`],0,`Measurement changes the state: X-up atoms are a 50/50 mix of Z up and Z down.`),
-T(`<h3>Key points</h3><ul><li><b>Spin</b> is quantised: measured along any direction, it's only ever up or down.</li><li>After "up" along one direction, the chance of "up" at angle θ is <b>cos<sup>2</sup>(θ/2)</b>.</li><li>Measuring one direction wipes out information about another: <b>measurement changes the state</b>.</li></ul>`)]),
-LH('qm2-4-2','Superposition and qubits',10,'An ordinary bit is 0 or 1. A qubit can be both at once, until you look.',[
-T(`<h3>Bits and qubits</h3><p>An ordinary computer bit is either 0 or 1. A <b>qubit</b> is a quantum system with two states, like spin up and spin down, called |0⟩ and |1⟩.</p><p>A qubit can be in a <b>superposition</b> of both:</p><div class="eq">|ψ⟩ = α|0⟩ + β|1⟩</div>${KY([['|0⟩, |1⟩','the two basic states',''],['α, β','amplitudes: how much of each','numbers'],['|α|<sup>2</sup>, |β|<sup>2</sup>','chances of measuring 0 or 1 (they add to 1)','0 to 1']])}<p>Measure it and you get 0 with probability |α|<sup>2</sup>, or 1 with probability |β|<sup>2</sup>. Then it stays that way.</p>`),
-W('qQubit',{},`Tilt the qubit and measure it many times.`,`The arrow's tilt sets the chances. Each single measurement is still just 0 or 1.`),
-Q(`A qubit is in the state 0.6|0⟩ + 0.8|1⟩. What is the chance of measuring 1?`,[`64%`,`80%`,`60%`,`36%`],0,`|β|² = 0.8² = 0.64.`),
-W('qQubit',{goal:[0.75,'Make a qubit that gives 1 three-quarters of the time.']},`Your challenge.`,``),
-T(`<h3>Why qubits are powerful</h3><p>Two qubits can be in a superposition of 4 states (00, 01, 10, 11), three qubits of 8, and n qubits of 2<sup>n</sup>. 300 qubits could hold more possibilities than there are atoms in the universe.</p><p>But you can't just read them all out: a measurement gives one answer. Quantum algorithms cleverly arrange for the <b>wrong answers to cancel</b> (destructive interference) and the right answer to add up. That's why quantum computers are good at some problems, like simula
+T(`<h3>The probabilities</h3><p>An atom that came out "up" along one direction is sent into a second magnet at an angle θ. It comes out "up" with probability:</p><div class="eq">P(up) = cos<sup>2</sup>(θ ÷ 2)</div>${KY([['P(up)','chance of "up" in the second magnet','0 to 1'],['θ','angle between the two magnets','degrees']])}<p>θ = 0°: always up. θ = 180°: always down. θ = 90°: 50/50.
