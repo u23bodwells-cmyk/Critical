@@ -56,7 +56,8 @@ body{min-height:100%;padding-left:max(16px,env(safe-area-inset-left,0px));paddin
 .ic{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;flex:none}
 .cr .ic{background:#534AB7}
 .app.cm:hover,.app.cm:focus-visible{border-color:#1f8fb3}.app.hw:hover,.app.hw:focus-visible{border-color:#27c97a}.hw .ic{background:linear-gradient(135deg,#0b1a3a,#1d8f6a 60%,#7a3cff)}.hw .tag{background:rgba(39,201,122,.15);color:#127a4c}.hw .go span.arrow{background:#127a4c;color:#fff}.app.ca:hover,.app.ca:focus-visible{border-color:#c9a227}.app.pl:hover,.app.pl:focus-visible{border-color:#0f8a64}.pl .ic{background:linear-gradient(135deg,#19c08a,#1a8fd0)}.app.cb:hover,.app.cb:focus-visible{border-color:#534AB7}.cb .ic{background:linear-gradient(135deg,#534AB7,#3a9be0)}.cb .tag{background:rgba(83,74,183,.14);color:#534AB7}.cb .go span.arrow{background:#534AB7;color:#fff}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .cb .tag{color:#c9c3ff}}:root[data-theme="dark"] .cb .tag{color:#c9c3ff}.cm .ic{background:linear-gradient(135deg,#0b1430,#1f4f8f)}.ca .ic{background:linear-gradient(135deg,#8f80ff,#1aa7e0)}
-
+.app.pd:hover,.app.pd:focus-visible{border-color:#2f7cf6}.pd .ic{background:linear-gradient(135deg,#0c1016,#1d3f7a)}.pd .tag{background:rgba(47,124,246,.14);color:#1f5fcf}.pd .go span.arrow{background:#2f7cf6;color:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .pd .tag{color:#8fb8ff}}:root[data-theme="dark"] .pd .tag{color:#8fb8ff}
 .sr .ic{background:#4F46B8}
 .ic svg{width:36px;height:36px}
 .ah h2{margin:0;font-size:21px;letter-spacing:-.01em}
@@ -154,6 +155,15 @@ body{min-height:100%;padding-left:max(16px,env(safe-area-inset-left,0px));paddin
       <div class="stats" id="plStats"></div>
       <div class="go"><span id="plLast"></span><span class="arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
     </a>
+    <a class="app pd" href="paper-desk.html" data-app="paper">
+      <div class="ah">
+        <span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4v3M6 15v5M18 6v3M18 16v3"/><rect x="4" y="7" width="4" height="8" rx="1"/><rect x="16" y="9" width="4" height="7" rx="1" stroke="#3ee6a0"/><path d="M10 17l2.5-4 2 1.5" stroke="#3ee6a0"/></svg></span>
+        <div><h2>Paper Desk</h2><span class="tag">Trade</span></div>
+      </div>
+      <p class="desc">A trading desk with pretend money: live simulated charts for stocks, crypto and more, drawing tools, an auto bot and a coach that explains every trade.</p>
+      <div class="stats" id="pdStats"></div>
+      <div class="go"><span id="pdLast"></span><span class="arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
+    </a>
     <a class="app cb" href="https://github.com/u23bodwells-cmyk/Critical/releases/latest" target="_blank" rel="noopener" data-app="browser" id="cbCard">
       <div class="ah">
         <span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9h18"/><circle cx="12" cy="14.5" r="1.2" fill="#fff" stroke="none"/><ellipse cx="12" cy="14.5" rx="4.2" ry="1.7"/></svg></span>
@@ -213,5 +223,11 @@ if("serviceWorker" in navigator&&location.protocol==="https:"){var _swHad=!!navi
  if(r){var e=r.acc+(r.seg?Date.now()-r.seg:0);a.push(st((r.seg?'Running: ':'Paused: ')+Math.floor(e/60000)+' min'))}
  var m=Math.round(ms/60000);if(m)a.push(st('Today: '+(m<60?m+' min':Math.floor(m/60)+'h '+(m%60<10?'0':'')+m%60)));if(!a.length)a.push(st('Start when you sit down'));
  document.getElementById('hwStats').innerHTML=a.join('');var last=localStorage.getItem('critical_last_app');document.getElementById('hwLast').innerHTML=last==='homework'?'<span class="last">Last opened</span>':'Open Homework Timer'}catch(e){}})();</script>
+<script>(function(){try{var st=function(t){return '<span class="stat">'+t+'</span>'},o=[],p=JSON.parse(localStorage.getItem('paperdesk.v1')||'null');
+ if(p&&typeof p.cash==='number'){var nw=p.cash,px=p.prices||{},pos=p.pos||{},k,L=1,xp=+p.xp||0;for(k in pos){var q=pos[k];nw+=px[k]>0?q.qty*px[k]:(q.cost||0)}
+  var r=(nw/10000-1)*100;o.push(st('$'+Math.round(nw).toLocaleString('en-GB')));o.push(st((r>=0?'+':'')+r.toFixed(1)+'%'));
+  while(L<50&&Math.round(60*Math.pow(L,1.7))<=xp)L++;if(xp>0)o.push(st('Level '+L))}
+ else o.push(st('Start with $10,000'));
+ document.getElementById('pdStats').innerHTML=o.join('');document.getElementById('pdLast').innerHTML=localStorage.getItem('critical_last_app')==='paper'?'<span class="last">Last opened</span>':'Open Paper Desk'}catch(e){}})();</script>
 </body>
 </html>

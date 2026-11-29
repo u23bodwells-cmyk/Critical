@@ -863,7 +863,7 @@ function cleanState(s){
  var uids={};UNITS.forEach(function(u){uids[u.id]=1});o.tests={};if(s.tests&&typeof s.tests==='object')for(var tk in s.tests){var tv=s.tests[tk];if(uids[tk]&&tv&&typeof tv==='object')o.tests[tk]={best:num(tv.best,0,100)||0,passed:!!tv.passed,n:num(tv.n,0,1e5)||0,last:(typeof tv.last==='string'&&dre.test(tv.last))?tv.last:'',lastPct:num(tv.lastPct,0,100)||0}}
  return o}
 var KEEP_FIELDS=['mode','gsub','lvl','lvlOpen','lvtests','seenGcse','seenCalc','seenTheory','plView','exam','plan','habits','dayplan','lacc','hardOff','dayNudge','qsets','lday','pdays','rw','shift','mys'];
-var EXTRA_KEYS={plant:'critical_plant',pslots:'critical_plant_slots',study:'critical_study',shift:'shift-ready-v1',apt:'aptitude-v1',notes:'critical_notes',act:'critical_act',loot:'critical_loot',arena:'critical_arena'};
+var EXTRA_KEYS={plant:'critical_plant',pslots:'critical_plant_slots',study:'critical_study',shift:'shift-ready-v1',apt:'aptitude-v1',notes:'critical_notes',act:'critical_act',loot:'critical_loot',arena:'critical_arena',paper:'paperdesk.v1'};
 function readExtras(){var o={};for(var k in EXTRA_KEYS){try{var v=JSON.parse(localStorage.getItem(EXTRA_KEYS[k])||'null');if(v&&typeof v==='object')o[k]=v}catch(e){}}if(o.study)o.study=Object.assign({},o.study,{run:null});return o}
 function writeExtras(x){if(!x)return;for(var k in EXTRA_KEYS)if(x[k]&&typeof x[k]==='object'){var v=x[k];
   /* the running study timer belongs to this device: keep it whatever comes in from sync */
@@ -927,7 +927,16 @@ function mergeExtras(A,B){A=A||{};B=B||{};var o={};
  /* Critical Clash: guns bought on either device stay bought; coins and settings follow the newest change; the best XP and records win */
  if(A.arena||B.arena){var xa=A.arena||{},xb=B.arena||{},nw=(+xb.at||0)>(+xa.at||0)?xb:xa,ol=nw===xa?xb:xa,ar=Object.assign({},ol,nw);ar.owned=[];[xa,xb].forEach(function(X){(X.owned||[]).forEach(function(k){if(ar.owned.indexOf(k)<0)ar.owned.push(k)})});ar.skins=[];[xa,xb].forEach(function(X){(X.skins||[]).forEach(function(k){if(ar.skins.indexOf(k)<0)ar.skins.push(k)})});ar.cxp=Math.max(+xa.cxp||0,+xb.cxp||0);var ra=xa.rec||{},rb=xb.rec||{};ar.rec={played:Math.max(+ra.played||0,+rb.played||0),kills:Math.max(+ra.kills||0,+rb.kills||0),wins:Math.max(+ra.wins||0,+rb.wins||0)};o.arena=ar}
  if(A.notes||B.notes){var ia=(A.notes&&A.notes.items)||{},ib=(B.notes&&B.notes.items)||{},it={};Object.keys(ia).concat(Object.keys(ib)).forEach(function(k){var a=ia[k],b=ib[k];it[k]=!a?b:!b?a:((+b.at||0)>(+a.at||0)?b:a)});o.notes={v:1,items:it}}
+ /* Paper Desk: the account (cash, positions, orders, trade history, drawings, bot) comes from whichever device last changed it
+    (its 'at' stamp only moves on real changes, not price ticks); XP, achievements and explored markets never go backwards */
+ if(A.paper||B.paper){var qa=A.paper||{},qb=B.paper||{},qn=(+qb.at||0)>(+qa.at||0)?qb:qa,qo=qn===qa?qb:qa,pd=Object.assign({},qo,qn);
+  pd.xp=Math.max(+qa.xp||0,+qb.xp||0);pd.ach=Object.assign({},qo.ach||{},qn.ach||{});for(var ka in pd.ach){var a1=qa.ach&&qa.ach[ka],a2=qb.ach&&qb.ach[ka];if(a1&&a2)pd.ach[ka]=Math.min(a1,a2)}
+  pd.catsSeen=[];[qa,qb].forEach(function(X){(X.catsSeen||[]).forEach(function(c){if(pd.catsSeen.indexOf(c)<0)pd.catsSeen.push(c)})});pd.catsSeen.sort();
+  pd.drawCount=Math.max(+qa.drawCount||0,+qb.drawCount||0);pd.simT=Math.max(+qa.simT||0,+qb.simT||0);o.paper=pd}
  return o}
+/* Paper Desk runs on its own page: when it saves real progress (its 'at' stamp moves) while Critical is open in another tab, queue a sync */
+var PD_AT=0;try{PD_AT=(JSON.parse(localStorage.getItem(EXTRA_KEYS.paper)||'null')||{}).at||0}catch(e){}
+window.addEventListener('storage',function(e){if(e.key!==EXTRA_KEYS.paper)return;var a=0;try{a=(JSON.parse(e.newValue||'null')||{}).at||0}catch(_){}if(a&&a!==PD_AT){PD_AT=a;try{if(SYNC&&SYNC.mark)SYNC.mark()}catch(_){}}});
 function saveCode(){var j=JSON.stringify(packSave());return SAVE_PREFIX+btoa(unescape(encodeURIComponent(j)))}
 function readSave(text){text=String(text||'').trim();var obj=null;
  try{if(text.indexOf(SAVE_PREFIX)===0)obj=JSON.parse(decodeURIComponent(escape(atob(text.slice(SAVE_PREFIX.length).replace(/\s+/g,'')))));
@@ -1143,10 +1152,4 @@ WIDGETS.sixFactor=function(box){var F=[['ε','Fast fission',1,1.1,0.001,1.03],['
 WIDGETS.thermalise=function(box){var MOD=[['Light water',[[1,0.91],[16,0.09]]],['Heavy water',[[2,0.64],[16,0.36]]],['Graphite',[[12,1]]]],mi=0,cv=canvas(box,200),path=null,shown=0,results={};var s=select(box,'Moderator',MOD.map(function(m){return m[0]}),function(i){mi=i;path=null;draw()});var r=row(box);btn(r,'Fire a neutron',fire,'pri');var st=stats(box,[['c','Collisions (this neutron)'],['a','Average so far']]);
  function fire(){var E=2e6,p=[E],nuc=MOD[mi][1];while(E>0.025&&p.length<2000){var A=nuc[0][0],u=Math.random(),acc=0;for(var i=0;i<nuc.length;i++){acc+=nuc[i][1];if(u<=acc){A=nuc[i][0];break}}var al=Math.pow((A-1)/(A+1),2);E=E*(al+(1-al)*Math.random());p.push(Math.max(E,0.01))}path=p;shown=0;var k=MOD[mi][0];(results[k]=results[k]||[]).push(p.length-1);st.c.textContent='–';
   var start=performance.now(),dur=2200;anim(cv,function(){shown=Math.min(path.length,Math.ceil((performance.now()-start)/dur*path.length));draw();if(shown>=path.length){var a=results[k];st.c.textContent=path.length-1;st.a.textContent=(a.reduce(function(x,y){return x+y},0)/a.length).toFixed(1)+' ('+a.length+' fired)';return false}})}
- function draw(){var P=plot(cv,{x:[0,Math.max(25,path?path.length:25)],y:[0.01,1e7],ylog:true,xl:'collision number',yl:'energy (eV)'});P.hline(0.025,cssv('--teal'));P.text('thermal',1,0.05,cssv('--teal'));if(path){P.pts(path.slice(0,shown).map(function(e,i){return [i,e]}),cssv('--accent'),2);if(shown)P.dot(shown-1,path[shown-1],cssv('--coral'),5)}else P.text('Press "Fire a neutron"',2,1e3,cssv('--muted'),'left','14px system-ui')}
- onDraw(draw);draw();return {}};
-
-WIDGETS.modRatio=function(box){var DEN=[[280,0.764],[290,0.746],[300,0.726],[310,0.704],[320,0.68],[330,0.651],[340,0.616]];function den(T){for(var i=1;i<DEN.length;i++)if(T<=DEN[i][0]){var a=DEN[i-1],b=DEN[i];return a[1]+(T-a[0])/(b[0]-a[0])*(b[1]-a[1])}return 0.616}
- function kr(r){return Math.exp(-0.9/r)/(1+0.06*r)}var r0=3.38,C=1/kr(r0),cv=canvas(box,240),s=slider(box,'Coolant temperature',280,340,1,300,function(v){return v+' °C'},function(){draw()}),st=stats(box,[['r','Moderator-to-fuel ratio'],['k','k'],['d','Reactivity change from 300 °C']]);
- function draw(){var T=s.get(),r=r0*den(T)/den(300),k=C*kr(r),P=plot(cv,{x:[0.5,8],y:[0.7,1.1],xl:'moderator-to-fuel ratio',yl:'k'});P.fn(function(x){return C*kr(x)},cssv('--accent'),3);P.text('undermoderated',0.7,1.07,cssv('--muted'));P.text('overmoderated',7.8,1.07,cssv('--muted'),'right');P.dot(r,k,cssv('--coral'),7);P.vline(r0,cssv('--faint'),[3,4],1);
-  s
+ function draw(){var P=plot(cv,{x:[0,Math.max(25

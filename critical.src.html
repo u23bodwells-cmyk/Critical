@@ -1785,7 +1785,7 @@ function cleanState(s){
  var uids={};UNITS.forEach(function(u){uids[u.id]=1});o.tests={};if(s.tests&&typeof s.tests==='object')for(var tk in s.tests){var tv=s.tests[tk];if(uids[tk]&&tv&&typeof tv==='object')o.tests[tk]={best:num(tv.best,0,100)||0,passed:!!tv.passed,n:num(tv.n,0,1e5)||0,last:(typeof tv.last==='string'&&dre.test(tv.last))?tv.last:'',lastPct:num(tv.lastPct,0,100)||0}}
  return o}
 var KEEP_FIELDS=['mode','gsub','lvl','lvlOpen','lvtests','seenGcse','seenCalc','seenTheory','plView','exam','plan','habits','dayplan','lacc','hardOff','dayNudge','qsets','lday','pdays','rw','shift','mys'];
-var EXTRA_KEYS={plant:'critical_plant',pslots:'critical_plant_slots',study:'critical_study',shift:'shift-ready-v1',apt:'aptitude-v1',notes:'critical_notes',act:'critical_act',loot:'critical_loot',arena:'critical_arena'};
+var EXTRA_KEYS={plant:'critical_plant',pslots:'critical_plant_slots',study:'critical_study',shift:'shift-ready-v1',apt:'aptitude-v1',notes:'critical_notes',act:'critical_act',loot:'critical_loot',arena:'critical_arena',paper:'paperdesk.v1'};
 function readExtras(){var o={};for(var k in EXTRA_KEYS){try{var v=JSON.parse(localStorage.getItem(EXTRA_KEYS[k])||'null');if(v&&typeof v==='object')o[k]=v}catch(e){}}if(o.study)o.study=Object.assign({},o.study,{run:null});return o}
 function writeExtras(x){if(!x)return;for(var k in EXTRA_KEYS)if(x[k]&&typeof x[k]==='object'){var v=x[k];
   /* the running study timer belongs to this device: keep it whatever comes in from sync */
@@ -1849,7 +1849,16 @@ function mergeExtras(A,B){A=A||{};B=B||{};var o={};
  /* Critical Clash: guns bought on either device stay bought; coins and settings follow the newest change; the best XP and records win */
  if(A.arena||B.arena){var xa=A.arena||{},xb=B.arena||{},nw=(+xb.at||0)>(+xa.at||0)?xb:xa,ol=nw===xa?xb:xa,ar=Object.assign({},ol,nw);ar.owned=[];[xa,xb].forEach(function(X){(X.owned||[]).forEach(function(k){if(ar.owned.indexOf(k)<0)ar.owned.push(k)})});ar.skins=[];[xa,xb].forEach(function(X){(X.skins||[]).forEach(function(k){if(ar.skins.indexOf(k)<0)ar.skins.push(k)})});ar.cxp=Math.max(+xa.cxp||0,+xb.cxp||0);var ra=xa.rec||{},rb=xb.rec||{};ar.rec={played:Math.max(+ra.played||0,+rb.played||0),kills:Math.max(+ra.kills||0,+rb.kills||0),wins:Math.max(+ra.wins||0,+rb.wins||0)};o.arena=ar}
  if(A.notes||B.notes){var ia=(A.notes&&A.notes.items)||{},ib=(B.notes&&B.notes.items)||{},it={};Object.keys(ia).concat(Object.keys(ib)).forEach(function(k){var a=ia[k],b=ib[k];it[k]=!a?b:!b?a:((+b.at||0)>(+a.at||0)?b:a)});o.notes={v:1,items:it}}
+ /* Paper Desk: the account (cash, positions, orders, trade history, drawings, bot) comes from whichever device last changed it
+    (its 'at' stamp only moves on real changes, not price ticks); XP, achievements and explored markets never go backwards */
+ if(A.paper||B.paper){var qa=A.paper||{},qb=B.paper||{},qn=(+qb.at||0)>(+qa.at||0)?qb:qa,qo=qn===qa?qb:qa,pd=Object.assign({},qo,qn);
+  pd.xp=Math.max(+qa.xp||0,+qb.xp||0);pd.ach=Object.assign({},qo.ach||{},qn.ach||{});for(var ka in pd.ach){var a1=qa.ach&&qa.ach[ka],a2=qb.ach&&qb.ach[ka];if(a1&&a2)pd.ach[ka]=Math.min(a1,a2)}
+  pd.catsSeen=[];[qa,qb].forEach(function(X){(X.catsSeen||[]).forEach(function(c){if(pd.catsSeen.indexOf(c)<0)pd.catsSeen.push(c)})});pd.catsSeen.sort();
+  pd.drawCount=Math.max(+qa.drawCount||0,+qb.drawCount||0);pd.simT=Math.max(+qa.simT||0,+qb.simT||0);o.paper=pd}
  return o}
+/* Paper Desk runs on its own page: when it saves real progress (its 'at' stamp moves) while Critical is open in another tab, queue a sync */
+var PD_AT=0;try{PD_AT=(JSON.parse(localStorage.getItem(EXTRA_KEYS.paper)||'null')||{}).at||0}catch(e){}
+window.addEventListener('storage',function(e){if(e.key!==EXTRA_KEYS.paper)return;var a=0;try{a=(JSON.parse(e.newValue||'null')||{}).at||0}catch(_){}if(a&&a!==PD_AT){PD_AT=a;try{if(SYNC&&SYNC.mark)SYNC.mark()}catch(_){}}});
 function saveCode(){var j=JSON.stringify(packSave());return SAVE_PREFIX+btoa(unescape(encodeURIComponent(j)))}
 function readSave(text){text=String(text||'').trim();var obj=null;
  try{if(text.indexOf(SAVE_PREFIX)===0)obj=JSON.parse(decodeURIComponent(escape(atob(text.slice(SAVE_PREFIX.length).replace(/\s+/g,'')))));
@@ -5819,13 +5828,20 @@ var SYNC=(function(){
  function say(t){state=t;var e=document.getElementById('syncSt');if(e)e.textContent=t;try{pill()}catch(_){}}
  function ago(ms){var m=Math.round((Date.now()-ms)/60000);return m<1?'just now':m===1?'1 minute ago':m<60?m+' minutes ago':m<120?'1 hour ago':Math.round(m/60)+' hours ago'}
  function inLesson(){var pl=document.getElementById('player');return !!(pl&&pl.classList.contains('open'))}
+ /* never reload the page under someone: once you've tapped or typed, new progress waits for you to say "load it" */
+ var touchedAt=0;['pointerdown','keydown','input'].forEach(function(k){addEventListener(k,function(){touchedAt=Date.now()},{capture:true,passive:true})});
+ function working(){return touchedAt>0}
+ function offerLoad(){if(document.getElementById('syncLoadBar'))return;var d=document.createElement('div');d.id='syncLoadBar';d.setAttribute('role','status');
+  d.style.cssText='position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top,0px));z-index:9500;display:flex;gap:10px;align-items:center;max-width:calc(100% - 24px);background:var(--card,#fff);color:var(--ink,#222);border:2px solid var(--brand,#534AB7);border-radius:999px;padding:6px 8px 6px 14px;font:600 13px system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.2)';
+  d.innerHTML='<span>New progress from your other device</span><button type="button" style="font:inherit;font-weight:800;border:0;border-radius:999px;padding:6px 12px;cursor:pointer;background:var(--brand,#534AB7);color:#fff">Load it</button><button type="button" aria-label="Later" style="font:inherit;border:0;background:none;cursor:pointer;color:inherit;opacity:.7;padding:4px 6px">Later</button>';
+  var bs=d.getElementsByTagName('button');bs[0].onclick=function(){d.remove();touchedAt=0;try{sessionStorage.removeItem('critical_sync_rl')}catch(_){}sync(true)};bs[1].onclick=function(){d.remove()};document.body.appendChild(d)}
  function sync(apply){var c=cfg();if(!c||!(c.tok||isGS(c)))return Promise.resolve(false);if(busy){dirty=true;return Promise.resolve(false)}busy=true;var was=dirty;dirty=false;say('Syncing…');
   return getDoc(c).then(function(doc){lastDoc=doc;var res=merge(doc,c.meta),changed=fp(res.state)!==fp(S)||canon(res.extras)!==canon(readExtras());
    var up=(!doc||canon(strip(res.doc))!==canon(strip(doc))||lastNames.indexOf(outName(devId()))>=0)?putDoc(c,res.doc):Promise.resolve();
    return up.then(function(){lastDoc=res.doc;lastPush=Date.now();var c2=cfg()||c;c2.gist=c.gist;c2.last=Date.now();c2.err=null;
     if(!changed){c2.meta=res.meta;setCfg(c2);busy=false;say('Synced '+ago(c2.last));return false}
-    if(apply&&!inLesson()){c2.meta=res.meta;setCfg(c2);S=res.state;try{motInit()}catch(_){}try{checkBadges(true)}catch(_){}SAVE0();writeExtras(res.extras);busy=false;pending=false;reloadSoon();return true}
-    setCfg(c2);pending=true;busy=false;say('Synced '+ago(c2.last)+'. New progress from your other device will show next time you open Critical.');return false})})
+    if(apply&&!inLesson()&&!working()){c2.meta=res.meta;setCfg(c2);S=res.state;try{motInit()}catch(_){}try{checkBadges(true)}catch(_){}SAVE0();writeExtras(res.extras);busy=false;pending=false;reloadSoon();return true}
+    setCfg(c2);pending=true;busy=false;say('Synced '+ago(c2.last)+'. New progress from your other device will show next time you open Critical.');if(apply&&!inLesson())offerLoad();return false})})
   .catch(function(e){busy=false;if(was)dirty=true;var c3=cfg();if(c3){c3.err=e&&e.code===401?'key':e&&e.code==='net'?'net':e&&e.code==='access'?'access':'other';setCfg(c3);if(c3.err==='key'&&isGS(c3))setTimeout(function(){try{mount()}catch(_){}},0)}
    var g3=isGS(cfg());say(g3?(e&&e.code===401?'This device has a different key from your Google sync script. Open Sync and press Fix the key (don\'t redeploy the script).':e&&e.code==='access'?'Google asked for a sign-in. In the Apps Script deployment, set Who has access to Anyone.':e&&e.code==='net'?'Couldn\'t reach Google just now. Your progress is safe here and will sync later.':'Sync had a problem. It\'ll try again soon.'):e&&(e.code===401||e.code===403)?'Your sync key has stopped working. It may have expired: turn sync off and on again with a new key.':e&&e.code==='net'?'Couldn\'t reach GitHub just now. Some networks, like school ones, block it: switch to Google sync in Sync settings to sync there.':'Sync had a problem. It\'ll try again soon.');return false})}
  function reloadSoon(){var t=0;try{t=+sessionStorage.getItem('critical_sync_rl')||0}catch(_){}if(Date.now()-t<20000){try{showPage(PAGE)}catch(_){}say('Synced just now');return}
@@ -15782,6 +15798,6 @@ try{window.SND=SND}catch(e){}
 checkBadges(true);quests();updHeader();showPage('learn');
 })();
 </script>
-<script>if("serviceWorker" in navigator&&location.protocol==="https:"){var _swHad=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",function(){if(_swHad&&!sessionStorage.getItem("crit_swr")){sessionStorage.setItem("crit_swr","1");location.reload();}});navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(function(r){r.update();}).catch(function(){});}</script>
+<script>if("serviceWorker" in navigator&&location.protocol==="https:"){var _swHad=!!navigator.serviceWorker.controller,_swT=0;["pointerdown","keydown","input"].forEach(function(k){addEventListener(k,function(){_swT=1},{capture:true,passive:true})});navigator.serviceWorker.addEventListener("controllerchange",function(){/* only refresh for an update before you start using the page; otherwise the new version loads next time */if(_swHad&&!_swT&&!sessionStorage.getItem("crit_swr")){sessionStorage.setItem("crit_swr","1");location.reload();}});navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(function(r){r.update();}).catch(function(){});}</script>
 </body>
 </html>
