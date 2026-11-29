@@ -335,6 +335,11 @@ tr.click { cursor: pointer; } tr.click:hover td { background: rgba(255,255,255,.
 .sect[open] summary::after { content: "⌃"; }
 .tpgrid, .bgrid, .trail, .strats { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
 .tpgrid { margin-top: 10px; }
+.bprow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; margin-top: 10px; }
+.bprow .inp { height: 34px; }
+.bpset { height: 34px; padding: 0 16px; border-color: var(--up); color: var(--up); }
+.bpset:hover { background: var(--up-bg); color: var(--up); }
+.bpchips { margin-top: 6px; }
 .tpgrid .l { font-size: 11.5px; margin-bottom: 5px; }
 .tpgrid .inp, .trail .inp, .bgrid .inp, .autosell .inp { height: 32px; padding: 0 8px; gap: 5px; }
 .tpgrid .inp input, .trail .inp input, .bgrid .inp input, .autosell .inp input { font-size: 13px; }
@@ -925,6 +930,12 @@ body.cfs .chartp { position: fixed; z-index: 50; inset: env(safe-area-inset-top,
             <div class="ticks" id="ticks"><button data-p="0">0%</button><button data-p="25">25%</button><button data-p="50">50%</button><button data-p="75">75%</button><button data-p="100">Max</button></div>
           </div>
           <div class="chips" id="chips"></div>
+          <details class="sect" id="bpBox" open>
+            <summary>Auto-buy point <span id="bpSum">Off</span></summary>
+            <div class="bprow"><div class="inp"><span class="pre">$</span><input id="bpPrice" inputmode="decimal" placeholder="price to buy at" autocomplete="off" aria-label="Auto-buy price"></div><button class="mini bpset" id="bpSet" type="button">Set</button></div>
+            <div class="chips bpchips" id="bpChips"><button data-bp="-5">−5%</button><button data-bp="-2">−2%</button><button data-bp="2">+2%</button><button data-bp="5">+5%</button></div>
+            <div class="hint" id="bpHint">Buys automatically with the amount above when the price reaches your point.</div>
+          </details>
           <details class="sect" id="tpsl" open>
             <summary>Auto-sell points <span id="tpslSum">Off</span></summary>
             <div class="tpgrid">
@@ -1687,10 +1698,10 @@ function render(dt) {
     const y = Math.round(toY(o.price)) + 0.5;
     if (y < 0 || y > plotB) continue;
     const col = o.side === 'buy' || o.type === 'limit' ? UP : DOWN;
-    if (o.side === 'sell') dotted(y, col);
+    if (o.side === 'sell' || o.tag) dotted(y, col);
     else { ctx.setLineDash([6, 4]); ctx.strokeStyle = col; ctx.globalAlpha = 0.85; ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(plotR, y); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1; }
     const rel = o.side === 'sell' && avgE ? `  ${pct((o.price / avgE - 1) * 100)}` : '';
-    const txt = `${o.side === 'sell' && o.tag ? 'AUTO-SELL · ' : o.side.toUpperCase() + ' '}${orderName(o).toUpperCase()}${o.type === 'trail' ? ' ' + o.pct + '%' : ''}${rel}  ·  ${o.side === 'buy' ? usd(o.amount) : fq(o.qty) + ' ' + o.sym}`;
+    const txt = `${o.tag ? (o.side === 'sell' ? 'AUTO-SELL · ' : 'AUTO-BUY · ') : o.side.toUpperCase() + ' '}${o.tag === 'Buy point' ? (o.type === 'limit' ? 'ON THE DIP' : 'ON THE BREAKOUT') : orderName(o).toUpperCase()}${o.type === 'trail' ? ' ' + o.pct + '%' : ''}${rel}  ·  ${o.side === 'buy' ? usd(o.amount) : fq(o.qty) + ' ' + o.sym}`;
     ctx.font = FONT(600, 10.5);
     const lx = Math.max(14, Math.round(plotR * 0.3 - ctx.measureText(txt).width / 2));
     const w = labelBox(txt, lx, y, col, '#06140e');
@@ -1919,6 +1930,8 @@ function dropTouch(e) {
 }
 cv.addEventListener('pointerdown', (e) => {
   if (e.button === 2) return;
+  // came back to the chart after clicking somewhere else (or leaving the tab): snap back to the live view
+  if (chartAway) { chartAway = false; if (!V.following || V.manualY) goLive(); }
   if (e.pointerType === 'touch') {
     touches.set(e.pointerId, local(e));
     try { cv.setPointerCapture(e.pointerId); } catch (_) {}
@@ -2004,7 +2017,7 @@ cv.addEventListener('pointermove', (e) => {
 function endDrag(e) {
   if (!drag) return;
   const k = drag.kind;
-  if (k === 'pan') { cv.style.cursor = 'crosshair'; if (!V.following && V.viewEnd >= nowS() + (PAD_BARS - 1.5) * state.tf) goLive(true); }
+  if (k === 'pan') { cv.style.cursor = 'crosshair'; }
   else if (k === 'draw') { const { x, y } = e ? local(e) : mouse; if (Math.hypot(x - pending.sx, y - pending.sy) < 5) pending.state = 'placing'; else finishPending(); }
   else if (k === 'pen') { const d = pending; pending = null; if (d.pts.length > 1) { delete d.state; delete d.lx; delete d.ly; addDrawing(d); } }
   else if (k === 'order' && drag.changed) { const o = state.orders.find(q => q.id === drag.id); if (o) toast(`Order moved to $${fp(o.price)}`, '', `${o.sym} ${orderName(o).toLowerCase()} ${o.side}`); save(); renderOrders(); }
@@ -2066,6 +2079,7 @@ function openCtx(x, y) {
   let html = `<div class="h">${m.sym} at $${fp(p)} · ${pct((p - m.price) / m.price * 100)} from now</div>`;
   html += `<button data-a="buy"><span class="upc">▲ Buy ${above ? 'stop' : 'limit'}</span> at $${fp(p)}</button>`;
   html += `<button data-a="sell"><span class="dnc">▼ Sell ${above ? 'limit (take profit)' : 'stop (stop loss)'}</span> at $${fp(p)}</button>`;
+  html += `<button data-a="bp">▲ <span class="upc">Set auto-buy point</span> at $${fp(p)}</button>`;
   html += `<hr><button data-a="hline">Draw horizontal line here</button>`;
   if (hd) html += `<button data-a="del">Delete this drawing</button>`;
   if (drawings().length) html += `<button data-a="clear">Delete all drawings on ${m.sym}</button>`;
@@ -2080,6 +2094,9 @@ function openCtx(x, y) {
       if (act === 'sell' && availQty(m.sym) > 0) setPct(100);
       updateForm(); $('#ordAmt').focus();
       toast(`Order ticket set to $${fp(p)}`, '', 'Pick the amount, then press the button to place it');
+    } else if (act === 'bp') {
+      setMode('trade'); setSide('buy'); $('#bpBox').open = true; $('#bpPrice').value = p; bpUpdate(); $('#ordAmt').focus();
+      toast(`Auto-buy point ready at $${fp(p)}`, '', 'Enter the amount, then press Set');
     } else if (act === 'hline') { drawings().push({ type: 'hline', pts: [{ t: toT(x), p }], color: drawColor }); save(); }
     else if (act === 'del') deleteDrawing(hd.d);
     else if (act === 'clear') { state.draw[state.sel] = []; selected = null; save(); }
@@ -2234,7 +2251,7 @@ const form = { side: 'buy', type: 'market' };
 function setSide(s) {
   form.side = s;
   $('#sideBuy').classList.toggle('on', s === 'buy'); $('#sideSell').classList.toggle('on', s === 'sell');
-  $('#ordAmt').value = ''; $('#tpsl').hidden = s === 'sell'; syncSlider(0);
+  $('#ordAmt').value = ''; $('#tpsl').hidden = s === 'sell'; $('#bpBox').hidden = s === 'sell'; syncSlider(0);
   updateForm();
 }
 function setType(t) {
@@ -2613,13 +2630,16 @@ function onTrade(m, side, value, pnl, kind, opts) {
   coachFeedback(m, side, pnl, kind);
 }
 function perfStats() {
-  const sells = state.hist.filter(h => h.pnl != null);
+  const sells = state.hist.filter(h => h.pnl != null && !String(h.kind).startsWith('Bot'));
   const wins = sells.filter(h => h.pnl > 0), losses = sells.filter(h => h.pnl <= 0);
   const gw = wins.reduce((s, h) => s + h.pnl, 0), gl = -losses.reduce((s, h) => s + h.pnl, 0);
   const pf = gl > 0 ? gw / gl : (gw > 0 ? 9.99 : 0);
-  const nw = netWorth(), ret = (nw / START_CASH - 1) * 100;
-  let peak = START_CASH, dd = 0;
-  for (const p of state.eq.concat([{ v: nw }])) { peak = Math.max(peak, p.v); dd = Math.max(dd, (peak - p.v) / peak * 100); }
+  // graded on your own trading only: the bot's trades and positions are left out
+  let unreal = 0;
+  for (const s in state.pos) { const ps = state.pos[s], own = Math.max(0, ps.qty - botQty(s)); if (own > 0) unreal += own * BY[s].price - ps.cost * own / ps.qty; }
+  const ret = (sells.reduce((a, h) => a + h.pnl, 0) + unreal) / START_CASH * 100;
+  let cum = 0, peak = START_CASH, dd = 0;
+  for (const h of sells.slice().reverse()) { cum += h.pnl; const v = START_CASH + cum; peak = Math.max(peak, v); dd = Math.max(dd, (peak - v) / peak * 100); }
   const wr = sells.length ? wins.length / sells.length * 100 : 0;
   let score = null, grade = '–';
   if (sells.length >= 3) {
@@ -2643,7 +2663,7 @@ function renderPerf() {
   else tip = 'Strong, disciplined trading. Keep it up.';
   const s = (k, v, c = '') => `<div>${k}<b class="${c}">${v}</b></div>`;
   $('#tabPerf').innerHTML = `<div class="perf">
-    <div class="pcard"><div class="k">Grade</div><div class="gbig ${gcls(p.grade)}">${p.grade}</div><div class="sub2">${p.score == null ? '' : 'Score ' + p.score.toFixed(0) + ' / 100. '}${tip}</div></div>
+    <div class="pcard"><div class="k">Grade</div><div class="gbig ${gcls(p.grade)}">${p.grade}</div><div class="sub2">${p.score == null ? '' : 'Score ' + p.score.toFixed(0) + ' / 100. '}${tip} Only your own trades count; the bot's results are shown separately as Bot P&amp;L.</div></div>
     <div class="pcard"><div class="k">Level</div><div class="lvrow"><b>${L}</b><span>${titleOf(L)}</span></div>
       <div class="xpbar"><i style="width:${(f * 100).toFixed(1)}%"></i></div>
       <div class="sub2">${L >= 50 ? 'Max level' : `${state.xp - a} / ${b - a} XP to level ${L + 1}`} · ${state.xp} XP total<br>Your fee: ${(FEE * 100).toFixed(2)}% · ${nextPerk(L)}<br>Earn XP by trading, by winning trades and from achievements.</div></div>
@@ -3710,6 +3730,38 @@ function seedNews() {
   showNews();
 }
 
+// ---------- chart stays where you leave it; resets after you click away and come back ----------
+let chartAway = false;
+document.addEventListener('pointerdown', (e) => { if (!e.target.closest('#cbody')) chartAway = true; }, true);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') chartAway = true; });
+
+// ---------- auto-buy point ----------
+function bpUpdate() {
+  const m = BY[state.sel], p = parseFloat($('#bpPrice').value), amt = parseFloat($('#ordAmt').value) || 0;
+  const n = state.orders.filter(o => o.sym === m.sym && o.tag === 'Buy point').length;
+  $('#bpSum').textContent = n ? `${n} set on ${m.sym}` : 'Off';
+  if (!(p > 0)) { $('#bpHint').textContent = 'Buys automatically with the amount above when the price reaches your point. It shows on the chart as a dotted green line.'; return; }
+  $('#bpHint').textContent = `Buys ${amt > 0 ? usd(amt) + ' of ' : ''}${m.sym} when it ${p < m.price ? 'drops' : 'rises'} to $${fp(p)} (${pct((p / m.price - 1) * 100)} from now)${amt > 0 ? '' : '. Enter an amount above first.'}`;
+}
+$('#bpPrice').addEventListener('input', bpUpdate);
+$('#bpChips').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-bp]'); if (!b) return;
+  const m = BY[state.sel]; $('#bpPrice').value = +(m.price * (1 + b.dataset.bp / 100)).toFixed(pxDec(m.price)); bpUpdate();
+});
+$('#bpSet').addEventListener('click', () => {
+  const m = BY[state.sel], p = parseFloat($('#bpPrice').value), amt = parseFloat($('#ordAmt').value);
+  if (!(p > 0)) return toast('Enter the price to buy at', 'err', 'Or tap −5%, −2%, +2% or +5%');
+  if (!(amt >= 1)) return toast('Enter how much to spend in Amount first', 'err');
+  if (amt > availCash() + 1e-6) return toast('Not enough cash', 'err', `Available: ${usd(availCash())}`);
+  const tpPct = Math.abs(parseFloat($('#tpPct').value)) || null, slPct = Math.abs(parseFloat($('#slPct').value)) || null, tr = parseFloat($('#trPct').value) || null;
+  const exits = (tpPct || slPct || tr) ? { tpPct, slPct, tr } : null;
+  const dip = p < m.price;
+  state.orders.push({ id: state.nid++, sym: m.sym, side: 'buy', type: dip ? 'limit' : 'stop', price: p, amount: amt, t: nowS(), exits, tag: 'Buy point' });
+  sfx('order');
+  toast('Auto-buy point set', 'ok', `${usd(amt)} of ${m.sym} when it ${dip ? 'drops' : 'rises'} to $${fp(p)}${exits ? ' · your auto-sell points apply after it buys' : ''}`);
+  $('#bpPrice').value = ''; save(); renderOrders(); bpUpdate();
+});
+
 // ---------- periodic UI ----------
 let lastHdr = 0, lastSlow = 0, lastEq = 0, prevPrice = 0, frames = 0, fpsT = 0;
 function uiTick(t) {
@@ -3723,7 +3775,7 @@ function uiTick(t) {
     const sd = new Date(nowS() * 1000);
     $('#clock').textContent = (SPEED === 1 ? '' : 'Sim time ') + sd.toDateString().slice(0, 10) + ' · ' + hms(sd);
     updateSummary();
-    updateBook(); tapeGen();
+    updateBook(); tapeGen(); bpUpdate();
   }
   if (t - lastSlow > 700) {
     lastSlow = t;
