@@ -734,6 +734,9 @@ body.cfs .chartp { position: fixed; z-index: 50; inset: env(safe-area-inset-top,
   .live { width: 36px; height: 36px; }
 }
 
+.bgrid .dimmed { opacity: .45; }
+.strat.wide { grid-column: span 2; }
+
 /* ---------- Critical: menu link, safe areas ---------- */
 .app { padding-top: env(safe-area-inset-top, 0px); }
 .menubtn { display: flex; align-items: center; gap: 6px; height: 30px; padding: 0 9px 0 7px; flex: none; border-radius: 2px; border: 1px solid var(--line2); color: var(--muted); text-decoration: none; font: 600 11px var(--head); letter-spacing: .06em; text-transform: uppercase; }
@@ -984,7 +987,12 @@ body.cfs .chartp { position: fixed; z-index: 50; inset: env(safe-area-inset-top,
             <div><label for="botSl" class="dnc">Sell at loss</label><div class="inp"><span class="pre">−</span><input id="botSl" inputmode="decimal" autocomplete="off"><span class="post">%</span></div></div>
             <div><label for="botTrail">Trailing stop</label><div class="inp"><input id="botTrail" inputmode="decimal" placeholder="off" autocomplete="off"><span class="post">%</span></div></div>
             <div><label for="botCool">Wait after a sell</label><div class="inp"><input id="botCool" inputmode="decimal" autocomplete="off"><span class="post">sec</span></div></div>
+            <div><label for="botMaxPos">Max open positions</label><div class="inp"><input id="botMaxPos" inputmode="decimal" autocomplete="off"></div></div>
+            <div><label for="botDayLoss">Daily loss limit</label><div class="inp"><input id="botDayLoss" inputmode="decimal" autocomplete="off"><span class="post">% budget</span></div></div>
+            <div><label for="botRisk">Risk per trade (Smart)</label><div class="inp"><input id="botRisk" inputmode="decimal" autocomplete="off"><span class="post">% budget</span></div></div>
+            <div style="display:flex;align-items:flex-end"><label class="chk" style="margin:0 0 8px"><input type="checkbox" id="botNews"> Skip red-folder news</label></div>
           </div>
+          <p class="note" id="botSmartNote" style="margin-top:8px">Smart sets its own stop and target from each market's volatility, so Sell at gain, Sell at loss and Trailing stop only apply to the other strategies.</p>
           <div class="botbtns">
             <button class="submit buy" id="botToggle">Start bot</button>
             <button class="ghostbtn" id="botDump" hidden>Stop and sell the bot's positions</button>
@@ -1101,6 +1109,7 @@ const CATS = [
   { id: 'fx',      name: 'Forex',         tag: 'FOREX',       icon: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18' },
   { id: 'fut',     name: 'Futures',       tag: 'FUTURES',     icon: 'M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9' },
   { id: 'cmdty',   name: 'Commodities',   tag: 'COMMODITY',   icon: 'M4 15l8-11 8 11-8 6z' },
+  { id: 'energy',  name: 'Energy & oil',  tag: 'ENERGY',      icon: 'M12 3c3 4 5 7 5 10a5 5 0 0 1-10 0c0-3 2-6 5-10z', list: ['WTI', 'BRENT', 'CL', 'RBOB', 'HO', 'NGAS', 'URAN', 'XLE', 'XOM', 'CVX', 'SHEL', 'BP'] },
   { id: 'tokyo',   name: 'Tokyo',         tag: 'TOKYO',       icon: 'M5 21V4M5 4h12l-2 4 2 4H5' },
   { id: 'london',  name: 'London',        tag: 'LONDON',      icon: 'M5 21V4M5 4h12l-2 4 2 4H5' },
   { id: 'index',   name: 'Indices',       tag: 'INDEX',       icon: 'M3 20h18M5 16l4-6 4 3 6-8' },
@@ -1186,6 +1195,13 @@ risk|CRSH|Crash Test Co|7.77|10|3e4|120e6
 risk|MEGA|Megapump|0.0921|12|2e4|10e9
 risk|VOLT|Voltage X|48.60|8|5e4|20e6
 risk|FOMO|Fomo Finance|1.37|11|3e4|900e6
+cmdty|WTI|WTI crude oil|69.42|1.2|6e6|0
+cmdty|RBOB|Gasoline (RBOB)|2.087|1.3|2e6|0
+cmdty|HO|Heating oil|2.312|1.2|1.5e6|0
+cmdty|URAN|Uranium (per lb)|78.40|1.1|8e5|0
+stock|XOM|Exxon Mobil|116.30|0.8|3e6|4.3e9
+stock|CVX|Chevron|158.70|0.8|2.5e6|1.8e9
+index|VIX|Volatility index (VIX)|15.80|3.0|1e7|0
 collect|CARDX|Trading card index|1284|0.6|2e5|0
 collect|SNKR|Sneaker index|342.70|0.7|2e5|0
 collect|WTCH|Luxury watch index|9120|0.4|3e5|0`;
@@ -1243,7 +1259,7 @@ state.hist = state.hist.filter(h => MARKETS.some(m => m.sym === h.sym));
 if (!CATS.some(c => c.id === state.cat)) state.cat = 'crypto';
 if (!BY[state.sel]) state.sel = 'BTC';
 if (!TFS.some(t => t[0] === state.tf)) state.tf = 5;
-const BOT_DEFAULT = { on: false, strat: 'trend', scope: 'one', sym: 'BTC', budget: 2000, size: 25, tp: 1.5, sl: 1, trail: 0, cooldown: 20, lots: {}, log: [], trades: 0, wins: 0, pnl: 0, cool: {}, lastBar: {} };
+const BOT_DEFAULT = { on: false, strat: 'smart', maxPos: 3, dayLossPct: 5, riskPct: 1, newsGuard: true, streak: 0, pauseUntil: 0, pauseWhy: '', day: '', dayPnl: 0, gw: 0, gl: 0, scope: 'one', sym: 'BTC', budget: 2000, size: 25, tp: 1.5, sl: 1, trail: 0, cooldown: 20, lots: {}, log: [], trades: 0, wins: 0, pnl: 0, cool: {}, lastBar: {} };
 state.bot = Object.assign({}, BOT_DEFAULT, state.bot || {});
 let saveTimer = null;
 let lastSig = null;
@@ -1529,7 +1545,8 @@ function render(dt) {
     const extra = [], ps = state.pos[m.sym], bl = state.bot.lots[m.sym];
     if (ps && ps.qty > 0) extra.push(ps.cost / ps.qty);
     for (const o of state.orders) if (o.sym === m.sym) extra.push(o.price);
-    if (bl) { if (state.bot.tp > 0) extra.push(bl.entry * (1 + state.bot.tp / 100)); if (state.bot.sl > 0) extra.push(bl.entry * (1 - state.bot.sl / 100)); }
+    if (bl && bl.stop != null) extra.push(bl.stop, bl.target);
+    else if (bl) { if (state.bot.tp > 0) extra.push(bl.entry * (1 + state.bot.tp / 100)); if (state.bot.sl > 0) extra.push(bl.entry * (1 - state.bot.sl / 100)); }
     for (const p of extra) if (Math.abs(p / m.price - 1) < 0.08) { lo = Math.min(lo, p); hi = Math.max(hi, p); }
     let padv = (hi - lo) * 0.12; if (padv <= 0) padv = hi * 0.002;
     const tMin = lo - padv, tMax = hi + padv * 0.5;
@@ -1683,9 +1700,12 @@ function render(dt) {
   if (lot) {
     const b = state.bot, tr = botTrail();
     const lines = [];
-    if (b.tp > 0) lines.push([lot.entry * (1 + b.tp / 100), UP, `BOT SELL AT GAIN  +${b.tp}%`]);
-    if (b.sl > 0) lines.push([lot.entry * (1 - b.sl / 100), DOWN, `BOT SELL AT LOSS  −${b.sl}%`]);
-    if (tr > 0) lines.push([lot.peak * (1 - tr / 100), DOWN, `BOT TRAILING STOP  ${tr}%`]);
+    if (lot.stop != null) {
+      lines.push([lot.target, UP, `BOT TARGET  ${pct((lot.target / lot.entry - 1) * 100)}`]);
+      lines.push([lot.stop, DOWN, `BOT ${lot.trail ? 'TRAILING STOP' : lot.be ? 'STOP (BREAK-EVEN)' : 'STOP'}  ${pct((lot.stop / lot.entry - 1) * 100)}`]);
+    } else if (b.tp > 0) lines.push([lot.entry * (1 + b.tp / 100), UP, `BOT SELL AT GAIN  +${b.tp}%`]);
+    if (lot.stop == null && b.sl > 0) lines.push([lot.entry * (1 - b.sl / 100), DOWN, `BOT SELL AT LOSS  −${b.sl}%`]);
+    if (lot.stop == null && tr > 0) lines.push([lot.peak * (1 - tr / 100), DOWN, `BOT TRAILING STOP  ${tr}%`]);
     for (const [p, col, txt] of lines) {
       const y = Math.round(toY(p)) + 0.5; if (y < 0 || y > plotB) continue;
       dotted(y, col); ctx.font = FONT(600, 10.5);
@@ -2195,7 +2215,7 @@ function applyFilter() {
   const q = $('#search').value.trim().toLowerCase(); let n = 0;
   document.querySelectorAll('.wrow').forEach(r => {
     const m = BY[r.dataset.sym];
-    const show = q ? (m.sym.toLowerCase().includes(q) || m.name.toLowerCase().includes(q)) : (state.cat === 'watch' ? state.watch.includes(m.sym) : m.cat === state.cat);
+    const show = q ? (m.sym.toLowerCase().includes(q) || m.name.toLowerCase().includes(q)) : (catDef(state.cat).list ? catDef(state.cat).list.includes(m.sym) : state.cat === 'watch' ? state.watch.includes(m.sym) : m.cat === state.cat);
     r.hidden = !show; if (show) n++;
   });
   $('#wempty').hidden = n > 0;
@@ -2204,7 +2224,8 @@ function applyFilter() {
   lastSlow = 0;
 }
 $('#search').addEventListener('input', applyFilter);
-function catCount(id) { return id === 'watch' ? state.watch.length : MARKETS.filter(m => m.cat === id).length; }
+function catDef(id) { return CATS.find(c => c.id === id) || {}; }
+function catCount(id) { const d = catDef(id); return d.list ? d.list.length : id === 'watch' ? state.watch.length : MARKETS.filter(m => m.cat === id).length; }
 function renderCatMenu() {
   $('#catMenu').innerHTML = CATS.map(c => `<button data-cat="${c.id}" class="${state.cat === c.id ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="${c.icon}"/></svg><span>${c.name}</span><span class="c">${catCount(c.id)}</span><span class="ck">${state.cat === c.id ? '✓' : ''}</span></button>`).join('');
 }
@@ -2681,8 +2702,8 @@ function bars(m, tf, n) {
   const arr = m.c5, out = [];
   for (let i = Math.max(0, arr.length - Math.ceil(n * tf / 5) - 2); i < arr.length; i++) {
     const c = arr[i], b = Math.floor(c.t / tf) * tf, l = out[out.length - 1];
-    if (l && l.t === b) { if (c.h > l.h) l.h = c.h; if (c.l < l.l) l.l = c.l; l.c = c.c; }
-    else out.push({ t: b, o: c.o, h: c.h, l: c.l, c: c.c });
+    if (l && l.t === b) { if (c.h > l.h) l.h = c.h; if (c.l < l.l) l.l = c.l; l.c = c.c; l.v += c.v || 0; }
+    else out.push({ t: b, o: c.o, h: c.h, l: c.l, c: c.c, v: c.v || 0 });
   }
   return out;
 }
@@ -2693,15 +2714,94 @@ function rsiOf(cl, n = 14) {
   for (let i = cl.length - n; i < cl.length; i++) { const d = cl[i] - cl[i - 1]; if (d > 0) g += d; else l -= d; }
   return l === 0 ? 100 : 100 - 100 / (1 + g / l);
 }
+function atrOf(bs, n = 14) {
+  if (bs.length < n + 1) return 0;
+  let s = 0;
+  for (let i = bs.length - n; i < bs.length; i++) { const b = bs[i], pc = bs[i - 1].c; s += Math.max(b.h - b.l, Math.abs(b.h - pc), Math.abs(b.l - pc)); }
+  return s / n;
+}
+// how "straight" price has moved: near 1 = clean trend, near 0 = choppy range
+function effRatio(cl, n = 20) {
+  const k = cl.length; if (k < n + 1) return 0;
+  let path = 0; for (let i = k - n; i < k; i++) path += Math.abs(cl[i] - cl[i - 1]);
+  return path ? Math.abs(cl[k - 1] - cl[k - 1 - n]) / path : 0;
+}
+const avgOf = (a) => a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0;
 
 // ---------- auto bot ----------
 const STRATS = {
+  smart: { name: 'Smart (adaptive)', tf: 15, smart: true, desc: 'Works out if each market is trending or ranging, scores every setup 0–100 and only takes the best. Sizes by risk, moves its stop to break-even, takes half off in profit and trails the rest.' },
   trend: { name: 'Trend rider', tf: 15, desc: 'Buys when the fast EMA 9 crosses above the EMA 21 on 15s candles. Sells on the cross back down.' },
   dip: { name: 'Dip buyer', tf: 15, desc: 'Buys when price falls under the lower Bollinger band. Sells when it gets back to the middle.' },
   breakout: { name: 'Breakout', tf: 15, desc: 'Buys when price breaks the highest high of the last 40 candles, then rides it with a trailing stop.' },
   scalp: { name: 'Scalper', tf: 5, desc: 'Fast EMA 5 / 13 crosses on 5s candles. Lots of small trades with tight exits.' },
 };
+if (!STRATS[state.bot.strat]) state.bot.strat = 'smart';
+for (const [k, v] of Object.entries({ maxPos: 3, dayLossPct: 5, riskPct: 1, newsGuard: true, streak: 0, pauseUntil: 0, pauseWhy: '', day: '', dayPnl: 0, gw: 0, gl: 0 })) if (state.bot[k] === undefined) state.bot[k] = v;
+const SMART_MIN = 70;
+let botTop = [], botBlock = '';
 const botTrail = () => (state.bot.strat === 'breakout' && !(state.bot.trail > 0) ? 0.8 : state.bot.trail || 0);
+
+// Smart: score the best setup on this market right now (0-100) with a plan for stop and target
+function smartScore(m) {
+  // reads 1-minute candles (15s candles move less than the trading costs), with a 5-minute trend filter
+  if (m.c60.length < 320) return { score: 0, read: 'Warming up, collecting candles…' };
+  const done = m.c60.slice(-121, -1), cl = done.map(b => b.c), n = cl.length, px = m.price, last = done[n - 1];
+  const atr = atrOf(done) || px * 0.002, er = effRatio(cl, 20), rsi = rsiOf(cl);
+  const e9 = emaArr(cl, 9), e21 = emaArr(cl, 21);
+  const w = cl.slice(-20), mean = avgOf(w), sd = Math.sqrt(avgOf(w.map(x => (x - mean) ** 2))), loBand = mean - 2 * sd;
+  const vols = done.map(b => b.v), vr = avgOf(vols.slice(-3)) / (avgOf(vols.slice(-40)) || 1);
+  const h = []; for (let i = m.c60.length - 300; i < m.c60.length; i += 5) h.push(m.c60[Math.min(m.c60.length - 1, i + 4)].c); h[h.length - 1] = px;
+  const h50 = emaArr(h, 20), hNow = h50[h50.length - 1], hPrev = h50[Math.max(0, h50.length - 5)];
+  const htfUp = px > hNow && hNow >= hPrev, htfDown = px < hNow && hNow < hPrev;
+  const regime = er > 0.32 ? 'trend' : er < 0.18 ? 'range' : 'mixed', green = last.c > last.o;
+  const cands = [];
+  if (e9[n - 1] > e21[n - 1]) {
+    let sc = 0; const why = [];
+    if (regime === 'trend') { sc += 30; why.push('clean trend'); } else if (regime === 'mixed') sc += 12;
+    if (htfUp) { sc += 20; why.push('1-min trend agrees'); } else if (htfDown) sc -= 25;
+    const dist = (px - e21[n - 1]) / atr;
+    if (dist > -0.3 && dist < 0.8) { sc += 18; why.push('pulled back to the EMA 21'); } else if (dist > 2.5) sc -= 15;
+    if (rsi > 40 && rsi < 65) sc += 12; else if (rsi > 72) sc -= 15;
+    if (green) sc += 8;
+    if (vr > 1.2) { sc += 8; why.push('volume picking up'); }
+    cands.push({ setup: 'trend pullback', s: sc, why, stop: px - 1.6 * atr, target: px + 2.8 * atr });
+  }
+  if (px < loBand) {
+    let sc = 22; const why = ['under the lower band'];
+    if (regime === 'range') { sc += 25; why.push('ranging market'); } else if (regime === 'trend' && !htfUp) sc -= 20;
+    if (rsi < 30) { sc += 18; why.push(`RSI ${rsi.toFixed(0)} oversold`); }
+    if (green) { sc += 10; why.push('buyers stepping in'); }
+    if (!htfDown) sc += 10;
+    if (vr > 1.5) sc += 5;
+    cands.push({ setup: 'range bounce', s: sc, why, stop: px - 1.3 * atr, target: Math.max(mean, px + 1.2 * atr) });
+  }
+  const hh = Math.max(...done.slice(-40).map(b => b.h));
+  if (px > hh) {
+    let sc = 25; const why = ['broke the 40-candle high'];
+    if (vr > 1.5) { sc += 22; why.push('on heavy volume'); } else if (vr < 0.9) sc -= 15;
+    if (er > 0.25) sc += 13;
+    if (htfUp) { sc += 15; why.push('1-min trend agrees'); }
+    if (rsi > 80) sc -= 10;
+    if (green) sc += 5;
+    cands.push({ setup: 'breakout', s: sc, why, stop: px - 1.8 * atr, target: px + 3.2 * atr });
+  }
+  if (m.risk) cands.forEach(c => { c.s -= 10; });
+  // a real bot only trades when the expected move beats the round-trip cost (fees both ways + its own price impact)
+  const cost = 2 * FEE + 2 * 0.0006;
+  cands.forEach(c => {
+    if ((c.target - px) / px < 3 * cost) { c.s -= 30; c.why.push('move too small to beat fees'); }
+    c.stop = Math.min(c.stop, px * (1 - 1.3 * cost));
+  });
+  const best = cands.sort((x, y) => y.s - x.s)[0];
+  const rt = regime === 'trend' ? 'Trending' : regime === 'range' ? 'Ranging' : 'Mixed';
+  if (!best) return { score: 0, barT: last.t, atr, regime, read: `${rt} market, RSI ${rsi.toFixed(0)}. No setup worth taking yet.` };
+  const minGap = px * 0.0015;
+  best.stop = Math.min(best.stop, px - minGap);
+  const score = clamp(Math.round(best.s), 0, 100);
+  return { score, setup: best.setup, why: best.why, stop: best.stop, target: best.target, atr, barT: last.t, regime,
+    read: `${rt} market. Best setup: ${best.setup}, ${score}/100${best.why.length ? ' (' + best.why.join(', ') + ')' : ''}. Takes trades at ${SMART_MIN}+.` };
+}
 function botSignal(m, s) {
   const st = STRATS[s], all = bars(m, st.tf, 80);
   if (all.length < 45) return { read: 'Warming up, collecting candles…' };
@@ -2724,44 +2824,110 @@ function botSignal(m, s) {
 }
 function botLog(msg, cls = '') { const b = state.bot; b.log.unshift({ t: nowS(), msg, cls }); if (b.log.length > 60) b.log.length = 60; renderBotLog(); }
 function botInUse() { let c = 0; for (const s in state.bot.lots) c += state.bot.lots[s].cost; return c; }
-function botBuy(m, why) {
-  const b = state.bot, amt = Math.min(b.budget * b.size / 100, b.budget - botInUse(), availCash());
-  if (amt < 5) { if (!b._warned || nowS() - b._warned > 60) { b._warned = nowS(); botLog(`Skipped ${m.sym}: no budget or cash left`, 'dnc'); } return; }
+
+// risk controls shared by every strategy
+function botDayRoll() {
+  const b = state.bot, d = new Date(nowS() * 1000).toDateString();
+  if (b.day !== d) { b.day = d; b.dayPnl = 0; if (b.pauseWhy === 'day') { b.pauseUntil = 0; b.pauseWhy = ''; botLog('New day: daily loss limit reset, trading again'); } }
+}
+function botBlocked() {
+  const b = state.bot, t = nowS();
+  if (b.pauseUntil > t) return b.pauseWhy === 'day' ? 'Daily loss limit hit, so no new trades until tomorrow (sim time)' : `Cooling off after 3 losses in a row (${Math.max(1, Math.ceil((b.pauseUntil - t) / 60))} min left)`;
+  if (b.newsGuard && typeof EVT_TYPES !== 'undefined') { const e = (state.events || []).find(x => x.t > t && x.t - t < 90); if (e) return `Red folder in ${Math.ceil(e.t - t)}s (${EVT_TYPES[e.k].name}), so no new trades until it's out`; }
+  const open = Object.keys(b.lots).length;
+  if (open >= (b.maxPos || 99)) return `At the ${b.maxPos}-position limit, waiting for one to close`;
+  if (b.budget - botInUse() < 5) return 'Whole budget is in use';
+  return '';
+}
+function botBuy(m, why, plan) {
+  const b = state.bot, before = m.price;
+  let amt = Math.min(b.budget * b.size / 100, b.budget - botInUse(), availCash());
+  if (plan) {
+    const risk = b.budget * (b.riskPct || 1) / 100 * (m.risk ? 0.5 : 1), dist = Math.max(0.0015, (before - plan.stop) / before);
+    // liquidity-aware: keep its own order small enough that it barely moves the price
+    amt = Math.min(amt, risk / dist, m.liq * 0.0012);
+  }
+  if (amt < 5) { if (!b._warned || nowS() - b._warned > 60) { b._warned = nowS(); botLog(`Skipped ${m.sym}: not enough budget or cash left`, 'dnc'); } return; }
   const qty = execute(m, 'buy', amt, { kind: 'Bot · ' + STRATS[b.strat].name, bot: true });
-  const fill = state.hist[0].price;
-  b.lots[m.sym] = { qty, cost: amt, entry: fill, peak: fill, t: nowS() };
-  botLog(`Bought ${fq(qty)} ${m.sym} at ${fp(fill)} for ${usd(amt)}: ${why}`, 'upc');
+  const fill = state.hist[0].price, lot = { qty, cost: amt, entry: fill, peak: fill, t: nowS(), got: 0 };
+  if (plan) {
+    lot.stop = fill - (before - plan.stop); lot.target = fill + (plan.target - before);
+    lot.r = fill - lot.stop; lot.atr = plan.atr; lot.setup = plan.setup; lot.be = false; lot.half = false; lot.trail = false;
+  }
+  b.lots[m.sym] = lot;
+  botLog(`Bought ${fq(qty)} ${m.sym} at ${fp(fill)} for ${usd(amt)}: ${why}${plan ? ` · stop ${fp(lot.stop)}, target ${fp(lot.target)}` : ''}`, 'upc');
   renderPositions(true); save();
 }
-function botSell(m, why) {
+function botSell(m, why, frac = 1) {
   const b = state.bot, lot = b.lots[m.sym]; if (!lot) return;
-  const q = Math.min(lot.qty, holding(m.sym)); delete b.lots[m.sym];
-  if (q <= 1e-12) return;
-  const basis = lot.cost * (q / lot.qty);
+  const q = Math.min(lot.qty * frac, holding(m.sym));
+  if (q <= 1e-12) { delete b.lots[m.sym]; return; }
+  const basis = lot.cost * (q / lot.qty), partial = frac < 1 && lot.qty - q > 1e-10;
   execute(m, 'sell', q, { kind: 'Bot · ' + STRATS[b.strat].name, bot: true });
   const pnl = state.hist[0].total - basis;
-  b.pnl += pnl; b.trades++; if (pnl > 0) b.wins++;
-  b.cool[m.sym] = nowS() + (b.cooldown || 0);
+  b.pnl += pnl; b.dayPnl += pnl; if (pnl > 0) b.gw += pnl; else b.gl -= pnl;
+  if (partial) { lot.qty -= q; lot.cost -= basis; lot.got += pnl; }
+  else {
+    delete b.lots[m.sym];
+    const total = lot.got + pnl;
+    b.trades++; if (total > 0) { b.wins++; b.streak = 0; } else b.streak++;
+    b.cool[m.sym] = nowS() + (b.cooldown || 0);
+    if (b.streak >= 3 && b.pauseWhy !== 'day') { b.pauseUntil = nowS() + 300; b.pauseWhy = 'streak'; b.streak = 0; botLog('3 losing trades in a row: pausing new trades for 5 minutes', 'dnc'); }
+  }
   botLog(`Sold ${fq(q)} ${m.sym} at ${fp(state.hist[0].price)}: ${why} · ${susd(pnl)}`, pnl >= 0 ? 'upc' : 'dnc');
-  toast(`Bot sold ${m.sym} ${susd(pnl)}`, pnl >= 0 ? 'ok' : 'err', why);
+  if (!partial) toast(`Bot sold ${m.sym} ${susd(pnl)}`, pnl >= 0 ? 'ok' : 'err', why);
+  if (b.dayPnl <= -b.budget * (b.dayLossPct || 5) / 100 && b.pauseWhy !== 'day') {
+    b.pauseUntil = nowS() + 86400; b.pauseWhy = 'day';
+    botLog(`Daily loss limit reached (${susd(b.dayPnl)}): no new trades until tomorrow`, 'dnc');
+    toast('Bot hit its daily loss limit', 'err', 'It keeps managing open trades but won\'t open new ones until tomorrow');
+  }
   save();
 }
 function botExit(m) {
   const b = state.bot, lot = b.lots[m.sym]; if (!lot) return;
-  lot.peak = Math.max(lot.peak, m.price);
+  const px = m.price;
+  lot.peak = Math.max(lot.peak, px);
+  if (lot.stop != null) {
+    if (px <= lot.stop) return botSell(m, lot.trail ? 'trailing stop hit' : lot.be ? 'break-even stop hit' : `stop hit (${pct((lot.stop / lot.entry - 1) * 100)})`);
+    if (px >= lot.target) return botSell(m, `target reached (${pct((lot.target / lot.entry - 1) * 100)})`);
+    if (!lot.half && px >= lot.entry + 1.5 * lot.r) { lot.half = true; botSell(m, 'took half off at +1.5R', 0.5); if (!b.lots[m.sym]) return; }
+    if (!lot.be && px >= lot.entry + lot.r) { lot.be = true; lot.stop = Math.max(lot.stop, lot.entry * 1.0005); botLog(`${m.sym}: up 1R, stop moved to break-even`); }
+    if (px >= lot.entry + 1.8 * lot.r) { const ts = lot.peak - 1.2 * lot.atr; if (ts > lot.stop) { lot.stop = ts; lot.trail = true; } }
+    if (!lot.half && nowS() - lot.t > 1500 && px < lot.entry + 0.3 * lot.r) return botSell(m, 'no follow-through after 25 minutes');
+    return;
+  }
   const tr = botTrail();
-  if (b.tp > 0 && m.price >= lot.entry * (1 + b.tp / 100)) botSell(m, `sell-at-gain hit (+${b.tp}%)`);
-  else if (b.sl > 0 && m.price <= lot.entry * (1 - b.sl / 100)) botSell(m, `sell-at-loss hit (−${b.sl}%)`);
-  else if (tr > 0 && m.price <= lot.peak * (1 - tr / 100)) botSell(m, `trailing stop hit (${tr}% off the high)`);
+  if (b.tp > 0 && px >= lot.entry * (1 + b.tp / 100)) botSell(m, `sell-at-gain hit (+${b.tp}%)`);
+  else if (b.sl > 0 && px <= lot.entry * (1 - b.sl / 100)) botSell(m, `sell-at-loss hit (−${b.sl}%)`);
+  else if (tr > 0 && px <= lot.peak * (1 - tr / 100)) botSell(m, `trailing stop hit (${tr}% off the high)`);
 }
 function botRun() {
   const b = state.bot; if (!b.on) return;
+  botDayRoll();
+  botBlock = botBlocked();
   const syms = b.scope === 'all' ? MARKETS.map(m => m.sym) : [b.sym];
+  if (STRATS[b.strat].smart) {
+    const ranked = [], seen = [];
+    // scanning everything: skip the pump-and-dump risky and meme markets (pick one directly to trade it anyway)
+    for (const sym of (b.scope === 'all' ? syms.filter(x => BY[x].cat !== 'risk' && BY[x].cat !== 'meme') : syms)) {
+      const m = BY[sym], sc = smartScore(m); if (!sc.barT) continue;
+      seen.push([sym, sc.score, sc.setup]);
+      const fresh = b.lastBar[sym + 'smart'] !== sc.barT; b.lastBar[sym + 'smart'] = sc.barT;
+      if (!b.lots[sym] && fresh && sc.score >= SMART_MIN && (b.cool[sym] || 0) < nowS()) ranked.push([m, sc]);
+    }
+    botTop = seen.filter(x => x[2]).sort((x, y) => y[1] - x[1]).slice(0, 3);
+    if (!botBlock && ranked.length) {
+      ranked.sort((x, y) => y[1].score - x[1].score);
+      const [m, sc] = ranked[0];
+      botBuy(m, `${sc.setup} scored ${sc.score}/100 (${sc.why.join(', ')})`, sc);
+    }
+    return;
+  }
   for (const sym of syms) {
     const m = BY[sym], sig = botSignal(m, b.strat); if (!sig.barT) continue;
     const lot = b.lots[sym];
     if (lot && sig.exit) botSell(m, sig.why);
-    else if (!lot && sig.enter && (b.cool[sym] || 0) < nowS()) botBuy(m, sig.why);
+    else if (!lot && sig.enter && !botBlock && (b.cool[sym] || 0) < nowS()) botBuy(m, sig.why);
     b.lastBar[sym + b.strat] = sig.barT;
   }
 }
@@ -2778,13 +2944,18 @@ function renderBotLog() {
     ? state.bot.log.slice(0, 40).map(l => `<div><time>${hms(new Date(l.t * 1000))}</time><span class="${l.cls}">${esc(l.msg)}</span></div>`).join('')
     : '<div>No activity yet. When the bot buys or sells, it explains why here.</div>';
 }
+const BOT_FIELDS = [['#botBudget', 'budget', 0, 1e9], ['#botSize', 'size', 1, 100], ['#botTp', 'tp', 0, 1000], ['#botSl', 'sl', 0, 99], ['#botTrail', 'trail', 0, 50], ['#botCool', 'cooldown', 0, 3600],
+  ['#botMaxPos', 'maxPos', 1, 20], ['#botDayLoss', 'dayLossPct', 0.5, 100], ['#botRisk', 'riskPct', 0.1, 10]];
 function renderBotUI() {
-  const b = state.bot;
-  $('#strats').innerHTML = Object.entries(STRATS).map(([k, s]) => `<button class="strat ${b.strat === k ? 'on' : ''}" data-strat="${k}"><b>${s.name}</b><span>${s.desc}</span></button>`).join('');
+  const b = state.bot, smart = !!STRATS[b.strat].smart;
+  $('#strats').innerHTML = Object.entries(STRATS).map(([k, s]) => `<button class="strat ${b.strat === k ? 'on' : ''}${k === 'smart' ? ' wide' : ''}" data-strat="${k}"><b>${s.name}</b><span>${s.desc}</span></button>`).join('');
   $('#botScope').querySelectorAll('button').forEach(x => x.classList.toggle('on', x.dataset.scope === b.scope));
   $('#botScope').querySelector('[data-scope=one]').textContent = `This market (${b.on ? b.sym : state.sel})`;
-  for (const [id, k] of [['#botBudget', 'budget'], ['#botSize', 'size'], ['#botTp', 'tp'], ['#botSl', 'sl'], ['#botTrail', 'trail'], ['#botCool', 'cooldown']])
-    if (document.activeElement !== $(id)) $(id).value = k === 'trail' && !b.trail ? '' : b[k];
+  for (const [id, k] of BOT_FIELDS) if (document.activeElement !== $(id)) $(id).value = k === 'trail' && !b.trail ? '' : b[k];
+  $('#botNews').checked = !!b.newsGuard;
+  for (const id of ['#botTp', '#botSl', '#botTrail']) $(id).closest('.inp').parentElement.classList.toggle('dimmed', smart);
+  $('#botRisk').closest('.inp').parentElement.classList.toggle('dimmed', !smart);
+  $('#botSmartNote').hidden = !smart;
   const t = $('#botToggle'); t.textContent = b.on ? 'Stop bot' : 'Start bot'; t.className = 'submit ' + (b.on ? 'stop' : 'buy');
   $('#botDump').hidden = !(b.on && Object.keys(b.lots).length);
   $('#botDot').classList.toggle('on', b.on); $('#modeDot').classList.toggle('on', b.on);
@@ -2797,28 +2968,35 @@ function updateBotLive() {
   $('#botDump').hidden = !(b.on && Object.keys(b.lots).length);
   if ($('#botPane').hidden) return;
   let unr = 0; for (const s in b.lots) unr += b.lots[s].qty * BY[s].price - b.lots[s].cost;
+  const pf = b.gl > 0 ? b.gw / b.gl : (b.gw > 0 ? Infinity : 0);
   const rows = [['Trades closed', b.trades], ['Win rate', b.trades ? (b.wins / b.trades * 100).toFixed(0) + '%' : '–'],
+    ['Profit factor', b.trades ? (pf === Infinity ? '∞' : pf.toFixed(2)) : '–'],
     ['Realized P&L', `<span class="${b.pnl >= 0 ? 'upc' : 'dnc'}">${susd(b.pnl)}</span>`],
-    ['Open positions', `${Object.keys(b.lots).length} · <span class="${unr >= 0 ? 'upc' : 'dnc'}">${susd(unr)}</span>`],
+    ['Today', `<span class="${b.dayPnl >= 0 ? 'upc' : 'dnc'}">${susd(b.dayPnl)}</span> of a −${usd(b.budget * (b.dayLossPct || 5) / 100)} limit`],
+    ['Open positions', `${Object.keys(b.lots).length} of ${b.maxPos} · <span class="${unr >= 0 ? 'upc' : 'dnc'}">${susd(unr)}</span>`],
     ['Budget in use', `${usd(botInUse())} of ${usd(b.budget)}`]];
   $('#botStats').innerHTML = rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
-  const sym = b.on && b.scope === 'one' ? b.sym : state.sel, sig = botSignal(BY[sym], b.strat);
-  $('#botRead').textContent = b.on
-    ? `${b.scope === 'all' ? `Scanning all ${MARKETS.length} markets. ` : ''}${sym}: ${sig.read}`
-    : `Ready to run ${STRATS[b.strat].name} on ${b.scope === 'all' ? 'all markets' : state.sel}. ${sig.read}`;
+  const sym = b.on && b.scope === 'one' ? b.sym : state.sel, smart = !!STRATS[b.strat].smart;
+  const read = smart ? smartScore(BY[sym]).read : botSignal(BY[sym], b.strat).read;
+  const block = b.on ? botBlocked() : '';
+  let txt;
+  if (!b.on) txt = `Ready to run ${STRATS[b.strat].name} on ${b.scope === 'all' ? 'all markets' : state.sel}. ${sym}: ${read}`;
+  else if (smart && b.scope === 'all') txt = `Scanning ${MARKETS.length} markets. ${botTop.length ? 'Best right now: ' + botTop.map(x => `${x[0]} ${x[1]} (${x[2]})`).join(', ') + '.' : 'Nothing scores yet.'}`;
+  else txt = `${sym}: ${read}`;
+  $('#botRead').textContent = txt + (block ? ' · ' + block + '.' : '');
 }
 $('#strats').addEventListener('click', (e) => { const c = e.target.closest('[data-strat]'); if (!c) return; state.bot.strat = c.dataset.strat; state.bot.lastBar = {}; save(); renderBotUI(); });
 $('#botScope').addEventListener('click', (e) => { const c = e.target.closest('[data-scope]'); if (!c) return; state.bot.scope = c.dataset.scope; save(); renderBotUI(); });
-[['#botBudget', 'budget', 0, 1e9], ['#botSize', 'size', 1, 100], ['#botTp', 'tp', 0, 1000], ['#botSl', 'sl', 0, 99], ['#botTrail', 'trail', 0, 50], ['#botCool', 'cooldown', 0, 3600]]
-  .forEach(([id, k, lo, hi]) => $(id).addEventListener('input', () => { const v = parseFloat($(id).value); state.bot[k] = isNaN(v) ? 0 : clamp(v, lo, hi); save(); updateBotLive(); }));
+BOT_FIELDS.forEach(([id, k, lo, hi]) => $(id).addEventListener('input', () => { const v = parseFloat($(id).value); state.bot[k] = isNaN(v) ? (k === 'maxPos' ? 3 : 0) : clamp(v, lo, hi); save(); updateBotLive(); }));
+$('#botNews').addEventListener('change', (e) => { state.bot.newsGuard = e.target.checked; save(); updateBotLive(); });
 $('#botToggle').addEventListener('click', () => {
   const b = state.bot;
   if (b.on) return botStop(false);
   if (!(b.budget >= 5)) return toast('Give the bot a budget first', 'err');
   if (availCash() < 5) return toast('You need some cash for the bot to trade', 'err');
-  b.on = true; b.sym = state.sel; b.lastBar = {};
+  b.on = true; b.sym = state.sel; b.lastBar = {}; b.streak = 0; if (b.pauseWhy === 'streak') { b.pauseUntil = 0; b.pauseWhy = ''; }
   unlock('bot'); sfx('order');
-  botLog(`Started ${STRATS[b.strat].name} on ${b.scope === 'all' ? 'all markets' : b.sym} with a ${usd(b.budget)} budget`);
+  botLog(`Started ${STRATS[b.strat].name} on ${b.scope === 'all' ? 'all markets' : b.sym} with a ${usd(b.budget)} budget, up to ${b.maxPos} positions, ${b.dayLossPct}% daily loss limit`);
   toast('Bot started', 'ok', `${STRATS[b.strat].name} on ${b.scope === 'all' ? 'all markets' : b.sym}`);
   save(); renderBotUI();
 });
@@ -3023,7 +3201,7 @@ function renderSound() {
 $('#soundBtn').addEventListener('click', () => { state.sound = !state.sound; renderSound(); save(); if (state.sound) { audio(); setTimeout(() => sfx('ach'), 30); } });
 
 // ---------- market strip ----------
-const STRIP = ['SPX', 'NDX', 'DJI', 'BTC', 'ETH', 'SOL', 'XAU', 'BRENT', 'EURUSD', 'USDJPY', 'NVDA', 'AAPL', 'TSLA', 'YOLO'];
+const STRIP = ['SPX', 'NDX', 'DJI', 'VIX', 'BTC', 'ETH', 'SOL', 'XAU', 'WTI', 'BRENT', 'EURUSD', 'USDJPY', 'NVDA', 'AAPL', 'TSLA', 'YOLO'];
 $('#strip').innerHTML = STRIP.map(s => { const m = BY[s]; return `<button data-sym="${s}">${esc(m.cat === 'index' || m.cat === 'cmdty' ? m.name : m.sym)}<b data-sp="${s}"></b><span class="chg" data-sc="${s}"></span></button>`; }).join('');
 $('#strip').addEventListener('click', (e) => { const b = e.target.closest('[data-sym]'); if (b) selectMarket(b.dataset.sym); });
 function updateStrip() {
@@ -3111,7 +3289,7 @@ function factorNoise(t, dt) {
   return Math.sqrt(-2 * Math.log(u)) * Math.cos(6.283185307 * v) * Math.sqrt(dt);
 }
 function betaFor(cat, sym) {
-  const S = { GLD: 0.1, TLT: -0.3, XLE: 0.45, XAU: -0.15, XAG: 0.1, CL: 0.35, BRENT: 0.35, NGAS: 0.1, HG: 0.3, WHEAT: 0.05, COFFEE: 0.05, USDJPY: -0.2, AUDUSD: 0.35, EURUSD: 0.2, GBPUSD: 0.2, USDCAD: -0.15, USDCHF: -0.2 };
+  const S = { WTI: 0.35, RBOB: 0.3, HO: 0.3, URAN: 0.15, XOM: 0.45, CVX: 0.45, VIX: -1.2, GLD: 0.1, TLT: -0.3, XLE: 0.45, XAU: -0.15, XAG: 0.1, CL: 0.35, BRENT: 0.35, NGAS: 0.1, HG: 0.3, WHEAT: 0.05, COFFEE: 0.05, USDJPY: -0.2, AUDUSD: 0.35, EURUSD: 0.2, GBPUSD: 0.2, USDCAD: -0.15, USDCHF: -0.2 };
   if (sym in S) return S[sym];
   return { index: 0.95, etf: 0.9, fut: 0.95, stock: 0.75, tokyo: 0.55, london: 0.6, ipo: 0.6, crypto: 0.55, meme: 0.35, risk: 0.3, collect: 0.2, cmdty: 0.1, fx: 0.1 }[cat] || 0;
 }
@@ -3146,7 +3324,8 @@ function renderClocks() {
 // ---------- market hubs (for the globe) ----------
 const HUBS = [
   { name: 'New York', lat: 40.7, lon: -74, tz: -5, open: [9.5, 16], cats: ['stock', 'etf', 'index'] },
-  { name: 'Chicago', lat: 41.9, lon: -87.6, tz: -6, open: [8.5, 15.25], cats: ['fut'], syms: ['WHEAT'] },
+  { name: 'Chicago', lat: 41.9, lon: -87.6, tz: -6, open: [8.5, 15.25], cats: ['fut'], syms: ['WHEAT', 'VIX'] },
+  { name: 'Houston', lat: 29.76, lon: -95.37, tz: -6, open: [8.5, 15.25], syms: ['WTI', 'RBOB', 'HO', 'XOM', 'CVX'] },
   { name: 'San Francisco', lat: 37.8, lon: -122.4, tz: -8, open: [6.5, 13], cats: ['ipo'] },
   { name: 'Las Vegas', lat: 36.2, lon: -115.1, tz: -8, open: null, cats: ['risk'] },
   { name: 'Toronto', lat: 43.65, lon: -79.4, tz: -5, open: [9.5, 16], syms: ['USDCAD'] },
@@ -3157,6 +3336,7 @@ const HUBS = [
   { name: 'Frankfurt', lat: 50.1, lon: 8.7, tz: 1, open: [8, 17.5], syms: ['EURUSD'] },
   { name: 'Zurich', lat: 47.4, lon: 8.5, tz: 1, open: [9, 17.5], syms: ['USDCHF', 'XAU', 'XAG', 'GLD'] },
   { name: 'Dubai', lat: 25.2, lon: 55.3, tz: 4, open: [10, 15], syms: ['BRENT', 'CL', 'NGAS', 'XLE'] },
+  { name: 'Astana', lat: 51.17, lon: 71.43, tz: 5, open: [10, 17], syms: ['URAN'] },
   { name: 'Singapore', lat: 1.35, lon: 103.8, tz: 8, open: null, cats: ['crypto'] },
   { name: 'Tokyo', lat: 35.7, lon: 139.7, tz: 9, open: [9, 15], cats: ['tokyo'], syms: ['USDJPY'] },
   { name: 'Sydney', lat: -33.9, lon: 151.2, tz: 10, open: [10, 16], syms: ['AUDUSD'] },
@@ -3223,7 +3403,7 @@ const EVT_TYPES = [
   { name: 'ECB rate decision', cur: 'EUR', unit: '%', base: 3.0, spread: 0.25, dec: 2, step: 0.25, hits: ['london'], fx: [['EURUSD', 1]], size: 0.009, good: 'low', usdUp: 'none' },
   { name: 'BoE rate decision', cur: 'GBP', unit: '%', base: 4.5, spread: 0.25, dec: 2, step: 0.25, hits: ['london'], fx: [['GBPUSD', 1]], size: 0.009, good: 'low', usdUp: 'none' },
   { name: 'BoJ policy statement', cur: 'JPY', unit: '%', base: 0.5, spread: 0.25, dec: 2, step: 0.25, hits: ['tokyo'], fx: [['USDJPY', -1]], size: 0.012, good: 'low', usdUp: 'none' },
-  { name: 'Crude oil inventories', cur: 'OIL', unit: 'M bbl', base: -1.5, spread: 3, dec: 1, hits: [], syms: ['CL', 'BRENT', 'XLE'], fx: [], size: 0.025, good: 'low', usdUp: 'none' },
+  { name: 'Crude oil inventories', cur: 'OIL', unit: 'M bbl', base: -1.5, spread: 3, dec: 1, hits: [], syms: ['CL', 'BRENT', 'WTI', 'RBOB', 'HO', 'XLE', 'XOM', 'CVX'], fx: [], size: 0.025, good: 'low', usdUp: 'none' },
   { name: 'Crypto fund flows', cur: 'CRYPTO', unit: 'B', base: 0.8, spread: 1.2, dec: 1, hits: ['crypto', 'meme'], fx: [], size: 0.03, good: 'high', usdUp: 'none' },
 ];
 if (!Array.isArray(state.events)) state.events = [];
