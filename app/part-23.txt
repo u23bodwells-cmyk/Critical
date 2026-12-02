@@ -250,6 +250,735 @@ var CHAL=(function(){
  var css=document.createElement('style');css.textContent='.chint{margin:0 0 10px}.chwin{font-weight:800;font-size:18px;color:var(--good-line);margin:12px 0 4px}.chlose{font-weight:700;margin:12px 0 4px}.chlist{margin:6px 0;padding-left:22px}.chlist li{margin:3px 0}.chdk{display:block;margin-top:10px}.chgo{margin-top:8px}.chskip{margin-top:4px}.chback{background:var(--soft);border-left:4px solid var(--accent);padding:8px 12px;border-radius:8px;margin:4px 0 12px;font-size:15px}';document.head.appendChild(css);
  return {pick:pick,fits:fits,skip:skip,XP:XP}})();
 try{window.CHAL=CHAL}catch(_){}
+/* ===== Case files: video explain + a week-long project at the end of a level ===== */
+/* After you pass a level's test (or beat its boss) you watch a video that explains the big idea, then a
+   7-day project opens. Each day plays one card at a time like a lesson: think about how you'd start,
+   calculate (answers go into your lab notebook), prove things by putting a derivation in order, fit
+   models to data, sketch on a scribble pad (marked kindly, with a model sketch after), explain why in
+   your own words, and on the last day predict and test what a 3D atom does. One day opens per calendar
+   day, and the final day always lands on a weekend. Content registers itself with CASE({...}).
+   Saved in S.cf (drawings are kept on this device in critical_cfdraw, so they don't bloat sync). */
+var CASES=[];function CASE(d){CASES.push(d);return d}
+var CF=(function(){
+ var DRAWK='critical_cfdraw',R=null,RAF=[],NOWF=function(){return new Date()};
+ function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(ch){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]})}
+ function st(c){S.cf=S.cf||{};var o=S.cf[c.id]||(S.cf[c.id]={s:{},V:{},d:{}});o.s=o.s||{};o.V=o.V||{};o.d=o.d||{};return o}
+ function dk(d){return dstr(d)}
+ function addDays(d,n){var x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()+n);return x}
+ function parseD(s){var p=String(s).split('-');return new Date(+p[0],+p[1]-1,+p[2])}
+ function weekend(d){var g=d.getDay();return g===0||g===6}
+ function nice(d){return d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'short'})}
+ function forLevel(m,lv){for(var i=0;i<CASES.length;i++)if(CASES[i].track===m&&CASES[i].level===lv)return CASES[i];return null}
+ function byId(id){for(var i=0;i<CASES.length;i++)if(CASES[i].id===id)return CASES[i];return null}
+ function testDone(c){try{return lvtPassed(c.track,c.level)||(typeof BOSS!=='undefined'&&BOSS.passed(c.track,c.level))}catch(e){return false}}
+ function videoDone(c){return !!st(c).vid}
+ function cardKey(c,di,i){return 'd'+di+'c'+i}
+ function dayDone(c,di){return !!st(c).d[di]}
+ /* when each day opens: one day per calendar day, the last one on a weekend */
+ function schedule(c){var o=st(c),n=c.days.length,out=[],t=NOWF(),now=new Date(t.getFullYear(),t.getMonth(),t.getDate()),prevDone=null,planned=null;
+  for(var i=0;i<n;i++){var r={i:i};
+   if(o.d[i]){r.done=o.d[i];prevDone=parseD(o.d[i]);out.push(r);continue}
+   var d;if(planned)d=addDays(planned,1);/* a later day, after one that isn't done yet */
+   else{d=i===0||!prevDone?now:addDays(prevDone,1);if(dk(d)<dk(now))d=now}/* the next day to do: the day after the last one you finished, or today */
+   if(i===n-1)while(!weekend(d))d=addDays(d,1);
+   r.on=d;r.open=!planned&&dk(d)<=dk(now);planned=d;out.push(r)}
+  return out}
+ function dayOpen(c,di){var s=schedule(c)[di];return !!(s&&(s.done||s.open))}
+ function lockWhy(c,di){var s=schedule(c)[di];if(!s||s.done||s.open)return '';if(di>0&&!st(c).d[di-1])return 'Finish Day '+di+' first';
+  if(di===c.days.length-1&&!weekend(NOWF()))return 'Opens '+nice(s.on)+': the final day is always on a weekend';return 'Opens '+nice(s.on)}
+ function rigour(c){var o=st(c),t=0,n=0;for(var k in o.s){var x=o.s[k];if(x&&x.ok&&x.r!=null){t+=x.r;n++}}return n?Math.round(t/n*100):100}
+ function grade(p){return p>=95?'A*':p>=85?'A':p>=72?'B':p>=60?'C':'D'}
+ function done(c){return c.days.every(function(_,i){return dayDone(c,i)})}
+ function drawGet(){try{return JSON.parse(localStorage.getItem(DRAWK)||'{}')}catch(e){return {}}}
+ function drawPut(k,v){var o=drawGet();o[k]=v;try{localStorage.setItem(DRAWK,JSON.stringify(o))}catch(e){try{storageSaveFailed(e)}catch(_){}}}
+ function stopAnims(){RAF.forEach(function(f){f.stop=true});RAF=[]}
+ function fmtH(v){var s=fmtN(v),m=s.match(/^(.*) × 10\^([-+]?)(\d+)$/);return m?m[1]+' × 10<sup>'+(m[2]==='-'?'−':'')+m[3]+'</sup>':s}
+ function fmtN(v){if(!isFinite(v))return '–';var a=Math.abs(v);return a!==0&&(a>=1e5||a<1e-3)?v.toExponential(3).replace('e',' × 10^'):String(+v.toPrecision(4))}
+
+ /* ---------- the overlay ---------- */
+ function shell(){var x=document.getElementById('cfx');if(x)return x;x=document.createElement('div');x.id='cfx';x.className='cfx';x.setAttribute('role','dialog');x.setAttribute('aria-modal','true');
+  x.innerHTML='<div class="cfgrid"></div><header class="cfh"><button type="button" class="cfclose" aria-label="Close">✕</button><div class="cfht"></div><div class="cfhr"></div></header><div class="cfbody"></div>';document.body.appendChild(x);
+  x.querySelector('.cfclose').onclick=close;x.addEventListener('keydown',function(e){if(e.key==='Escape'){e.stopPropagation();close()}});return x}
+ function open(){var x=shell();x.classList.add('open');document.body.classList.add('noscroll');return x}
+ function close(){stopAnims();var x=document.getElementById('cfx');if(x)x.classList.remove('open');document.body.classList.remove('noscroll');R=null;try{if(PAGE==='learn')renderLearn()}catch(e){}}
+ function head(c,sub){var x=shell();x.querySelector('.cfht').innerHTML='<span class="cfcode">CASE FILE '+esc(c.code)+'</span><b>'+esc(c.title)+'</b>'+(sub?'<span class="cfsub">'+sub+'</span>':'');
+  x.querySelector('.cfhr').innerHTML=videoDone(c)?'<span class="cfrig" title="Rigour: how much you worked it out yourself (hints and wrong tries lower it)">RIGOUR <b>'+rigour(c)+'%</b> <i>'+grade(rigour(c))+'</i></span>':''}
+
+ /* ---------- stage 1: video explain ---------- */
+ function video(c){var x=open(),v=c.video,o=st(c);stopAnims();head(c,'🎬 Video explain');var B=x.querySelector('.cfbody');
+  B.innerHTML='<div class="cfwrap cfvid"><div class="cfkick">STAGE 2 OF 3 · VIDEO EXPLAIN</div><h1>'+esc(v.title)+'</h1><p class="cflede">'+v.intro+'</p>'+
+   '<div class="cfframe"><iframe src="https://www.youtube-nocookie.com/embed/'+esc(v.yt)+'?rel=0&modestbranding=1" title="'+esc(v.title)+'" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe></div>'+
+   '<p class="cfsmall">'+esc(v.by)+' · <a href="https://www.youtube.com/watch?v='+esc(v.yt)+'" target="_blank" rel="noopener">Open it on YouTube</a> if it won\'t play here.</p>'+
+   '<div class="cfpanel"><div class="cfpt">WATCH FOR</div><ol class="cfwatch">'+v.watch.map(function(w){return '<li>'+w+'</li>'}).join('')+'</ol></div>'+
+   '<div class="cfpanel"><div class="cfpt">AFTER WATCHING: YOUR THOUGHTS</div>'+v.reflect.map(function(q,i){return '<label class="cfq"><span>'+q+'</span><textarea rows="3" data-r="'+i+'" placeholder="A sentence or two in your own words">'+esc((o.vr||[])[i]||'')+'</textarea></label>'}).join('')+
+   '<p class="cfsmall cfvmsg"></p><button type="button" class="cfbtn pri cfvgo">'+(o.vid?'Open the project →':'✓ I\'ve watched it: open the project')+'</button></div></div>';
+  B.scrollTop=0;
+  B.querySelector('.cfvgo').onclick=function(){var t=[].map.call(B.querySelectorAll('[data-r]'),function(a){return a.value.trim()});
+   if(t.some(function(s){return resWords(s)<4})){B.querySelector('.cfvmsg').textContent='Write a short answer to each question first (a few words is fine). It makes the project much easier.';return}
+   var first=!o.vid;o.vr=t;if(first){o.vid=today();addXP(40);toast('🎬','Video done: +40 XP','The big project is open')}save();hub(c)}}
+
+ /* ---------- stage 3: the project hub ---------- */
+ function hub(c){if(!videoDone(c))return video(c);var x=open(),o=st(c),sc=schedule(c);stopAnims();R=null;head(c,'🗂 Big project');var B=x.querySelector('.cfbody'),fin=done(c);
+  if(!o.t0){o.t0=today();save()}
+  var nb=Object.keys(o.V);
+  B.innerHTML='<div class="cfwrap"><div class="cfhero"><div class="cfstamp">CLASSIFIED<br><small>'+esc(c.code)+'</small></div><div class="cfkick">STAGE 3 OF 3 · BIG PROJECT · '+esc(modeName(c.track))+' LEVEL '+c.level+'</div><h1>'+esc(c.title)+'</h1><p class="cflede">'+c.tagline+'</p>'+c.intro+'</div>'+
+   '<div class="cfcols"><div class="cfdays">'+c.days.map(function(d,i){var s=sc[i],dn=!!s.done,op=!dn&&s.open,o2=o.s,tot=d.cards.length,dd=0;d.cards.forEach(function(_,j){if(o2[cardKey(c,i,j)]&&o2[cardKey(c,i,j)].ok)dd++});
+     return '<button type="button" class="cfday'+(dn?' dn':op?' op':' lk')+'" data-d="'+i+'"><span class="cfdn">DAY '+(i+1)+'</span><span class="cfdb"><b>'+esc(d.t)+'</b><span>'+esc(d.sub)+'</span><span class="cfdm">'+(dn?'✓ Solved '+nice(parseD(s.done)):op?(dd?dd+' of '+tot+' cards done · carry on':'Open now · '+tot+' cards · about '+d.mins+' min'):esc(lockWhy(c,i)))+'</span></span><span class="cfdbar"><i style="width:'+(dd/tot*100)+'%"></i></span></button>'}).join('')+
+    (fin?'<button type="button" class="cfbtn pri cfrep">📄 Read your case report</button>':'')+'</div>'+
+    '<aside class="cfnb"><div class="cfpt">LAB NOTEBOOK</div>'+(nb.length?'<dl>'+nb.map(function(k){var v=o.V[k];return '<dt>'+v.l+'</dt><dd>'+fmtH(v.v)+(v.u?' <small>'+esc(v.u)+'</small>':'')+'</dd>'}).join('')+'</dl>':'<p class="cfsmall">Results you work out go here, and later days use them.</p>')+
+    '<div class="cfpt">SCHEDULE</div><p class="cfsmall">One day opens each day, and Day '+c.days.length+' always lands on a weekend, so it\'s worth saving time for it: it\'s the longest.</p></aside></div></div>';
+  B.scrollTop=0;
+  [].forEach.call(B.querySelectorAll('[data-d]'),function(b){b.onclick=function(){var i=+b.dataset.d;if(!dayOpen(c,i)){toast('🔒','Day '+(i+1)+' is locked',lockWhy(c,i));return}play(c,i)}});
+  var rb=B.querySelector('.cfrep');if(rb)rb.onclick=function(){report(c)}}
+
+ /* ---------- a day, one card at a time ---------- */
+ function play(c,di,at){var x=open(),o=st(c),d=c.days[di];stopAnims();
+  var i=at!=null?at:0;if(at==null){while(i<d.cards.length&&o.s[cardKey(c,di,i)]&&o.s[cardKey(c,di,i)].ok)i++;if(i>=d.cards.length)i=0}
+  R={c:c,di:di,i:i};head(c,'Day '+(di+1)+': '+esc(d.t));
+  var B=x.querySelector('.cfbody');B.innerHTML='<div class="cfplay"><div class="cfbar"><i></i></div><div class="cfcard"></div><div class="cfhint"></div></div><footer class="cffoot"><div class="cffb"></div><div class="cfbtns"><button type="button" class="cfbtn cfback">←</button><button type="button" class="cfbtn cfhb">💡 Hint</button><button type="button" class="cfbtn pri cfmain">Continue</button></div></footer>';
+  show()}
+ function show(){stopAnims();var x=shell(),c=R.c,d=c.days[R.di],card=d.cards[R.i],o=st(c),key=cardKey(c,R.di,R.i),rec=o.s[key]||(o.s[key]={}),B=x.querySelector('.cfcard'),F=x.querySelector('.cffb'),M=x.querySelector('.cfmain'),H=x.querySelector('.cfhb'),HB=x.querySelector('.cfhint');
+  x.querySelector('.cfbar i').style.width=(R.i/d.cards.length*100)+'%';x.querySelector('.cfbody').scrollTop=0;
+  F.innerHTML='';HB.innerHTML='';rec.h=rec.h||0;rec.w=rec.w||0;
+  B.innerHTML='<div class="cfkick">DAY '+(R.di+1)+' · CARD '+(R.i+1)+' OF '+d.cards.length+(card.tag?' · '+esc(card.tag):'')+'</div>';
+  var inst=(K[card.k]||K.T)(card,B,rec,c)||{};
+  var hints=(card.hints||[]).slice();if(inst.autoHints)hints=inst.autoHints(hints);
+  function hintOut(){HB.innerHTML=hints.slice(0,rec.h).map(function(h,j){return '<div class="cfhn"><b>Hint '+(j+1)+'</b> '+(typeof h==='function'?h():h)+'</div>'}).join('')}
+  H.style.display=hints.length&&!rec.ok?'':'none';H.textContent='💡 Hint '+(Math.min(rec.h,hints.length))+'/'+hints.length;if(rec.h)hintOut();
+  H.onclick=function(){if(rec.h>=hints.length)return;rec.h++;save();H.textContent='💡 Hint '+rec.h+'/'+hints.length;hintOut();try{HB.lastChild.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}if(inst.onHint)inst.onHint(rec.h)};
+  x.querySelector('.cfback').onclick=function(){if(R.i>0){R.i--;show()}else hub(c)};
+  function cont(){M.textContent=R.i===d.cards.length-1?'Finish the day':'Continue';M.disabled=false;M.onclick=next}
+  function solved(fb){var first=!rec.ok;rec.ok=1;if(rec.r==null||first)rec.r=card.k==='draw'||card.k==='T'?1:Math.max(0.25,1-0.2*rec.h-0.1*Math.min(rec.w,3));save();
+   if(first&&inst.scored!==false&&card.k!=='T'){var xp=Math.round(card.k==='draw'?25:15*rec.r+5);addXP(xp);fb=(fb||'')+'<span class="cfxp">+'+xp+' XP</span>'}
+   F.innerHTML=fb||'';F.className='cffb ok';H.style.display='none';head(c,'Day '+(R.di+1)+': '+esc(d.t));cont()}
+  function wrong(fb){rec.w++;save();F.innerHTML=fb||'';F.className='cffb no'}
+  if(inst.check&&!rec.ok){F.className='cffb';M.textContent=inst.label||'Check';M.disabled=false;M.onclick=function(){var r=inst.check()||{};if(r.ok)solved(r.msg);else if(r.soft){F.innerHTML=r.msg||'';F.className='cffb'}else wrong(r.msg)}}
+  else{if(inst.check&&rec.ok&&inst.review)inst.review();if(!inst.check&&!inst.manual&&!rec.ok){rec.ok=1;rec.r=1;save()}/* reading, exploring and the free-play lab count as done once you've seen them */if(!inst.check&&!rec.ok&&inst.manual){M.textContent='Continue';M.disabled=true;inst.manual(function(fb){solved(fb)})}else cont()}
+  inst._solve=solved}
+ function next(){var c=R.c,d=c.days[R.di],o=st(c);if(R.i<d.cards.length-1){R.i++;show();return}
+  var all=d.cards.every(function(_,j){var r=o.s[cardKey(c,R.di,j)];return r&&r.ok});
+  if(!all){var j=0;while(o.s[cardKey(c,R.di,j)]&&o.s[cardKey(c,R.di,j)].ok)j++;toast('📝','A card still needs doing','Card '+(j+1)+' of Day '+(R.di+1));R.i=j;show();return}
+  var first=!o.d[R.di];if(first){o.d[R.di]=today();save();addXP(60);try{confetti()}catch(e){}}
+  var last=R.di===c.days.length-1;if(last&&first){addXP(300);toast('🏆','Case closed! +300 XP',c.title);save();return report(c)}
+  toast('🗂','Day '+(R.di+1)+' solved'+(first?': +60 XP':''),R.di+1<c.days.length?(lockWhy(c,R.di+1)||'Day '+(R.di+2)+' is open'):'');hub(c)}
+
+ /* ---------- card types ---------- */
+ var K={};
+ K.T=function(card,B){el('div','cfprose',card.h,B);return {}};
+ /* how would you go about it? find a productive approach */
+ K.think=function(card,B,rec){el('div','cfthinkh','<span class="cfbrain">🧠</span> <b>Think first.</b> How would you go about this?',B);el('div','cfprompt',card.p,B);var box=el('div','cfopts',null,B),fb=el('div','cfthinkfb',null,B),got=!!rec.ok;
+  shuffle(card.o.slice()).forEach(function(op){var b=el('button','cfopt',op[0],box);b.type='button';if(got&&op[1])b.classList.add('good');b.onclick=function(){if(got||b.disabled)return;if(op[1]){got=true;b.classList.add('good');fb.innerHTML='<b>Yes.</b> '+op[2];inst._go('<b>Good thinking.</b>')}else{b.disabled=true;b.classList.add('meh');rec.w=(rec.w||0)+0.5;save();fb.innerHTML='<b>Hmm, think about it:</b> '+op[2]}}});
+  if(got){var g=card.o.filter(function(o){return o[1]})[0];fb.innerHTML='<b>Yes.</b> '+g[2]}
+  var inst={manual:function(go){inst._go=go}};return inst};
+ K.calc=function(card,B,rec,c){var o=st(c),a=typeof card.a==='function'?card.a(o.V):card.a,tol=card.tol==null?0.02:card.tol;el('div','cfprompt',card.p,B);
+  var r=el('div','cfnum','<input inputmode="decimal" autocomplete="off" placeholder="Your answer"><span>'+(card.u||'')+'</span>',B),inp=r.querySelector('input');el('p','cfsmall','Type a number. Powers of ten can go in as 3e-5 or 3×10^-5.',B);
+  var ex=el('div','cfexp',null,B);if(rec.ok){inp.value=rec.v!=null?rec.v:'';inp.disabled=true;ex.innerHTML=card.e?'<b>Working:</b> '+card.e:''}
+  inp.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();var m=document.querySelector('#cfx .cfmain');if(m&&!m.disabled)m.click()}};setTimeout(function(){try{if(!rec.ok)inp.focus({preventScroll:true})}catch(e){}},60);
+  function okv(v){return a===0?Math.abs(v)<=tol:Math.abs(v-a)<=Math.abs(a)*(tol+1e-9)}
+  return {check:function(){var v=parseNum(inp.value);if(isNaN(v))return {soft:1,msg:'Type a number, like 0.25, 420 or 3e-5.'};
+   if(okv(v)){rec.v=inp.value.trim();inp.disabled=true;if(card.save){o.V[card.save[0]]={v:a,l:card.save[1],u:card.save[2]||card.u||''}}ex.innerHTML=card.e?'<b>Working:</b> '+card.e:'';return {ok:1,msg:'<b>'+(['Spot on.','Exactly right.','Nailed it.','That\'s it.'][Math.floor(Math.random()*4)])+'</b>'+(card.save?' Saved to your notebook.':'')}}
+   var s='';try{s=numSlip(v,a)}catch(e){}if(!s&&a!==0&&v!==0){var q=Math.log10(Math.abs(v/a));if(Math.abs(q-Math.round(q))<0.03&&Math.round(q)!==0)s='Check your powers of ten.'}
+   if(rec.w>=2&&!B.querySelector('.cfreveal')){var rv=el('button','cfbtn cfreveal','Show me the working',B);rv.type='button';rv.onclick=function(){rec.h=Math.max(rec.h,3);rv.remove();ex.innerHTML='<b>Working:</b> '+(card.e||'')+'<br>Now type the answer.'}}
+   return {msg:'<b>Not quite yet.</b> '+(s||card.nudge||'Check each step of your working.')}}}};
+ K.choice=function(card,B,rec){el('div','cfprompt',card.p,B);var box=el('div','cfopts',null,B),sel=-1,ex=el('div','cfexp',null,B),order=shuffle(card.o.map(function(_,i){return i}));
+  order.forEach(function(k){var b=el('button','cfopt',card.o[k],box);b.type='button';b.dataset.k=k;if(rec.ok&&k===card.a)b.classList.add('good');b.onclick=function(){if(rec.ok||b.disabled)return;sel=k;[].forEach.call(box.children,function(x){x.classList.toggle('sel',x===b)})}});
+  if(rec.ok&&card.e)ex.innerHTML=card.e;
+  return {check:function(){if(sel<0)return {soft:1,msg:'Pick one first.'};var b=box.querySelector('[data-k="'+sel+'"]');if(sel===card.a){b.classList.remove('sel');b.classList.add('good');ex.innerHTML=card.e||'';return {ok:1,msg:'<b>Right.</b>'}}b.disabled=true;b.classList.remove('sel');b.classList.add('meh');sel=-1;return {msg:'<b>Not that one.</b> '+(card.why&&card.why[+b.dataset.k]||'Think it through again.')}}}};
+ /* prove it: put the lines in order and justify each one */
+ K.derive=function(card,B,rec){el('div','cfprompt',card.p,B);el('p','cfsmall','Put the lines in order with ▲▼ (the first line is fixed), then pick the reason each line follows from the one above.',B);
+  var L=card.lines,J=shuffle(L.slice(1).map(function(l){return l[1]}).concat(card.extra||[])).filter(function(v,i,a){return a.indexOf(v)===i}),ord=[0].concat(shuffle(L.slice(1).map(function(_,i){return i+1}))),pick={},ol=el('ol','cfder',null,B),ex=el('div','cfexp',null,B),lock=!!rec.ok;
+  if(lock){ord=L.map(function(_,i){return i});L.forEach(function(l,i){pick[i]=l[1]})}
+  function draw(){ol.innerHTML='';ord.forEach(function(k,p){var li=el('li',k===0?'fixed':'','<span class="cfdl">'+L[k][0]+'</span>',ol);
+    if(k===0){el('span','cfjust fixed','Starting point',li);return}
+    var sel=document.createElement('select');sel.className='cfjust';sel.innerHTML='<option value="">Why? Pick a reason…</option>'+J.map(function(j){return '<option'+(pick[k]===j?' selected':'')+'>'+esc(j)+'</option>'}).join('');sel.disabled=lock;sel.onchange=function(){pick[k]=sel.value};li.appendChild(sel);
+    if(!lock){var mv=el('span','cfmv','<button type="button" aria-label="Move up">▲</button><button type="button" aria-label="Move down">▼</button>',li),bs=mv.querySelectorAll('button');bs[0].onclick=function(){if(p<=1)return;var t=ord[p-1];ord[p-1]=k;ord[p]=t;draw()};bs[1].onclick=function(){if(p>=ord.length-1)return;var t=ord[p+1];ord[p+1]=k;ord[p]=t;draw()}}})}
+  draw();if(lock&&card.e)ex.innerHTML=card.e;
+  return {autoHints:function(h){return h.concat([function(){var p=1;while(p<ord.length&&ord[p]===p)p++;return p<ord.length?'This line comes next: <span class="cfdl">'+L[p][0]+'</span>':'Your order is right: it\'s the reasons that need another look.'},function(){var bad=[];ord.forEach(function(k){if(k&&pick[k]!==L[k][1])bad.push(k)});[].forEach.call(ol.children,function(li,p){li.classList.toggle('badj',bad.indexOf(ord[p])>=0)});return bad.length?'The lines outlined in amber have the wrong reason (or none yet).':'Every reason is right: check the order.'}])},
+   check:function(){var oo=ord.every(function(k,i){return k===i}),jj=L.every(function(l,i){return i===0||pick[i]===l[1]});
+    [].forEach.call(ol.children,function(li,p){li.classList.toggle('okl',ord[p]===p);li.classList.remove('badj')});
+    if(oo&&jj){lock=true;draw();[].forEach.call(ol.children,function(li){li.classList.add('okl')});ex.innerHTML=card.e||'';return {ok:1,msg:'<b>Proof complete.</b> Every line follows from the one before.'}}
+    var no=ord.filter(function(k,i){return k===i}).length,nj=L.filter(function(l,i){return i>0&&pick[i]===l[1]}).length;return {msg:'<b>'+no+' of '+L.length+'</b> lines are in the right place (green) and <b>'+nj+' of '+(L.length-1)+'</b> reasons are right. Keep going.'}}}};
+ /* explain it in your own words */
+ function norm(t){return ' '+String(t).toLowerCase().replace(/[−–]/g,'-').replace(/[^a-z0-9.\/²³⁴⁻₀₁ψλφħδ√()=\-]+/g,' ')+' '}
+ K.explain=function(card,B,rec){el('div','cfprompt',card.p,B);var ta=el('textarea','cfta',null,B);ta.rows=card.rows||8;ta.placeholder='Write it as if you\'re explaining to a friend who missed the lesson. Use the numbers and equations from your notebook.';ta.value=rec.txt||'';
+  var wc=el('p','cfsmall','',B),res=el('div','cfexp',null,B),min=card.min||60;function cnt(){wc.textContent=resWords(ta.value)+' words (aim for at least '+min+')'}cnt();ta.oninput=function(){rec.txt=ta.value;cnt();clearTimeout(ta._t);ta._t=setTimeout(save,600)};
+  function found(){var t=norm(ta.value);return card.c.map(function(cc){return cc[1].some(function(k){var kk=norm(k).replace(/^ | $/g,'');return kk.length>1&&t.indexOf(kk)>=0})})}
+  function list(f,showMissing){return '<ul class="cfcon">'+card.c.map(function(cc,i){return f[i]?'<li class="y">✓ '+cc[0]+'</li>':showMissing?'<li class="n">○ '+cc[0]+'</li>':''}).join('')+'</ul>'}
+  if(rec.ok){ta.readOnly=true;res.innerHTML=list(found(),true)+'<div class="cfmodel"><div class="cfpt">THEORY FILE</div>'+card.model+'</div>'}
+  return {label:'Mark my explanation',autoHints:function(h){var a=h.slice();a.splice(Math.min(1,a.length),0,function(){var f=found(),miss=card.c.filter(function(_,i){return !f[i]}).map(function(cc){return cc[0]});return miss.length?'Ideas you haven\'t mentioned yet: '+miss.join('; ')+'.':'You\'ve covered every idea: check the length.'});return a},
+   check:function(){var n=resWords(ta.value),f=found(),k=f.filter(Boolean).length,need=card.need||Math.ceil(card.c.length*0.6);
+    if(n<min)return {soft:1,msg:'Keep writing: '+n+' of '+min+' words so far. '+(k?'You\'ve already got '+k+' key idea'+(k===1?'':'s')+' in there.':'')};
+    if(k>=need){ta.readOnly=true;res.innerHTML=list(f,true)+'<div class="cfmodel"><div class="cfpt">THEORY FILE</div>'+card.model+'</div>';return {ok:1,msg:'<b>Strong explanation: '+k+' of '+card.c.length+' key ideas.</b> Compare it with the theory file below.'}}
+    res.innerHTML=list(f,false);return {msg:'<b>Good start: '+k+' of the '+need+' key ideas needed.</b> The ticks show what you\'ve nailed. What else explains it? A hint can name what\'s missing.'}}}};
+ /* ---------- graphs ---------- */
+ function ticks(a,b,log){var t=[];if(log){for(var e=Math.ceil(Math.log10(a)-1e-9);e<=Math.floor(Math.log10(b)+1e-9);e++)t.push(Math.pow(10,e));return t}var s=Math.pow(10,Math.floor(Math.log10((b-a)/5))),m=(b-a)/s/5;s*=m>5?10:m>2?5:m>1?2:1;for(var v=Math.ceil(a/s)*s;v<=b+1e-9;v+=s)t.push(+v.toPrecision(6));return t}
+ function plot(o){var W=640,Hh=300,l=58,r=16,tp=14,bt=44,X=function(x){var u=o.logx?(Math.log10(x)-Math.log10(o.x0))/(Math.log10(o.x1)-Math.log10(o.x0)):(x-o.x0)/(o.x1-o.x0);return l+u*(W-l-r)},Y=function(y){var u=o.logy?(Math.log10(y)-Math.log10(o.y0))/(Math.log10(o.y1)-Math.log10(o.y0)):(y-o.y0)/(o.y1-o.y0);return Hh-bt-u*(Hh-tp-bt)};
+  var s='<svg class="cfplot" viewBox="0 0 '+W+' '+Hh+'" preserveAspectRatio="xMidYMid meet"><rect x="'+l+'" y="'+tp+'" width="'+(W-l-r)+'" height="'+(Hh-tp-bt)+'" class="cfpbg"/>';
+  ticks(o.x0,o.x1,o.logx).forEach(function(t){var x=X(t);s+='<line x1="'+x+'" x2="'+x+'" y1="'+tp+'" y2="'+(Hh-bt)+'" class="cfpg"/><text x="'+x+'" y="'+(Hh-bt+16)+'" class="cfpt2" text-anchor="middle">'+fmtN(t)+'</text>'});
+  ticks(o.y0,o.y1,o.logy).forEach(function(t){var y=Y(t);s+='<line x1="'+l+'" x2="'+(W-r)+'" y1="'+y+'" y2="'+y+'" class="cfpg"/><text x="'+(l-6)+'" y="'+(y+4)+'" class="cfpt2" text-anchor="end">'+fmtN(t)+'</text>'});
+  s+='<text x="'+((W+l)/2)+'" y="'+(Hh-6)+'" class="cfpl" text-anchor="middle">'+esc(o.xl||'')+'</text><text transform="translate(14 '+((Hh-bt+tp)/2)+') rotate(-90)" class="cfpl" text-anchor="middle">'+esc(o.yl||'')+'</text>';
+  if(o.f){var d='',n=160;for(var i=0;i<=n;i++){var xv=o.logx?Math.pow(10,Math.log10(o.x0)+(Math.log10(o.x1)-Math.log10(o.x0))*i/n):o.x0+(o.x1-o.x0)*i/n,yv=o.f(xv);if(!isFinite(yv)||(o.logy&&yv<=0))continue;var yy=Math.max(tp-40,Math.min(Hh+40,Y(yv)));d+=(d?'L':'M')+X(xv).toFixed(1)+' '+yy.toFixed(1)}s+='<clipPath id="cfclip"><rect x="'+l+'" y="'+tp+'" width="'+(W-l-r)+'" height="'+(Hh-tp-bt)+'"/></clipPath><path d="'+d+'" class="cfpc" clip-path="url(#cfclip)"/>'}
+  (o.data||[]).forEach(function(p){s+='<circle cx="'+X(p[0])+'" cy="'+Y(p[1])+'" r="5" class="cfpd"/>'});
+  if(o.mark)s+='<circle cx="'+X(o.mark[0])+'" cy="'+Y(o.mark[1])+'" r="7" class="cfpm"/><text x="'+(X(o.mark[0])+10)+'" y="'+(Y(o.mark[1])-10)+'" class="cfpmt">'+esc(o.markl||'')+'</text>';
+  return s+'</svg>'}
+ function sliders(box,par,P,cb){par.forEach(function(p){var r=el('div','cfsl','<label><span>'+p[1]+'</span><b></b></label><input type="range" min="'+p[2]+'" max="'+p[3]+'" step="'+p[4]+'" value="'+P[p[0]]+'">',box),inp=r.querySelector('input'),b=r.querySelector('b');function upd(){P[p[0]]=+inp.value;b.textContent=(+inp.value).toFixed(p[6]==null?2:p[6])+(p[7]?' '+p[7]:'');cb()}inp.oninput=upd;upd()})}
+ K.fit=function(card,B,rec,c){var o=st(c);el('div','cfprompt',card.p,B);var P={};card.par.forEach(function(p){P[p[0]]=rec.P&&rec.P[p[0]]!=null?rec.P[p[0]]:p[5]});var g=el('div','cfgraph',null,B),q=el('div','cffitq','',B),sb=el('div','cfsls',null,B),ex=el('div','cfexp',null,B);
+  function rms(){var t=0;card.data.forEach(function(d){var m=card.f(d[0],P),dv=card.logy?Math.log10(Math.max(m,1e-30))-Math.log10(d[1]):(m-d[1])/((card.y1-card.y0)||1);t+=dv*dv});return Math.sqrt(t/card.data.length)}
+  function draw(){g.innerHTML=plot({x0:card.x0,x1:card.x1,y0:card.y0,y1:card.y1,logx:card.logx,logy:card.logy,xl:card.xl,yl:card.yl,data:card.data,f:function(x){return card.f(x,P)}});var e=rms(),qq=Math.max(0,Math.min(1,1-e/(card.tol*4)));q.innerHTML='<span>FIT QUALITY</span><i><b style="width:'+(qq*100)+'%;background:'+(e<=card.tol?'#4ade80':qq>0.5?'#ffb547':'#ff5f7a')+'"></b></i><em>'+(e<=card.tol?'Locked on':qq>0.6?'Close':'Keep adjusting')+'</em>';rec.P=P}
+  sliders(sb,card.par,P,draw);if(rec.ok&&card.e)ex.innerHTML=card.e;
+  return {label:'Lock in my fit',check:function(){if(rms()<=card.tol){if(card.save)card.save.forEach(function(sv){o.V[sv[0]]={v:sv[3]?sv[3](P):P[sv[0]],l:sv[1],u:sv[2]}});ex.innerHTML=card.e||'';save();return {ok:1,msg:'<b>Locked on.</b> Your model goes through the data'+(card.save?', and the values are in your notebook.':'.')}}return {msg:'<b>Close, but not through the data yet.</b> Look at where the gap between the curve and the dots is biggest, and think about which slider moves that part.'}}}};
+ K.plot=function(card,B){el('div','cfprompt',card.p,B);var P={};card.par.forEach(function(p){P[p[0]]=p[5]});var g=el('div','cfgraph',null,B),rd=el('div','cfread',null,B),sb=el('div','cfsls',null,B);
+  function draw(){var mx=card.markX?card.markX(P):null;g.innerHTML=plot({x0:card.x0,x1:card.x1,y0:card.y0,y1:card.y1,logx:card.logx,logy:card.logy,xl:card.xl,yl:card.yl,f:function(x){return card.f(x,P)},mark:mx!=null?[mx,card.f(mx,P)]:null,markl:card.markl});rd.innerHTML=card.read?card.read(P):''}
+  sliders(sb,card.par,P,draw);return {}};
+ /* ---------- scribble pad ---------- */
+ var PRAISE=['This is a genuinely impressive sketch.','Brilliant work: you clearly thought hard about this.','Really strong effort. This is how physicists think: on paper first.','Excellent: this is the kind of sketch that wins marks.','Great sketch. You\'ve put real thought into this.'];
+ function feats(strokes){var f={ink:0,strokes:0,h:0,v:0,up:0,down:0,curve:0,loop:0,dots:0,dip:0,flat:0};strokes.forEach(function(s){var p=s.p;if(!p||!p.length)return;f.strokes++;var len=0;for(var i=1;i<p.length;i++)len+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);f.ink+=len;
+   if(len<0.025){f.dots++;return}var a=p[0],b=p[p.length-1],dx=b[0]-a[0],dy=b[1]-a[1],ch=Math.hypot(dx,dy),xs=p.map(function(q){return q[0]}),ys=p.map(function(q){return q[1]}),w=Math.max.apply(null,xs)-Math.min.apply(null,xs),hh=Math.max.apply(null,ys)-Math.min.apply(null,ys);
+   if(w>0.18&&hh<0.06)f.h++;if(hh>0.18&&w<0.07)f.v++;if(dx>0.12&&dy<-0.1)f.up++;if(dy>0.07&&Math.abs(dx)<dy*1.2)f.down++;if(ch>0.05&&len/ch>1.35)f.curve++;if(len>0.35&&ch<0.08)f.loop++;if(w>0.25&&hh<0.04)f.flat++;
+   var mi=ys.indexOf(Math.max.apply(null,ys));if(mi>p.length*0.15&&mi<p.length*0.85&&Math.max.apply(null,ys)-Math.min(ys[0],ys[ys.length-1])>0.08)f.dip++});return f}
+ K.draw=function(card,B,rec,c){var key=c.id+':'+cardKey(c,R.di,R.i);el('div','cfprompt',card.p,B);
+  var tools=el('div','cftools','<span class="cfpens"></span><button type="button" data-t="erase">Eraser</button><button type="button" data-t="undo">↶ Undo</button><button type="button" data-t="clear">Clear</button>',B),wrap=el('div','cfpad',null,B),cv=document.createElement('canvas');wrap.appendChild(cv);
+  var out=el('div','cfexp',null,B),strokes=(rec.strokes||[]).slice(),col='#e8f4ff',erase=false,cur=null,ctx=cv.getContext('2d'),W=0,Hh=0;
+  ['#e8f4ff','#5fd4ff','#ffb547','#ff5fa2','#4ade80'].forEach(function(cl,i){var b=document.createElement('button');b.type='button';b.className='cfpen'+(i===0?' on':'');b.style.background=cl;b.setAttribute('aria-label','Pen colour');b.onclick=function(){col=cl;erase=false;[].forEach.call(tools.querySelectorAll('.cfpen,[data-t=erase]'),function(x){x.classList.remove('on')});b.classList.add('on')};tools.querySelector('.cfpens').appendChild(b)});
+  tools.querySelector('[data-t=erase]').onclick=function(){erase=true;[].forEach.call(tools.querySelectorAll('.cfpen'),function(x){x.classList.remove('on')});this.classList.add('on')};
+  tools.querySelector('[data-t=undo]').onclick=function(){if(rec.ok)return;strokes.pop();redraw()};tools.querySelector('[data-t=clear]').onclick=function(){if(rec.ok)return;strokes=[];redraw()};
+  function guide(){ctx.save();ctx.strokeStyle='rgba(95,212,255,.18)';ctx.lineWidth=1;var g=card.guide||'grid';
+   if(g==='grid'||g==='axes'){for(var x=0;x<W;x+=24){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,Hh);ctx.stroke()}for(var y=0;y<Hh;y+=24){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}}
+   if(g==='axes'){ctx.strokeStyle='rgba(95,212,255,.55)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(40,12);ctx.lineTo(40,Hh-30);ctx.lineTo(W-12,Hh-30);ctx.stroke();ctx.fillStyle='rgba(180,220,255,.7)';ctx.font='12px ui-monospace,monospace';if(card.ax){ctx.fillText(card.ax[0],W-12-ctx.measureText(card.ax[0]).width,Hh-12);ctx.save();ctx.translate(16,Hh/2);ctx.rotate(-Math.PI/2);ctx.fillText(card.ax[1],-ctx.measureText(card.ax[1]).width/2,0);ctx.restore()}}
+   if(g==='circle'){ctx.setLineDash([6,6]);ctx.strokeStyle='rgba(95,212,255,.4)';ctx.beginPath();ctx.arc(W/2,Hh/2,Math.min(W,Hh)*0.3,0,7);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='rgba(255,181,71,.9)';ctx.beginPath();ctx.arc(W/2,Hh/2,5,0,7);ctx.fill()}
+   ctx.restore()}
+  function redraw(){ctx.clearRect(0,0,W,Hh);guide();strokes.forEach(function(s){if(!s.p.length)return;ctx.strokeStyle=s.e?'#0b1730':s.c;ctx.lineWidth=s.e?18:3;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();s.p.forEach(function(q,i){var x=q[0]*W,y=q[1]*Hh;if(i)ctx.lineTo(x,y);else ctx.moveTo(x,y)});if(s.p.length===1)ctx.lineTo(s.p[0][0]*W+0.1,s.p[0][1]*Hh);ctx.stroke()})}
+  function size(){var r=wrap.getBoundingClientRect(),dpr=window.devicePixelRatio||1;W=Math.max(280,r.width);Hh=card.h||320;cv.width=W*dpr;cv.height=Hh*dpr;cv.style.height=Hh+'px';ctx.setTransform(dpr,0,0,dpr,0,0);redraw()}
+  function pt(e){var r=cv.getBoundingClientRect();return [Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),Math.max(0,Math.min(1,(e.clientY-r.top)/r.height))]}
+  cv.addEventListener('pointerdown',function(e){if(rec.ok)return;e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}cur={c:col,e:erase,p:[pt(e)]};strokes.push(cur);redraw()});
+  cv.addEventListener('pointermove',function(e){if(!cur)return;e.preventDefault();cur.p.push(pt(e));redraw()});
+  function up(){if(cur){cur.p=cur.p.filter(function(q,i){return i%1===0});cur=null;rec.strokes=strokes.filter(function(s){return !s.e});clearTimeout(cv._t);cv._t=setTimeout(save,500)}}
+  cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);cv.style.touchAction='none';
+  setTimeout(size,0);var ro=null;try{ro=new ResizeObserver(function(){size()});ro.observe(wrap)}catch(e){}
+  function verdict(){var f=feats(strokes.filter(function(s){return !s.e})),spot=[];(card.look||[]).forEach(function(l){if((f[l[0]]||0)>=l[1])spot.push(l[2])});
+   var stars=Math.min(5,4+(f.strokes>=3||f.ink>1.5?1:0)),miss=(card.look||[]).filter(function(l){return (f[l[0]]||0)<l[1]}).map(function(l){return l[2]});
+   return '<div class="cfdv"><div class="cfstars">'+'★★★★★'.slice(0,stars)+'<s>'+'★★★★★'.slice(stars)+'</s> <span>Effort</span></div><b>'+PRAISE[(strokes.length+R.i)%PRAISE.length]+'</b>'+
+    (spot.length?'<ul class="cfcon">'+spot.map(function(s){return '<li class="y">✓ '+s+'</li>'}).join('')+'</ul>':'<p>You\'ve got your ideas down on paper, which is the hardest part.</p>')+(miss.length?'<p class="cfnext">To take it even further next time:</p><ul class="cfcon">'+miss.map(function(s){return '<li class="n">○ '+s+'</li>'}).join('')+'</ul>':'')+'</div>'+
+    '<div class="cfmodel"><div class="cfpt">HOW AN EXPERT WOULD SKETCH IT</div><div class="cfmsvg">'+card.model+'</div>'+(card.tips?'<ul class="cftips">'+card.tips.map(function(t){return '<li>'+t+'</li>'}).join('')+'</ul>':'')+'</div>'}
+  if(rec.ok)out.innerHTML=verdict();
+  return {label:'Mark my sketch',check:function(){var f=feats(strokes.filter(function(s){return !s.e}));if(f.strokes<2&&f.ink<0.4)return {soft:1,msg:'Have a go first: sketch what you think. There\'s no wrong answer at this stage.'};
+   rec.strokes=strokes.filter(function(s){return !s.e});try{var t=document.createElement('canvas');t.width=360;t.height=Math.round(360*Hh/W);var tc=t.getContext('2d');tc.fillStyle='#0b1730';tc.fillRect(0,0,t.width,t.height);tc.drawImage(cv,0,0,t.width,t.height);drawPut(key,t.toDataURL('image/jpeg',0.7))}catch(e){}
+   out.innerHTML=verdict();return {ok:1,msg:'<b>Sketch marked.</b> Have a look at the expert version below.'}}}};
+
+ /* ---------- the 3D atom ---------- */
+ var EV=function(n){return -13.6/(n*n)},NMAX=6;
+ function wlCol(nm){if(nm<380)return '#b48cff';if(nm>750)return '#ff4040';var r=0,g=0,b=0;if(nm<440){r=(440-nm)/60;b=1}else if(nm<490){g=(nm-440)/50;b=1}else if(nm<510){g=1;b=(510-nm)/20}else if(nm<580){r=(nm-510)/70;g=1}else if(nm<645){r=1;g=(645-nm)/65}else r=1;return 'rgb('+Math.round(r*255)+','+Math.round(g*255)+','+Math.round(b*255)+')'}
+ function atom(box,opt){var cv=document.createElement('canvas'),wrap=el('div','cf3d',null,box);wrap.appendChild(cv);var info=el('div','cf3dinfo',null,box),spec=el('div','cfspec','<div class="cfspl">EMITTED LIGHT · 90 nm (UV) → 700 nm (red)</div><div class="cfsps"></div>',box),sps=spec.querySelector('.cfsps');
+  var ctx=cv.getContext('2d'),W=0,Hh=420,SC=1,trail=[],stars=[],yaw=0.6,pitch=0.35,drag=null,n=1,rad=1,phase=0,ev=[],labels=true,anim={stop:false},lastT=0,free=null,emitted=[];RAF.push(anim);
+  function size(){var r=wrap.getBoundingClientRect(),dpr=window.devicePixelRatio||1;W=Math.max(280,r.width);cv.width=W*dpr;cv.height=Hh*dpr;cv.style.height=Hh+'px';ctx.setTransform(dpr,0,0,dpr,0,0);SC=Math.max(0.8,Math.min(W*0.4,Hh*0.42)/150);stars=[];for(var i=0;i<90;i++)stars.push([Math.random()*W,Math.random()*Hh,Math.random()*1.2+0.2,Math.random()*6.3])}
+  function R0(k){return SC*(30+24*(k-1))}
+  function plane(k){return {a:k*0.42,b:k*0.73}}
+  function rot(p){var x=p[0],y=p[1],z=p[2],cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);var x1=x*cy-z*sy,z1=x*sy+z*cy;var y1=y*cp-z1*sp,z2=y*sp+z1*cp;var f=520/(520+z2);return [W/2+x1*f,Hh/2+y1*f,z2,f]}
+  function orb(k,t){var pl=plane(k),r=R0(k),x=r*Math.cos(t),y=r*Math.sin(t),z=0;var y2=y*Math.cos(pl.a)-z*Math.sin(pl.a),z2=y*Math.sin(pl.a)+z*Math.cos(pl.a);var x3=x*Math.cos(pl.b)-z2*Math.sin(pl.b),z3=x*Math.sin(pl.b)+z2*Math.cos(pl.b);return [x3,y2,z3]}
+  function drawFrame(ts){if(anim.stop)return;var dt=lastT?Math.min(0.05,(ts-lastT)/1000):0.016;lastT=ts;phase+=dt*(2.2/Math.pow(rad,1.2));ctx.clearRect(0,0,W,Hh);
+   var g=ctx.createRadialGradient(W/2,Hh/2,10,W/2,Hh/2,Math.max(W,Hh)/1.4);g.addColorStop(0,'rgba(40,90,160,.25)');g.addColorStop(1,'rgba(5,12,28,0)');ctx.fillStyle=g;ctx.fillRect(0,0,W,Hh);stars.forEach(function(s){ctx.fillStyle='rgba(200,230,255,'+(0.25+0.25*Math.sin(ts/900+s[3]))+')';ctx.fillRect(s[0],s[1],s[2],s[2])});
+   for(var k=1;k<=NMAX;k++){ctx.beginPath();for(var i=0;i<=72;i++){var q=rot(orb(k,i/72*Math.PI*2));if(i)ctx.lineTo(q[0],q[1]);else ctx.moveTo(q[0],q[1])}ctx.strokeStyle=k===n&&!free?'rgba(95,212,255,.95)':'rgba(95,212,255,'+(0.18+0.04*(NMAX-k))+')';ctx.lineWidth=k===n?2:1;ctx.stroke();
+    if(labels){var lp=rot(orb(k,-0.6+k*1.05));ctx.fillStyle='rgba(190,225,255,.75)';ctx.font='11px ui-monospace,monospace';ctx.fillText('n='+k+'  '+EV(k).toFixed(2)+' eV',lp[0]+6,lp[1])}}
+   var c0=rot([0,0,0]),ng=ctx.createRadialGradient(c0[0]-3,c0[1]-3,1,c0[0],c0[1],12*c0[3]);ng.addColorStop(0,'#ffe2a8');ng.addColorStop(1,'#d9772b');ctx.fillStyle=ng;ctx.beginPath();ctx.arc(c0[0],c0[1],10*c0[3],0,7);ctx.fill();
+   if(free){trail=[];free.d+=dt*(40+60*Math.sqrt(free.ke));var fp=rot([free.d*free.dir[0],free.d*free.dir[1],free.d*free.dir[2]]);glow(fp[0],fp[1],'#7ef9ff',6);ctx.fillStyle='#7ef9ff';ctx.font='12px ui-monospace,monospace';ctx.fillText('free electron · KE '+free.ke.toFixed(2)+' eV',fp[0]+10,fp[1]-8)}
+   else{var ep=rot(orb(rad,phase));trail.push([ep[0],ep[1]]);if(trail.length>18)trail.shift();for(var j=1;j<trail.length;j++){ctx.strokeStyle='rgba(126,249,255,'+(j/trail.length*0.6)+')';ctx.lineWidth=2*j/trail.length+0.5;ctx.beginPath();ctx.moveTo(trail[j-1][0],trail[j-1][1]);ctx.lineTo(trail[j][0],trail[j][1]);ctx.stroke()}glow(ep[0],ep[1],'#7ef9ff',5)}
+   var t=ts/1000;ev=ev.filter(function(e){var u=(t-e.t0)/e.dur;if(u>1){if(e.done&&!e.fired){e.fired=1;e.done()}return false}
+    if(e.k==='jump'){rad=e.from+(e.to-e.from)*ease(u)}
+    if(e.k==='photon'){var a=e.a,b=e.b,px=a[0]+(b[0]-a[0])*u,py=a[1]+(b[1]-a[1])*u,pz=a[2]+(b[2]-a[2])*u;wave(a,[px,py,pz],e.col,u);if(e.label){var lp=rot([px,py,pz]);ctx.fillStyle=e.col;ctx.font='bold 12px ui-monospace,monospace';ctx.fillText(e.label,lp[0]+8,lp[1]-10)}}
+    if(e.k==='flash'){var c=rot([0,0,0]);ctx.strokeStyle='rgba(126,249,255,'+(1-u)+')';ctx.lineWidth=2;ctx.beginPath();ctx.arc(c[0],c[1],20+u*R0(NMAX),0,7);ctx.stroke()}
+    return true});
+   requestAnimationFrame(drawFrame)}
+  function ease(u){return u<0.5?2*u*u:1-Math.pow(-2*u+2,2)/2}
+  function glow(x,y,c,r){ctx.save();ctx.shadowColor=c;ctx.shadowBlur=14;ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();ctx.restore()}
+  function wave(a,b,col,u){var steps=40,dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2],L=Math.hypot(dx,dy,dz)||1,nx=-dy/L,ny=dx/L;ctx.save();ctx.strokeStyle=col;ctx.lineWidth=2;ctx.shadowColor=col;ctx.shadowBlur=10;ctx.beginPath();var tail=Math.max(0,1-60/L);for(var i=0;i<=steps;i++){var s=tail+(1-tail)*i/steps,w=Math.sin(s*L/7-phase*6)*6,p=rot([a[0]+dx*s+nx*w,a[1]+dy*s+ny*w,a[2]+dz*s]);if(i)ctx.lineTo(p[0],p[1]);else ctx.moveTo(p[0],p[1])}ctx.stroke();ctx.restore()}
+  function now(){return performance.now()/1000}
+  function push(e){e.t0=e.t0||now();ev.push(e);return e}
+  function addLine(nm){emitted.push(nm);var x=Math.max(0,Math.min(1,(nm-90)/(700-90)));var s=document.createElement('i');s.style.left=(x*100)+'%';s.style.background=wlCol(nm);s.title=nm.toFixed(1)+' nm';s.innerHTML='<b>'+Math.round(nm)+'</b>';sps.appendChild(s)}
+  function say(h){info.innerHTML=h}
+  function cascade(done){if(n<=1){say('<b>Back in the ground state (n = 1).</b> Emitted: '+(emitted.length?emitted.map(function(v){return v.toFixed(1)+' nm'}).join(', '):'nothing')+'.');if(done)done();return}
+   var m=Math.floor(Math.random()*(n-1))+1,dE=EV(n)-EV(m),nm=1240/dE,dir=[Math.cos(Math.random()*6.3),Math.sin(Math.random()*6.3)*0.6,Math.sin(Math.random()*6.3)],L=Math.hypot(dir[0],dir[1],dir[2]);dir=dir.map(function(v){return v/L});
+   var from=n;setTimeout(function(){if(anim.stop)return;n=m;push({k:'jump',from:from,to:m,dur:0.5});var st=orb(from,phase);push({k:'photon',a:st,b:[dir[0]*420,dir[1]*420,dir[2]*420],col:wlCol(nm),dur:1.6,label:nm.toFixed(1)+' nm'+(nm<380?' (UV)':nm>750?' (infrared)':'')});addLine(nm);say('<b>Drop n = '+from+' → '+m+'</b>: ΔE = '+dE.toFixed(2)+' eV, λ = 1240 ÷ '+dE.toFixed(2)+' = <b>'+nm.toFixed(1)+' nm</b>');setTimeout(function(){cascade(done)},1500)},900)}
+  function fire(E,kind,done){if(free){free=null;n=1;rad=1}emitted.length=0;sps.innerHTML='';var a=[-460,-40,60],b=[0,0,0];
+   push({k:'photon',a:a,b:b,col:kind==='electron'?'#7ef9ff':(E>3.26?'#b48cff':wlCol(1240/E)),dur:1.2,label:(kind==='electron'?'electron ':'photon ')+E.toFixed(2)+' eV',done:function(){
+    var ion=-EV(n),hit=0;for(var k=NMAX;k>n;k--){var d=EV(k)-EV(n);if(kind==='photon'?Math.abs(d-E)<=0.03:d<=E+1e-9){hit=k;break}}
+    if(E>=ion){var ke=E-ion;free={d:R0(n),ke:ke,dir:[0.8,-0.3,0.5]};push({k:'flash',dur:0.8});say('<b>Ionised!</b> '+E.toFixed(2)+' eV ≥ '+ion.toFixed(2)+' eV needed to free the electron. It leaves with KE = '+E.toFixed(2)+' − '+ion.toFixed(2)+' = <b>'+ke.toFixed(2)+' eV</b>.');setTimeout(function(){if(done)done({ion:1,ke:ke})},2200);return}
+    if(hit){var left=E-(EV(hit)-EV(n)),from=n;n=hit;push({k:'jump',from:from,to:hit,dur:0.6});push({k:'flash',dur:0.6});
+     if(kind==='electron')push({k:'photon',a:[0,0,0],b:[460,40,-60],col:'#7ef9ff',dur:1.4,label:'electron leaves · '+left.toFixed(2)+' eV'});
+     say('<b>Absorbed: n = '+from+' → '+hit+'</b> (needs '+(EV(hit)-EV(from)).toFixed(2)+' eV)'+(kind==='electron'?'. The electron keeps the rest: '+E.toFixed(2)+' − '+(EV(hit)-EV(from)).toFixed(2)+' = <b>'+left.toFixed(2)+' eV</b>':'')+'.');setTimeout(function(){cascade(function(){if(done)done({to:hit,left:left})})},1200);return}
+    push({k:'photon',a:[0,0,0],b:[460,40,-60],col:kind==='electron'?'#7ef9ff':wlCol(1240/E),dur:1.4,label:kind==='electron'?'bounces off':'passes straight through'});say('<b>Nothing happens to the atom.</b> '+E.toFixed(2)+' eV doesn\'t match any gap from n = '+n+(kind==='electron'?', and isn\'t enough to reach n = '+(n+1):'')+'.');setTimeout(function(){if(done)done({none:1})},1600)}})}
+  cv.addEventListener('pointerdown',function(e){drag=[e.clientX,e.clientY,yaw,pitch];try{cv.setPointerCapture(e.pointerId)}catch(_){}});
+  cv.addEventListener('pointermove',function(e){if(!drag)return;yaw=drag[2]+(e.clientX-drag[0])*0.01;pitch=Math.max(-1.3,Math.min(1.3,drag[3]+(e.clientY-drag[1])*0.01))});
+  cv.addEventListener('pointerup',function(){drag=null});cv.style.touchAction='none';
+  setTimeout(function(){size();requestAnimationFrame(drawFrame)},0);try{new ResizeObserver(size).observe(wrap)}catch(e){}
+  say('<b>Drag to rotate.</b> Orbits are drawn bigger for higher n (the real sizes grow as n², which wouldn\'t fit). The glowing dot is the electron, now in n = 1.');
+  return {fire:fire,reset:function(){free=null;n=1;rad=1;emitted.length=0;sps.innerHTML='';say('Reset: the electron is back in n = 1.')},labels:function(v){labels=v},busy:function(){return ev.length>0}}}
+ K.atom=function(card,B,rec){el('div','cfprompt',card.p,B);var A=atom(B,{}),ctl=el('div','cf3dctl',null,B);
+  if(card.mode==='lab'){ctl.innerHTML='<label class="cfsl"><span>Energy</span><b></b><input type="range" min="1" max="16" step="0.01" value="10.2"></label><div class="cf3dbtns"><button type="button" class="cfbtn" data-p="photon">Fire a photon</button><button type="button" class="cfbtn" data-p="electron">Fire an electron</button><button type="button" class="cfbtn" data-p="reset">Reset</button></div>';
+   var rg=ctl.querySelector('input'),bb=ctl.querySelector('b');function up(){bb.textContent=(+rg.value).toFixed(2)+' eV'}rg.oninput=up;up();
+   [].forEach.call(ctl.querySelectorAll('[data-p]'),function(b){b.onclick=function(){if(b.dataset.p==='reset')return A.reset();if(A.busy())return;A.fire(+rg.value,b.dataset.p)}});return {}}
+  /* predict, then fire */
+  var s=card.shot,box=el('div','cfopts',null,ctl),sel=-1,fired=!!rec.ok,fb=el('div','cfexp',null,ctl),fb2=el('div','cf3dbtns','<button type="button" class="cfbtn pri cffire" disabled>🔒 Commit your prediction first</button>',ctl),fbtn=fb2.querySelector('button');
+  el('div','cfpt','YOUR PREDICTION',box);s.o.forEach(function(t,i){var b=el('button','cfopt',t,box);b.type='button';b.onclick=function(){if(fired)return;sel=i;[].forEach.call(box.querySelectorAll('.cfopt'),function(x){x.classList.toggle('sel',x===b)});fbtn.disabled=false;fbtn.textContent='⚡ Fire the '+s.kind+' ('+s.E+' eV)'}});
+  if(fired){fbtn.disabled=false;fbtn.textContent='⚡ Fire it again';box.querySelectorAll('.cfopt')[s.a].classList.add('good');fb.innerHTML=s.why}
+  var inst={scored:true,manual:function(go){inst._go=go}};
+  fbtn.onclick=function(){if(A.busy())return;if(sel<0&&!fired)return;fbtn.disabled=true;A.fire(s.E,s.kind,function(){fbtn.disabled=false;fbtn.textContent='⚡ Fire it again';if(fired)return;fired=true;var ok=sel===s.a;if(!ok){rec.w=(rec.w||0)+1;save()}[].forEach.call(box.querySelectorAll('.cfopt'),function(x,i){if(i===s.a)x.classList.add('good');else if(i===sel)x.classList.add('meh')});
+    fb.innerHTML=(ok?'<b>Your prediction was spot on.</b> ':'<b>Not what you predicted, and that\'s exactly why physicists run experiments.</b> ')+s.why;if(inst._go)inst._go(ok?'<b>Prediction confirmed.</b>':'<b>Experiment done.</b> Now you know.')})};
+  return inst};
+
+ /* ---------- the report ---------- */
+ function report(c){var x=open(),o=st(c),dr=drawGet();stopAnims();head(c,'📄 Case report');var B=x.querySelector('.cfbody'),ex=[],dl=[];
+  c.days.forEach(function(d,di){d.cards.forEach(function(cd,i){var r=o.s[cardKey(c,di,i)]||{};if(cd.k==='explain'&&r.txt)ex.push([d.t,cd.title||'Explanation',r.txt]);if(cd.k==='draw'){var im=dr[c.id+':'+cardKey(c,di,i)];if(im)dl.push([d.t,im])}})});
+  B.innerHTML='<div class="cfwrap cfrepw"><div class="cfhero"><div class="cfstamp ok">SOLVED<br><small>'+esc(c.code)+'</small></div><div class="cfkick">CASE REPORT · '+esc(modeName(c.track))+' LEVEL '+c.level+'</div><h1>'+esc(c.title)+'</h1>'+
+   '<div class="cfrstats"><div><b>'+rigour(c)+'%</b><span>rigour ('+grade(rigour(c))+')</span></div><div><b>'+Object.keys(o.V).length+'</b><span>results derived</span></div><div><b>'+dl.length+'</b><span>sketches</span></div><div><b>'+ex.length+'</b><span>written explanations</span></div></div></div>'+
+   '<div class="cfpanel"><div class="cfpt">RESULTS</div><dl class="cfrdl">'+Object.keys(o.V).map(function(k){var v=o.V[k];return '<dt>'+v.l+'</dt><dd>'+fmtH(v.v)+' '+esc(v.u||'')+'</dd>'}).join('')+'</dl></div>'+
+   (dl.length?'<div class="cfpanel"><div class="cfpt">YOUR SKETCHES</div><div class="cfgal">'+dl.map(function(d){return '<figure><img src="'+d[1]+'" alt=""><figcaption>'+esc(d[0])+'</figcaption></figure>'}).join('')+'</div></div>':'')+
+   ex.map(function(e){return '<div class="cfpanel"><div class="cfpt">'+esc(e[0]).toUpperCase()+' · '+esc(e[1]).toUpperCase()+'</div><p class="cfrtxt">'+esc(e[2]).replace(/\n/g,'<br>')+'</p></div>'}).join('')+
+   '<div class="cfbtnrow"><button type="button" class="cfbtn" onclick="window.print()">🖨 Print or save as PDF</button><button type="button" class="cfbtn pri cfhubb">Back to the case file</button></div></div>';
+  B.scrollTop=0;B.querySelector('.cfhubb').onclick=function(){hub(c)}}
+
+ /* ---------- the Learn page: lessons → test → video → project ---------- */
+ function openStage(c){if(!testDone(c)){toast('📝','Pass the Level '+c.level+' test first','Then the video and the project open');return}if(!videoDone(c))video(c);else hub(c)}
+ var _rl=renderLearn;renderLearn=function(){var out=_rl.apply(this,arguments);try{var m=curMode(),lv=curLevel(m),c=forLevel(m,lv),pg=$('page-learn'),ug=pg&&pg.querySelector('.units');if(!c||!ug)return out;
+   var o=st(c),t=testDone(c),v=videoDone(c),dn=c.days.filter(function(_,i){return dayDone(c,i)}).length,fin=done(c),sc=schedule(c),nx=-1;for(var i=0;i<sc.length;i++)if(!sc[i].done){nx=i;break}
+   var card=document.createElement('div');card.className='card cflearn';
+   card.innerHTML='<div class="cflh"><span class="cfli">🗂</span><div><div class="gkick">Level '+lv+' goal · '+esc(modeName(m))+'</div><h2>'+esc(c.title)+'</h2></div></div><p class="note">'+c.teaser+'</p>'+
+    '<ol class="cfsteps"><li class="'+(t?'d':'n')+'"><b>Level '+lv+' test</b><span>'+(t?'Passed ✓':'Finish the lessons, then pass it (or beat the boss)')+'</span></li><li class="'+(v?'d':t?'n':'')+'"><b>🎬 Video explain</b><span>'+(v?'Watched ✓':'Veritasium: '+esc(c.video.title))+'</span></li><li class="'+(fin?'d':v?'n':'')+'"><b>🗂 Big project</b><span>'+(fin?'Case closed ✓':v?dn+' of '+c.days.length+' days solved'+(nx>=0&&!sc[nx].open?' · next '+esc(lockWhy(c,nx).replace(/^Opens /,'opens ')):''):'7 days · about 4–8 hours · final day on a weekend')+'</span></li></ol>'+
+    '<div class="cfpips">'+c.days.map(function(_,i){return '<i class="'+(dayDone(c,i)?'d':sc[i].open?'o':'')+'"></i>'}).join('')+'</div>'+
+    '<button class="wbtn pri cfgo" type="button">'+(!t?'🔒 Unlocks after the Level '+lv+' test':!v?'🎬 Watch the video':fin?'📄 Read your case report':'🗂 Open the case file')+'</button>';
+   var bc=pg.querySelector('.bosscard');ug.parentNode.insertBefore(card,bc||ug);card.querySelector('.cfgo').onclick=function(){openStage(c)}}catch(e){if(window.console)console.error(e)}return out};
+ try{KEEP_FIELDS.push('cf')}catch(_){}
+ /* ---------- the look: a dark, blueprint-grid lab that ignores the app theme ---------- */
+ var css=document.createElement('style');css.textContent=`
+.cfx{position:fixed;inset:0;z-index:9000;display:none;flex-direction:column;background:radial-gradient(1200px 700px at 70% -10%,#12305a 0%,#071226 55%,#040a18 100%);color:#e8f4ff;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.cfx.open{display:flex}body.noscroll{overflow:hidden}
+.cfgrid{position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(rgba(95,212,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(95,212,255,.06) 1px,transparent 1px);background-size:28px 28px;mask-image:linear-gradient(#000,rgba(0,0,0,.35))}
+.cfh{position:relative;display:flex;align-items:center;gap:12px;padding:10px 16px;padding-top:max(10px,env(safe-area-inset-top));border-bottom:1px solid rgba(95,212,255,.22);background:rgba(4,10,24,.7);backdrop-filter:blur(8px)}
+.cfclose{background:none;border:1px solid rgba(95,212,255,.35);color:#bfe3ff;width:36px;height:36px;border-radius:10px;font-size:16px;cursor:pointer;flex:none}
+.cfht{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;font-size:15px}.cfht b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cfcode,.cfkick,.cfpt,.cfdn,.cfrig{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.12em;text-transform:uppercase}
+.cfcode{font-size:11px;color:#5fd4ff}.cfsub{font-size:13px;color:#9fc3e6}
+.cfrig{font-size:11px;color:#9fc3e6;border:1px solid rgba(95,212,255,.3);border-radius:999px;padding:4px 10px;white-space:nowrap}.cfrig b{color:#7ef9ff;font-size:13px}.cfrig i{font-style:normal;color:#ffb547;font-weight:800;margin-left:4px}
+.cfbody{position:relative;flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.cfwrap{max-width:1040px;margin:0 auto;padding:22px 18px 60px}
+.cfkick{font-size:11px;color:#5fd4ff;margin-bottom:6px}
+.cfwrap h1{font-size:clamp(26px,4.6vw,42px);line-height:1.08;margin:4px 0 10px;letter-spacing:-.02em;background:linear-gradient(90deg,#fff,#7ef9ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.cflede{font-size:17px;color:#cfe6ff;max-width:720px}.cfsmall{font-size:13px;color:#8fb3d9}.cfsmall a{color:#7ef9ff}
+.cfhero{position:relative;border:1px solid rgba(95,212,255,.25);border-radius:18px;padding:22px;background:linear-gradient(135deg,rgba(18,48,90,.55),rgba(7,18,38,.4));overflow:hidden;margin-bottom:18px}
+.cfhero p{color:#cfe6ff}
+.cfstamp{position:absolute;right:18px;top:16px;transform:rotate(8deg);border:3px solid #ff5f7a;color:#ff5f7a;font:800 18px/1.05 ui-monospace,monospace;letter-spacing:.18em;padding:6px 12px;border-radius:6px;opacity:.75;text-align:center}.cfstamp small{font-size:10px;letter-spacing:.1em}.cfstamp.ok{border-color:#4ade80;color:#4ade80}
+.cfpanel{border:1px solid rgba(95,212,255,.2);border-radius:14px;padding:16px;background:rgba(7,18,38,.6);margin:16px 0}
+.cfpt{font-size:11px;color:#5fd4ff;margin:0 0 10px}
+.cfwatch{margin:0;padding-left:20px;color:#d7ecff}.cfwatch li{margin:6px 0}
+.cfq{display:block;margin:10px 0}.cfq span{display:block;margin-bottom:6px;color:#d7ecff}
+.cfx textarea{width:100%;box-sizing:border-box;background:#06101f;color:#e8f4ff;border:1px solid rgba(95,212,255,.3);border-radius:10px;padding:10px;font:inherit;font-size:15px;line-height:1.5;resize:vertical}
+.cfx textarea:focus,.cfx input:focus,.cfx select:focus{outline:2px solid #5fd4ff;outline-offset:1px}
+.cfframe{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;border:1px solid rgba(95,212,255,.35);box-shadow:0 0 40px rgba(95,212,255,.15);background:#000;margin:14px 0 6px}.cfframe iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.cfbtn{appearance:none;border:1px solid rgba(95,212,255,.4);background:rgba(95,212,255,.08);color:#e8f4ff;border-radius:12px;padding:10px 16px;font:600 15px system-ui,sans-serif;cursor:pointer;min-height:44px}
+.cfbtn:hover:not(:disabled){background:rgba(95,212,255,.16)}.cfbtn:disabled{opacity:.45;cursor:default}
+.cfbtn.pri{background:linear-gradient(135deg,#1fb6ff,#7c5cff);border-color:transparent;color:#fff;box-shadow:0 4px 20px rgba(60,140,255,.35)}
+.cfcols{display:grid;grid-template-columns:1fr 290px;gap:18px;align-items:start}
+.cfdays{display:flex;flex-direction:column;gap:10px}
+.cfday{display:grid;grid-template-columns:64px 1fr;gap:4px 12px;text-align:left;border:1px solid rgba(95,212,255,.2);background:rgba(7,18,38,.65);color:#e8f4ff;border-radius:14px;padding:14px;cursor:pointer;position:relative;overflow:hidden;font:inherit}
+.cfday.op{border-color:#5fd4ff;box-shadow:0 0 0 1px rgba(95,212,255,.25),0 0 24px rgba(95,212,255,.15)}.cfday.dn{border-color:rgba(74,222,128,.45)}.cfday.lk{opacity:.6}
+.cfdn{font-size:11px;color:#5fd4ff;padding-top:3px}.cfday.dn .cfdn{color:#4ade80}
+.cfdb{display:flex;flex-direction:column;gap:2px}.cfdb b{font-size:16px}.cfdb span{font-size:13px;color:#9fc3e6}.cfdb .cfdm{color:#7ef9ff;font-size:12px;margin-top:3px}.cfday.lk .cfdm{color:#8fb3d9}
+.cfdbar{grid-column:1/-1;height:3px;background:rgba(95,212,255,.12);border-radius:3px;overflow:hidden}.cfdbar i{display:block;height:100%;background:linear-gradient(90deg,#5fd4ff,#4ade80)}
+.cfnb{border:1px solid rgba(95,212,255,.2);border-radius:14px;padding:16px;background:rgba(4,10,24,.7);position:sticky;top:12px}
+.cfnb dl,.cfrdl{margin:0 0 14px;display:grid;grid-template-columns:1fr auto;gap:6px 10px;font-size:13px}.cfnb dt,.cfrdl dt{color:#9fc3e6}.cfnb dd,.cfrdl dd{margin:0;font-family:ui-monospace,monospace;color:#7ef9ff;text-align:right}.cfnb dd small{color:#8fb3d9}
+.cfplay{max-width:820px;margin:0 auto;padding:14px 18px 150px}
+.cfbar{height:4px;background:rgba(95,212,255,.12);border-radius:4px;overflow:hidden;margin-bottom:16px}.cfbar i{display:block;height:100%;background:linear-gradient(90deg,#1fb6ff,#7c5cff);transition:width .3s}
+.cfcard{font-size:16px;line-height:1.6}.cfcard h2{font-size:24px;margin:6px 0 10px}
+.cfprose p,.cfprose li{color:#d7ecff}
+.cftab{border-collapse:collapse;margin:12px 0;font-size:14px;display:block;overflow-x:auto}.cftab th,.cftab td{border:1px solid rgba(95,212,255,.25);padding:6px 10px;text-align:center;white-space:nowrap}.cftab th{text-align:left;color:#9fc3e6;font-weight:600;background:rgba(95,212,255,.06)}.cftab td{font-family:ui-monospace,monospace;color:#7ef9ff}
+.cflines{position:relative;height:46px;border-radius:8px;background:#000;margin:12px 0;border:1px solid rgba(95,212,255,.25)}.cflines i{position:absolute;top:0;bottom:0;left:var(--x);width:4px;box-shadow:0 0 12px currentColor}
+.cfprompt{font-size:17px;margin:4px 0 14px}
+.cfthinkh{font-size:14px;color:#ffb547;margin-bottom:6px}.cfbrain{font-size:18px}
+.cfopts{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+.cfopt{text-align:left;border:1px solid rgba(95,212,255,.25);background:rgba(7,18,38,.7);color:#e8f4ff;border-radius:12px;padding:12px 14px;font:inherit;font-size:15px;cursor:pointer;line-height:1.45}
+.cfopt:hover:not(:disabled){border-color:#5fd4ff}.cfopt.sel{border-color:#7c5cff;background:rgba(124,92,255,.16)}.cfopt.good{border-color:#4ade80;background:rgba(74,222,128,.12)}.cfopt.meh{border-color:rgba(255,181,71,.5);opacity:.65}
+.cfthinkfb,.cfexp{margin-top:10px;color:#d7ecff}.cfexp:empty{display:none}.cfexp>b:first-child{color:#7ef9ff}
+.cfnum{display:flex;align-items:center;gap:10px;margin:6px 0}.cfnum input{flex:1;max-width:280px;background:#06101f;color:#fff;border:1px solid rgba(95,212,255,.4);border-radius:10px;padding:10px 12px;font:600 18px ui-monospace,monospace}.cfnum span{color:#9fc3e6}
+.cfreveal{margin-top:8px}
+.cfder{list-style:none;counter-reset:d;padding:0;margin:8px 0;display:flex;flex-direction:column;gap:8px}
+.cfder li{counter-increment:d;display:grid;grid-template-columns:28px 1fr auto;grid-template-areas:"n l m" "n j j";gap:6px 10px;align-items:center;border:1px solid rgba(95,212,255,.22);border-radius:12px;padding:10px;background:rgba(7,18,38,.7)}
+.cfder li:before{content:counter(d);grid-area:n;font:700 12px ui-monospace,monospace;color:#5fd4ff;align-self:start;padding-top:4px}
+.cfder li.okl{border-color:#4ade80}.cfder li.badj{border-color:#ffb547}.cfder li.fixed{background:rgba(95,212,255,.06)}
+.cfdl{grid-area:l;font:600 16px "Cambria Math",Cambria,Georgia,serif;color:#fff}.cfjust{grid-area:j;font-size:13px}.cfjust.fixed{color:#8fb3d9;font-style:italic}
+select.cfjust{width:100%;background:#06101f;color:#e8f4ff;border:1px solid rgba(95,212,255,.3);border-radius:8px;padding:7px}
+.cfmv{grid-area:m;display:flex;gap:4px}.cfmv button{width:36px;height:36px;border-radius:8px;border:1px solid rgba(95,212,255,.35);background:rgba(95,212,255,.08);color:#bfe3ff;cursor:pointer}
+.cfcon{list-style:none;padding:0;margin:8px 0}.cfcon li{margin:4px 0}.cfcon li.y{color:#4ade80}.cfcon li.n{color:#8fb3d9}
+.cfmodel{border:1px dashed rgba(126,249,255,.4);border-radius:12px;padding:14px;margin-top:12px;background:rgba(95,212,255,.05)}.cfmodel p{margin:6px 0;color:#d7ecff}
+.cfgraph{border:1px solid rgba(95,212,255,.25);border-radius:12px;background:#06101f;padding:4px}.cfplot{width:100%;height:auto;display:block}
+.cfpbg{fill:rgba(95,212,255,.03)}.cfpg{stroke:rgba(95,212,255,.13);stroke-width:1}.cfpt2{fill:#8fb3d9;font:11px ui-monospace,monospace}.cfpl{fill:#bfe3ff;font:12px system-ui,sans-serif}
+.cfpc{fill:none;stroke:#ffb547;stroke-width:2.5}.cfpd{fill:#7ef9ff;stroke:#06101f;stroke-width:1.5}.cfpm{fill:#ff5fa2}.cfpmt{fill:#ff5fa2;font:700 12px ui-monospace,monospace}
+.cffitq{display:flex;align-items:center;gap:10px;margin:10px 0;font:11px ui-monospace,monospace;letter-spacing:.1em;color:#9fc3e6}.cffitq i{flex:1;height:8px;border-radius:8px;background:rgba(95,212,255,.12);overflow:hidden}.cffitq b{display:block;height:100%;transition:width .2s}.cffitq em{font-style:normal;min-width:110px;text-align:right}
+.cfsls{display:flex;flex-direction:column;gap:10px;margin:10px 0}.cfsl label{display:flex;justify-content:space-between;font-size:14px;color:#cfe6ff}.cfsl b{font-family:ui-monospace,monospace;color:#7ef9ff}.cfsl input{width:100%;accent-color:#5fd4ff}
+.cfreadg{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.cfreadg span{border:1px solid rgba(95,212,255,.25);border-radius:10px;padding:6px 10px;font-size:13px;color:#9fc3e6}.cfreadg b{color:#7ef9ff;font-family:ui-monospace,monospace}
+.cftools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}.cfpens{display:flex;gap:6px}.cfpen{width:30px;height:30px;border-radius:50%;border:2px solid transparent;cursor:pointer}.cfpen.on{border-color:#fff;box-shadow:0 0 0 2px #1fb6ff}
+.cftools [data-t]{border:1px solid rgba(95,212,255,.35);background:rgba(95,212,255,.08);color:#bfe3ff;border-radius:8px;padding:6px 10px;cursor:pointer;font:inherit;font-size:13px}.cftools [data-t].on{background:#5fd4ff;color:#04101f}
+.cfpad{border:1px solid rgba(95,212,255,.35);border-radius:12px;overflow:hidden;background:#0b1730}.cfpad canvas{display:block;width:100%;cursor:crosshair}
+.cfdv{margin-top:12px;border:1px solid rgba(74,222,128,.4);border-radius:12px;padding:14px;background:rgba(74,222,128,.07)}.cfdv>b{display:block;font-size:17px;margin:4px 0;color:#eafff0}
+.cfnext{margin:10px 0 0;color:#cfe6ff;font-size:14px}.cfstars{font-size:22px;color:#ffd166;letter-spacing:2px}.cfstars s{color:rgba(255,209,102,.25);text-decoration:none}.cfstars span{font:11px ui-monospace,monospace;letter-spacing:.12em;color:#9fc3e6;text-transform:uppercase;margin-left:6px}
+.cfmsvg svg{width:100%;max-width:520px;height:auto;display:block;background:#06101f;border-radius:10px}.cftips{margin:10px 0 0;padding-left:20px;color:#d7ecff}.cftips li{margin:4px 0}
+.cf3d{border:1px solid rgba(95,212,255,.35);border-radius:14px;overflow:hidden;background:radial-gradient(circle at 50% 50%,#0d2244,#030814);box-shadow:inset 0 0 60px rgba(0,0,0,.6),0 0 30px rgba(95,212,255,.12)}.cf3d canvas{display:block;width:100%;cursor:grab}.cf3d canvas:active{cursor:grabbing}
+.cf3dinfo{min-height:48px;margin:10px 0;padding:10px 12px;border-left:3px solid #5fd4ff;background:rgba(95,212,255,.06);border-radius:0 10px 10px 0;font-size:15px;color:#d7ecff}
+.cfspec{margin:8px 0}.cfspl{font:10px ui-monospace,monospace;letter-spacing:.12em;color:#8fb3d9;margin-bottom:4px}
+.cfsps{position:relative;height:40px;border-radius:8px;background:linear-gradient(90deg,#1a0a2e 0%,#1a0a2e 47%,#2a0a4a 47%,#1f2a8a 55%,#0a6a6a 65%,#2a6a10 75%,#6a5a00 82%,#6a2000 91%,#3a0000 100%);border:1px solid rgba(95,212,255,.25)}
+.cfsps i{position:absolute;top:0;bottom:0;width:3px;margin-left:-1px;box-shadow:0 0 10px currentColor}.cfsps i b{position:absolute;top:100%;left:50%;transform:translateX(-50%);font:10px ui-monospace,monospace;color:#bfe3ff;margin-top:2px}
+.cf3dctl{margin-top:22px}.cf3dbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.cffoot{position:fixed;z-index:2;left:0;right:0;bottom:0;padding:10px 16px;padding-bottom:max(10px,env(safe-area-inset-bottom));background:rgba(4,10,24,.92);border-top:1px solid rgba(95,212,255,.22);backdrop-filter:blur(8px);display:flex;flex-direction:column;gap:8px}
+.cffb{max-width:820px;margin:0 auto;width:100%;font-size:15px;color:#d7ecff}.cffb:empty{display:none}.cffb.ok b:first-child{color:#4ade80}.cffb.no b:first-child{color:#ffb547}
+.cfxp{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:rgba(255,209,102,.15);color:#ffd166;font:700 12px ui-monospace,monospace}
+.cfbtns{max-width:820px;margin:0 auto;width:100%;display:flex;gap:8px}.cfbtns .cfmain{flex:1}
+.cfhint:empty{display:none}.cfhint{margin-top:14px;display:flex;flex-direction:column;gap:8px}.cfhn{border:1px solid rgba(255,181,71,.35);background:rgba(255,181,71,.07);border-radius:10px;padding:10px 12px;font-size:15px;color:#ffe8c2}.cfhn b{color:#ffb547;margin-right:6px}
+.cfrstats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}.cfrstats div{border:1px solid rgba(95,212,255,.25);border-radius:12px;padding:12px;text-align:center}.cfrstats b{display:block;font-size:26px;color:#7ef9ff}.cfrstats span{font-size:12px;color:#9fc3e6}
+.cfgal{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}.cfgal figure{margin:0}.cfgal img{width:100%;border-radius:10px;border:1px solid rgba(95,212,255,.25)}.cfgal figcaption{font-size:12px;color:#8fb3d9;margin-top:4px}
+.cfrtxt{white-space:normal;color:#d7ecff;line-height:1.6}.cfbtnrow{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.card.cflearn{border:1px solid #5fd4ff !important;background:linear-gradient(135deg,#0b1f3d,#071226) !important;color:#e8f4ff !important;position:relative;overflow:hidden}
+.card.cflearn:after{content:"";position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(rgba(95,212,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(95,212,255,.07) 1px,transparent 1px);background-size:22px 22px}
+.cflearn>*{position:relative;z-index:1}.cflearn .note{color:#cfe6ff !important}.cflearn h2{margin:2px 0;color:#fff !important}.cflearn .gkick{color:#5fd4ff !important;font:11px ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase}
+.cflh{display:flex;gap:12px;align-items:center}.cfli{font-size:30px}
+.cfsteps{list-style:none;padding:0;margin:12px 0;display:flex;flex-direction:column;gap:6px}.cfsteps li{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border:1px solid rgba(95,212,255,.2);border-radius:10px;padding:8px 12px;opacity:.55}.cfsteps li.n{opacity:1;border-color:#5fd4ff}.cfsteps li.d{opacity:1;border-color:rgba(74,222,128,.5)}.cfsteps span{font-size:13px;color:#9fc3e6}.cfsteps li.d span{color:#4ade80}
+.cfpips{display:flex;gap:6px;margin:4px 0 12px}.cfpips i{flex:1;height:6px;border-radius:6px;background:rgba(95,212,255,.15)}.cfpips i.o{background:#5fd4ff}.cfpips i.d{background:#4ade80}
+.cflearn .cfgo{width:100%}
+@media (max-width:760px){.cfcols{grid-template-columns:1fr}.cfnb{position:static}.cfrstats{grid-template-columns:repeat(2,1fr)}.cfstamp{font-size:13px;right:10px;top:10px}.cfhero{padding:16px}.cfder li{grid-template-columns:22px 1fr auto}.cfdl{font-size:15px}.cfsub{display:none}}
+@media print{body>*:not(#cfx){display:none !important}.cfx{position:static;display:block;background:#fff;color:#000}.cfh,.cfbtnrow,.cfgrid{display:none}.cfbody{overflow:visible}.cfwrap h1{color:#000;background:none}.cfpanel,.cfhero{background:#fff;border-color:#999}.cfx *{color:#000 !important}}
+`;document.head.appendChild(css);
+ return {CASES:CASES,forLevel:forLevel,byId:byId,video:video,hub:hub,play:play,report:report,open:openStage,close:close,schedule:schedule,dayOpen:dayOpen,lockWhy:lockWhy,testDone:testDone,rigour:rigour,feats:feats,_st:st,_R:function(){return R},_now:function(f){NOWF=f||function(){return new Date()}},_show:function(){show()},_next:function(){next()}}})();
+try{window.CF=CF}catch(_){}
+/* ===== Case file QM-01: The Impossible Light (the Quantum Level 1 project) ===== */
+/* Everything here is built from Quantum Level 1: photons and E = hf, the photoelectric effect, de Broglie
+   waves, energy levels and spectra, electrons as standing waves, and the uncertainty principle.
+   Constants used throughout: h = 6.63e-34 J s, ħ = 1.05e-34 J s, e = 1.6e-19 C, mₑ = 9.11e-31 kg,
+   k = 8.99e9 N m²/C², c = 3e8 m/s, and E(eV) = 1240 ÷ λ(nm). */
+(function(){
+ var AX='stroke="#5fd4ff" stroke-width="2" fill="none"',INK='stroke="#e8f4ff" stroke-width="3" fill="none" stroke-linecap="round"',TX='fill="#bfe3ff" font-size="12" font-family="ui-monospace,monospace"';
+ function svg(inner){return '<svg viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg">'+inner+'</svg>'}
+ function axes(xl,yl){return '<path d="M40 12 V170 H308" '+AX+'/><text x="300" y="188" text-anchor="end" '+TX+'>'+xl+'</text><text x="12" y="20" '+TX+'>'+yl+'</text>'}
+ function levels(ns,y,extra){return ns.map(function(n,i){return '<line x1="60" x2="290" y1="'+y[i]+'" y2="'+y[i]+'" stroke="#5fd4ff" stroke-width="2"/><text x="296" y="'+(y[i]+4)+'" '+TX+'>n='+n+'</text>'}).join('')+(extra||'')}
+ function arrow(x,y1,y2,col){return '<line x1="'+x+'" x2="'+x+'" y1="'+y1+'" y2="'+(y2-8)+'" stroke="'+col+'" stroke-width="3"/><path d="M'+(x-6)+' '+(y2-10)+' L'+x+' '+y2+' L'+(x+6)+' '+(y2-10)+'" fill="'+col+'"/>'}
+ var hP=function(V){return V.h?V.h.v:6.63},phiP=function(V){return V.phi?V.phi.v:2.14};
+
+CASE({id:'qm1',track:'qm',level:1,code:'QM-01',title:'The Impossible Light',
+ tagline:'A sealed lab notebook from 1905 says a dim violet lamp can do what a blinding red floodlight never could. Prove it, then use the same ideas to take a hydrogen atom apart.',
+ teaser:'Your Level 1 goal: a 7-day investigation that uses everything from this level. Fit real data, derive the equations yourself, sketch, predict and finally fire photons at a 3D atom.',
+ intro:'<p>You\'ve been handed a box of results nobody could explain: metals that ignore bright light, electrons that make interference patterns, and atoms that only glow in a few exact colours. Over seven days you\'ll rebuild quantum physics from this evidence. There are hints whenever you\'re stuck, but every number in your notebook is one you worked out.</p><p class="cfsmall">About 4 to 8 hours in total. The days get harder, and Day 7, on a weekend, is the longest.</p>',
+ video:{yt:'Iuv6hY6zsd0',title:'The Original Double Slit Experiment',by:'Veritasium',
+  intro:'Before you start the project, watch Veritasium recreate Thomas Young\'s experiment with sunlight and a card. It\'s the strongest evidence that light is a wave, which is exactly what makes the evidence in your case file so strange.',
+  watch:['How does a single thin card split the light into two sources?','What does the pattern of bright and dark bands tell you about how waves add together?','Why couldn\'t Newton\'s idea of light as tiny particles explain the bands?','Keep this in mind: in your case file, light will start acting like particles again.'],
+  reflect:['In your own words, why do you get dark bands as well as bright ones?','If light is a wave, what would you expect to happen when you make the light brighter and shine it on a metal?']},
+ days:[
+ /* ---------------- DAY 1 ---------------- */
+ {t:'The metal that ignores brightness',sub:'Photoelectric data: fit it, find h and the work function, identify the metal',mins:40,cards:[
+  {k:'T',h:`<h2>Exhibit A: the notebook</h2><p>An unnamed metal plate sits in a vacuum tube. Shine light on it and electrons fly off. A second plate collects them, and a <b>reverse voltage</b> pushes back against them. Turn that voltage up until the current just stops: that's the <b>stopping voltage V<sub>s</sub></b>, and eV<sub>s</sub> is the kinetic energy of the fastest electrons.</p><table class="cftab"><tr><th>Frequency f (× 10¹⁴ Hz)</th><td>6.0</td><td>6.5</td><td>7.0</td><td>8.0</td><td>9.0</td><td>10</td><td>11</td></tr><tr><th>Stopping voltage V<sub>s</sub> (V)</th><td>0.35</td><td>0.55</td><td>0.77</td><td>1.17</td><td>1.59</td><td>2.01</td><td>2.41</td></tr></table><p>A note in the margin: <i>"Red light at 4.5 × 10¹⁴ Hz, at full brightness for an hour: <b>no electrons at all</b>."</i></p><p>Your job today: work out what this metal is, and get Planck's constant out of nothing but this table.</p>`},
+  {k:'think',p:'The red floodlight is thousands of times brighter than the violet lamp, but it frees no electrons. Before calculating anything, what is the most useful way to think about this?',o:[
+   ['Light arrives in packets (photons) of energy E = hf. One photon frees one electron, so what matters is the energy of each packet, not how many there are.',1,'Brightness is the number of photons. Frequency sets the energy of each one. If a single red photon can\'t free an electron, a billion of them still can\'t, because they don\'t team up.'],
+   ['The red light just needs more time to build up enough energy in the metal.',0,'That\'s what wave theory predicts, but the notebook says an hour made no difference. And with violet light the electrons come out instantly, even when it\'s very dim.'],
+   ['Red light is reflected by metals, so it never gets absorbed.',0,'Metals reflect some of every colour. And the result depends on frequency smoothly: there\'s a sharp cut-off frequency, not a colour that is "reflected".'],
+   ['Brighter light makes faster electrons, so the red light must be too dim.',0,'The red light is the brighter one. Brightness changes how many electrons come out, not how fast they are.']],hints:['Think about what "brighter" means if light comes in packets.']},
+  {k:'draw',tag:'SKETCH',p:'Before you plot the data: sketch what you think a graph of <b>stopping voltage</b> (up) against <b>frequency</b> (across) looks like. What happens below some frequency? What shape is it above it?',guide:'axes',ax:['frequency f','V_s'],
+   look:[['up',1,'A line that rises with frequency: higher f gives faster electrons'],['h',1,'A flat part along the axis: no electrons below a cut-off'],['strokes',2,'More than one feature on your graph']],
+   model:svg(axes('f','Vₛ')+'<path d="M40 170 H120" '+INK+' stroke-dasharray="4 5"/><path d="M120 170 L300 40" '+INK+'/><circle cx="120" cy="170" r="5" fill="#ffb547"/><text x="112" y="160" '+TX+' fill="#ffb547">f₀</text><text x="200" y="150" '+TX+'>gradient = h / e</text>'),
+   tips:['It\'s a straight line, because V<sub>s</sub> = (h/e)f − φ/e.','Below the cut-off frequency f₀ there are no electrons at all, however bright the light.','The gradient is the same for every metal (it\'s h/e). Only the cut-off moves.']},
+  {k:'fit',tag:'DATA',p:'Your model is V<sub>s</sub> = (h/e)·f − φ, with φ in eV. Move the sliders until the line goes through the notebook data. (f is in units of 10¹⁴ Hz, and h in units of 10⁻³⁴ J s.)',
+   par:[['h','Planck constant h (× 10⁻³⁴ J s)',3,10,0.01,4.5,2],['phi','Work function φ (eV)',0,4,0.01,1,2,'eV']],
+   f:function(x,P){return 0.0625*P.h*x-P.phi},data:[[6,0.35],[6.5,0.55],[7,0.77],[8,1.17],[9,1.59],[10,2.01],[11,2.41]],
+   x0:4,x1:12,y0:-0.5,y1:3,xl:'frequency f (× 10¹⁴ Hz)',yl:'stopping voltage (V)',tol:0.012,
+   save:[['h','Planck constant h (your fit)','× 10⁻³⁴ J s'],['phi','Work function φ','eV']],
+   hints:['The h slider changes the slope. The φ slider moves the whole line up and down.','Get the slope right first using the two end points: (11 − 6) × 10¹⁴ Hz gives a rise of about 2.06 V.','Slope = 2.06 ÷ 5 = 0.412 V per 10¹⁴ Hz, and slope = h/e, so h ≈ 0.412 × 1.6 = 6.6. Then slide φ until the line passes through the points.'],
+   e:'Planck got h = 6.63 × 10⁻³⁴ J s from a totally different experiment (glowing hot objects). You just got the same constant out of a metal plate. That\'s strong evidence the photon idea is real.'},
+  {k:'calc',p:'The line crosses V<sub>s</sub> = 0 at the <b>threshold frequency f₀</b>, where a photon has only just enough energy to free an electron (hf₀ = φ). Using your own h and φ, what is f₀? Give it in units of 10¹⁴ Hz.',
+   a:function(V){return phiP(V)/(0.0625*hP(V))},tol:0.02,u:'× 10¹⁴ Hz',save:['f0','Threshold frequency f₀','× 10¹⁴ Hz'],
+   hints:['Set V<sub>s</sub> = 0 in V<sub>s</sub> = (h/e)f − φ/e.','That gives f₀ = φ ÷ h, with φ in joules: φ(J) = φ(eV) × 1.6 × 10⁻¹⁹.'],
+   e:'f₀ = φ ÷ h = (2.14 × 1.6 × 10⁻¹⁹) ÷ (6.63 × 10⁻³⁴) = 5.16 × 10¹⁴ Hz (your numbers may differ a little).'},
+  {k:'calc',p:'What wavelength of light is right at that threshold? (c = 3 × 10⁸ m/s.) Give it in nm.',a:function(V){var f0=phiP(V)/(0.0625*hP(V));return 3e8/(f0*1e14)*1e9},tol:0.02,u:'nm',save:['l0','Threshold wavelength λ₀','nm'],
+   hints:['c = fλ, so λ = c ÷ f.','Remember f₀ is in units of 10¹⁴ Hz, and 1 nm = 10⁻⁹ m.'],
+   e:'λ₀ = 3 × 10⁸ ÷ 5.16 × 10¹⁴ = 5.81 × 10⁻⁷ m ≈ 581 nm: yellow-green light. Anything redder than this frees no electrons from this metal.'},
+  {k:'choice',p:'Here are some work functions. Which metal is in the tube?',o:['Caesium, φ = 2.1 eV','Sodium, φ = 2.4 eV','Calcium, φ = 2.9 eV','Zinc, φ = 4.3 eV','Platinum, φ = 6.4 eV'],a:0,
+   why:{1:'Close, but your fitted φ is nearer 2.1 eV. Sodium\'s threshold would be about 520 nm.',2:'Calcium needs 2.9 eV per photon: even the 7 × 10¹⁴ Hz light (2.9 eV) would barely work.',3:'Zinc needs ultraviolet light.',4:'Platinum needs far-ultraviolet light. None of this data would show any electrons.'},
+   e:'Caesium has the lowest work function of any stable metal, which is why it\'s used in light sensors that need to respond to visible light.'},
+  {k:'derive',tag:'PROOF',p:'Prove that the graph has to be a straight line with gradient h/e. Start from energy conservation for one photon and one electron.',
+   lines:[['hf = φ + KE<sub>max</sub>','start'],['KE<sub>max</sub> = hf − φ','Subtract φ from both sides'],['eV<sub>s</sub> = hf − φ','The stopping voltage just stops the fastest electrons, so eVₛ = KE max'],['V<sub>s</sub> = (h/e)·f − φ/e','Divide every term by e'],['gradient = h/e,  intercept = −φ/e','Compare with y = mx + c']],
+   extra:['Multiply both sides by f','Brighter light gives each photon more energy','Energy is conserved, so KE max = 0'],
+   hints:['The photon\'s energy hf is shared out: φ to escape the metal, the rest as kinetic energy.'],
+   e:'Nothing in this proof mentions brightness. That\'s the point: intensity can\'t appear in the stopping voltage, because each electron only ever gets one photon\'s energy.'},
+  {k:'think',p:'A rival says: "If I made the red floodlight a million times brighter, it would eventually free electrons." How would you test or argue against that?',o:[
+   ['Work out the energy of one red photon and compare it with φ: if hf < φ, more photons can\'t help, because one electron absorbs one photon.',1,'At 4.5 × 10¹⁴ Hz, hf = 6.63 × 10⁻³⁴ × 4.5 × 10¹⁴ = 2.98 × 10⁻¹⁹ J = 1.86 eV, which is less than 2.14 eV. Each red photon falls short, so brightness doesn\'t matter. (Very extreme lasers can make one electron absorb two photons at once, but that\'s far beyond any floodlight.)'],
+   ['Agree: enough energy always adds up eventually.',0,'Energy adds up across many electrons, not inside one. Each electron only gets one photon.'],
+   ['Measure the wavelength of the red light.',0,'Useful, but not enough on its own: you have to turn it into an energy per photon and compare it with something.'],
+   ['Check that the red lamp is switched on.',0,'Fair, but the notebook already says it was on for an hour.']]},
+  {k:'explain',tag:'THEORY',title:'Why waves fail',p:'Write the explanation the physicists of 1905 couldn\'t: why does the photoelectric effect prove light is made of photons? Explain the cut-off, why brightness doesn\'t change the electrons\' speed, and use your numbers.',min:70,
+   c:[['Light comes in photons with E = hf',['photon','packet','quanta','quantum','hf']],['One photon is absorbed by one electron',['one photon','one electron','single photon','each photon','each electron']],['Below the threshold frequency no electrons are emitted',['threshold','cut off','cutoff','f0','f₀','minimum frequency']],['The work function is the energy needed to escape',['work function','φ','escape']],['Brightness only changes the number of photons, so it changes the current, not the KE',['intensity','bright','number of photons','current','how many']],['A wave model would let energy build up over time',['wave','build up','builds up','over time','spread']]],
+   hints:['Imagine a coconut shy. Throwing more ping-pong balls doesn\'t knock off a coconut that one cricket ball would.'],
+   model:'<p>In a wave model, light\'s energy spreads smoothly over the metal, so brighter light should give each electron more energy, and even dim light of any colour should eventually free electrons once enough energy builds up. Neither happens.</p><p>Instead light arrives as <b>photons</b>, each carrying E = hf. An electron absorbs <b>one whole photon</b>. If hf is less than the <b>work function</b> φ (2.14 eV for this caesium plate), it can\'t escape, however many photons arrive: that\'s the cut-off at f₀ ≈ 5.2 × 10¹⁴ Hz. Above the cut-off, the leftover energy hf − φ becomes kinetic energy, so the stopping voltage rises in a straight line with gradient h/e.</p><p>Brightness is just the number of photons per second. More photons means more electrons (a bigger current), but each electron still gets one photon\'s worth, so the maximum KE doesn\'t change.</p>'}
+ ]},
+ /* ---------------- DAY 2 ---------------- */
+ {t:'Counting photons in a laser beam',sub:'Photon energy, photon flow, current and the push of light',mins:40,cards:[
+  {k:'T',h:`<h2>Exhibit B: a green laser pointer</h2><p>The label says <b>5 mW, 532 nm</b>. Someone shines it at your caesium plate from Day 1.</p><p>Today you'll find out how many photons are in that beam, how fast the electrons leave, what current flows, and even how hard the light <b>pushes</b> on the plate. Everything builds on the last answer, so check each one before moving on.</p>`},
+  {k:'calc',p:'What is the energy of one 532 nm photon, in joules? (E = hc/λ.)',a:3.74e-19,tol:0.02,u:'J',save:['Eph','Energy of one 532 nm photon','J'],
+   hints:['hc = 6.63 × 10⁻³⁴ × 3 × 10⁸ = 1.989 × 10⁻²⁵ J m.','Divide by λ in metres: 532 nm = 532 × 10⁻⁹ m.'],e:'E = 1.989 × 10⁻²⁵ ÷ 5.32 × 10⁻⁷ = 3.74 × 10⁻¹⁹ J.'},
+  {k:'calc',p:'Convert that to electronvolts. (1 eV = 1.6 × 10⁻¹⁹ J.)',a:2.335,tol:0.02,u:'eV',save:['EpheV','Energy of one 532 nm photon','eV'],
+   hints:['Divide by 1.6 × 10⁻¹⁹.','Shortcut you can use from now on: E(eV) = 1240 ÷ λ(nm).'],e:'3.74 × 10⁻¹⁹ ÷ 1.6 × 10⁻¹⁹ = 2.34 eV. Check with the shortcut: 1240 ÷ 532 = 2.33 eV.'},
+  {k:'think',p:'The laser puts out 5 mW, which is 0.005 joules every second. How would you find how many photons it fires per second?',o:[
+   ['Divide the energy per second by the energy of one photon.',1,'Power is energy per second. If every photon carries 3.74 × 10⁻¹⁹ J, the number per second is 0.005 ÷ 3.74 × 10⁻¹⁹.'],
+   ['Multiply the power by the frequency.',0,'Check the units: W × Hz is J/s², which isn\'t a count of anything.'],
+   ['Divide the power by the wavelength.',0,'W ÷ m isn\'t a number of photons. You need the energy of each photon.'],
+   ['You can\'t: photons can\'t be counted.',0,'Detectors count single photons all the time, and here you can work it out from energy alone.']]},
+  {k:'calc',p:'How many photons per second leave the laser?',a:1.337e16,tol:0.03,u:'photons/s',save:['N','Photons per second in the beam','/s'],
+   hints:['N = P ÷ E = 0.005 ÷ 3.74 × 10⁻¹⁹.'],e:'N = 0.005 ÷ 3.74 × 10⁻¹⁹ = 1.34 × 10¹⁶ photons every second. That\'s ten million billion, which is why light looks smooth.'},
+  {k:'calc',p:'What is the maximum kinetic energy of the electrons this laser frees from your caesium plate? Use your fitted work function. Give it in eV.',a:function(V){return 2.335-phiP(V)},tol:0.12,u:'eV',
+   hints:['KE<sub>max</sub> = hf − φ.','Both are already in eV in your notebook.'],e:'KE max = 2.33 − 2.14 ≈ 0.19 eV. Only just above the threshold, so the electrons leave slowly.'},
+  {k:'calc',p:'Suppose every photon freed one electron. What current would flow? Give it in mA. (Current = charge per second; each electron carries 1.6 × 10⁻¹⁹ C.)',a:2.14,tol:0.03,u:'mA',save:['I','Maximum photocurrent','mA'],
+   hints:['I = N × e.','Then convert amps to milliamps (× 1000).'],e:'I = 1.34 × 10¹⁶ × 1.6 × 10⁻¹⁹ = 2.14 × 10⁻³ A = 2.14 mA. Real metals manage far less, because most photons are reflected or heat the metal instead.'},
+  {k:'choice',p:'You swap in a 10 mW laser of the same colour. What happens?',o:['Twice the current, same maximum KE','Same current, twice the maximum KE','Twice the current and twice the KE','Nothing changes'],a:0,
+   why:{1:'KE depends on the energy of each photon, which depends only on colour.',2:'Only the number of photons doubles, not the energy of each one.',3:'Twice as many photons arrive each second, so twice as many electrons come out.'},
+   e:'Brightness → number of photons → current. Colour → energy per photon → KE. This split is the fingerprint of photons.'},
+  {k:'draw',tag:'SKETCH',p:'On the same axes, sketch two lines against <b>intensity</b> (across): the <b>current</b> in one colour and the <b>maximum KE</b> of the electrons in another. Label them if you like.',guide:'axes',ax:['intensity','current / KE'],
+   look:[['up',1,'A rising line: current goes up with intensity'],['flat',1,'A flat line: max KE doesn\'t depend on intensity'],['strokes',3,'You\'ve labelled or marked your lines']],
+   model:svg(axes('intensity','')+'<path d="M40 170 L290 40" stroke="#5fd4ff" stroke-width="3"/><text x="230" y="40" '+TX+'>current</text><path d="M40 110 H290" stroke="#ffb547" stroke-width="3"/><text x="200" y="102" '+TX+' fill="#ffb547">max KE</text>'),
+   tips:['Current is proportional to intensity: a straight line through the origin.','Max KE is a flat line: its height is set by hf − φ, so only the colour can move it.']},
+  {k:'derive',tag:'PROOF',p:'Light has no mass, but it still carries momentum. Prove that a photon\'s momentum is p = h/λ.',
+   lines:[['E = hf  and, for anything moving at the speed of light, E = pc','start'],['pc = hf','Set the two expressions for the photon\'s energy equal'],['p = hf / c','Divide both sides by c'],['p = h / λ','Use c = fλ, so f / c = 1 / λ']],
+   extra:['Multiply both sides by λ','Use E = ½mv²','Momentum is mass × velocity, and m = 0'],
+   e:'This is the same relationship de Broglie later turned around: if light waves have momentum h/λ, maybe particles with momentum p have a wavelength h/p.'},
+  {k:'calc',p:'What is the momentum of one 532 nm photon?',a:1.246e-27,tol:0.02,u:'kg m/s',save:['p','Momentum of one green photon','kg m/s'],
+   hints:['p = h ÷ λ = 6.63 × 10⁻³⁴ ÷ 532 × 10⁻⁹.'],e:'p = 6.63 × 10⁻³⁴ ÷ 5.32 × 10⁻⁷ = 1.25 × 10⁻²⁷ kg m/s.'},
+  {k:'calc',p:'Force is momentum delivered per second. If every photon is absorbed by the plate, what force does the laser beam push with? Give it in newtons.',a:1.666e-11,tol:0.03,u:'N',
+   hints:['Force = (photons per second) × (momentum of each).','Both numbers are in your notebook.'],e:'F = 1.34 × 10¹⁶ × 1.25 × 10⁻²⁷ = 1.67 × 10⁻¹¹ N. Tiny, but solar sails use exactly this push from sunlight to steer spacecraft.'},
+  {k:'explain',tag:'THEORY',title:'Wave or particle?',p:'Veritasium showed light making bands like a wave. Today you treated it as a stream of countable particles with energy and momentum. Explain how both can be true. What does each experiment show, and what single idea joins them?',min:70,
+   c:[['Interference / the double slit shows light acts as a wave',['interference','double slit','fringes','bands','diffract']],['The photoelectric effect shows light arrives in photons',['photoelectric','photon','packet']],['Energy of a photon depends on frequency: E = hf',['hf','e = hf','frequency']],['Photons carry momentum p = h/λ',['momentum','h/λ','h/lambda','p = h']],['The wave tells you where photons are likely to land',['probability','likely','chance','where']],['Light is neither just a wave nor just a particle (wave-particle duality)',['duality','both','neither']]],
+   model:'<p>The double slit only makes sense if light is a wave: waves from the two slits add up in some places and cancel in others, giving bright and dark bands. The photoelectric effect only makes sense if light is a stream of <b>photons</b>, each with energy E = hf and momentum p = h/λ, that are absorbed whole.</p><p>The idea that joins them is <b>wave-particle duality</b>: light is detected as particles, one photon at a time, but where those photons are likely to land is described by a wave. Send photons through a double slit one at a time and each one lands as a single dot, yet the dots build up into the interference bands. The wave describes the <b>probability</b>; the photon is what actually arrives.</p>'}
+ ]},
+ /* ---------------- DAY 3 ---------------- */
+ {t:'Electrons that diffract',sub:'Derive the de Broglie wavelength of an electron beam and test it against ring sizes',mins:45,cards:[
+  {k:'T',h:`<h2>Exhibit C: rings on a screen</h2><p>A tube fires electrons, sped up through a voltage V, at a thin layer of graphite. On the screen they don't make a dot. They make <b>rings</b>, exactly like light going through a diffraction grating.</p><table class="cftab"><tr><th>Voltage V (V)</th><td>1500</td><td>2000</td><td>3000</td><td>4000</td><td>5000</td><td>6000</td><td>8000</td></tr><tr><th>Ring radius r (mm)</th><td>27.1</td><td>23.2</td><td>19.2</td><td>16.4</td><td>14.8</td><td>13.5</td><td>11.6</td></tr></table><p>Higher voltage, smaller rings. Today you'll work out <i>exactly</i> how ring size should depend on voltage, then test it.</p>`},
+  {k:'think',p:'To find an electron\'s wavelength you need its momentum. The electron starts at rest and is accelerated through a voltage V. What\'s the first step?',o:[
+   ['Its kinetic energy equals the energy it gains from the voltage: KE = eV.',1,'Each volt gives a charge e an energy of e joules, so after V volts KE = eV. From KE you can get the speed, then the momentum, then λ.'],
+   ['Use E = hf for the electron.',0,'E = hf is for photons. The electron\'s energy here comes from being pushed through a voltage.'],
+   ['Its speed equals the speed of light.',0,'At a few thousand volts electrons move at about 10% of light speed, not at c.'],
+   ['Its wavelength equals the spacing of the atoms in graphite.',0,'The graphite spacing affects where the rings appear, but the electron\'s wavelength depends on its momentum.']]},
+  {k:'derive',tag:'PROOF',p:'Prove that an electron accelerated through V volts has wavelength λ = h / √(2meV).',
+   lines:[['KE = eV','start'],['½mv² = eV','Kinetic energy of the electron is ½mv²'],['(mv)² = 2meV','Multiply both sides by 2m'],['p = √(2meV)','Square-root both sides, and p = mv'],['λ = h / √(2meV)','de Broglie: λ = h / p']],
+   extra:['Use E = hf','Divide both sides by c','Multiply both sides by V'],
+   hints:['Get from energy to momentum: (mv)² is m × (mv²).'],
+   e:'The key step is (mv)² = 2m × KE, a trick you\'ll use again and again: p = √(2m·KE).'},
+  {k:'calc',p:'What is the wavelength of an electron accelerated through 2000 V? Give it in picometres (1 pm = 10⁻¹² m).',a:27.46,tol:0.02,u:'pm',save:['l2000','Electron wavelength at 2000 V','pm'],
+   hints:['2meV = 2 × 9.11 × 10⁻³¹ × 1.6 × 10⁻¹⁹ × 2000.','√(5.83 × 10⁻⁴⁶) = 2.41 × 10⁻²³ kg m/s.'],e:'λ = 6.63 × 10⁻³⁴ ÷ 2.41 × 10⁻²³ = 2.75 × 10⁻¹¹ m = 27.5 pm, about a quarter of the size of an atom. That\'s why atoms can diffract it.'},
+  {k:'fit',tag:'DATA',p:'Theory says r ∝ λ ∝ 1/√V. Test it: the model is r = r₁₀₀₀ × (V/1000)<sup>n</sup>. Find the exponent n that fits. The axes are logarithmic, so a power law shows up as a straight line whose slope is n.',
+   par:[['r','r₁₀₀₀ (mm)',10,60,0.1,20,1,'mm'],['n','exponent n',-1.5,0.5,0.01,0,2]],
+   f:function(x,P){return P.r*Math.pow(x/1000,P.n)},data:[[1500,27.1],[2000,23.2],[3000,19.2],[4000,16.4],[5000,14.8],[6000,13.5],[8000,11.6]],
+   x0:1000,x1:10000,y0:5,y1:50,logx:1,logy:1,xl:'voltage V (V)',yl:'ring radius r (mm)',tol:0.012,
+   save:[['n','Exponent n in r ∝ Vⁿ','']],
+   hints:['n sets the slope on these log axes. Negative n means the line goes down.','From 2000 V to 8000 V (×4), r goes from 23.2 to 11.6 mm (×½). What power of 4 is ½?'],
+   e:'4ⁿ = ½ gives n = −0.5. Exactly what de Broglie predicts: r ∝ λ ∝ 1/√V. The electrons really are waves with λ = h/p.'},
+  {k:'choice',p:'Your fitted exponent is about −0.5. What would it have been if electrons were tiny balls with no wave nature?',o:['There would be no rings to measure at all','n = −1','n = +0.5','n = 0, rings the same size at every voltage'],a:0,
+   why:{1:'Particles going straight through make one bright spot, not rings, so there\'s no ring size to fit.',2:'Particles going straight through make one bright spot, not rings.',3:'Particles going straight through make one bright spot, not rings.'},
+   e:'The rings themselves are the evidence. The fact that their size follows h/√(2meV) exactly is the proof that the wavelength is h/p.'},
+  {k:'calc',p:'To see finer detail you want λ = 10 pm. What accelerating voltage do you need? Give it in volts.',a:15079,tol:0.02,u:'V',save:['V10','Voltage for a 10 pm electron','V'],
+   hints:['Rearrange λ = h / √(2meV) for V.','V = h² ÷ (2meλ²).'],e:'V = (6.63 × 10⁻³⁴)² ÷ (2 × 9.11 × 10⁻³¹ × 1.6 × 10⁻¹⁹ × (10⁻¹¹)²) ≈ 15 100 V. Electron microscopes use voltages like this (and much higher) to see individual atoms.'},
+  {k:'think',p:'Now turn the beam down so low that only <b>one electron at a time</b> is in the tube. What do you expect on the screen?',o:[
+   ['Each electron lands as a single dot, but after thousands of them the dots build up the ring pattern.',1,'This has been done. Each electron arrives in one place like a particle, but where it lands is set by the wave, so the pattern only appears in the crowd.'],
+   ['Faint rings appear straight away, because each electron spreads out over the screen.',0,'Detectors never see part of an electron. Each one is detected at one spot.'],
+   ['No pattern, because one electron has nothing to interfere with.',0,'Surprisingly, the pattern still forms. Each electron\'s wave goes through the crystal and interferes with itself.'],
+   ['A single bright spot in the middle.',0,'That would mean no wave behaviour, but the rings appear even one electron at a time.']]},
+  {k:'draw',tag:'SKETCH',p:'Sketch what the screen looks like after a few hundred electrons have arrived one at a time. Use dots for individual hits.',guide:'grid',
+   look:[['dots',8,'Lots of separate hits: each electron lands at one point'],['dots',25,'Enough dots that a pattern starts to show'],['loop',1,'You\'ve hinted at the ring pattern']],
+   model:svg('<rect width="320" height="200" fill="#081428"/>'+(function(){var s='',seed=7;function rnd(){seed=(seed*9301+49297)%233280;return seed/233280}for(var i=0;i<260;i++){var ring=[0,38,70][Math.floor(rnd()*3)],a=rnd()*6.283,r=ring+(rnd()-0.5)*14;s+='<circle cx="'+(160+r*Math.cos(a)).toFixed(1)+'" cy="'+(100+r*Math.sin(a)*0.92).toFixed(1)+'" r="1.6" fill="#7ef9ff"/>'}return s})()),
+   tips:['Each electron is one dot: it\'s detected in one place.','The dots cluster where the wave adds up (the rings) and are rare where it cancels.','Only the overall pattern is predictable. Where the next electron lands is random.']},
+  {k:'calc',p:'Why don\'t baseballs diffract? Find the de Broglie wavelength of a 0.145 kg baseball thrown at 40 m/s.',a:1.143e-34,tol:0.02,u:'m',
+   hints:['λ = h ÷ (mv).'],e:'λ = 6.63 × 10⁻³⁴ ÷ (0.145 × 40) = 1.14 × 10⁻³⁴ m. That\'s 10¹⁹ times smaller than a proton. No gap in the universe is small enough to diffract it.'},
+  {k:'explain',tag:'THEORY',title:'What is waving?',p:'Explain why electrons make rings, why the rings shrink as the voltage goes up, and why we never notice the wave nature of everyday objects. Use your fitted exponent and your baseball number.',min:70,
+   c:[['Electrons have a wavelength λ = h/p (de Broglie)',['de broglie','h/p','λ = h','wavelength']],['Higher voltage means more momentum, so a shorter wavelength',['momentum','faster','shorter wavelength','higher voltage']],['The rings shrink as 1/√V: the exponent is −½',['−0.5','-0.5','½','1/√','square root','root']],['Diffraction needs a gap or spacing similar to the wavelength',['spacing','gap','atoms','similar','comparable','graphite']],['Everyday objects have a tiny wavelength because their momentum is huge',['baseball','tiny','huge','10⁻³⁴','10^-34','everyday']],['Each electron lands as one dot; the wave sets the probability',['probability','dot','one at a time','likely']]],
+   model:'<p>Every moving particle has a <b>de Broglie wavelength</b> λ = h/p. Electrons accelerated through a few thousand volts have λ ≈ 20 to 30 pm, about the spacing of the atoms in graphite, so the crystal acts as a diffraction grating and the electron waves interfere to make rings.</p><p>A higher voltage gives more momentum, p = √(2meV), so a <b>shorter wavelength</b> and smaller diffraction angles: the rings shrink. Because λ ∝ 1/√V, the ring radius goes as V<sup>−½</sup>, which is exactly the exponent the data gives.</p><p>A baseball has λ ≈ 10⁻³⁴ m, far too small for any gap to diffract, so its wave nature is invisible. Fire electrons one at a time and each lands as a single dot, but the dots build up the rings: the wave tells you the <b>probability</b> of where each one lands.</p>'}
+ ]},
+ /* ---------------- DAY 4 ---------------- */
+ {t:'Fingerprints in hydrogen light',sub:'Decode the Balmer lines, fit the pattern and predict lines nobody has measured',mins:45,cards:[
+  {k:'T',h:`<h2>Exhibit D: four coloured lines</h2><p>Pass electricity through hydrogen gas and look at the glow through a prism. It isn't a rainbow. It's four sharp lines:</p><div class="cflines"><i style="--x:85%;background:#ff3030"></i><i style="--x:44%;background:#00d0ff"></i><i style="--x:24%;background:#4a5cff"></i><i style="--x:12%;background:#8a3cff"></i></div><table class="cftab"><tr><th>Colour</th><td>red</td><td>cyan</td><td>blue</td><td>violet</td></tr><tr><th>λ (nm)</th><td>656.3</td><td>486.1</td><td>434.0</td><td>410.2</td></tr></table><p>Each line is one exact photon energy. Your job: find the rule that makes these four numbers, and use it to predict lines that are invisible to the eye.</p>`},
+  {k:'think',p:'You want the photon energy for each line in eV. What\'s the quickest way?',o:[
+   ['Use E(eV) = 1240 ÷ λ(nm).',1,'1240 is just hc in eV × nm: 6.63 × 10⁻³⁴ × 3 × 10⁸ ÷ 1.6 × 10⁻¹⁹ ÷ 10⁻⁹ ≈ 1240. One division per line.'],
+   ['Use E = hf with f = λ.',0,'f isn\'t λ: f = c/λ.'],
+   ['Use E = ½mv².',0,'That\'s for things with mass. Photons need E = hc/λ.'],
+   ['Measure how bright each line is.',0,'Brightness tells you how many photons, not the energy of each.']]},
+  {k:'calc',p:'Energy of a red (656.3 nm) photon?',a:1.889,tol:0.01,u:'eV',save:['Ered','Red line photon energy','eV'],e:'1240 ÷ 656.3 = 1.889 eV.'},
+  {k:'calc',p:'Energy of a cyan (486.1 nm) photon?',a:2.551,tol:0.01,u:'eV',save:['Ecyan','Cyan line photon energy','eV'],e:'1240 ÷ 486.1 = 2.551 eV.'},
+  {k:'think',p:'An atom gives out a photon when its electron drops from a higher level to a lower one. If red and cyan both end on the <b>same</b> lower level, what does the difference 2.551 − 1.889 eV tell you?',o:[
+   ['It\'s the gap between the two upper levels, so there should be another photon with exactly that energy.',1,'Red is "level 3 → level 2", cyan is "level 4 → level 2". Subtract and the bottom cancels: 0.662 eV is the gap from level 4 to level 3. An electron can make that drop too.'],
+   ['Nothing: you can\'t subtract photon energies.',0,'You can, because they\'re differences between fixed levels. Try writing each one as E(upper) − E(lower).'],
+   ['It\'s the energy of the lower level.',0,'The lower level cancels out when you subtract.'],
+   ['It\'s the energy lost as heat.',0,'Atoms in a gas lose energy as light, in exact amounts.']]},
+  {k:'calc',p:'Predict the wavelength of the photon from that 0.662 eV drop. Give it in nm.',a:1873,tol:0.02,u:'nm',save:['lPa','Predicted line: level 4 → 3','nm'],
+   hints:['λ(nm) = 1240 ÷ E(eV).'],e:'λ = 1240 ÷ 0.662 = 1873 nm. That\'s infrared, so it\'s invisible, but it\'s really there: it\'s called Paschen-alpha and was found in 1908 at 1875 nm. You just predicted it from two coloured lines.'},
+  {k:'fit',tag:'DATA',p:'Theory says level n has energy −A/n². Then a drop from level n to level k gives a photon of E = A(1/k² − 1/n²). Find the lower level k and the constant A that fit all four lines (plotted against the upper level n).',
+   par:[['k','lower level k',1,3,1,1,0],['A','constant A (eV)',2,20,0.01,8,2,'eV']],
+   f:function(x,P){return P.A*(1/(P.k*P.k)-1/(x*x))},data:[[3,1.889],[4,2.551],[5,2.857],[6,3.023]],
+   x0:2.5,x1:7,y0:0,y1:4,xl:'upper level n',yl:'photon energy (eV)',tol:0.006,
+   save:[['A','Rydberg energy A (your fit)','eV'],['k','Lower level of the visible lines','']],
+   hints:['Try each k in turn. Only one gives the right <i>shape</i> of curve; A just scales it.','With k = 2, the red line gives A × (1/4 − 1/9) = 1.889. Solve for A.'],
+   e:'k = 2 and A = 13.6 eV. All four visible lines end on level 2. This is the Balmer series, and 13.6 eV turns out to be the energy needed to tear the electron off a hydrogen atom.'},
+  {k:'derive',tag:'PROOF',p:'Show that the Balmer formula follows from the energy levels E<sub>n</sub> = −13.6 eV / n².',
+   lines:[['E<sub>n</sub> = −13.6 eV / n²','start'],['E<sub>photon</sub> = E<sub>n</sub> − E<sub>2</sub>','A Balmer photon carries the energy lost dropping to level 2'],['E<sub>photon</sub> = −13.6/n² + 13.6/4','Substitute the level formula for both levels'],['E<sub>photon</sub> = 13.6 (1/4 − 1/n²)','Factor out 13.6'],['1/λ = (13.6 eV ÷ hc)(1/4 − 1/n²)','Use E = hc/λ and divide both sides by hc']],
+   extra:['Multiply both sides by n²','Brighter lines have more energy','Add 13.6 to both sides'],
+   e:'Johann Balmer found this pattern in 1885 just by staring at the numbers. Nobody knew why it worked for 28 years, until Bohr\'s model (your Day 5).'},
+  {k:'calc',p:'As n gets huge, the Balmer lines crowd together towards a limit. What wavelength is the series limit? Give it in nm.',a:364.7,tol:0.01,u:'nm',save:['lim2','Balmer series limit','nm'],
+   hints:['As n → ∞, 1/n² → 0.','E = 13.6 × ¼ = 3.4 eV.'],e:'E = 13.6 ÷ 4 = 3.40 eV, so λ = 1240 ÷ 3.40 = 364.7 nm, just into the ultraviolet. Keep this number: it comes back on Day 7.'},
+  {k:'draw',tag:'SKETCH',p:'Sketch an energy-level diagram for hydrogen: horizontal lines for levels n = 1 to 5 (with the gaps getting smaller as you go up), and <b>arrows</b> for the four visible Balmer drops.',guide:'grid',
+   look:[['h',3,'Energy levels drawn as horizontal lines'],['h',5,'Five or more levels'],['down',2,'Downward arrows for the drops that give out light'],['down',4,'All four Balmer drops']],
+   model:svg(levels([1,2,3,4,5],[185,80,45,31,24],'')+arrow(110,45,80,'#ff4040')+arrow(140,31,80,'#00d0ff')+arrow(170,24,80,'#4a5cff')+arrow(200,18,80,'#8a3cff')+'<line x1="60" x2="290" y1="18" y2="18" stroke="#5fd4ff" stroke-width="1" stroke-dasharray="3 3"/><text x="70" y="140" '+TX+'>big gap to n=1 (UV)</text>'),
+   tips:['The levels bunch up towards the top: E ∝ −1/n².','Every Balmer arrow ends on n = 2. Arrows ending on n = 1 are ultraviolet.','Longer arrow = more energy = shorter wavelength, so the violet line is the longest arrow.']},
+  {k:'choice',p:'Which drop produces the violet 410.2 nm line?',o:['n = 6 → 2','n = 3 → 2','n = 6 → 1','n = 5 → 3'],a:0,
+   why:{1:'3 → 2 is the smallest Balmer drop, so it gives the lowest energy: the red line.',2:'Drops to n = 1 are much bigger: those photons are ultraviolet.',3:'Drops to n = 3 are infrared.'},
+   e:'13.6 × (1/4 − 1/36) = 3.02 eV, and 1240 ÷ 3.02 = 410 nm. ✓'},
+  {k:'calc',p:'Astronomers see a faint fifth Balmer line in hot stars. Predict its wavelength: the drop from n = 7 to n = 2. Give it in nm.',a:397.1,tol:0.01,u:'nm',hints:['E = 13.6 × (1/4 − 1/49).'],e:'E = 13.6 × (0.25 − 0.0204) = 3.122 eV, so λ = 1240 ÷ 3.122 = 397.1 nm. It\'s at the edge of human vision, and it\'s really there: H-epsilon, at 397.0 nm.'},
+  {k:'explain',tag:'THEORY',title:'Why lines, not a rainbow',p:'Explain why hydrogen gives out a few sharp colours instead of a continuous rainbow, and how you predicted invisible lines. Use the numbers you\'ve worked out.',min:70,
+   c:[['Electrons can only have certain energy levels',['energy level','levels','certain energies','only certain','discrete','quantised','quantized']],['A photon is given out when an electron drops between levels',['drop','fall','transition','emit','gives out']],['Photon energy equals the gap between levels, so its colour is exact',['gap','difference','exact','hf','1240']],['Levels follow E = −13.6/n²',['13.6','n²','n2','1/n']],['Visible lines all end on n = 2 (Balmer)',['n = 2','n=2','level 2','balmer']],['Differences of known lines predict new ones (like the 1873 nm infrared line)',['1873','infrared','predict','paschen','difference']]],
+   model:'<p>The electron in a hydrogen atom can only have certain <b>energy levels</b>, E<sub>n</sub> = −13.6/n² eV. When it drops from a higher level to a lower one, it gives out <b>one photon</b> carrying exactly the energy difference, so E = hf = E<sub>upper</sub> − E<sub>lower</sub>. Only a few differences are possible, so only a few exact colours appear: a line spectrum, not a rainbow.</p><p>The four visible lines are all drops to n = 2 (red 3→2 at 1.89 eV, cyan 4→2 at 2.55 eV, and so on). Because each line is a difference between fixed levels, subtracting two lines gives another gap: 2.551 − 1.889 = 0.662 eV, the 4→3 drop at 1873 nm in the infrared. The pattern E = 13.6(1/4 − 1/n²) also predicts the limit at 364.7 nm and fainter lines like 397.1 nm.</p>'}
+ ]},
+ /* ---------------- DAY 5 ---------------- */
+ {t:'Building the atom from waves',sub:'Derive the size, energy and speed of hydrogen from a standing wave',mins:50,cards:[
+  {k:'T',h:`<h2>Exhibit E: the missing why</h2><p>Yesterday you found that hydrogen's levels go as <b>−13.6 eV / n²</b>. But <i>why</i> 13.6? Why n²? Today you'll derive it, from only two ideas you already know:</p><ul><li>The electron is a <b>wave</b> with λ = h/(mv).</li><li>The electron is held in orbit by the <b>electric attraction</b> of the proton: F = ke²/r².</li></ul><p>If you get this right, you'll calculate the size of an atom and the number 13.6 from scratch. This is the hardest maths in the case so far: use hints freely.</p>`},
+  {k:'think',p:'Picture the electron as a wave running around a circle of radius r. For it to be stable (not cancel itself out), what has to be true?',o:[
+   ['A whole number of wavelengths must fit around the circumference: nλ = 2πr.',1,'Like a guitar string, which only vibrates in patterns that fit, a wave on a loop must join up with itself smoothly. That means n complete wavelengths around 2πr.'],
+   ['The wavelength must equal the radius.',0,'Then the wave wouldn\'t join up smoothly when it came back round.'],
+   ['Any wavelength works, as long as the electron moves fast enough.',0,'Most wavelengths would come back out of step and cancel themselves out.'],
+   ['Half a wavelength must fit across the diameter.',0,'The wave travels around the circle, so it\'s the circumference that matters.']]},
+  {k:'derive',tag:'PROOF',p:'Turn that condition into a rule for angular momentum.',
+   lines:[['nλ = 2πr','start'],['n · h/(mv) = 2πr','Substitute de Broglie: λ = h/(mv)'],['mvr = n · h/(2π)','Multiply both sides by mv and divide by 2π'],['mvr = nħ','Write ħ for h/(2π)']],
+   extra:['Square both sides','Use E = hf','Divide both sides by n'],
+   e:'mvr is the electron\'s angular momentum. It can only be a whole number of ħ: angular momentum is quantised. Bohr guessed this in 1913; you\'ve just derived it from the wave idea.'},
+  {k:'think',p:'What keeps the electron moving in a circle?',o:[
+   ['The electric attraction of the proton provides the centripetal force: ke²/r² = mv²/r.',1,'Any circular motion needs a centripetal force mv²/r towards the centre. Here the only force is Coulomb attraction between the electron (−e) and the proton (+e).'],
+   ['Gravity between the electron and the proton.',0,'Gravity is there, but about 10³⁹ times weaker than the electric force.'],
+   ['Nothing: it just keeps going.',0,'Without a force it would fly off in a straight line.'],
+   ['The strong nuclear force.',0,'That only acts inside the nucleus, and doesn\'t act on electrons.']]},
+  {k:'derive',tag:'PROOF',p:'Combine the two rules to find the radius of orbit n.',
+   lines:[['ke²/r² = mv²/r','start'],['mv² = ke²/r','Multiply both sides by r'],['v = nħ/(mr)','Rearrange the quantum rule mvr = nħ'],['m (nħ/(mr))² = ke²/r','Substitute v into mv² = ke²/r'],['n²ħ²/(mr²) = ke²/r','Expand the bracket and cancel one m'],['r<sub>n</sub> = n² · ħ²/(mke²)','Multiply by r², divide by ke²']],
+   extra:['Take the square root of both sides','Divide both sides by n','Use λ = h/p'],
+   hints:['You have two equations and two unknowns (v and r). Get rid of v.'],
+   e:'r<sub>n</sub> = n² r₁. The orbits grow as n²: the n = 2 orbit is 4 times bigger, n = 3 is 9 times. That\'s why your 3D atom on Day 7 can\'t be drawn to scale.'},
+  {k:'calc',p:'Calculate r₁ = ħ²/(mke²), the radius of the smallest orbit. Give it in pm. (ħ = 1.05 × 10⁻³⁴, m = 9.11 × 10⁻³¹, k = 8.99 × 10⁹, e = 1.6 × 10⁻¹⁹.)',a:52.58,tol:0.03,u:'pm',save:['r1','Bohr radius r₁','pm'],
+   hints:['Top: ħ² = 1.1025 × 10⁻⁶⁸.','Bottom: 9.11 × 10⁻³¹ × 8.99 × 10⁹ × (1.6 × 10⁻¹⁹)² = 2.097 × 10⁻⁵⁸.'],
+   e:'r₁ = 1.1025 × 10⁻⁶⁸ ÷ 2.097 × 10⁻⁵⁸ = 5.26 × 10⁻¹¹ m ≈ 52.6 pm (52.9 pm with more exact constants). This is the <b>Bohr radius</b>: the size of a hydrogen atom, from pure theory.'},
+  {k:'derive',tag:'PROOF',p:'Now the energy. Total energy is kinetic plus electric potential energy. Show E<sub>n</sub> = −ke²/(2r₁n²).',
+   lines:[['E = ½mv² − ke²/r','start'],['½mv² = ke²/(2r)','Halve the force equation mv² = ke²/r'],['E = ke²/(2r) − ke²/r','Substitute for the kinetic energy'],['E = −ke²/(2r)','Collect the terms'],['E<sub>n</sub> = −ke²/(2r₁n²)','Substitute r_n = n²r₁']],
+   extra:['Use E = hf','Kinetic energy is always negative','Multiply both sides by n²'],
+   e:'The energy is negative because the electron is <b>bound</b>: you\'d have to add energy to get it to zero (free). And there\'s the 1/n² from yesterday.'},
+  {k:'calc',p:'Calculate E₁ = −ke²/(2r₁) using your r₁. Give it in eV.',a:-13.68,tol:0.03,u:'eV',save:['E1','Ground-state energy E₁','eV'],
+   hints:['ke² = 8.99 × 10⁹ × (1.6 × 10⁻¹⁹)² = 2.30 × 10⁻²⁸ J m.','Divide by 2r₁ (in metres), then divide by 1.6 × 10⁻¹⁹ to get eV. Don\'t forget the minus sign.'],
+   e:'E₁ = −2.30 × 10⁻²⁸ ÷ (2 × 5.26 × 10⁻¹¹) = −2.19 × 10⁻¹⁸ J = −13.7 eV. Your Day 4 fit said 13.6. You\'ve just explained a number from the stars using a guitar string and Coulomb\'s law.'},
+  {k:'calc',p:'How fast is the electron moving in the n = 1 orbit? (Use v = ħ/(mr₁).)',a:2.192e6,tol:0.03,u:'m/s',save:['v1','Electron speed in n = 1','m/s'],
+   hints:['v = 1.05 × 10⁻³⁴ ÷ (9.11 × 10⁻³¹ × 5.26 × 10⁻¹¹).'],e:'v = 2.19 × 10⁶ m/s: round the Earth in about 18 seconds.'},
+  {k:'calc',p:'What fraction of the speed of light is that? (v ÷ c, with c = 3 × 10⁸ m/s.)',a:0.00731,tol:0.03,u:'',
+   e:'v/c = 0.0073 ≈ 1/137. This number, the <b>fine-structure constant</b>, is one of the great mysteries of physics. Nobody knows why it\'s 1/137, and you just found it in a hydrogen atom.'},
+  {k:'draw',tag:'SKETCH',p:'Sketch the n = 3 electron wave fitting around its orbit. The dashed circle is the orbit. How many wavelengths should fit around it?',guide:'circle',h:300,
+   look:[['loop',1,'A wave that closes on itself around the nucleus'],['curve',1,'A wavy line, not just a circle'],['ink',2.5,'A full wave drawn all the way round']],
+   model:svg((function(){var d='';for(var i=0;i<=180;i++){var t=i/180*6.2832,r=60+12*Math.sin(3*t);d+=(i?'L':'M')+(160+r*Math.cos(t)).toFixed(1)+' '+(100+r*Math.sin(t)).toFixed(1)}return '<circle cx="160" cy="100" r="60" stroke="#5fd4ff" stroke-dasharray="5 5" fill="none"/><path d="'+d+'" '+INK+'/><circle cx="160" cy="100" r="5" fill="#ffb547"/><text x="240" y="30" '+TX+'>3 wavelengths</text><text x="240" y="46" '+TX+'>3λ = 2πr₃</text>'})()),
+   tips:['Exactly 3 complete waves (3 peaks and 3 troughs) fit around for n = 3.','The wave must join up smoothly with itself where it started.','n = 1 would be one wavelength around a much smaller circle (r₃ = 9r₁).']},
+  {k:'explain',tag:'THEORY',title:'Why only certain energies',p:'Explain, step by step, why the electron in hydrogen can only have certain energies, and where the 13.6 eV comes from. Include the standing-wave condition and at least two of the numbers you calculated today.',min:80,
+   c:[['The electron behaves as a wave with λ = h/(mv)',['de broglie','wave','h/mv','h/(mv)']],['Only a whole number of wavelengths fits around the orbit',['whole number','nλ','2πr','standing wave','fit']],['So angular momentum is quantised: mvr = nħ',['mvr','nħ','angular momentum','quantised','quantized']],['Coulomb attraction provides the centripetal force',['coulomb','centripetal','electric','ke²','attraction']],['This gives r = n²r₁ with r₁ ≈ 53 pm',['52','53','bohr radius','r₁','n²']],['and energies E = −13.6/n² eV',['13.6','13.7','−13','-13','energy level']]],
+   model:'<p>The electron is a <b>wave</b> with λ = h/(mv). Wrapped around the nucleus, it can only survive if a <b>whole number of wavelengths</b> fits around the orbit: nλ = 2πr. Substituting λ = h/(mv) gives mvr = nħ, so angular momentum comes in whole units of ħ.</p><p>The electron is held in orbit by the proton\'s <b>Coulomb attraction</b>, which provides the centripetal force: ke²/r² = mv²/r. Combining the two equations gives only certain allowed radii, r<sub>n</sub> = n²ħ²/(mke²), with r₁ ≈ 53 pm, the size of a hydrogen atom.</p><p>The total energy, kinetic plus potential, works out as −ke²/(2r), which gives E<sub>n</sub> = −13.6 eV/n². Only certain orbits are allowed, so only certain energies are allowed, and that\'s why hydrogen\'s spectrum is a set of sharp lines.</p>'}
+ ]},
+ /* ---------------- DAY 6 ---------------- */
+ {t:'Why atoms don\'t collapse',sub:'Use the uncertainty principle to find the size of an atom without Bohr',mins:55,cards:[
+  {k:'T',h:`<h2>Exhibit F: a classical disaster</h2><p>According to 19th-century physics, an electron going round a proton is accelerating, and accelerating charges give out light. It should lose energy, spiral inwards, and crash into the proton in about <b>10⁻¹¹ seconds</b>. Every atom in the universe should have collapsed.</p><p>Yesterday's standing wave was one fix. Today you'll find a deeper one using <b>Heisenberg's uncertainty principle</b>: Δx Δp ≥ ħ/2. This time there's no orbit at all.</p>`},
+  {k:'calc',p:'An electron is confined to a hydrogen atom, so Δx ≈ 5.3 × 10⁻¹¹ m. What is the smallest possible uncertainty in its momentum?',a:9.906e-25,tol:0.02,u:'kg m/s',save:['dp','Momentum uncertainty in an atom','kg m/s'],
+   hints:['Δp = ħ ÷ (2Δx).'],e:'Δp = 1.05 × 10⁻³⁴ ÷ (2 × 5.3 × 10⁻¹¹) = 9.91 × 10⁻²⁵ kg m/s.'},
+  {k:'think',p:'The electron\'s average momentum is zero (it doesn\'t drift away), but its momentum is spread by Δp. How would you estimate its kinetic energy from that?',o:[
+   ['Treat Δp as a typical momentum, so KE ≈ (Δp)²/(2m).',1,'If the momentum is spread out by about Δp either side of zero, a typical momentum is about Δp. Using KE = p²/(2m) gives a rough but meaningful estimate.'],
+   ['KE is zero, because the average momentum is zero.',0,'Averages can hide motion: a pendulum has zero average velocity but plenty of KE.'],
+   ['KE = Δp × c.',0,'That\'s for things moving near the speed of light. Here the electron is much slower.'],
+   ['KE = hf.',0,'That\'s the energy of a photon, not an electron.']]},
+  {k:'calc',p:'Estimate the electron\'s kinetic energy from KE ≈ (Δp)²/(2m). Give it in eV.',a:3.366,tol:0.03,u:'eV',
+   hints:['(9.91 × 10⁻²⁵)² = 9.81 × 10⁻⁴⁹.','Divide by 2 × 9.11 × 10⁻³¹, then by 1.6 × 10⁻¹⁹.'],e:'KE ≈ 9.81 × 10⁻⁴⁹ ÷ 1.822 × 10⁻³⁰ = 5.39 × 10⁻¹⁹ J ≈ 3.4 eV. Just from being squashed into an atom, the electron <b>has</b> to be moving.'},
+  {k:'think',p:'What happens to that kinetic energy if the atom is squeezed smaller?',o:[
+   ['It goes up as 1/r²: smaller Δx means bigger Δp, and KE ∝ Δp². Meanwhile potential energy only drops as 1/r. So there\'s a balance point.',1,'This is the heart of it. Squeezing lowers the potential energy (−ke²/r) but raises the kinetic energy (ħ²/8mr²) faster. At small r the KE wins, so the electron can\'t fall in.'],
+   ['It goes down, because a smaller atom has less room to move.',0,'It\'s the opposite: less room means more uncertainty in momentum, so more KE.'],
+   ['It stays the same.',0,'KE depends on Δp, which depends on Δx.'],
+   ['The electron stops moving.',0,'That would mean Δp = 0, which needs Δx = ∞.']]},
+  {k:'plot',tag:'EXPLORE',p:'Here\'s the total energy E(r) = ħ²/(8mr²) − ke²/r (in eV, with r in pm). Drag the slider to find the radius where the energy is lowest: that\'s the size the atom settles at. Watch the KE and PE numbers as you go.',
+   par:[['r','radius r (pm)',5,150,0.5,80,1,'pm']],f:function(x){return 9454.8/(x*x)-1438.4/x},markX:function(P){return P.r},markl:'you',
+   read:function(P){var ke=9454.8/(P.r*P.r),pe=-1438.4/P.r;return '<div class="cfreadg"><span>KE <b>+'+ke.toFixed(1)+' eV</b></span><span>PE <b>'+pe.toFixed(1)+' eV</b></span><span>Total <b>'+(ke+pe).toFixed(1)+' eV</b></span></div>'},
+   x0:5,x1:150,y0:-70,y1:60,xl:'radius r (pm)',yl:'energy (eV)'},
+  {k:'calc',p:'Where is the minimum? Read it from the graph, or calculate it. Give r* in pm.',a:13.15,tol:0.04,u:'pm',save:['rstar','Radius of lowest energy (uncertainty estimate)','pm'],
+   hints:['Make the slider changes small near the bottom and watch the total.','The next card proves the exact answer: r* = 2A/B with A = 9454.8 and B = 1438.4.'],e:'r* = 2 × 9454.8 ÷ 1438.4 ≈ 13.1 pm.'},
+  {k:'derive',tag:'PROOF',p:'Prove where the minimum is. Write E(r) = A/r² − B/r, where A = ħ²/(8m) and B = ke².',
+   lines:[['E(r) = A/r² − B/r','start'],['dE/dr = −2A/r³ + B/r²','Differentiate each term with the power rule'],['−2A/r³ + B/r² = 0','At a minimum the gradient is zero'],['B/r² = 2A/r³','Move one term to the other side'],['r* = 2A/B','Multiply both sides by r³ and divide by B']],
+   extra:['Integrate both sides','Set E = 0','Multiply both sides by r²'],
+   hints:['d/dr of r⁻² is −2r⁻³, and d/dr of r⁻¹ is −r⁻².'],
+   e:'r* = 2A/B = ħ²/(4mke²) = r₁/4. The uncertainty principle alone predicts an atom of about the right size, without any orbits.'},
+  {k:'calc',p:'What is the total energy at the minimum? Give it in eV.',a:-54.7,tol:0.04,u:'eV',
+   hints:['Put r* = 13.15 pm back into E(r) = 9454.8/r² − 1438.4/r.'],e:'E = 9454.8 ÷ 172.9 − 1438.4 ÷ 13.15 = 54.7 − 109.4 ≈ −54.7 eV.'},
+  {k:'choice',p:'Your estimate is −54.7 eV at 13 pm. The real atom is −13.6 eV at 53 pm, out by a factor of 4. What should you conclude?',o:['The method works: it\'s a rough estimate (Δp = ħ/2Δx is a minimum), and it gets the right size and energy scale','The uncertainty principle must be wrong','Atoms really are 13 pm across','The factor of 4 means the electron is a particle after all'],a:0,
+   why:{1:'It\'s doing exactly what an estimate should do: getting the scale right from almost nothing.',2:'Measured atoms are about 50 to 100 pm across.',3:'The estimate has nothing to do with particle versus wave: it\'s the inequality and the "typical momentum" guess.'},
+   e:'Physicists call this an <b>order-of-magnitude estimate</b>. Getting atomic sizes in picometres and energies in tens of eV from one line of reasoning is a triumph. A full calculation (the Schrödinger equation, Level 2 and later) gives exactly 53 pm and −13.6 eV.'},
+  {k:'draw',tag:'SKETCH',p:'Sketch E(r) against r: the energy that shoots up at small r, drops to a minimum, then rises back towards zero at large r. Mark where the atom settles.',guide:'axes',ax:['r','E'],
+   look:[['dip',1,'A dip: the energy has a minimum, which is where the atom settles'],['curve',1,'A smooth curve'],['dots',1,'You\'ve marked the minimum']],
+   model:svg(axes('r','E')+'<line x1="40" x2="308" y1="70" y2="70" stroke="#5fd4ff" stroke-dasharray="3 4"/><path d="M58 14 C70 120 90 150 110 150 C150 150 200 100 300 78" '+INK+'/><circle cx="110" cy="150" r="5" fill="#ffb547"/><text x="118" y="165" '+TX+' fill="#ffb547">r* : the atom\'s size</text><text x="64" y="30" '+TX+'>KE wins (∝1/r²)</text><text x="200" y="64" '+TX+'>E = 0</text>'),
+   tips:['At small r, the ħ²/(8mr²) term dominates and E shoots up: you can\'t squeeze the electron in.','At large r, −ke²/r dominates and E creeps up towards 0 from below.','The minimum is the ground state: the most stable size.']},
+  {k:'calc',p:'Here\'s why there are no electrons inside nuclei. Confine one to a nucleus, Δx = 2 × 10⁻¹⁵ m. Find Δp = ħ/(2Δx), then its energy E ≈ Δp × c (it\'s moving close to light speed). Give E in MeV (1 MeV = 1.6 × 10⁻¹³ J).',a:49.2,tol:0.03,u:'MeV',
+   hints:['Δp = 1.05 × 10⁻³⁴ ÷ 4 × 10⁻¹⁵ = 2.63 × 10⁻²⁰ kg m/s.','E = Δp × 3 × 10⁸ J, then divide by 1.6 × 10⁻¹³.'],e:'E ≈ 2.63 × 10⁻²⁰ × 3 × 10⁸ = 7.9 × 10⁻¹² J ≈ 49 MeV.'},
+  {k:'choice',p:'Nuclei hold their particles with an energy of only about 8 MeV each. So could an electron live inside a nucleus?',o:['No: at about 49 MeV it would have far more energy than the nucleus could hold onto, so it would escape','Yes: 49 MeV means it\'s held very tightly','Yes, but only in big nuclei','It depends on the colour of the light'],a:0,
+   why:{1:'Energy here is kinetic energy from confinement, which helps it escape, not binding.',2:'Even the biggest nuclei are only about 15 × 10⁻¹⁵ m across, still giving around 7 MeV or more of confinement energy, and the electron doesn\'t feel the strong force that holds nuclei together.'},
+   e:'This was a real argument in the 1920s and 30s. It helped lead to the discovery of the neutron in 1932, instead of a proton-plus-electron pair.'},
+  {k:'explain',tag:'THEORY',title:'Why atoms don\'t collapse',p:'A classical physicist says atoms should collapse in 10⁻¹¹ s. Explain, using the uncertainty principle and today\'s numbers, why they don\'t, and why atoms are the size they are.',min:80,
+   c:[['Classical physics says the electron should spiral in',['spiral','collapse','classical','radiate','crash']],['Confining the electron (small Δx) forces a large Δp: Δx Δp ≥ ħ/2',['uncertainty','δx','Δx','Δp','ħ/2','heisenberg']],['Large Δp means large kinetic energy, growing as 1/r²',['kinetic','1/r²','squeez','r²']],['Potential energy only falls as 1/r',['potential','1/r','coulomb','attraction']],['The balance gives a minimum energy at a definite size',['minimum','balance','lowest','13','ground state']],['The estimate gets the right scale (tens of pm, tens of eV)',['estimate','scale','order of magnitude','pm','54','13.6']]],
+   model:'<p>Classically an orbiting electron radiates, loses energy, and spirals into the proton. Quantum mechanics stops this with the <b>uncertainty principle</b>, Δx Δp ≥ ħ/2. Squeezing the electron into a region of size r forces its momentum to spread by Δp ≈ ħ/(2r), so it must have kinetic energy of about ħ²/(8mr²), which <b>grows as 1/r²</b>.</p><p>Getting closer to the proton lowers the potential energy, −ke²/r, but that only falls as <b>1/r</b>. At large r the potential energy wins, so the electron is pulled in; at small r the kinetic energy wins, so it can\'t get closer. The total energy has a <b>minimum</b>, and that\'s the size of the atom. The estimate gives about 13 pm and −55 eV, the right scale for the real 53 pm and −13.6 eV.</p><p>The same argument shows that an electron squeezed into a nucleus would need about 49 MeV, far too much to stay.</p>'}
+ ]},
+ /* ---------------- DAY 7 ---------------- */
+ {t:'The hydrogen atom, live',sub:'A 3D atom: predict what each photon or electron will do, prove it, then fire',mins:90,cards:[
+  {k:'T',h:`<h2>Final day: the experiment</h2><p>You have a working model of hydrogen: levels at <b>E<sub>n</sub> = −13.6/n² eV</b>, photons with E = hf, electrons with λ = h/p. Today you test it against a live 3D atom.</p><p>The rules are simple. For each shot you <b>work out what will happen first</b> (on paper, with your notebook), <b>commit your prediction</b>, and only then fire. Explore the lab for as long as you like first: the more you play, the easier the predictions.</p>`},
+  {k:'atom',mode:'lab',tag:'LAB',p:'Free play. Set an energy, then fire a photon or an electron at the atom. Drag the atom to rotate it. Try 10.20 eV, 12.09 eV, 11.00 eV and 15 eV with photons, then try the same energies with electrons. What\'s different?'},
+  {k:'think',p:'A 12.09 eV photon is about to hit a hydrogen atom in its ground state (n = 1). How would you work out what happens?',o:[
+   ['Work out the gap from n = 1 to each level (E<sub>n</sub> − E₁) and see if any matches 12.09 eV exactly.',1,'A photon is absorbed only if its energy exactly matches a gap, because it\'s absorbed whole. If it\'s 13.6 eV or more, it can ionise the atom instead.'],
+   ['Compare 12.09 with 13.6 only: if it\'s less, nothing happens.',0,'That misses the excited states. A photon can be absorbed without ionising the atom if it matches a gap.'],
+   ['Any photon is absorbed, and the extra energy becomes heat.',0,'A photon can\'t be partly absorbed. It\'s all or nothing.'],
+   ['Find its wavelength first: the colour decides.',0,'You could, but the energy is what you compare with the levels. Here it\'s already given in eV.']]},
+  {k:'calc',p:'Which level n does a 12.09 eV photon lift the electron to?',a:3,tol:0,u:'',
+   hints:['After absorbing it, E = −13.6 + 12.09 = −1.51 eV.','Solve −13.6/n² = −1.51.'],e:'n² = 13.6 ÷ 1.51 = 9, so n = 3.'},
+  {k:'think',p:'The electron is now in n = 3. It won\'t stay there: it drops back down to n = 1, giving out photons. What possible routes can it take?',o:[
+   ['Two routes: straight down 3 → 1 (one photon), or 3 → 2 then 2 → 1 (two photons). So three different wavelengths are possible.',1,'Each drop gives out one photon equal to its gap. Altogether a gas of these atoms gives out all three lines.'],
+   ['Only 3 → 1, giving back the same 12.09 eV photon.',0,'That\'s one route, but it can also stop at n = 2 on the way.'],
+   ['It stays in n = 3 forever.',0,'Excited states don\'t last: typically about 10⁻⁸ s.'],
+   ['It drops one level at a time only, 3 → 2 → 1.',0,'Jumps can skip levels, so 3 → 1 directly is allowed too.']]},
+  {k:'draw',tag:'SKETCH',p:'Sketch the cascade: levels n = 1, 2, 3 and arrows for every drop the electron could make from n = 3. Label each arrow with its energy if you can.',guide:'grid',
+   look:[['h',3,'Three energy levels'],['down',2,'Downward arrows for the drops'],['down',3,'All three possible drops'],['strokes',8,'Labelled and detailed']],
+   model:svg(levels([1,2,3],[180,80,48],'')+arrow(110,48,180,'#b48cff')+arrow(170,48,80,'#ff4040')+arrow(230,80,180,'#b48cff')+'<text x="66" y="125" '+TX+'>12.09 eV</text><text x="176" y="68" '+TX+' fill="#ff6060">1.89 eV</text><text x="236" y="135" '+TX+'>10.20 eV</text>'),
+   tips:['3 → 1: 12.09 eV (102.6 nm, ultraviolet).','3 → 2: 1.89 eV (656 nm, the red Balmer line from Day 4).','2 → 1: 10.20 eV (121.6 nm, ultraviolet).']},
+  {k:'calc',p:'Wavelength of the 3 → 2 photon? Give it in nm.',a:656.5,tol:0.01,u:'nm',save:['l32','3 → 2 line','nm'],hints:['ΔE = −1.511 − (−3.400) = 1.889 eV.'],e:'λ = 1240 ÷ 1.889 = 656.5 nm, the red line you decoded on Day 4.'},
+  {k:'calc',p:'Wavelength of the 2 → 1 photon? Give it in nm.',a:121.6,tol:0.01,u:'nm',save:['l21','2 → 1 line','nm'],hints:['ΔE = 13.6 × (1 − ¼) = 10.2 eV.'],e:'λ = 1240 ÷ 10.2 = 121.6 nm, ultraviolet. It\'s called Lyman-alpha, and it\'s the brightest line in the universe.'},
+  {k:'calc',p:'Wavelength of the 3 → 1 photon? Give it in nm.',a:102.6,tol:0.01,u:'nm',save:['l31','3 → 1 line','nm'],hints:['ΔE = 13.6 × (1 − 1/9) = 12.09 eV.'],e:'λ = 1240 ÷ 12.09 = 102.6 nm.'},
+  {k:'atom',tag:'SHOT 1',p:'Time to test your model. Commit your prediction, then fire.',shot:{kind:'photon',E:12.09,o:['Absorbed: it jumps to n = 3, then drops back down giving out light','It passes straight through','It ionises the atom','Absorbed: it jumps to n = 2 and keeps the rest as heat'],a:0,
+   why:'12.09 eV exactly matches the n = 1 → 3 gap, so the photon is absorbed whole. Then the electron cascades back down, giving out the lines you calculated. Watch the spectrum strip under the atom.'}},
+  {k:'atom',tag:'SHOT 2',p:'Now a photon of 12.50 eV. That\'s more than enough to reach n = 3. Work out what happens before you fire: check every gap.',shot:{kind:'photon',E:12.50,o:['Absorbed: it jumps to n = 3 and the extra 0.41 eV carries on','Absorbed: it jumps to n = 4','It passes straight through: 12.50 eV matches no gap','It ionises the atom'],a:2,
+   why:'The gaps from n = 1 are 10.20, 12.09, 12.75, 13.06 … eV. 12.50 falls between n = 3 and n = 4. A photon can\'t be partly absorbed, so it can\'t give up 12.09 eV and keep the rest. It passes straight through as if the atom weren\'t there.'}},
+  {k:'think',p:'Now you\'ll fire an <b>electron</b> with 12.50 eV instead. Why might the result be different from the photon?',o:[
+   ['An electron can give up part of its kinetic energy in a collision, so it only needs at least the gap, not exactly the gap.',1,'A photon is absorbed whole or not at all. An electron is a particle that collides: it can hand over 12.09 eV to lift the atom to n = 3 and carry on with what\'s left.'],
+   ['It won\'t be different: energy is energy.',0,'The energy is the same, but how it\'s handed over is different. Think about whether an electron disappears when it hits.'],
+   ['Electrons always ionise atoms.',0,'Only if they have at least 13.6 eV.'],
+   ['Electrons bounce off atoms without any effect.',0,'That\'s true below 10.2 eV, but above it they can excite the atom.']]},
+  {k:'atom',tag:'SHOT 3',p:'Fire a 12.50 eV <b>electron</b>. What happens?',shot:{kind:'electron',E:12.50,o:['Nothing happens: 12.50 eV doesn\'t match a gap','It lifts the atom to n = 3 and bounces off with 0.41 eV','It ionises the atom','It lifts the atom to n = 4'],a:1,
+   why:'The electron can give up exactly 12.09 eV (enough for n = 3, but not the 12.75 eV for n = 4) and keep the rest: 12.50 − 12.09 = 0.41 eV. This is the Franck–Hertz effect (1914), the first direct proof that atoms have energy levels.'}},
+  {k:'calc',p:'A 14.0 eV photon hits the atom in n = 1. It\'s enough to ionise it. What kinetic energy does the freed electron leave with? Give it in eV.',a:0.4,tol:0.03,u:'eV',save:['KEion','KE after a 14 eV photon','eV'],
+   hints:['It costs 13.6 eV to free the electron from n = 1. Like the photoelectric effect, the rest becomes KE.'],e:'KE = 14.0 − 13.6 = 0.40 eV. The same idea as Day 1: 13.6 eV is hydrogen\'s "work function".'},
+  {k:'calc',p:'What is the de Broglie wavelength of that freed 0.40 eV electron? Give it in nm.',a:1.94,tol:0.03,u:'nm',
+   hints:['p = √(2m × KE), with KE in joules (0.40 × 1.6 × 10⁻¹⁹).','λ = h/p.'],e:'p = √(2 × 9.11 × 10⁻³¹ × 6.4 × 10⁻²⁰) = 3.41 × 10⁻²⁵ kg m/s, so λ = 6.63 × 10⁻³⁴ ÷ 3.41 × 10⁻²⁵ = 1.94 nm. That\'s about 40 times the size of the atom it just left.'},
+  {k:'atom',tag:'SHOT 4',p:'Fire the 14.0 eV photon and check your numbers.',shot:{kind:'photon',E:14.0,o:['It ionises the atom: the electron leaves with 0.40 eV','It passes straight through: 14 eV matches no gap','It\'s absorbed to n = 6 and the electron stays','It ionises the atom: the electron leaves with 14 eV'],a:0,
+   why:'Above 13.6 eV, any energy will do: once the electron is free it can have any kinetic energy, so there\'s no exact-match rule. 14.0 − 13.6 = 0.40 eV goes into its motion.'}},
+  {k:'derive',tag:'PROOF',p:'What is the longest wavelength of light that can ionise hydrogen from its ground state? Prove it.',
+   lines:[['E<sub>photon</sub> ≥ 13.6 eV to ionise from n = 1','start'],['hc/λ ≥ 13.6 eV','A photon\'s energy is hc/λ'],['λ ≤ hc ÷ 13.6 eV','Rearrange for λ, which flips the inequality'],['λ ≤ 1240 eV nm ÷ 13.6 eV','hc = 1240 eV nm'],['λ ≤ 91.2 nm','Do the division']],
+   extra:['Square both sides','Add 13.6 to both sides','Photons with longer wavelengths have more energy'],
+   e:'Any light shorter than 91.2 nm can ionise hydrogen. Astronomers call this the Lyman limit: it\'s why hot young stars carve out glowing bubbles of ionised hydrogen in space.'},
+  {k:'calc',p:'Now ionise from n = 2 instead. What\'s the longest wavelength that can do it? Give it in nm.',a:364.7,tol:0.01,u:'nm',hints:['From n = 2, the energy needed is 13.6/4 = 3.4 eV.'],
+   e:'λ = 1240 ÷ 3.4 = 364.7 nm. That\'s exactly your Day 4 Balmer series limit. It\'s no coincidence: the series limit is an electron falling from "free" (n = ∞) to n = 2, the reverse of ionising from n = 2.'},
+  {k:'atom',tag:'FINAL SHOT',p:'The hardest one. A <b>13.00 eV electron</b>. Check every gap carefully: n = 4 needs 12.75 eV and n = 5 needs 13.06 eV.',shot:{kind:'electron',E:13.0,o:['It lifts the atom to n = 3 and keeps 0.91 eV','It lifts the atom to n = 4 and keeps 0.25 eV','It lifts the atom to n = 5','It passes through: no gap matches'],a:1,
+   why:'An electron can give up any gap up to its energy. n = 5 needs 13.06 eV, just too much, so the most it can do is n = 4 (12.75 eV), keeping 13.00 − 12.75 = 0.25 eV. From n = 4 the atom can cascade down by up to six different routes. Count the lines on the spectrum strip!'}},
+  {k:'explain',tag:'FINAL THEORY',title:'Why the world is quantum',min:200,rows:14,need:6,
+   p:'Your final report. In at least 200 words, explain to someone who has never studied physics why the world needs quantum mechanics. Use evidence from every day of the case: the metal plate, the laser, the electron rings, the hydrogen lines, the standing wave, the uncertainty estimate and the 3D atom. Why can\'t classical physics explain any of it?',
+   c:[['Light comes in photons with E = hf (photoelectric effect)',['photon','hf','photoelectric','work function']],['Particles have wavelengths λ = h/p (electron diffraction)',['de broglie','h/p','diffraction','rings','electron wave']],['Atoms have discrete energy levels E = −13.6/n²',['13.6','energy level','discrete','n²']],['Spectra are photons from drops between levels',['spectrum','spectra','line','balmer','drop']],['Standing waves explain why only certain orbits are allowed',['standing wave','whole number','mvr','nħ','2πr']],['The uncertainty principle stops atoms collapsing',['uncertainty','heisenberg','collapse','Δx']],['Photons must match a gap exactly, but electrons can give part of their energy',['exactly','match','franck','part of','collision','gap']],['Classical physics predicts the wrong things (brightness, collapse, rainbow spectra)',['classical','wave theory','newton','should have','instead']]],
+   hints:['Go through the days in order and write two or three sentences for each.'],
+   model:'<p>Classical physics treats light as a smooth wave and electrons as tiny balls. Every exhibit in this case broke that picture.</p><p>The <b>photoelectric effect</b> showed that light comes in <b>photons</b> with E = hf: bright red light freed no electrons from caesium because each photon carried less than the 2.14 eV work function, and the slope of the graph gave Planck\'s constant. A green laser turned out to be about 10¹⁶ photons per second, each with momentum h/λ.</p><p>Electrons made <b>diffraction rings</b> whose size followed V<sup>−½</sup>, exactly as λ = h/p predicts: matter is wavy too. Hydrogen gave out only a few exact colours, because its electron can only have <b>energy levels</b> E<sub>n</sub> = −13.6/n² eV, and each line is a photon from a drop between levels. Treating the electron as a <b>standing wave</b> that must fit around the atom explains those levels, giving the Bohr radius of 53 pm and the 13.6 eV from scratch.</p><p>Classical physics also says atoms should collapse in 10⁻¹¹ s. The <b>uncertainty principle</b> prevents it: squeezing the electron raises its kinetic energy faster than its potential energy falls, so there\'s a minimum-energy size.</p><p>Finally, the 3D atom showed the rules working together: photons are absorbed only if they <b>exactly match a gap</b> (12.09 eV yes, 12.50 eV no), electrons can hand over part of their energy, and anything above 13.6 eV ionises. Quantum mechanics isn\'t a strange extra: it\'s the only explanation that fits all the evidence.</p>'}
+ ]}
+ ]});
+})();
 UNITS.forEach(function(u){u.lessons.forEach(function(l){l.cards.forEach(function(c){if(c.t==='W'&&c.w==='calcDrill'&&c.par&&!c.par.rule&&c.e)c.par.rule=c.e})})});
 /* XP earned in other Critical apps (Chain) waits in critical_xp_inbox as {days:{'YYYY-MM-DD':xp}} until Critical is open, then lands here as normal XP on the day it was earned, so it counts for the streak, daily goal and season pass */
 (function(){var K='critical_xp_inbox';function take(){var o=null;try{o=JSON.parse(localStorage.getItem(K)||'null')}catch(e){}if(!o||!o.days)return;try{localStorage.removeItem(K)}catch(e){}
