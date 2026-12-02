@@ -359,7 +359,7 @@ var CF=(function(){
   var all=d.cards.every(function(_,j){var r=o.s[cardKey(c,R.di,j)];return r&&r.ok});
   if(!all){var j=0;while(o.s[cardKey(c,R.di,j)]&&o.s[cardKey(c,R.di,j)].ok)j++;toast('📝','A card still needs doing','Card '+(j+1)+' of Day '+(R.di+1));R.i=j;show();return}
   var first=!o.d[R.di];if(first){o.d[R.di]=today();save();addXP(60);try{confetti()}catch(e){}}
-  var last=R.di===c.days.length-1;if(last&&first){addXP(300);toast('🏆','Case closed! +300 XP',c.title);save();return report(c)}
+  var last=R.di===c.days.length-1;if(last&&first){addXP(300);save();if(typeof GOAL!=='undefined'&&GOAL.finale)return GOAL.finale(c);toast('🏆','Case closed! +300 XP',c.title);return report(c)}
   toast('🗂','Day '+(R.di+1)+' solved'+(first?': +60 XP':''),R.di+1<c.days.length?(lockWhy(c,R.di+1)||'Day '+(R.di+2)+' is open'):'');hub(c)}
 
  /* ---------- card types ---------- */
@@ -619,24 +619,16 @@ var CF=(function(){
  /* ---------- the report ---------- */
  function report(c){var x=open(),o=st(c),dr=drawGet();stopAnims();head(c,'📄 Case report');var B=x.querySelector('.cfbody'),ex=[],dl=[];
   c.days.forEach(function(d,di){d.cards.forEach(function(cd,i){var r=o.s[cardKey(c,di,i)]||{};if(cd.k==='explain'&&r.txt)ex.push([d.t,cd.title||'Explanation',r.txt]);if(cd.k==='draw'){var im=dr[c.id+':'+cardKey(c,di,i)];if(im)dl.push([d.t,im])}})});
-  B.innerHTML='<div class="cfwrap cfrepw"><div class="cfhero"><div class="cfstamp ok">SOLVED<br><small>'+esc(c.code)+'</small></div><div class="cfkick">CASE REPORT · '+esc(modeName(c.track))+' LEVEL '+c.level+'</div><h1>'+esc(c.title)+'</h1>'+
+  B.innerHTML='<div class="cfwrap cfrepw"><div class="cfhero"><div class="cfstamp ok">SOLVED<br><small>'+esc(c.code)+'</small></div><div class="cfkick">CASE REPORT · '+esc(modeName(c.track))+' LEVEL '+c.level+'</div><h1>'+esc(c.title)+'</h1>'+(typeof GOAL!=='undefined'?GOAL.badge(c,'cfbrep'):'')+
    '<div class="cfrstats"><div><b>'+rigour(c)+'%</b><span>rigour ('+grade(rigour(c))+')</span></div><div><b>'+Object.keys(o.V).length+'</b><span>results derived</span></div><div><b>'+dl.length+'</b><span>sketches</span></div><div><b>'+ex.length+'</b><span>written explanations</span></div></div></div>'+
    '<div class="cfpanel"><div class="cfpt">RESULTS</div><dl class="cfrdl">'+Object.keys(o.V).map(function(k){var v=o.V[k];return '<dt>'+v.l+'</dt><dd>'+fmtH(v.v)+' '+esc(v.u||'')+'</dd>'}).join('')+'</dl></div>'+
    (dl.length?'<div class="cfpanel"><div class="cfpt">YOUR SKETCHES</div><div class="cfgal">'+dl.map(function(d){return '<figure><img src="'+d[1]+'" alt=""><figcaption>'+esc(d[0])+'</figcaption></figure>'}).join('')+'</div></div>':'')+
    ex.map(function(e){return '<div class="cfpanel"><div class="cfpt">'+esc(e[0]).toUpperCase()+' · '+esc(e[1]).toUpperCase()+'</div><p class="cfrtxt">'+esc(e[2]).replace(/\n/g,'<br>')+'</p></div>'}).join('')+
-   '<div class="cfbtnrow"><button type="button" class="cfbtn" onclick="window.print()">🖨 Print or save as PDF</button><button type="button" class="cfbtn pri cfhubb">Back to the case file</button></div></div>';
-  B.scrollTop=0;B.querySelector('.cfhubb').onclick=function(){hub(c)}}
+   '<div class="cfbtnrow"><button type="button" class="cfbtn" onclick="window.print()">🖨 Print or save as PDF</button>'+(typeof GOAL!=='undefined'?'<button type="button" class="cfbtn cfreplay">▶ Replay the ending</button>':'')+'<button type="button" class="cfbtn pri cfhubb">Back to the case file</button></div></div>';
+  B.scrollTop=0;B.querySelector('.cfhubb').onclick=function(){hub(c)};var rp=B.querySelector('.cfreplay');if(rp)rp.onclick=function(){GOAL.finale(c,true)}}
 
  /* ---------- the Learn page: lessons → test → video → project ---------- */
  function openStage(c){if(!testDone(c)){toast('📝','Pass the Level '+c.level+' test first','Then the video and the project open');return}if(!videoDone(c))video(c);else hub(c)}
- var _rl=renderLearn;renderLearn=function(){var out=_rl.apply(this,arguments);try{var m=curMode(),lv=curLevel(m),c=forLevel(m,lv),pg=$('page-learn'),ug=pg&&pg.querySelector('.units');if(!c||!ug)return out;
-   var o=st(c),t=testDone(c),v=videoDone(c),dn=c.days.filter(function(_,i){return dayDone(c,i)}).length,fin=done(c),sc=schedule(c),nx=-1;for(var i=0;i<sc.length;i++)if(!sc[i].done){nx=i;break}
-   var card=document.createElement('div');card.className='card cflearn';
-   card.innerHTML='<div class="cflh"><span class="cfli">🗂</span><div><div class="gkick">Level '+lv+' goal · '+esc(modeName(m))+'</div><h2>'+esc(c.title)+'</h2></div></div><p class="note">'+c.teaser+'</p>'+
-    '<ol class="cfsteps"><li class="'+(t?'d':'n')+'"><b>Level '+lv+' test</b><span>'+(t?'Passed ✓':'Finish the lessons, then pass it (or beat the boss)')+'</span></li><li class="'+(v?'d':t?'n':'')+'"><b>🎬 Video explain</b><span>'+(v?'Watched ✓':'Veritasium: '+esc(c.video.title))+'</span></li><li class="'+(fin?'d':v?'n':'')+'"><b>🗂 Big project</b><span>'+(fin?'Case closed ✓':v?dn+' of '+c.days.length+' days solved'+(nx>=0&&!sc[nx].open?' · next '+esc(lockWhy(c,nx).replace(/^Opens /,'opens ')):''):'7 days · about 4–8 hours · final day on a weekend')+'</span></li></ol>'+
-    '<div class="cfpips">'+c.days.map(function(_,i){return '<i class="'+(dayDone(c,i)?'d':sc[i].open?'o':'')+'"></i>'}).join('')+'</div>'+
-    '<button class="wbtn pri cfgo" type="button">'+(!t?'🔒 Unlocks after the Level '+lv+' test':!v?'🎬 Watch the video':fin?'📄 Read your case report':'🗂 Open the case file')+'</button>';
-   var bc=pg.querySelector('.bosscard');ug.parentNode.insertBefore(card,bc||ug);card.querySelector('.cfgo').onclick=function(){openStage(c)}}catch(e){if(window.console)console.error(e)}return out};
  try{KEEP_FIELDS.push('cf')}catch(_){}
  /* ---------- the look: a dark, blueprint-grid lab that ignores the app theme ---------- */
  var css=document.createElement('style');css.textContent=`
@@ -738,7 +730,7 @@ select.cfjust{width:100%;background:#06101f;color:#e8f4ff;border:1px solid rgba(
 @media (max-width:760px){.cfcols{grid-template-columns:1fr}.cfnb{position:static}.cfrstats{grid-template-columns:repeat(2,1fr)}.cfstamp{font-size:13px;right:10px;top:10px}.cfhero{padding:16px}.cfder li{grid-template-columns:22px 1fr auto}.cfdl{font-size:15px}.cfsub{display:none}}
 @media print{body>*:not(#cfx){display:none !important}.cfx{position:static;display:block;background:#fff;color:#000}.cfh,.cfbtnrow,.cfgrid{display:none}.cfbody{overflow:visible}.cfwrap h1{color:#000;background:none}.cfpanel,.cfhero{background:#fff;border-color:#999}.cfx *{color:#000 !important}}
 `;document.head.appendChild(css);
- return {CASES:CASES,forLevel:forLevel,byId:byId,video:video,hub:hub,play:play,report:report,open:openStage,close:close,schedule:schedule,dayOpen:dayOpen,lockWhy:lockWhy,testDone:testDone,rigour:rigour,feats:feats,_st:st,_R:function(){return R},_now:function(f){NOWF=f||function(){return new Date()}},_show:function(){show()},_next:function(){next()}}})();
+ return {CASES:CASES,forLevel:forLevel,byId:byId,video:video,hub:hub,play:play,report:report,open:openStage,close:close,schedule:schedule,dayOpen:dayOpen,lockWhy:lockWhy,testDone:testDone,rigour:rigour,feats:feats,_st:st,_R:function(){return R},_now:function(f){NOWF=f||function(){return new Date()}},_open:open,_head:head,_stop:stopAnims,done:done,grade:grade,videoDone:videoDone,dayDone:dayDone,atom:atom,sg:sg,esc:esc,fmtH:fmtH,nice:nice,parseD:parseD,_show:function(){show()},_next:function(){next()}}})();
 try{window.CF=CF}catch(_){}
 /* ===== Case file QM-01: The Impossible Light (the Quantum Level 1 project) ===== */
 /* Everything here is built from Quantum Level 1: photons and E = hf, the photoelectric effect, de Broglie
@@ -756,6 +748,20 @@ try{window.CF=CF}catch(_){}
 CASE({id:'qm1',track:'qm',level:1,code:'QM-01',title:'The Impossible Light',
  tagline:'A sealed lab notebook from 1905 says a dim violet lamp can do what a blinding red floodlight never could. Prove it, then use the same ideas to take a hydrogen atom apart.',
  teaser:'Your Level 1 goal: a 7-day investigation that uses everything from this level. Fit real data, derive the equations yourself, sketch, predict and finally fire photons at a 3D atom.',
+ badge:{name:"Light Breaker",icon:"🔆"},
+ clues:["Waves say brighter light should throw electrons out harder. On Day 1 a real metal proves that wrong.",
+  "Stopping voltage against frequency is a straight line. Day 1: fit it and read Planck's constant off the slope.",
+  "E = hf turns a laser's power into a photon count. Day 2: count the photons in a beam and feel their push.",
+  "Bright and dark fringes mean waves. Day 3: electrons make the same rings.",
+  "One dot at a time still builds a pattern. Day 3 asks what each electron 'knew'.",
+  "λ = h/p. Day 3: derive the wavelength of an electron beam and check it against ring sizes.",
+  "Each jump between levels gives out one exact colour. Day 4 decodes hydrogen's.",
+  "Hydrogen's lines follow a hidden pattern. Day 4: fit it and predict lines nobody has measured.",
+  "Fit whole waves round an orbit and out comes the atom's size. Day 5 builds hydrogen from scratch.",
+  "|ψ|² tells you where the electron probably is. Day 7's 3D atom shows it live.",
+  "Squeeze an electron and its momentum blows up. Day 6: that's why atoms don't collapse.",
+  "Predict first, then test. Day 7: you call what each photon does before you're allowed to fire."],
+ promise:["Measure Planck's constant from real photoelectric data","Prove electrons are waves from the rings they make","Predict hydrogen spectral lines nobody has measured","Work out the size of an atom using only the uncertainty principle","Fire photons and electrons at a live 3D hydrogen atom, after predicting exactly what each one does"],
  intro:'<p>You\'ve been handed a box of results nobody could explain: metals that ignore bright light, electrons that make interference patterns, and atoms that only glow in a few exact colours. Over seven days you\'ll rebuild quantum physics from this evidence. There are hints whenever you\'re stuck, but every number in your notebook is one you worked out.</p><p class="cfsmall">About 4 to 8 hours in total. The days get harder, and Day 7, on a weekend, is the longest.</p>',
  video:{yt:'Iuv6hY6zsd0',title:'The Original Double Slit Experiment',by:'Veritasium',
   intro:'Before you start the project, watch Veritasium recreate Thomas Young\'s experiment with sunlight and a card. It\'s the strongest evidence that light is a wave, which is exactly what makes the evidence in your case file so strange.',
@@ -1091,6 +1097,20 @@ CASE({id:'qm1',track:'qm',level:1,code:'QM-01',title:'The Impossible Light',
 CASE({id:'qm2',track:'qm',level:2,code:'QM-02',title:'Ghost in the Box',
  tagline:'A particle is locked in a box it should never escape. It shows up where it shouldn\'t, vanishes from where it should be, and walks through walls. Work out the rules it obeys.',
  teaser:'Your Level 2 goal: a 7-day investigation into a particle that won\'t behave. Solve the Schrödinger equation by hand, design quantum dots, measure atoms with an electron microscope, and finish by firing silver atoms through a 3D Stern–Gerlach machine.',
+ badge:{name:"Ghost Hunter",icon:"👻"},
+ clues:["Probability is the area under |ψ|². Day 1: a detector that never fires in the middle, and why.",
+  "−½ψ″ + Vψ = Eψ. Day 2: solve it by hand for a vibrating molecule.",
+  "Mix two states and the particle sloshes at f = ΔE/h. Day 2: watch it happen.",
+  "Eₙ = n²h²/8mL². Day 3: derive it yourself, no formula sheet.",
+  "Smaller box, bigger energy. Day 3: use that to weigh a mystery particle.",
+  "Size sets colour. Day 4: design quantum dots that glow the colour you choose.",
+  "T ≈ e^(−2κa). Day 5: a current that crosses empty space.",
+  "Tunnelling powers the Sun. Day 5 asks why a single proton almost never manages it.",
+  "A microscope that reads atoms by tunnelling. Day 5: fit its data and measure a barrier you can't see.",
+  "Spin only ever comes out up or down. Day 7: fire silver atoms through a 3D beamline.",
+  "α|0⟩ + β|1⟩. Day 6: build a qubit and predict its odds.",
+  "Einstein bet on hidden instructions. Day 6: find the angle where Bell's test proves him wrong."],
+ promise:["Solve the Schrödinger equation by tuning the energy until the wave settles","Weigh an unknown particle using nothing but box energies","Design quantum dots that glow the colour you choose","Measure a barrier you can't see with a tunnelling microscope","Prove Einstein wrong with Bell's test, then fire silver atoms through a live 3D Stern–Gerlach machine"],
  intro:'<p>The lab next door has been running experiments on single trapped particles, and nothing in the logbook makes sense classically. A detector that never fires in the middle of a box. Crystals that change colour when you grind them smaller. A current that leaks through a vacuum gap. Atoms that forget which way they were spinning.</p><p>Every exhibit is explained by one equation and one idea: the wavefunction ψ, and the rule that |ψ|² is probability. Over seven days you\'ll prove it.</p><p class="cfsmall">About 5 to 8 hours in total. Day 7, on a weekend, is the longest.</p>',
  video:{yt:'ZuvK-od647c',title:'Quantum Entanglement & Spooky Action at a Distance',by:'Veritasium',
   intro:'Before the project, watch Veritasium explain spin, measuring it at different angles, and how Bell\'s test proved that particles don\'t carry hidden instructions. Your project builds up to exactly this, and on Day 7 you\'ll run the measurements yourself.',
@@ -1099,14 +1119,4 @@ CASE({id:'qm2',track:'qm',level:2,code:'QM-02',title:'Ghost in the Box',
  days:[
  /* ---------------- DAY 1 ---------------- */
  {t:'The detector that never fires in the middle',sub:'Fit a wavefunction to detector data, normalise it and measure probability as area',mins:45,cards:[
-  {k:'T',h:`<h2>Exhibit A: the hit counter</h2><p>An electron is trapped in a box 2 nm wide. A row of ten detectors, each 0.2 nm wide, checks where it is. Each time they look, exactly one detector fires. Then the experiment is reset and run again. After 1000 runs:</p><table class="cftab"><tr><th>Detector centre (nm)</th><td>0.1</td><td>0.3</td><td>0.5</td><td>0.7</td><td>0.9</td><td>1.1</td><td>1.3</td><td>1.5</td><td>1.7</td><td>1.9</td></tr><tr><th>Hits</th><td>21</td><td>128</td><td>197</td><td>134</td><td>17</td><td>20</td><td>133</td><td>204</td><td>127</td><td>19</td></tr></table><p>Almost nothing near the middle, yet the electron turns up on both sides. Today: find the wavefunction behind this, and learn to read probabilities straight off it.</p>`},
-  {k:'think',p:'What is the best way to think about this table of hits?',o:[
-   ['The counts trace out |ψ|², the probability density: more hits where |ψ|² is big, almost none where it\'s close to zero.',1,'Each run gives one random position, but the pattern of 1000 runs follows |ψ|². That\'s the Born rule: |ψ|² is a probability per unit length.'],
-   ['The electron is moving fast through the middle, so the detectors miss it.',0,'That\'s a classical picture. A classical particle bouncing in a box would give a flat pattern, the same everywhere.'],
-   ['The middle detectors are broken.',0,'Tempting, but the same dip appears in every run of the experiment, and it\'s exactly what the theory predicts.'],
-   ['There are really two electrons, one on each side.',0,'Only one detector ever fires per run, so there\'s one electron.']]},
-  {k:'fit',tag:'DATA',p:'The wavefunctions in a box are ψ ∝ sin(nπx/L), so the counts should follow A·sin²(nπx/L) with L = 2 nm. Find the level n and the height A that fit the hits.',
-   par:[['n','level n',1,4,1,1,0],['A','height A (hits)',50,300,1,120,0]],
-   f:function(x,P){var s=Math.sin(P.n*Math.PI*x/2);return P.A*s*s},data:D1,x0:0,x1:2,y0:0,y1:250,xl:'position x (nm)',yl:'hits',tol:0.03,
-   save:[['n','Level of the trapped electron','']],
-   hints:['Count the bumps in the data. Each val
+  {k:'T',h:`<h2>Exhibit A: the hit counter</h2><p>An electron is trapped in a box 2 nm wide. A row of ten detectors, each 0.2 nm wide, checks where it is. Each time they look, exactly one detector fires. Then the experiment is reset and run again. After 1000 runs:</p><table class="cftab"><tr><th>Detector centre (nm)</th><td>0.1</td><td>0.3</td><td>0.5</td><td>0.7</td><td>0.9</td><td>1.1</td><td>1.3</td><td>1.5</td><td>1.7</td><td>1.9</td></tr><tr><th>Hit

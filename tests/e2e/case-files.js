@@ -1,12 +1,18 @@
-// Case files: the Quantum Level 1 video + week-long project (schedule, every card type, marking, the 3D atom, the report).
+// Case files: the level's mission card, clues from lessons, the briefing, the video + week-long project (schedule, every card type, marking, the 3D models), the finale and the report.
 const {chromium}=require('playwright');const SP=process.argv[2];
 (async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:390,height:844}});const errs=[];p.on('pageerror',e=>errs.push(e.stack.slice(0,300)));
 await p.goto('file://'+SP+'/smart_copy.html');await p.waitForTimeout(2500);
 for(let k=0;k<4;k++){await p.evaluate(()=>{const m=document.querySelector('#modal.open');if(m){const bs=m.querySelectorAll('button');if(bs.length)bs[bs.length-1].click()}});await p.waitForTimeout(150)}
 await p.evaluate(()=>document.querySelectorAll('.plban').forEach(x=>x.remove()));
 // the Learn page shows the project as the level goal, locked until the level test is passed
-console.log('learn card:',await p.evaluate(async()=>{const t=__T();t.S.mode='qm';t.S.lvl=Object.assign({},t.S.lvl,{qm:1});t.showPage('learn');await new Promise(r=>setTimeout(r,300));const cd=document.querySelector('.cflearn');if(!cd)return 'no card BAD';const c=CF.byId('qm1'),locked=!CF.testDone(c)&&/Unlocks after/.test(cd.querySelector('.cfgo').textContent);
- return c.days.length+' days, '+c.days.reduce((n,d)=>n+d.cards.length,0)+' cards, about '+c.days.reduce((n,d)=>n+d.mins,0)+' min, locked before the test '+locked+(c.days.length!==7||!locked?' BAD':'')}));
+console.log('learn card:',await p.evaluate(async()=>{const t=__T();t.S.mode='qm';t.S.lvl=Object.assign({},t.S.lvl,{qm:1});t.showPage('learn');await new Promise(r=>setTimeout(r,300));const cd=document.querySelector('.cflearn');if(!cd)return 'no card BAD';const c=CF.byId('qm1'),hero=document.querySelector('#page-learn > .hero'),top=!!hero&&hero.nextElementSibling===cd,ev=cd.querySelectorAll('.cfev').length,lockB=!!cd.querySelector('.cfbadge.lock'),locked=!CF.testDone(c)&&!/Open the case|Watch the video/.test(cd.querySelector('.cfgo').textContent);
+ return c.days.length+' days, '+c.days.reduce((n,d)=>n+d.cards.length,0)+' cards, about '+c.days.reduce((n,d)=>n+d.mins,0)+' min, mission card under the level header '+top+', clues '+ev+', badge locked '+lockB+', locked before the test '+locked+(c.days.length!==7||!locked||!top||ev!==12||!lockB?' BAD':'')}));
+// finishing a lesson in the level decrypts its clue on the done screen
+console.log('clue:',await p.evaluate(async()=>{const t=__T(),ui=t.UNITS.findIndex(u=>u.lessons[0].id==='qm1-1-1'),id='qm1-1-1',was=t.S.done[id];delete t.S.done[id];t.startLesson(ui,0);await new Promise(r=>setTimeout(r,400));t.finish();await new Promise(r=>setTimeout(r,500));const e=document.querySelector('#pBody .cfevd'),ok=!!e&&/Clue 1 of 12/.test(e.textContent)&&/Planck|brighter/i.test(e.textContent);
+ try{t.showPage('learn')}catch(_){}if(!was)delete t.S.done[id];return 'clue shown after the lesson '+ok+(ok?'':' BAD')}));
+// the sneak peek: the briefing with the Day 7 model running, the week, and the payoff
+console.log('peek:',await p.evaluate(async()=>{const out=[];for(const id of ['qm1','qm2']){const c=CF.byId(id);GOAL.peek(c);await new Promise(r=>setTimeout(r,500));const B=document.querySelector('#cfx .cfbody');out.push(id+' days '+B.querySelectorAll('.cfgdays > div').length+', 3D '+!!B.querySelector('.cfpk3d canvas')+', badge '+!!B.querySelector('.cfbadge'))}CF.close();
+ return out.join('; ')+(out.every(x=>/days 7, 3D true, badge true/.test(x))?'':' BAD')}));
 // the video asks for a short reflection before the project opens
 console.log('video:',await p.evaluate(async()=>{const c=CF.byId('qm1'),o0=CF._st(c);delete o0.vid;o0.vr=[];CF.video(c);await new Promise(r=>setTimeout(r,200));const B=document.querySelector('#cfx .cfbody'),fr=B.querySelector('iframe'),yt=fr&&/youtube-nocookie\.com\/embed\/Iuv6hY6zsd0/.test(fr.src);B.querySelector('.cfvgo').click();const blocked=!CF._st(c).vid;
  B.querySelectorAll('[data-r]').forEach(a=>a.value='the two waves cancel where they meet out of step');B.querySelector('.cfvgo').click();await new Promise(r=>setTimeout(r,200));const hub=!!document.querySelector('#cfx .cfday');
@@ -27,7 +33,7 @@ console.log('marking:',await p.evaluate(async()=>{const c=CF.byId('qm1'),o=CF._s
  CF._now(null);return 'weak explanation sent back '+weak+', strong one passes '+strong+', off-target sketch still praised with the expert version '+kind+', told what to add '+further+(!weak||!strong||!kind||!further?' BAD':'')}));
 // play each whole case: every card can be solved, the 3D predictions come true, then the report
 const FITS={qm1:{'0:3':{h:6.63,phi:2.14},'2:4':{r:33,n:-0.5},'3:6':{k:2,A:13.6}},qm2:{'0:2':{n:2,A:200},'2:6':{E01:0.1823,p:-2},'3:3':{Eg:1.74,C:3.73},'4:6':{kappa:10.91,I0:1},'5:1':{k:0.5}}};
-for(const id of ['qm1','qm2'])console.log('full case '+id+':',await p.evaluate(async([id,FITS])=>{const sleep=ms=>new Promise(r=>setTimeout(r,ms)),c=CF.byId(id),o=CF._st(c),txt=h=>{const d=document.createElement('div');d.innerHTML=h;return d.textContent};o.s={};o.d={};o.V={};o.vid=o.vid||'2026-01-01';
+for(const id of ['qm1','qm2'])console.log('full case '+id+':',await p.evaluate(async([id,FITS])=>{const sleep=ms=>new Promise(r=>setTimeout(r,ms)),c=CF.byId(id),o=CF._st(c),txt=h=>{const d=document.createElement('div');d.innerHTML=h;return d.textContent};o.s={};o.d={};o.V={};delete o.closed;o.vid=o.vid||'2026-01-01';
  const M=()=>document.querySelector('#cfx .cfmain'),q=s=>document.querySelector('#cfx .cfcard '+s),qa=s=>[...document.querySelectorAll('#cfx .cfcard '+s)],bad=[];let shots=0,ok=0;
  const T0=new Date(),nx=new Date(T0.getFullYear(),T0.getMonth(),T0.getDate()+1,10),wk=new Date(nx);while(wk.getDay()%6)wk.setDate(wk.getDate()+1);/* finished days are stamped with the real date, so the fake clock runs from it */
  for(let di=0;di<7;di++){const fake=di===0?T0:di===6?wk:nx;CF._now(()=>fake);if(!CF.dayOpen(c,di)){bad.push('day '+(di+1)+' locked');break}CF.play(c,di,0);await sleep(120);
@@ -43,6 +49,7 @@ for(const id of ['qm1','qm2'])console.log('full case '+id+':',await p.evaluate(a
    else if(k==='shoot'){const inp=q('.cfsl input');for(const t of card.targets){inp.value=t;inp.dispatchEvent(new Event('input'));M().click()}}
    else if((k==='atom'||k==='sg')&&card.shot){shots++;qa('.cfopt')[card.shot.a].click();q('.cffire').click();for(let g=0;g<80&&M().disabled;g++)await sleep(250);if(/Prediction confirmed/.test(document.querySelector('#cfx .cffb').textContent))ok++}
    await sleep(40);const rec=o.s['d'+di+'c'+i];if(!rec||!rec.ok){bad.push('day '+(di+1)+' card '+(i+1)+' ('+k+')');break}M().click();await sleep(120)}}
- await sleep(200);const rep=document.querySelector('#cfx .cfrstats'),fin=Object.keys(o.d).length===7;CF._now(null);CF.close();
- return c.days.reduce((n,d)=>n+d.cards.length,0)+' cards, days solved '+Object.keys(o.d).length+'/7, notebook results '+Object.keys(o.V).length+', 3D predictions confirmed '+ok+'/'+shots+', report shown '+!!rep+(bad.length?' stuck at '+bad.join(', ')+' BAD':'')+(!fin||ok!==shots||!rep?' BAD':'')},[id,FITS]));
+ await sleep(200);const F=document.querySelector('#cfx .cffin'),stamp=!!F&&!!F.querySelector('.cffstamp'),won=!!(F&&F.querySelector('.cfbadge.won'));if(F){F.querySelector('.cfskip').click();await sleep(100);F.querySelector('.cffrep').click();await sleep(200)}
+ const rep=document.querySelector('#cfx .cfrstats'),fin=Object.keys(o.d).length===7,closed=!!o.closed;CF._now(null);CF.close();
+ return c.days.reduce((n,d)=>n+d.cards.length,0)+' cards, days solved '+Object.keys(o.d).length+'/7, notebook results '+Object.keys(o.V).length+', 3D predictions confirmed '+ok+'/'+shots+', finale '+stamp+', badge won '+won+', report shown '+!!rep+(bad.length?' stuck at '+bad.join(', ')+' BAD':'')+(!fin||ok!==shots||!rep||!stamp||!won||!closed?' BAD':'')},[id,FITS]));
 console.log('errs',errs);await b.close()})();

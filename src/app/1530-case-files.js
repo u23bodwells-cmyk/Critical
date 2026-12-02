@@ -107,7 +107,7 @@ var CF=(function(){
   var all=d.cards.every(function(_,j){var r=o.s[cardKey(c,R.di,j)];return r&&r.ok});
   if(!all){var j=0;while(o.s[cardKey(c,R.di,j)]&&o.s[cardKey(c,R.di,j)].ok)j++;toast('📝','A card still needs doing','Card '+(j+1)+' of Day '+(R.di+1));R.i=j;show();return}
   var first=!o.d[R.di];if(first){o.d[R.di]=today();save();addXP(60);try{confetti()}catch(e){}}
-  var last=R.di===c.days.length-1;if(last&&first){addXP(300);toast('🏆','Case closed! +300 XP',c.title);save();return report(c)}
+  var last=R.di===c.days.length-1;if(last&&first){addXP(300);save();if(typeof GOAL!=='undefined'&&GOAL.finale)return GOAL.finale(c);toast('🏆','Case closed! +300 XP',c.title);return report(c)}
   toast('🗂','Day '+(R.di+1)+' solved'+(first?': +60 XP':''),R.di+1<c.days.length?(lockWhy(c,R.di+1)||'Day '+(R.di+2)+' is open'):'');hub(c)}
 
  /* ---------- card types ---------- */
@@ -367,24 +367,16 @@ var CF=(function(){
  /* ---------- the report ---------- */
  function report(c){var x=open(),o=st(c),dr=drawGet();stopAnims();head(c,'📄 Case report');var B=x.querySelector('.cfbody'),ex=[],dl=[];
   c.days.forEach(function(d,di){d.cards.forEach(function(cd,i){var r=o.s[cardKey(c,di,i)]||{};if(cd.k==='explain'&&r.txt)ex.push([d.t,cd.title||'Explanation',r.txt]);if(cd.k==='draw'){var im=dr[c.id+':'+cardKey(c,di,i)];if(im)dl.push([d.t,im])}})});
-  B.innerHTML='<div class="cfwrap cfrepw"><div class="cfhero"><div class="cfstamp ok">SOLVED<br><small>'+esc(c.code)+'</small></div><div class="cfkick">CASE REPORT · '+esc(modeName(c.track))+' LEVEL '+c.level+'</div><h1>'+esc(c.title)+'</h1>'+
+  B.innerHTML='<div class="cfwrap cfrepw"><div class="cfhero"><div class="cfstamp ok">SOLVED<br><small>'+esc(c.code)+'</small></div><div class="cfkick">CASE REPORT · '+esc(modeName(c.track))+' LEVEL '+c.level+'</div><h1>'+esc(c.title)+'</h1>'+(typeof GOAL!=='undefined'?GOAL.badge(c,'cfbrep'):'')+
    '<div class="cfrstats"><div><b>'+rigour(c)+'%</b><span>rigour ('+grade(rigour(c))+')</span></div><div><b>'+Object.keys(o.V).length+'</b><span>results derived</span></div><div><b>'+dl.length+'</b><span>sketches</span></div><div><b>'+ex.length+'</b><span>written explanations</span></div></div></div>'+
    '<div class="cfpanel"><div class="cfpt">RESULTS</div><dl class="cfrdl">'+Object.keys(o.V).map(function(k){var v=o.V[k];return '<dt>'+v.l+'</dt><dd>'+fmtH(v.v)+' '+esc(v.u||'')+'</dd>'}).join('')+'</dl></div>'+
    (dl.length?'<div class="cfpanel"><div class="cfpt">YOUR SKETCHES</div><div class="cfgal">'+dl.map(function(d){return '<figure><img src="'+d[1]+'" alt=""><figcaption>'+esc(d[0])+'</figcaption></figure>'}).join('')+'</div></div>':'')+
    ex.map(function(e){return '<div class="cfpanel"><div class="cfpt">'+esc(e[0]).toUpperCase()+' · '+esc(e[1]).toUpperCase()+'</div><p class="cfrtxt">'+esc(e[2]).replace(/\n/g,'<br>')+'</p></div>'}).join('')+
-   '<div class="cfbtnrow"><button type="button" class="cfbtn" onclick="window.print()">🖨 Print or save as PDF</button><button type="button" class="cfbtn pri cfhubb">Back to the case file</button></div></div>';
-  B.scrollTop=0;B.querySelector('.cfhubb').onclick=function(){hub(c)}}
+   '<div class="cfbtnrow"><button type="button" class="cfbtn" onclick="window.print()">🖨 Print or save as PDF</button>'+(typeof GOAL!=='undefined'?'<button type="button" class="cfbtn cfreplay">▶ Replay the ending</button>':'')+'<button type="button" class="cfbtn pri cfhubb">Back to the case file</button></div></div>';
+  B.scrollTop=0;B.querySelector('.cfhubb').onclick=function(){hub(c)};var rp=B.querySelector('.cfreplay');if(rp)rp.onclick=function(){GOAL.finale(c,true)}}
 
  /* ---------- the Learn page: lessons → test → video → project ---------- */
  function openStage(c){if(!testDone(c)){toast('📝','Pass the Level '+c.level+' test first','Then the video and the project open');return}if(!videoDone(c))video(c);else hub(c)}
- var _rl=renderLearn;renderLearn=function(){var out=_rl.apply(this,arguments);try{var m=curMode(),lv=curLevel(m),c=forLevel(m,lv),pg=$('page-learn'),ug=pg&&pg.querySelector('.units');if(!c||!ug)return out;
-   var o=st(c),t=testDone(c),v=videoDone(c),dn=c.days.filter(function(_,i){return dayDone(c,i)}).length,fin=done(c),sc=schedule(c),nx=-1;for(var i=0;i<sc.length;i++)if(!sc[i].done){nx=i;break}
-   var card=document.createElement('div');card.className='card cflearn';
-   card.innerHTML='<div class="cflh"><span class="cfli">🗂</span><div><div class="gkick">Level '+lv+' goal · '+esc(modeName(m))+'</div><h2>'+esc(c.title)+'</h2></div></div><p class="note">'+c.teaser+'</p>'+
-    '<ol class="cfsteps"><li class="'+(t?'d':'n')+'"><b>Level '+lv+' test</b><span>'+(t?'Passed ✓':'Finish the lessons, then pass it (or beat the boss)')+'</span></li><li class="'+(v?'d':t?'n':'')+'"><b>🎬 Video explain</b><span>'+(v?'Watched ✓':'Veritasium: '+esc(c.video.title))+'</span></li><li class="'+(fin?'d':v?'n':'')+'"><b>🗂 Big project</b><span>'+(fin?'Case closed ✓':v?dn+' of '+c.days.length+' days solved'+(nx>=0&&!sc[nx].open?' · next '+esc(lockWhy(c,nx).replace(/^Opens /,'opens ')):''):'7 days · about 4–8 hours · final day on a weekend')+'</span></li></ol>'+
-    '<div class="cfpips">'+c.days.map(function(_,i){return '<i class="'+(dayDone(c,i)?'d':sc[i].open?'o':'')+'"></i>'}).join('')+'</div>'+
-    '<button class="wbtn pri cfgo" type="button">'+(!t?'🔒 Unlocks after the Level '+lv+' test':!v?'🎬 Watch the video':fin?'📄 Read your case report':'🗂 Open the case file')+'</button>';
-   var bc=pg.querySelector('.bosscard');ug.parentNode.insertBefore(card,bc||ug);card.querySelector('.cfgo').onclick=function(){openStage(c)}}catch(e){if(window.console)console.error(e)}return out};
  try{KEEP_FIELDS.push('cf')}catch(_){}
  /* ---------- the look: a dark, blueprint-grid lab that ignores the app theme ---------- */
  var css=document.createElement('style');css.textContent=`
@@ -486,5 +478,5 @@ select.cfjust{width:100%;background:#06101f;color:#e8f4ff;border:1px solid rgba(
 @media (max-width:760px){.cfcols{grid-template-columns:1fr}.cfnb{position:static}.cfrstats{grid-template-columns:repeat(2,1fr)}.cfstamp{font-size:13px;right:10px;top:10px}.cfhero{padding:16px}.cfder li{grid-template-columns:22px 1fr auto}.cfdl{font-size:15px}.cfsub{display:none}}
 @media print{body>*:not(#cfx){display:none !important}.cfx{position:static;display:block;background:#fff;color:#000}.cfh,.cfbtnrow,.cfgrid{display:none}.cfbody{overflow:visible}.cfwrap h1{color:#000;background:none}.cfpanel,.cfhero{background:#fff;border-color:#999}.cfx *{color:#000 !important}}
 `;document.head.appendChild(css);
- return {CASES:CASES,forLevel:forLevel,byId:byId,video:video,hub:hub,play:play,report:report,open:openStage,close:close,schedule:schedule,dayOpen:dayOpen,lockWhy:lockWhy,testDone:testDone,rigour:rigour,feats:feats,_st:st,_R:function(){return R},_now:function(f){NOWF=f||function(){return new Date()}},_show:function(){show()},_next:function(){next()}}})();
+ return {CASES:CASES,forLevel:forLevel,byId:byId,video:video,hub:hub,play:play,report:report,open:openStage,close:close,schedule:schedule,dayOpen:dayOpen,lockWhy:lockWhy,testDone:testDone,rigour:rigour,feats:feats,_st:st,_R:function(){return R},_now:function(f){NOWF=f||function(){return new Date()}},_open:open,_head:head,_stop:stopAnims,done:done,grade:grade,videoDone:videoDone,dayDone:dayDone,atom:atom,sg:sg,esc:esc,fmtH:fmtH,nice:nice,parseD:parseD,_show:function(){show()},_next:function(){next()}}})();
 try{window.CF=CF}catch(_){}
