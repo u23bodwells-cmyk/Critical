@@ -31,4 +31,10 @@ console.log('boss partial:',await p.evaluate(async()=>{const t=__T(),U=t.UNITS;B
  return 'aced unit ticked '+mine+', other units untouched '+!others+', passed '+t.S.boss.maths2.passed+(!mine||others||t.S.boss.maths2.passed?' BAD':'')}));
 // tested-out lessons are marked on the map and there's no boss card once the level is cleared
 console.log('map:',await p.evaluate(async()=>{const t=__T();t.S.lvl.maths=1;t.renderLearn();await new Promise(r=>setTimeout(r,200));const n=document.querySelectorAll('.lnode.tout').length,bc=!!document.querySelector('.bosscard');return n+' tested-out lessons shown, boss card '+bc+(!n||bc?' BAD':'')}));
+// unit boss: partway through a unit, beat its boss and only the lessons you haven't done get ticked off
+console.log('unit boss:',await p.evaluate(async()=>{const t=__T(),U=t.UNITS;t.S.mode='theory';t.S.lvl={theory:1};let ui=-1;U.forEach((u,i)=>{if(ui<0&&t.trk(i)==='theory'&&(u.level||1)===1&&u.lessons.length>=2&&!u.lessons.some(l=>t.S.done[l.id])&&BOSS.ucan(i))ui=i});if(ui<0)return 'no unit BAD';
+ t.S.done[U[ui].lessons[0].id]=1;t.showPage('learn');await new Promise(r=>setTimeout(r,200));const un=[...document.querySelectorAll('.unit')].find(x=>+x.querySelector('.lnode[data-u]').dataset.u===ui),bt=un&&un.querySelector('.ubossb');if(!bt)return 'no unit boss button BAD';bt.click();await new Promise(r=>setTimeout(r,200));
+ const P=t.P(),only=P.cards.every(c=>c._u===ui);P.answers=P.cards.map((c,i)=>({c,ok:i>0,given:'x',correct:'y'}));P.i=P.cards.length;t.finish();await new Promise(r=>setTimeout(r,200));
+ const first=!t.S.tout[U[ui].lessons[0].id],rest=U[ui].lessons.slice(1).every(l=>t.S.done[l.id]&&t.S.tout[l.id]),test=!t.TESTS[U[ui].id]||(t.S.tests[U[ui].id]&&t.S.tests[U[ui].id].passed);closePlayer();
+ return P.cards.length+' questions all on this unit '+only+', lesson already done left alone '+first+', rest tested out '+rest+', unit test passed '+!!test+(!only||!first||!rest||!test?' BAD':'')}));
 console.log('errs',errs);await b.close()})();
