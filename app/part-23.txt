@@ -78,6 +78,143 @@ var decorReview_bk=decorReview;decorReview=function(){decorReview_bk.apply(this,
  document.addEventListener('visibilitychange',function(){if(document.hidden)bkSnap()});addEventListener('pagehide',function(){bkSnap()});
  try{var rs=localStorage.getItem('critical_bk_restored');if(rs){localStorage.removeItem('critical_bk_restored');setTimeout(function(){toast('🛟','Progress restored','From the backup saved '+new Date(+rs).toLocaleString(),'')},1500)}}catch(e){}
  var st=document.createElement('style');st.textContent='.bkbtns{display:flex;gap:8px;flex-wrap:wrap}.bkrow{display:flex;justify-content:space-between;gap:10px;font-size:14px;margin-top:8px}.bki{display:flex;gap:10px;align-items:center;justify-content:space-between}.bki p{margin:2px 0 0}';document.head.appendChild(st)})();
+/* ===== Boss tests: skip a level you already know by beating one hard test ===== */
+/* Each level gets a boss test: the hardest questions from every unit in it (calculations and orderings first,
+   from the later lessons and the unit test pools). Score BOSS.PASS% and every lesson in the level is ticked off
+   (marked in S.tout as "tested out"), the unit tests and the level test count as passed and the next level opens.
+   Miss the mark but get every question on a unit right? That unit is ticked off anyway. */
+var BOSS=(function(){
+ var PASS=80,COL='#B3261E',CNT={},
+  BAD=/\babove\b|\bbelow\b|\bshown\b|\bprevious\b|\bearlier\b|\bjust (saw|did|met|read)\b|\b(this|the) (diagram|graph|picture|table|simulation|slider|animation|chart)\b/i;
+ function key(m,lv){return m+lv}
+ function rec(m,lv){return (S.boss||{})[key(m,lv)]||null}
+ function passed(m,lv){var r=rec(m,lv);return !!(r&&r.passed)}
+ function fits(c){if(!c||!(c.t==='Q'||c.t==='N'||c.t==='O'))return false;if(BAD.test(String(c.p||'')))return false;
+  if(c.t==='Q')return !!(c.o&&c.o.length>=3&&typeof c.a==='number'&&c.o[c.a]!=null);
+  if(c.t==='N')return typeof c.a==='number'&&isFinite(c.a);
+  return !!(c.items&&c.items.length>=3)}
+ function per(n){return n===1?8:n===2?6:n<=4?4:n<=8?3:2}
+ /* calculations and orderings first, then multiple choice */
+ function hardFirst(a){return shuffle(a).sort(function(x,y){return (x.t==='Q')-(y.t==='Q')})}
+ function cards(m,lv){var us=goalUnits(m,lv),k=per(us.length),out=[];
+  us.forEach(function(ui){var u=UNITS[ui],half=Math.floor(u.lessons.length/2),late=[],pool=(TESTS[u.id]||[]).filter(fits),seen={},got=[];
+   u.lessons.forEach(function(l,li){if(li<half)return;l.cards.forEach(function(c){if(fits(c)){var cc=Object.assign({},c);cc._lid=l.id;late.push(cc)}})});
+   function add(c){var t=String(c.p);if(got.length>=k||seen[t])return;seen[t]=1;got.push(c)}
+   hardFirst(late).slice(0,Math.ceil(k/2)).forEach(add);hardFirst(pool).forEach(add);hardFirst(late).forEach(add);
+   got.forEach(function(c){var cc=Object.assign({},c);cc._u=ui;out.push(cc)})});
+  return shuffle(out)}
+ function count(m,lv){var k=key(m,lv);if(CNT[k]==null)CNT[k]=cards(m,lv).length;return CNT[k]}
+ function mins(n){return Math.max(10,Math.round(n/5)*5)}
+ function lessonsLeft(m,lv){var n=0;goalUnits(m,lv).forEach(function(ui){UNITS[ui].lessons.forEach(function(l){if(!S.done[l.id])n++})});return n}
+ function can(m,lv){return goalUnits(m,lv).length>0&&!passed(m,lv)&&lessonsLeft(m,lv)>0&&lvOpen(m,lv)&&count(m,lv)>=5}
+ function start(m,lv){var cs=cards(m,lv);if(cs.length<5){toast('⚔️','No boss test here','This level doesn\'t have enough questions for one yet.');return}
+  P={mode:'test',boss:{m:m,lv:lv,mins:mins(cs.length)},ui:goalUnits(m,lv)[0],cards:cs,i:0,xp:0,right:0,asked:0,title:'Level '+lv+' boss test',color:COL,unit:'⚔️ Level '+lv+' boss · '+modeName(m),answers:[],t0:Date.now(),combo:0,best:0,cbonus:0,mistakes:0,fixed:0,newBadges:[],levelUp:null};openPlayer();startTimer()}
+ /* tick off every lesson in a unit you've proved you know, and count its unit test as passed */
+ function tick(ui,pct){var u=UNITS[ui],n=0;S.tout=S.tout||{};
+  u.lessons.forEach(function(l){if(!S.done[l.id]){S.done[l.id]=1;S.tout[l.id]=1;n++}});
+  var pr=S.tests[u.id];if(TESTS[u.id]&&!(pr&&pr.passed))S.tests[u.id]={best:Math.max((pr&&pr.best)||0,pct),passed:true,n:(pr&&pr.n)||0,last:today(),lastPct:pct};
+  return n}
+ function firstOpen(ui){var ls=UNITS[ui].lessons;for(var i=0;i<ls.length;i++)if(!S.done[ls[i].id])return i;return 0}
+ var _ut=updTimer;updTimer=function(){if(P&&P.boss&&P.mode==='test'){var s=Math.floor((Date.now()-P.t0)/1000);$('pXP').innerHTML='<span class="ttime'+(s>P.boss.mins*60?' over':'')+'">'+fmtClock(s)+' / '+P.boss.mins+':00</span>';return}return _ut.apply(this,arguments)};
+ var _ft=finishTest;finishTest=function(){if(!P||!P.boss)return _ft.apply(this,arguments);
+  P.finished=true;P.quiet=true;stopTimer();try{lcount()}catch(e){}$('pBar').style.width='100%';
+  var m=P.boss.m,lv=P.boss.lv,us=goalUnits(m,lv),n=P.answers.length,nr=P.answers.filter(function(a){return a.ok}).length,pct=n?Math.round(nr/n*100):0,secs=Math.round((Date.now()-P.t0)/1000),
+   pass=pct>=PASS,prev=rec(m,lv)||{},alWas=alOpen(),top=lv>=maxLv(m),byU={},ticked=0,aced=[],lines=[];
+  S.boss=S.boss||{};S.boss[key(m,lv)]={best:Math.max(prev.best||0,pct),passed:!!prev.passed||pass,n:(prev.n||0)+1,last:today(),lastPct:pct};
+  P.answers.forEach(function(a){var k=a.c._u;if(k==null)return;byU[k]=byU[k]||[0,0];byU[k][1]++;if(a.ok)byU[k][0]++});
+  if(pass){us.forEach(function(ui){var s=byU[ui]||[0,0];ticked+=tick(ui,s[1]?Math.round(s[0]/s[1]*100):pct)});
+   var lp=lvtRec(m,lv)||{};S.lvtests=S.lvtests||{};S.lvtests[lvtKey(m,lv)]={best:Math.max(lp.best||0,pct),passed:true,n:lp.n||0,last:today(),lastPct:pct};
+   if(!top){S.lvlOpen=S.lvlOpen||{};S.lvlOpen[m+(lv+1)]=1}}
+  else us.forEach(function(ui){var s=byU[ui]||[0,0];if(s[1]>=Math.min(3,per(us.length))&&s[0]===s[1]&&!unitDone(ui)){ticked+=tick(ui,100);aced.push(ui)}});
+  save();
+  if(nr){lines.push(['Correct answers ('+nr+' × 5)',nr*5]);bonusXP(nr*5)}
+  if(pass&&!prev.passed){lines.push(['Boss beaten',100]);bonusXP(100)}
+  if(ticked){lines.push(['Lessons tested out ('+ticked+' × 5)',ticked*5]);bonusXP(ticked*5)}
+  save();try{checkBadges(true)}catch(_){}
+  var r=48,C=2*Math.PI*r,col=pass?'var(--good-line)':COL;
+  var h='<div class="done-screen"><svg width="120" height="120" viewBox="0 0 120 120" class="dicon"><circle cx="60" cy="60" r="'+r+'" fill="none" stroke="var(--soft2)" stroke-width="11"/><circle cx="60" cy="60" r="'+r+'" fill="none" stroke="'+col+'" stroke-width="11" stroke-linecap="round" stroke-dasharray="'+(C*pct/100)+' '+C+'" transform="rotate(-90 60 60)"/><text x="60" y="60" text-anchor="middle" dy=".35em" font-size="26" font-weight="800" fill="var(--text)" font-family="system-ui">'+pct+'%</text></svg>'+
+   '<h2>'+(pass?'Boss beaten! Level '+lv+' cleared':'The boss wins this time')+'</h2><p class="note" style="font-size:16px">Level '+lv+' boss test · '+modeName(m)+' · pass mark '+PASS+'%</p>';
+  if(pass)h+='<div class="dblock qual bossok"><div class="dbt">⏩ You skipped '+(ticked?ticked+' lesson'+(ticked===1?'':'s'):'the rest of the level')+'</div><p class="note">'+(ticked?'They\'re ticked off on the map (marked "tested out"), so you can still open them any time. ':'')+'The Level '+lv+' test counts as passed'+(top?'. That\'s the whole '+modeName(m)+' track!':' and <b>Level '+(lv+1)+' is open</b>.')+(isG(m)&&!alWas&&alOpen()?' <b>A-level is unlocked too!</b>':'')+'</p></div>';
+  else h+='<div class="dblock"><div class="dbt">You need '+PASS+'% to skip the level</div><p class="note">'+(aced.length?'You aced '+aced.map(function(ui){return '<b>'+UNITS[ui].title+'</b>'}).join(', ')+', so '+(aced.length===1?'that unit is':'those units are')+' ticked off ('+ticked+' lesson'+(ticked===1?'':'s')+'). ':'')+'Have another go whenever you like: the questions change each time. Or start with your weakest unit below.</p></div>';
+  h+='<div class="done-stats"><div class="dstat"><b>'+nr+'/'+n+'</b><span>correct</span></div><div class="dstat"><b>'+fmtClock(secs)+'</b><span>time (target '+P.boss.mins+':00)</span></div><div class="dstat"><b>'+S.boss[key(m,lv)].best+'%</b><span>best score</span></div></div>';
+  if(lines.length)h+='<div class="xpbreak">'+lines.map(function(l){return '<div><span>'+l[0]+'</span><b>+'+l[1]+'</b></div>'}).join('')+'<div><span>Total</span><b id="dsXP">+0</b></div></div>';
+  h+='<div class="dblock"><div class="dbt">How you did in each unit</div>'+us.map(function(ui){var s=byU[ui]||[0,0],f=s[1]?s[0]/s[1]:0,u=UNITS[ui],weak=!pass&&f<0.6&&!unitDone(ui);
+   return '<div class="lvtu"><span class="lvtn">'+uNum(ui)+'</span><div class="lvtb"><b>'+u.title+'</b><div class="gbar"><div style="width:'+(f*100)+'%;background:'+(weak?COL:u.color)+'"></div></div></div><span class="lvts">'+s[0]+'/'+s[1]+'</span>'+(weak?'<button class="ghost sm" data-bsu="'+ui+'">Start here</button>':'')+'</div>'}).join('')+'</div>';
+  h+='<div class="treview"><div class="dbt">Your answers</div>'+P.answers.map(function(a,i){return '<details class="tq '+(a.ok?'ok':'no')+'"'+(a.ok?'':' open')+'><summary><span class="tqn">'+(i+1)+'</span><span class="tqm">'+(a.ok?'✓':'✗')+'</span><span class="tqp">'+a.c.p+'</span></summary><div class="tqb"><p><b>Your answer:</b> '+a.given+'</p>'+(a.ok?'':'<p><b>Correct answer:</b> '+a.correct+'</p>')+(a.c.e?'<p class="note">'+a.c.e+'</p>':'')+'</div></details>'}).join('')+'</div>';
+  $('pBody').innerHTML=h+'</div>';$('pScroll').scrollTop=0;$('pXP').innerHTML='<span class="ttime">'+fmtClock(secs)+'</span>';if($('dsXP'))countUp($('dsXP'),0,P.xp,'+');
+  [].forEach.call(document.querySelectorAll('[data-bsu]'),function(b){b.onclick=function(){var ui=+b.dataset.bsu;closePlayer();startLesson(ui,firstOpen(ui))}});
+  foot('','','');skipBtn(null);
+  if(pass&&!top)mainBtn('Go to Level '+(lv+1)+' →',function(){S.lvl=S.lvl||{};S.lvl[m]=lv+1;S.mode=m;JUST_BUILT=null;save();closePlayer()});
+  else mainBtn(pass?'Done':'Back to map',function(){closePlayer()});
+  if(!pass)skipBtn(function(){closePlayer();start(m,lv)},'Fight again');
+  if(pass){try{sfx('level')}catch(_){}try{confetti()}catch(_){}}};
+ /* the boss card on the Learn page, and "tested out" on lessons you skipped */
+ var _rl=renderLearn;renderLearn=function(){var out=_rl.apply(this,arguments);try{var m=curMode(),lv=curLevel(m),pg=$('page-learn'),ug=pg&&pg.querySelector('.units');if(!ug)return out;
+   if(S.tout)[].forEach.call(pg.querySelectorAll('.lnode[data-u][data-l]'),function(b){var u=UNITS[+b.dataset.u],l=u&&u.lessons[+b.dataset.l];if(l&&S.tout[l.id]){b.classList.add('tout');var lm=b.querySelector('.lm');if(lm&&!/tested out/.test(lm.textContent))lm.textContent+=' · ⏩ tested out'}});
+   var al=pg.querySelector('.mslk .mst > span');if(al&&!/boss/.test(al.textContent))al.textContent+=' (GCSE boss tests count)';
+   if(!can(m,lv))return out;
+   var n=count(m,lv),r=rec(m,lv),top=lv>=maxLv(m),left=lessonsLeft(m,lv),c=document.createElement('div');c.className='card bosscard';
+   c.innerHTML='<div class="bossh"><span class="bossi">⚔️</span><div><div class="gkick">Boss test · '+modeName(m)+'</div><h2>Already know Level '+lv+'? Beat the boss</h2></div></div>'+
+    '<p class="note">'+n+' of the hardest questions from every unit in this level, about '+mins(n)+' minutes. Score '+PASS+'% and you skip the '+left+' lesson'+(left===1?'':'s')+' you haven\'t done: they\'re ticked off, the level test counts as passed'+(top?'':' and Level '+(lv+1)+' opens')+'. Ace a whole unit but miss the mark? That unit still gets ticked off.</p>'+
+    (r?'<p class="note">Best so far: <b>'+r.best+'%</b> · '+r.n+' tr'+(r.n===1?'y':'ies')+'</p>':'')+
+    '<button class="wbtn pri bossgo" type="button">'+(r?'⚔️ Fight again':'⚔️ Fight the boss')+'</button>';
+   ug.parentNode.insertBefore(c,ug);c.querySelector('.bossgo').onclick=function(){start(m,lv)}}catch(e){if(window.console)console.error(e)}return out};
+ var css=document.createElement('style');css.textContent='.card.bosscard{margin-top:18px;border:2px solid '+COL+' !important}.bossh{display:flex;gap:12px;align-items:center}.bossi{font-size:32px}.bosscard h2{margin:2px 0 0}.wbtn.bossgo{margin-top:6px;background:'+COL+' !important;border-color:'+COL+' !important;color:#fff !important}.lnode.tout .lm{color:var(--muted)}';document.head.appendChild(css);
+ try{KEEP_FIELDS.push('boss','tout')}catch(_){}
+ return {PASS:PASS,cards:cards,count:count,can:can,start:start,passed:passed,rec:rec,tick:tick}})();
+try{window.BOSS=BOSS}catch(_){}
+/* ===== Challenge first: a new lesson opens with its hardest question ===== */
+/* The challenge takes the place of the "Already know this?" check. Crack it and you can skip the reading:
+   the rest of the lesson becomes questions only (the explanations still show when you get one wrong).
+   Can't do it yet? The challenge lists what the lesson will teach you on the way, then the same question
+   comes back later with a "you've got the tools now" banner and a bonus for cracking it. */
+var CHAL=(function(){
+ var XP=15,
+  BAD=/\babove\b|\bbelow\b|\bshown\b|\bprevious\b|\bearlier\b|\bremember\b|\bjust (saw|did|met|read)\b|\b(this|the) (diagram|graph|picture|table|simulation|slider|animation|chart)\b|fromb/i,
+  KP=/<h3[^>]*>\s*(key points|recap|summary)/i;
+ function esc(s){return String(s).replace(/[&<>"]/g,function(ch){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]})}
+ function txt(h){var d=document.createElement('div');d.innerHTML=h||'';return (d.textContent||'').replace(/\s+/g,' ').trim()}
+ function fits(c){if(!c||c._auto||c._pre||c._mis||c._est||c._symk||c.again)return false;var p=String(c.p||'');if(BAD.test(p)||txt(p).length>500)return false;
+  if(c.t==='N')return typeof c.a==='number'&&isFinite(c.a);
+  return c.t==='Q'&&!!c.o&&c.o.length>=3&&typeof c.a==='number'&&c.o[c.a]!=null}
+ /* the hardest question: the last calculation before the key points, or failing that the last multiple choice */
+ function pick(out){var kp=lxKP(out),ft=-1,n=-1,q=-1;for(var i=0;i<kp&&i<out.length;i++){var c=out[i];if(c.t==='T'){if(ft<0)ft=i;continue}if(ft<0||!fits(c))continue;if(c.t==='N')n=i;else q=i}return n>=0?n:q}
+ /* what the lesson teaches between the challenge and the question itself */
+ function topics(){var a=[];if(!P||!P.cards)return a;for(var i=P.i+1;i<P.cards.length;i++){var c=P.cards[i];if(c._chalOrig)break;if(c.t!=='T')continue;var m=(c.h||'').match(/<h3[^>]*>([\s\S]*?)<\/h3>/i),t=m?txt(m[1]).replace(/^[^A-Za-z0-9"'(]+/,''):'';if(t&&!KP.test('<h3>'+t)&&!/^(quick check|practice|try it|your turn)/i.test(t)&&a.indexOf(t)<0)a.push(t)}return a.slice(0,5)}
+ /* skip the reading: keep the questions, drop the explanations (but not the key points) */
+ function skip(){var at=P.i,rest=P.cards.slice(at+1).filter(function(c){if(c._chalOrig)return false;if(c.t==='X')return false;if(c.t==='T')return KP.test(c.h||'');return true});
+  P.cards=P.cards.slice(0,at+1).concat(rest);P._pcCopy=1;P.chalSkip=1;foot('','','');nextCard()}
+ WIDGETS.chalFirst=function(box,par){var c=par.c,w=el('div','chw','',box),done=false;
+  w.innerHTML='<p class="chint">This is the <b>hardest question in the lesson</b>. Crack it now and you can skip the explanations. Can\'t do it yet? That\'s the point: the lesson is the toolkit for exactly this.</p><div class="qprompt">'+c.p+'</div><div class="chans"></div><div class="chres"></div>';
+  var A=w.querySelector('.chans'),R=w.querySelector('.chres');
+  if(c.t==='Q'){var O=el('div','opts','',A);shuffle(c.o.map(function(_,i){return i})).forEach(function(k){var b=el('button','opt',c.o[k],O);b.type='button';b.onclick=function(){if(done)return;[].forEach.call(O.children,function(x){x.disabled=true});var ok=k===c.a;b.classList.add(ok?'right':'wrong');end(ok)}})}
+  else{A.innerHTML='<div class="numrow"><input class="numin" inputmode="decimal" autocomplete="off" placeholder="Your answer"><span class="numunit">'+(c.u||'')+'</span></div><button type="button" class="wbtn pri chgo">Check</button>';var inp=A.querySelector('input'),go=A.querySelector('.chgo');
+   var chk=function(){if(done)return;var v=parseNum(inp.value);if(isNaN(v)){R.innerHTML='<p class="small">Type a number, like 0.25, 420 or 3e-5.</p>';return}inp.disabled=true;go.remove();var ok=numOK(c,v);inp.style.borderColor=ok?'var(--good-line)':'var(--amber)';end(ok)};
+   go.onclick=chk;inp.onkeydown=function(e){if(e.key==='Enter'&&inp.value.trim()){e.preventDefault();e.stopPropagation();chk()}}}
+  var dk=el('button','linkbtn chdk','I don\'t know this yet',A);dk.type='button';dk.onclick=function(){if(done)return;[].forEach.call(A.querySelectorAll('button,input'),function(x){x.disabled=true});end(false,true)};
+  function end(ok,idk){done=true;if(dk.parentNode)dk.remove();R.innerHTML='';
+   if(ok){P.chalWon=1;try{sfx('combo')}catch(e){}award(XP);
+    R.innerHTML='<p class="chwin">🔥 You cracked it! +'+XP+' XP</p><p>You clearly know this. Skip the reading and just answer the rest of the lesson\'s questions? If one trips you up, its explanation shows up right there.</p><button type="button" class="wbtn pri chskip">⏩ Skip the explanations</button><p class="small">Or press Continue to go through the lesson anyway.</p>';
+    R.querySelector('.chskip').onclick=skip}
+   else{P.chalMiss=1;if(!idk)try{sfx('wrong')}catch(e){}var t=topics();
+    R.innerHTML='<p class="chlose">'+(idk?'Fair enough.':'Not yet, and that\'s fine.')+' This question is where the lesson is heading.'+(t.length?' On the way you\'ll pick up:':'')+'</p>'+(t.length?'<ul class="chlist">'+t.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>':'')+'<p class="small">🎯 You\'ll get another shot at this exact question later on, with a +'+XP+' XP bonus if you crack it. Press Continue to start.</p>'}}
+  return {}};
+ /* put the challenge at the front of every lesson you haven't done yet */
+ var _pc=playCards;playCards=function(l){var out=_pc.apply(this,arguments);if(out._ch)return out;out._ch=1;
+  try{if(S.done[l.id]||out.length<8)return out;var ci=pick(out);if(ci<0)return out;
+   out[ci]=Object.assign({},out[ci],{_chalOrig:1});
+   var card=Object.assign(W('chalFirst',{c:out[ci]},'🧗 Challenge first',''),{_auto:1,_key:null}),i,ti=-1,front=0;
+   for(i=0;i<out.length;i++)if(out[i].t==='W'&&out[i].w==='testOut'){ti=i;break}
+   if(ti>=0)out[ti]=card;else{for(i=0;i<out.length;i++)if(out[i].t==='S'){front=i+1;break}out.splice(front,0,card)}
+   /* the challenge already asks you to try before you're taught, so the "predict first" guess isn't needed as well */
+   for(i=out.length-1;i>=0;i--)if(out[i]._pre)out.splice(i,1)}catch(e){if(window.console)console.error(e)}return out};
+ /* when the question comes back, remind you it's the challenge */
+ var _sc=showCard;showCard=function(){var r=_sc.apply(this,arguments);try{var c=P&&P.cards[P.i];if(c&&c._chalOrig&&P.chalMiss&&P.mode==='lesson'){var k=document.querySelector('#pBody .pkick'),d=document.createElement('div');d.className='chback';d.innerHTML='🎯 <b>The challenge from the start.</b> You\'ve got the tools now. Go for it.';if(k)k.insertAdjacentElement('afterend',d);else $('pBody').insertBefore(d,$('pBody').firstChild)}}catch(e){if(window.console)console.error(e)}return r};
+ var _gr=gotRight;gotRight=function(c){var won=c&&c._chalOrig&&P&&P.chalMiss&&!P.chalBack&&!P.st.tries;var r=_gr.apply(this,arguments);
+  if(won){P.chalBack=1;award(XP);try{toast('🎯','Challenge cracked! +'+XP+' XP','You couldn\'t do it at the start of the lesson. Now you can.','quest')}catch(e){}}return r};
+ var css=document.createElement('style');css.textContent='.chint{margin:0 0 10px}.chwin{font-weight:800;font-size:18px;color:var(--good-line);margin:12px 0 4px}.chlose{font-weight:700;margin:12px 0 4px}.chlist{margin:6px 0;padding-left:22px}.chlist li{margin:3px 0}.chdk{display:block;margin-top:10px}.chgo{margin-top:8px}.chskip{margin-top:4px}.chback{background:var(--soft);border-left:4px solid var(--accent);padding:8px 12px;border-radius:8px;margin:4px 0 12px;font-size:15px}';document.head.appendChild(css);
+ return {pick:pick,fits:fits,skip:skip,XP:XP}})();
+try{window.CHAL=CHAL}catch(_){}
 UNITS.forEach(function(u){u.lessons.forEach(function(l){l.cards.forEach(function(c){if(c.t==='W'&&c.w==='calcDrill'&&c.par&&!c.par.rule&&c.e)c.par.rule=c.e})})});
 /* XP earned in other Critical apps (Chain) waits in critical_xp_inbox as {days:{'YYYY-MM-DD':xp}} until Critical is open, then lands here as normal XP on the day it was earned, so it counts for the streak, daily goal and season pass */
 (function(){var K='critical_xp_inbox';function take(){var o=null;try{o=JSON.parse(localStorage.getItem(K)||'null')}catch(e){}if(!o||!o.days)return;try{localStorage.removeItem(K)}catch(e){}

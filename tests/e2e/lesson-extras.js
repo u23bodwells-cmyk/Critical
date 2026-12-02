@@ -20,9 +20,9 @@ await p.screenshot({path:SP+'/lab2.png'});await p.evaluate(()=>closePlayer());
 await open('tb3',"c.w==='cmap'");await W(300);
 console.log('cmap:',await p.evaluate(async()=>{const P=__T().P(),m=P.cards[P.i].par;const n=[...document.querySelectorAll('.cmnode')];n[0].click();n[3].click();const f1=document.querySelector('.cmw .rcfb').textContent;for(const e of m.e){n[e[1]].click();n[e[0]].click()}document.getElementById('pBtn').click();await new Promise(r=>setTimeout(r,200));return f1+' || '+document.getElementById('pFb').innerText.slice(0,80)}));
 await p.screenshot({path:SP+'/cmap.png'});await p.evaluate(()=>closePlayer());
-// test out
-await open('tb2',"c.w==='testOut'");await W(200);
-console.log('testout:',await p.evaluate(async()=>{const P=__T().P(),qs=P.cards[P.i].par.qs;document.querySelector('.tostart').click();for(let k=0;k<3;k++){await new Promise(r=>setTimeout(r,100));const c=qs[k];[...document.querySelectorAll('.toq .opt')].find(b=>b.innerHTML===c.o[c.a]).click();await new Promise(r=>setTimeout(r,700))}const before=P.i;document.querySelector('.toq button').click();return 'jumped '+before+' -> '+P.i+' ('+(P.cards[P.i].w||P.cards[P.i].t)+')'}));
+// challenge first (it took the place of the 3-question test out)
+await open('tb2',"c.w==='chalFirst'");await W(200);
+console.log('challenge:',await p.evaluate(async()=>{const P=__T().P(),c=P.cards[P.i].par.c;if(c.t==='Q')[...document.querySelectorAll('.chw .opt')].find(b=>b.innerHTML===c.o[c.a]).click();else{const i=document.querySelector('.chw input');i.value=String(c.a);document.querySelector('.chgo').click()}await new Promise(r=>setTimeout(r,150));const before=P.cards.length;document.querySelector('.chskip').click();return 'skipped '+before+' -> '+P.cards.length+' cards, '+P.cards.filter(x=>x.t==='T').length+' teach left, now '+(P.cards[P.i].w||P.cards[P.i].t)}));
 await p.evaluate(()=>closePlayer());
 // estimate + rescue
 await open('e3b',"c.t==='N'");await p.evaluate(()=>{const P=__T().P();P.i--;});await W(200);await p.screenshot({path:SP+'/est.png'});console.log('est:',await p.evaluate(()=>document.querySelector('#pBody').innerText.slice(0,260).replace(/\n+/g,' / ')));
