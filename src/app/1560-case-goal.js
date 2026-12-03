@@ -61,7 +61,7 @@ var GOAL=(function(){
 
  /* ---------- the sneak peek: the briefing, with the Day 7 model running ---------- */
  function peek(c){var x=CF._open(),w=where(c);CF._stop();CF._head(c,'👁 Sneak peek');var B=x.querySelector('.cfbody'),d7=c.days[c.days.length-1],m7=null;
-  d7.cards.some(function(cd){if(cd.k==='sg'||cd.k==='atom'){m7=cd.k;return true}});
+  d7.cards.some(function(cd){if(cd.k==='sg'||cd.k==='atom'||cd.k==='bloch'){m7=cd.k;return true}});
   var prom=c.promise||c.days.map(function(d){return d.t});
   B.innerHTML='<div class="cfwrap cfpeek"><div class="cfhero"><div class="cfstamp">CLASSIFIED<br><small>'+E(c.code)+'</small></div><div class="cfkick">BRIEFING · '+(w.t?'OPEN NOW':'OPENS AFTER THE LEVEL '+c.level+' TEST')+'</div><h1>'+E(c.title)+'</h1><p class="cflede">'+c.tagline+'</p></div>'+
    (m7?'<div class="cfpanel"><div class="cfpt">DAY '+c.days.length+' · THE FINALE YOU\'RE WORKING TOWARDS</div><div class="cfpk3d"></div><p class="cfsmall">A demo run. On Day '+c.days.length+' you won\'t be allowed to fire until you\'ve predicted the result with maths, and by then you\'ll be able to.</p></div>':'')+
@@ -74,6 +74,8 @@ var GOAL=(function(){
   var box=B.querySelector('.cfpk3d');if(!box)return;
   if(m7==='sg'){var S3=CF.sg(box),runs=[[{a:0}],[{a:0,keep:'up'},{a:90}],[{a:0,keep:'up'},{a:90,keep:'up'},{a:0}],[{a:0,keep:'up'},{a:45,keep:'up'},{a:90}]],k=0;
    (function go(){if(!document.body.contains(box)||!x.classList.contains('open'))return;var r=runs[k%runs.length];k++;S3.set(r);S3.say('<b>Demo run '+k+':</b> '+r.length+' magnet'+(r.length>1?'s':'')+' at '+r.map(function(m){return m.a+'°'}).join(', ')+'. What fraction lands up? On Day '+c.days.length+' you\'ll work it out first.');S3.fire(160,function(){setTimeout(go,1800)})})()}
+  else if(m7==='bloch'){var Q=CF.bloch(box),bl=[{s0:'x',B:'z',f:64,t:7.8125,m:'x'},{s0:'z',B:'x',f:1,t:500,m:'z'},{s0:'x',B:'z',f:64,t:2.6,m:'x'},{s0:'z',B:'x',f:1,t:250,m:'x'}],q=0;
+   (function go(){if(!document.body.contains(box)||!x.classList.contains('open'))return;var r=bl[q%bl.length];q++;Q.set(r);Q.say('<b>Demo run '+q+':</b> a spin starts along '+r.s0+', turns round '+(r.B==='z'?'the scanner field (z)':'a radio pulse (x)')+' for '+r.t+' ns, then 120 copies are measured along '+r.m+'. On Day '+c.days.length+' you\'ll predict the counts first.');Q.fire(120,function(){setTimeout(go,1800)})})()}
   else if(m7==='atom'){var A=CF.atom(box,{}),es=[[10.2,'photon'],[12.09,'photon'],[12.75,'photon'],[14,'photon']],j=0;
    (function go(){if(!document.body.contains(box)||!x.classList.contains('open'))return;var e=es[j%es.length];j++;A.fire(e[0],e[1],function(){setTimeout(go,1800)})})()}}
 
