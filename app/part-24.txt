@@ -463,7 +463,20 @@ var OPENQ=(function(){
  function free(){return !busy()&&!popup()}
  function count(){var n=0;try{n=+localStorage.getItem(CK)||0}catch(_){}return n}
  function go(){if(!on()||!hasDone()||!free())return false;var c=null;try{c=ONE.pick()}catch(_){}if(!c)return false;
-  ONE.start();if(typeof P!=='undefined'&&P&&P.mode==='one'){P.launch=true;return true}return false}
+  ONE.start();if(typeof P!=='undefined'&&P&&P.mode==='one'){P.launch=true;bar();return true}return false}
+ /* a strip above the question: skip it and go straight to today's plan (or the next lesson), or to the menu */
+ var css=document.createElement('style');css.textContent='.oqbar{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;max-width:720px;margin:4px auto 0;padding:10px 16px 0}'+
+  '.oqbar span{font-size:13px;color:var(--muted)}.oqbar button{font:inherit;font-size:13px;font-weight:700;padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--soft);color:var(--text);cursor:pointer}'+
+  '.oqbar button.oqp{background:var(--accent-bg);border-color:var(--accent);color:var(--accent)}';document.head.appendChild(css);
+ function planLeft(){try{return PLAN.todayLeft&&PLAN.todayLeft()&&!(PLAN.running&&PLAN.running())}catch(_){return false}}
+ function toPlan(){closePlayer();if(planLeft()){PLAN.start();return}var na=nextAction();if(na)runAction(na)}
+ function toMenu(){closePlayer();location.href='./'}
+ function bar(){var old=$('oqBar');if(old)old.remove();var sc=$('pScroll');if(!sc)return;var mins=0;try{mins=PLAN.leftMins?PLAN.leftMins():0}catch(_){}
+  var b=document.createElement('div');b.id='oqBar';b.className='oqbar';
+  b.innerHTML='<span>Or go</span><button type="button" class="oqp" id="oqPlan">'+(planLeft()?'Straight to today\'s plan'+(mins?' ('+mins+' min)':''):'Straight to the next lesson')+'</button><button type="button" id="oqMenu">To the menu</button>';
+  sc.insertBefore(b,sc.firstChild);$('oqPlan').onclick=toPlan;$('oqMenu').onclick=toMenu}
+ /* the strip belongs to this question only */
+ var cp=closePlayer;closePlayer=function(){var b=$('oqBar');if(b)b.remove();return cp.apply(this,arguments)};
  /* critical.html#q: start once the page is ready, then take the #q off the address so a reload doesn't repeat it */
  /* if a one-off popup (what's new, restore your data...) got there first, the question opens once it's closed */
  function hash(){if(!/^#q$/i.test(location.hash))return;try{history.replaceState(null,'',location.pathname+location.search)}catch(_){}
@@ -475,6 +488,8 @@ var OPENQ=(function(){
  /* the finish screen says how many times you've started just by opening Critical */
  var fin=ONE.finish;ONE.finish=function(){var launch=typeof P!=='undefined'&&P&&P.launch,r=fin.apply(this,arguments);
   if(launch){var n=count()+1;try{localStorage.setItem(CK,String(n))}catch(_){}
+   var ob=$('oqBar');if(ob)ob.remove();
+   var stop=$('oneStop');if(stop){var mb=document.createElement('button');mb.className='skip';mb.id='oqMenu2';mb.textContent='To the menu';mb.onclick=toMenu;stop.parentNode.appendChild(mb)}
    var p=document.querySelector('#pBody .done-screen h2+p');
    if(p){var s=document.createElement('p');s.className='note oqn';s.style.cssText='font-size:14px;margin-top:6px';
     s.textContent=n===1?'You started just by opening Critical. That\'s the barrier beaten.':'That\'s '+n+' times you\'ve started just by opening Critical.';

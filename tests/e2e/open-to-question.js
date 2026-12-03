@@ -18,8 +18,9 @@ await p.evaluate(()=>{const t=__T();t.UNITS[0].lessons.slice(0,3).forEach(l=>{t.
 
 // opening the app: straight into one question, with the #q taken off the address
 p=await page();await p.goto('http://critical.test/index.html');await p.waitForURL(/critical\.html/,{timeout:5000}).catch(()=>{});await ready(p);await p.waitForTimeout(400);
-let st=await p.evaluate(()=>({url:location.href.replace(/.*\//,''),open:!!document.querySelector('#player.open'),body:(document.querySelector('#pBody')||{}).innerText||''}));
+let st=await p.evaluate(()=>({url:location.href.replace(/.*\//,''),open:!!document.querySelector('#player.open'),body:(document.querySelector('#pBody')||{}).innerText||'',bar:!!document.getElementById('oqPlan')&&!!document.getElementById('oqMenu')}));
 say('launch opens a question',st.open&&st.url==='critical.html'&&st.body.length>10,st.url+' open='+st.open);
+say('plan and menu buttons above it',st.bar);
 
 // back to the menu from Critical: the menu stays
 await p.evaluate(()=>{closePlayer();document.getElementById('appsBtn').click()});await p.waitForTimeout(1500);
