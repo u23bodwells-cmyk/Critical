@@ -2,6 +2,17 @@
 <html lang="en">
 <head>
 <script src="gate.js"></script>
+<script>/* Open to a question: opening the app goes straight to one question in Critical, so starting takes no decision.
+   Coming back here from an app, a second visit in the same session, or index.html?menu shows the menu.
+   Critical → Progress → Settings → "When you open Critical" turns it off. */
+(function(){try{
+ function want(){if(localStorage.getItem("critical_open_q")==="off"||/[?&]menu\b/.test(location.search))return false;var c=JSON.parse(localStorage.getItem("critical_state")||"null");return !!(c&&c.done&&Object.keys(c.done).length)}
+ function go(){try{sessionStorage.setItem("crit_openq","1")}catch(e){}location.replace("critical.html#q")}
+ var same=false;try{same=!!document.referrer&&new URL(document.referrer).origin===location.origin}catch(e){}
+ if(!sessionStorage.getItem("crit_openq")&&!same&&want()){go();return}
+ sessionStorage.setItem("crit_openq","1");
+ var hid=0;document.addEventListener("visibilitychange",function(){if(document.hidden){hid=Date.now();return}if(hid&&Date.now()-hid>=18e5&&want())go();hid=0});
+}catch(e){}})();</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>html{touch-action:manipulation}.app.og:hover,.app.og:focus-visible{border-color:#e8742a}.og .ic{background:linear-gradient(135deg,#e8742a,#c94a2a)}.og .tag{background:rgba(232,116,42,.15);color:#a8501a}.og .go span.arrow{background:#e8742a;color:#fff}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .og .tag{color:#ffb27a}}:root[data-theme="dark"] .og .tag{color:#ffb27a}
