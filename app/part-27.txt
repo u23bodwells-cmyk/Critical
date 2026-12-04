@@ -1,42 +1,4 @@
-5,181,71,0.22)';bx.beginPath();bx.arc(0,0,4,0,7);bx.fill();bx.restore();
-  /* a wave packet drifting along the bottom, with its envelope dashed */
-  var by=H-(ph?70:46),sp=W+300,cx=((ts/1000)*40)%sp-150,amp=ph?10:16,sg=ph?55:90;bx.strokeStyle='rgba(255,181,71,0.13)';bx.lineWidth=1.3;bx.beginPath();
-  for(var px=0;px<=W;px+=3){var u=(px-cx)/sg,e=Math.exp(-u*u),yy=by-amp*e*Math.cos(px*0.12-ts/260);if(px)bx.lineTo(px,yy);else bx.moveTo(px,yy)}bx.stroke();
-  bx.setLineDash([3,5]);bx.strokeStyle='rgba(255,181,71,0.07)';bx.beginPath();for(var p2=0;p2<=W;p2+=4){var u2=(p2-cx)/sg,y2=by-amp*Math.exp(-u2*u2);if(p2)bx.lineTo(p2,y2);else bx.moveTo(p2,y2)}bx.stroke();bx.setLineDash([]);
-  bx.strokeStyle='rgba(95,212,255,0.08)';bx.beginPath();bx.moveTo(0,by);bx.lineTo(W,by);bx.stroke();
-  /* a slow scan line */
-  if(!reduce){var sy=((ts/1000)*28)%(H+120)-60,g=bx.createLinearGradient(0,sy-40,0,sy+40);g.addColorStop(0,'rgba(95,212,255,0)');g.addColorStop(0.5,'rgba(95,212,255,0.035)');g.addColorStop(1,'rgba(95,212,255,0)');bx.fillStyle=g;bx.fillRect(0,sy-40,W,80)}}
-
- /* ---------- the telemetry strip ---------- */
- function ticker(c){var o=c?CF._st(c):null,a=CONST.map(function(k){return '<span><i>'+k[0]+'</i> '+k[1]+'</span>'});
-  if(o)Object.keys(o.V).forEach(function(k){var v=o.V[k];a.push('<span class="nb"><i>NB</i> '+v.l+' = '+CF.fmtH(v.v)+(v.u?' '+E(v.u):'')+'</span>')});
-  if(c){var n=0,d=0;c.days.forEach(function(dd,i){n+=dd.cards.length;if(o&&o.d[i])d++});a.splice(3,0,'<span class="st"><i>CASE</i> '+E(c.code)+' · '+d+'/'+c.days.length+' days solved · '+n+' cards · rigour '+CF.rigour(c)+'%</span>')}
-  var h=a.join('<b>◆</b>');return h+'<b>◆</b>'+h}
- function telUpdate(){if(!tel)return;var c=caseNow(),R=CF._R(),loc='';
-  if(R&&R.c===c&&c){loc='D'+(R.di+1)+' · S'+String(R.i+1).padStart(2,'0')+'/'+c.days[R.di].cards.length}else{var b=X.querySelector('.cfsub');loc=b?b.textContent.replace(/[^\w\s:·-]/g,'').trim().toUpperCase().slice(0,22):'HUB'}
-  var key=(c?c.id:'')+'|'+Object.keys(c?CF._st(c).V:{}).length+'|'+(c?Object.keys(CF._st(c).d).length:0);
-  if(tel._k!==key){tel._k=key;tel.querySelector('.tk').innerHTML='<div>'+ticker(c)+'</div>';tel.querySelector('.ss').textContent='SESSION '+(c?c.code.replace('-','')+'-':'')+hash((c?c.id:'')+today())}
-  tel.querySelector('.lc').textContent=loc;var n=new Date(),el=Math.floor((Date.now()-t0)/1000);
-  tel.querySelector('.ck').textContent=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0')+':'+String(n.getSeconds()).padStart(2,'0')+' · T+'+String(Math.floor(el/60)).padStart(2,'0')+':'+String(el%60).padStart(2,'0')}
- function drawWave(ts){if(!wv)return;var W=wv.clientWidth||90,H=wv.clientHeight||16,d=Math.min(2,window.devicePixelRatio||1);if(wv.width!==Math.round(W*d)){wv.width=Math.round(W*d);wv.height=Math.round(H*d)}wx.setTransform(d,0,0,d,0,0);wx.clearRect(0,0,W,H);
-  wx.strokeStyle='rgba(95,212,255,0.25)';wx.beginPath();wx.moveTo(0,H/2);wx.lineTo(W,H/2);wx.stroke();wx.strokeStyle='#7ef9ff';wx.lineWidth=1.2;wx.shadowColor='#7ef9ff';wx.shadowBlur=4;wx.beginPath();
-  for(var x=0;x<=W;x++){var t=x/W*12+ts/300,y=H/2-H*0.36*(0.6*Math.sin(t)+0.3*Math.sin(2.7*t+1)+0.1*Math.sin(7.3*t))*Math.exp(-Math.pow((x/W-0.5)*1.6,2));if(x)wx.lineTo(x,y);else wx.moveTo(x,y)}wx.stroke();wx.shadowBlur=0}
-
- /* ---------- one loop for all of it, about 15 frames a second for the background ---------- */
- function tick(ts){if(!isOpen()){loop=false;return}fr.push(ts);while(fr.length&&ts-fr[0]>1000)fr.shift();
-  if(ts-lastBg>66){var dt=lastBg?Math.min(0.2,(ts-lastBg)/1000):0.066;lastBg=ts;drawBg(ts,dt);drawWave(ts)}
-  if(ts-lastTxt>500){lastTxt=ts;telUpdate();var fps=fr.length;[].forEach.call(X.querySelectorAll('.cfvbar .fp'),function(s){s.textContent=fps+' FPS'})}
-  requestAnimationFrame(tick)}
- function start(){if(!isOpen())return;var c=caseNow();if(c!==cur||!items.length){cur=c;seed(c);tel&&(tel._k=null)}
-  if(reduce){sizeBg();drawBg(0,0);drawWave(0);telUpdate();return}if(!loop){loop=true;lastBg=0;requestAnimationFrame(tick)}}
-
- /* ---------- decorating what's on screen ---------- */
- function vbar(lab,extra){var d=document.createElement('div');d.className='cfvbar';d.setAttribute('aria-hidden','true');d.innerHTML='<span class="lv">● LIVE</span><span>'+lab+'</span><em></em>'+(extra||'')+'<span class="fp">-- FPS</span>';return d}
- function hud(){var d=document.createElement('div');d.className='cfhud';d.setAttribute('aria-hidden','true');d.innerHTML='<i class="a"></i><i class="b"></i><i class="c"></i><i class="d"></i><s class="rx"></s><s class="ry"></s>';return d}
- function stats(c,live){var k={},dn={},n=0,shots=0,mins=0,o=live?CF._st(c):null;function add(t,ok){k[t]=(k[t]||0)+1;if(ok)dn[t]=(dn[t]||0)+1}
-  c.days.forEach(function(d,di){mins+=d.mins||0;d.cards.forEach(function(cd,i){var r=o&&o.s['d'+di+'c'+i],ok=!!(r&&r.ok);n++;add(cd.k,ok);add('*',ok);if(cd.shot){shots++;add('shot',ok)}})});
-  var spec=[['*',live?'STEPS LOGGED':'STEPS'],['derive','PROOFS'],['calc','CALCULATIONS'],['fit','DATA FITS'],['draw','SKETCHES'],['explain','WRITE-UPS'],['shot','LIVE EXPERIMENTS']];
-  function cell(r){var t=k[r[0]]||0,d=dn[r[0]]||0;if(!live)return '<div><b>'+t+'</b><span>'+r[1]+'</span></div>';return '<div class="'+(t&&d>=t?'full':'')+'"><b>'+d+'<small>/'+t+'</small></b><span>'+r[1]+'</span><s><u style="width:'+(t?d/t*100:0)+'%"></u></s></div>'}
+'+d+'<small>/'+t+'</small></b><span>'+r[1]+'</span><s><u style="width:'+(t?d/t*100:0)+'%"></u></s></div>'}
   var tm=live?CF.timeOn(c):0,m=Math.round(tm/60),tl=m<60?m+'<small>m</small>':Math.floor(m/60)+'<small>h</small>'+String(m%60).padStart(2,'0');
   var cells=spec.map(cell).join('')+(live?'<div><b>'+tl+'</b><span>TIME LOGGED</span></div>':'<div><b>'+(mins/60).toFixed(1)+'</b><span>HOURS</span></div>');
   var bars=c.days.map(function(d,i){var on=o&&o.d[i];return '<i'+(on?' class="dn"':'')+' style="height:'+Math.round(30+70*d.cards.length/Math.max.apply(null,c.days.map(function(x){return x.cards.length})))+'%" title="Day '+(i+1)+'"></i>'}).join('');
