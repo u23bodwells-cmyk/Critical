@@ -1,4 +1,5 @@
-,dy,'#7ef9ff',3,8)}
+
+   var dl=lx(st[1])+(w-36)/8-2,dy=ly(st[0],field?st[2]:0);glow(dl,dy,'#7ef9ff',3,8)}
   function readout(){var n=st[0],l=st[1],m=st[2],t=[name(st)+'  m = '+fm(m),'E = '+EV(n).toFixed(2).replace('-','−')+' eV','|L| = '+(l?'√'+(l*(l+1))+' ħ':'0')+',  Lz = '+fm(m)+'ħ',l+' angular + '+(n-l-1)+' radial nodes'];ctx.font='11px ui-monospace,monospace';var w=Math.max.apply(null,t.map(function(x){return ctx.measureText(x).width}))+18,x=W-w-10;
    ctx.fillStyle='rgba(2,8,20,.62)';ctx.fillRect(x,10,w,70);ctx.fillStyle='#e8f4ff';ctx.font='bold 13px ui-monospace,monospace';ctx.fillText(t[0],x+8,28);ctx.font='11px ui-monospace,monospace';ctx.fillStyle='#bfe3ff';ctx.fillText(t[1],x+8,45);ctx.fillText(t[2],x+8,60);ctx.fillStyle='#8fb3d9';ctx.fillText(t[3],x+8,74)}
   function frame(ts){if(anim.stop)return;if(!W){requestAnimationFrame(frame);return}var dt=lastT?Math.min(0.05,(ts-lastT)/1000):0.016;lastT=ts;if(spin&&!drag)yaw+=dt*0.22;
@@ -959,4 +960,4 @@ CASE({id:'qm5',track:'qm',level:5,code:'QM-05',title:'The Frontier Proposal',
    label(x0-0.12,0.34,ZW,'E = '+fx(cfg.E)+' eV','#ff9fc8','bold 11px ui-monospace,monospace','right');
    var vl=cfg.type==='well'?'well '+fx(Math.abs(cfg.V0))+' eV deep':cfg.V0<0?'drop of '+fx(-cfg.V0)+' eV':'V₀ = '+fx(cfg.V0)+' eV';label((x0+Math.min(x1,x0+0.5))/2,y1+0.07,-ZW,vl+(b.length>1?' · '+fx(cfg.a||0.2)+' nm':''),'#ffcf9a','bold 11px ui-monospace,monospace')}
   function fx(v){return (+(+v).toFixed(2)).toString()}
-  function floor(){var i;ctx.lineWidth=1;for(i=-10;i<=10;i+=5){var a=P(WX(i),0,-ZW),b=P(WX(i),0,ZW);ctx.strokeStyle='rgba(95,212,255,'+(i===0?0.22:0.1)+')';ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(
+  function floor(){var i;ctx.lineWidth=1;for(i=-10;i<=10;i+=5){var a=P(WX(i),0,-ZW),b=P(WX(i),0,ZW);ctx.strokeStyle='rgba(95,212,255,'+(i==

@@ -8,6 +8,7 @@
    Saved in S.cf (drawings are kept on this device in critical_cfdraw, so they don't bloat sync). */
 var CASES=[];function CASE(d){CASES.push(d);return d}
 var CASE_MEMOS={};function CASEMEMO(id,list){CASE_MEMOS[id]=list;return list}
+var CASE_ARCS={};function CASEARC(id,a){CASE_ARCS[id]=a;return a}
 var CF=(function(){
  var DRAWK='critical_cfdraw',R=null,RAF=[],NOWF=function(){return new Date()};
  function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(ch){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]})}
