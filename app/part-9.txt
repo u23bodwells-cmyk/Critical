@@ -1,4 +1,107 @@
-ess everywhere.','<b>y = x²</b>: a U-shape called a parabola. Steep at the sides, flat at the bottom.','<b>y = x³</b>: an S-shape. Flat in the middle, very steep further out.','<b>y = 1/x</b>: two separate curves. It never touches either axis.','<b>y = √x</b>: only exists for x ≥ 0. Steep at first, then flattens.'][p.k]},goal:function(p){return p.k===5},goalMsg:'Look at all five shapes. Finish on y = √x.'},`Slide through the five shapes. Notice which are straight and which curve.`,`Only y = x is straight. The rest curve, so their steepness keeps changing. Calculus measures that changing steepness.`),
+classList.add('wrong')})}
+  else{var ins=inRow.querySelectorAll('input');vals=[].map.call(ins,function(i){return parseNum(i.value)});if(vals.some(function(v){return isNaN(v)})){m.set('Type a number in every box. Decimals like 0.5 and negatives like −3 are fine.',false);return}
+   ok=q.b.every(function(bb,i){return close(bb,vals[i])});[].forEach.call(ins,function(inp,i){inp.disabled=true;inp.style.borderColor=close(q.b[i],vals[i])?cssv('--good-line'):cssv('--bad-line')})}
+  stopT();answered=true;var was=done,note='',lost=false,xp=0,bonus=0,fast=false;
+  T(function(){if(q._k)lxWeak(q._k,ok,weakMode)});if(!ok)T(function(){if(typeof nbDrill==='function')nbDrill(q,typeof vals!=='undefined'?vals:null)});
+  if(ok){score++;run++;if(score>=need||(FT&&clean&&run>=3&&count===3)){done=true;fast=score<need}
+   xp=help?5:q.scaf?8:10+(run>=3?Math.min(5,run-1):0);give(xp,chkB);
+   T(function(){if(inL()){P.combo=(P.combo||0)+1;P.best=Math.max(P.best||0,P.combo);if(S.st&&P.combo>S.st.best)S.st.best=P.combo;if(S.st)S.st.right++;showCombo(true);qProg('right',1);qProg('run',P.combo)}});
+   T(function(){sfx(run>=3?'combo':'right')});
+   if(done&&!was){score=need;bonus=mastered(fast)}
+   var pr=(inL()&&typeof comboPraise==='function'&&comboPraise())||cP(PRAISE);
+   note='<b>'+pr+'</b> <span class="cdxp">+'+xp+' XP</span>'+(bonus?' <span class="cdxp gold">+'+bonus+' mastery bonus</span>':'')+' '+(done&&!was?(fast?'Three right first go: you\'re through. ':'You\'ve mastered this. '):(!done?(need-score===1?'One more to master it. ':(need-score)+' more to go. '):''))}
+  else{wrongs++;run=0;clean=false;var kk=gdKind(q);if(!miss[kk])cbSave[kk]=inL()?(P.combo||0):0;miss[kk]=(miss[kk]||0)+1;var stuck=miss[kk]>=2&&!done&&!timeUp;
+   lost=!stuck&&score>0&&!done;if(lost)score--;if(!stuck){card.classList.remove('shake');void card.offsetWidth;card.classList.add('shake')}
+   T(function(){if(inL()){P.combo=stuck?cbSave[kk]:0;showCombo(false)}});T(function(){sfx(stuck?'tap':'wrong')});
+   if(stuck){[].forEach.call(inRow.querySelectorAll('.opt.right'),function(b){b.classList.remove('right')});[].forEach.call(inRow.querySelectorAll('input'),function(inp){inp.style.borderColor=cssv('--amber')});m.set('',null);chkB.style.display='none';helpB.style.display='none';skipB.style.display='none';moveB.style.display='none';stuckOffer(kk,false);dots();return}
+   var sl='';if(vals&&q.b.length===1)T(function(){sl=numSlip(vals[0],q.b[0].a)});
+   note=(timeUp?'<b>Time\'s up.</b> ':'<b>Not quite.</b> ')+(q.o?(timeUp?'The answer was <b>'+q.o[0]+'</b>. ':''):'It\'s '+ansTxt()+'. ')+(lost?'You lose one dot, not all of them. ':'')+(sl?'<div class="cdslip">🔎 '+sl+'</div>':'')}
+  m.set(note+(q.e?'<div class="cdexp">'+q.e+'</div>':'')+(!ok&&wrongs>=2&&!done?'<div class="cdsm">Tip: press <b>Help</b> on the next one for a hint or a full walk-through.</div>':''),ok);
+  chkB.style.display='none';helpB.style.display='none';skipB.style.display='none';nxt.style.display='';moveB.style.display=(!done&&!passed&&count>=need+3)?'':'none';dots(ok,lost);try{nxt.focus({preventScroll:true})}catch(e){}}
+ next();
+ return {check:function(){return done||passed?{ok:true}:{ok:false,soft:true,head:'Keep going',msg:'Get '+need+' right to master it first ('+score+' so far). Use <b>Help</b> if you\'re stuck'+(count>need+3?', or <b>Move on for now</b>':'')+'.'}},lock:function(){stopT()}}};
+
+/* ---- exam-style set: a fixed number of parts, 2 marks each (1 if you used the method hint), with a mark scheme after each ---- */
+WIDGETS.examSet=function(box,par){var gens=[].concat(par.skill||[]).filter(function(k){return typeof CGEN[k]==='function'}),bank=null;if(par.bank){try{bank=typeof par.bank==='function'?par.bank():par.bank}catch(e){}}
+ if(!gens.length&&!(bank&&bank.length)){box.innerHTML='<p class="small">Nothing to practise here yet.</p>';return {check:function(){return {ok:true}}}}
+ var N=par.n||5,i=0,q=null,answered=false,hinted=false,marks=0,res=[],done=false,recent=[],last=-1,L='abcdefghij';
+ var top=el('div','exhd',null,box),card=el('div','cdcard mdc',null,box),qb=el('div','cdq',null,card),inRow=el('div','cdin',null,card),hb=el('div','cdhelp',null,box),r=row(box),chk=btn(r,'Submit answer',check,'pri'),hint=btn(r,'Method hint (−1 mark)',hintF),nx=btn(r,'Next part',next),m=msg(box);r.classList.add('mdrow');
+ function head(){var h='<div class="mdhd exh"><div class="exsc"><b>'+marks+'</b><small>/'+(N*2)+'</small><span>marks</span></div><div class="mdtt"><span class="mdk">Exam-style'+(par.title?' · '+par.title:'')+'</span><b>'+(done?'Finished':'Question 1 ('+L.charAt(Math.max(0,i-1))+')')+'</b><span class="mdsub">'+(done?'Look back at the mark schemes for anything you dropped.':'Part '+i+' of '+N+' · [2 marks]. No retries, like the real thing.')+'</span></div></div><div class="cddots mdseg">';
+  for(var k=0;k<N;k++)h+='<i class="'+(res[k]===2?'on':res[k]===1?'half':res[k]===0?'miss':'')+'"></i>';top.innerHTML=h+'</div>'}
+ function pick(){if(bank&&!gens.length){var j,t=0;do{j=Math.floor(Math.random()*bank.length);t++}while(recent.indexOf(j)>=0&&t<30);recent.push(j);var b0=bank[j],qq={p:b0.p,e:b0.e||''};if(b0.o)qq.o=b0.o.slice();if(b0.b)qq.b=b0.b;return qq}var k2=cP(gens);if(gens.length>1&&k2===last)k2=cP(gens);last=k2;return CGEN[k2]()}
+ function next(){if(i>=N){finish();return}q=pick();i++;answered=false;hinted=false;q.pick=null;hb.innerHTML='';m.set('');qb.innerHTML='<div class="qprompt"><b>('+L.charAt(i-1)+')</b> '+q.p+' <span class="exm">[2]</span></div>';inRow.innerHTML='';inRow.classList.toggle('opts',!!q.o);card.classList.remove('enter');void card.offsetWidth;card.classList.add('enter');
+  if(q.o)shuffle(q.o.map(function(_,j){return j})).forEach(function(k){var b=el('button','opt',q.o[k],inRow);b.dataset.k=k;b.onclick=function(){if(answered)return;[].forEach.call(inRow.children,function(x){x.classList.remove('sel')});b.classList.add('sel');q.pick=k};b.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();e.stopPropagation();if(answered)nx.click();else{if(q.pick==null)b.click();check()}}}});
+  else{var line=el('div','cdline',null,inRow);q.b.forEach(function(bb){var g=el('span','cdgrp'+(bb.sup?' cdsupg':''),null,line);if(bb.pre)el('span','',bb.pre,g);var inp=el('input','numin cdbox'+(bb.sup?' cdsup':''),null,g);inp.type='text';inp.setAttribute('inputmode','decimal');inp.setAttribute('autocomplete','off');inp.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();e.stopPropagation();answered?next():check()}};if(bb.post)el('span','',bb.post,g)})}
+  chk.style.display='';hint.style.display=q.e?'':'none';nx.style.display='none';nx.textContent=i>=N?'See my score':'Next part';head();var f=inRow.querySelector('input');if(f)try{f.focus({preventScroll:true})}catch(e){}}
+ function hintF(){if(answered||hinted)return;hinted=true;var st=String(q.e||'').split(/\.\s+(?=[A-Z(<])/);hb.innerHTML='<b>📐 Method hint</b> '+st[0]+(st.length>1?'.':'')+'<div class="cdsm">This part is now worth 1 mark at most.</div>';hint.style.display='none'}
+ function close(bb,v){var tol=bb.tol==null?0.005:bb.tol;return bb.a===0?Math.abs(v)<1e-9:Math.abs(v-bb.a)<=Math.abs(bb.a)*(tol+1e-9)}
+ function check(){if(answered)return;var ok,vals=null;
+  if(q.o){if(q.pick==null){m.set('Pick an answer first.',false);return}ok=q.pick===0;[].forEach.call(inRow.children,function(b){var k=+b.dataset.k;b.disabled=true;if(k===0)b.classList.add('right');else if(k===q.pick)b.classList.add('wrong')})}
+  else{var ins=inRow.querySelectorAll('input');vals=[].map.call(ins,function(x){return parseNum(x.value)});if(vals.some(function(v){return isNaN(v)})){m.set('Type a number in every box.',false);return}ok=q.b.every(function(bb,k){return close(bb,vals[k])});[].forEach.call(ins,function(x,k){x.disabled=true;x.style.borderColor=close(q.b[k],vals[k])?cssv('--good-line'):cssv('--bad-line')})}
+  answered=true;var got=ok?(hinted?1:2):0;marks+=got;res.push(got);try{sfx(ok?'right':'wrong')}catch(e){}
+  var ans=q.o?q.o[0]:q.b.map(function(bb){return cNum(bb.a)}).join(' and '),sl='';if(!ok&&vals&&q.b.length===1){try{sl=numSlip(vals[0],q.b[0].a)}catch(e){}}
+  m.set('<b>'+(got===2?'2 marks.':got===1?'1 mark (method hint used).':'0 marks.')+'</b>'+(sl?'<div class="cdslip">🔎 '+sl+'</div>':'')+'<div class="exms"><b>Mark scheme</b><div>'+(q.o?'B2: '+ans:'M1: correct method · A1: '+ans)+'</div>'+(q.e?'<div class="cdexp">'+q.e+'</div>':'')+'</div>',ok);
+  chk.style.display='none';hint.style.display='none';nx.style.display='';head();try{nx.focus({preventScroll:true})}catch(e){}}
+ function finish(){done=true;var pc=Math.round(marks/(N*2)*100);qb.innerHTML='<div class="exend"><div class="exbig">'+marks+'<small>/'+(N*2)+'</small></div><b>'+pc+'%</b><p>'+(pc>=90?'Top marks. You\'re exam ready on this.':pc>=70?'Strong. Check the parts you dropped, then go again.':pc>=50?'Getting there. Redo the lessons behind the parts you missed.':'Worth another go after a look back through this unit.')+'</p></div>';inRow.innerHTML='';hb.innerHTML='';m.set('');chk.style.display='none';hint.style.display='none';nx.style.display='none';head();try{if(marks)addXP(marks*3,top)}catch(e){}try{sfx(pc>=70?'done':'quest')}catch(e){}}
+ next();
+ return {check:function(){return done?{ok:true}:{ok:false,msg:'Finish all '+N+' parts first.'}}}};
+
+/* ---- area under a curve: strips that become the integral ---- */
+WIDGETS.riemann=function(box,par){var f=par.f,a=par.a,b=par.b,exact=par.exact,n=par.n0||4,ok=false,cv=canvas(box,240);
+ var rr=el('div','wrow',null,box),id='rm'+Math.random().toString(36).slice(2,7);rr.innerHTML='<label for="'+id+'">Number of strips</label><input type="range" id="'+id+'" min="1" max="60" step="1" value="'+n+'"><output></output>';
+ var inp=rr.querySelector('input'),out=rr.querySelector('output');inp.oninput=function(){n=+inp.value;draw()};
+ var st=stats(box,[['s','Total of the strips'],['e','Exact area'],['d','Gap']]),m=msg(box);
+ function draw(){out.textContent=n;var P=plot(cv,{x:[a,b],y:par.y,xl:'x',yl:'y'}),c=P.c,w=(b-a)/n,s=0;
+  for(var i=0;i<n;i++){var x0=a+i*w,h=f(x0+(par.mid?w/2:0));s+=h*w;var X0=P.X(x0),X1=P.X(x0+w),Y0=P.Y(0),Yh=P.Y(h);c.globalAlpha=0.22;c.fillStyle=cssv('--accent');c.fillRect(X0,Math.min(Y0,Yh),X1-X0,Math.abs(Y0-Yh));c.globalAlpha=0.6;c.strokeStyle=cssv('--accent');c.lineWidth=1;c.strokeRect(X0,Math.min(Y0,Yh),X1-X0,Math.abs(Y0-Yh))}
+  c.globalAlpha=1;P.fn(f,cssv('--coral'),2.5,[]);
+  st.s.textContent=s.toFixed(3);st.e.textContent=exact.toFixed(3);st.d.textContent=Math.abs(s-exact).toFixed(3);
+  var g=n>=(par.goalN||30);if(g)ok=true;m.set(g?'With '+n+' strips the total is only '+Math.abs(s-exact).toFixed(3)+' away from the exact area. Infinitely many, infinitely thin strips give the exact answer: that\'s the integral.':'Drag the slider to add more strips. Watch the gap shrink.',g?true:null)}
+ onDraw(draw);draw();
+ return {check:function(){return ok?{ok:true}:{ok:false,msg:'Use at least '+(par.goalN||30)+' strips.'}},lock:function(){}}};
+
+/* ---- turn a generator into a fixed card for follow-ups and tests ---- */
+function GN(skill){var q=CGEN[skill]();if(q.o)return Q(q.p,q.o,0,q.e);
+ var k=q.b.length>1?cR(0,q.b.length-1):0,bb=q.b[k],ask=q.b.length>1?' <i>What is the '+bb.label+'?</i>':'';
+ var tmpl=q.b.length>1?'<div class="small" style="margin-top:6px">Answer in the form: '+q.b.map(function(x,i){return x.pre+(x.sup?'<sup>▢</sup>':'▢')+x.post}).join('')+'</div>':'';
+ return N(q.p+tmpl+ask,bb.a,bb.tol==null?0.005:bb.tol,'',q.e)}
+
+/* goals for each calculus level: one stage per unit */
+GOALS.calc1={icon:'📐',title:'Get ready for calculus',story:'Each unit sharpens one tool that calculus is built from. Finish them all and every rule in Level 2 will feel familiar.',final:'Ready for calculus',steps:['Functions and graphs','Powers and indices','Gradients of lines','Rates of change on curves']};
+GOALS.calc2={icon:'📈',title:'Find the gradient of any curve',story:'Each unit takes you one step closer to differentiating anything with powers of x, from scratch.',final:'You can differentiate',steps:['From chords to tangents','First principles','The power rule','Tangents and normals']};
+GOALS.calc3={icon:'🧰',title:'Build your calculus toolkit',story:'Each unit adds a tool: finding peaks and dips, solving real problems, new functions, and the rules that combine them.',final:'Full differentiation toolkit',steps:['Stationary points','Real problems','eˣ, ln x, sin and cos','Chain, product and quotient rules']};
+GOALS.calc4={icon:'📊',title:'Master integration',story:'Each unit takes you further into integration: undoing differentiation, finding areas, standard integrals and the main techniques.',final:'You can integrate',steps:['Undoing differentiation','Definite integrals and area','Standard integrals','Substitution and by parts']};
+GOALS.calc5={icon:'⚛️',title:'Use calculus on a reactor',story:'Each unit applies calculus to the plant: decay, power rising on a period, numerical methods and energy.',final:'Calculus, start to finish',steps:['Differential equations','Radioactive decay','Reactor period','Numerical methods and energy']};
+
+/* ========== CALCULUS · LEVEL 1 · Ready for calculus ========== */
+U({id:'c1-1',track:'calc',level:1,title:'Functions and graphs',icon:'f(x)',color:'#7F77DD',desc:'What a function is, the f(x) notation, substituting numbers in, and the shapes of the graphs calculus works with.',lessons:[
+LH('c1-1-1','What is a function?',7,'A function is a machine: a number goes in, a number comes out. Meet the f(x) notation.',[
+T(`<h3>A number machine</h3><p>A <b>function</b> is a rule that turns one number into another. Think of it as a machine:</p><div class="eq">input → rule → output</div><p>For example, the rule "double it, then add 3". Put in 4 and you get 11. Put in 10 and you get 23.</p><p>Calculus is all about functions, so we start right here.</p>`),
+Q(`The rule is "double it, then add 3". What comes out if you put in 5?`,[`13`,`10`,`16`,`8`],0,`5 doubled is 10, then add 3: 13.`),
+T(`<h3>Writing it with letters</h3><p>Instead of words, we use <b>x</b> for whatever number goes in. "Double it, then add 3" becomes:</p><div class="eq">f(x) = 2x + 3</div>${KY([['f','the name of the function',''],['x','the input number',''],['f(x)','the output: "f of x"','']],'f(x) does NOT mean f times x. It means "the output of f when the input is x".')}`),
+T(`<h3>Putting a number in</h3><p>To find <b>f(4)</b>, replace every x with 4:</p><div class="eq">f(4) = 2 × 4 + 3 = 11</div><p>This is called <b>substituting</b>. It's the most common thing you'll do in calculus.</p>`),
+Q(`f(x) = 2x + 3. What does f(4) mean?`,[`The output when the input is 4`,'The value of f, multiplied by 4','The input you need to get 4 out','The fourth function in the list'],0,`f(4) is "f of 4": put 4 in, see what comes out.`),
+N(`f(x) = 3x − 1. Find f(5).`,14,0.001,'',`3 × 5 − 1 = 15 − 1 = 14.`),
+T(`<h3>Negative inputs</h3><p>Negative numbers go in exactly the same way. Keep the minus sign with the number.</p><div class="eq">f(x) = 2x + 3,&nbsp;&nbsp; f(−4) = 2 × (−4) + 3 = −8 + 3 = −5</div><p>Putting negatives in brackets stops mistakes.</p>`),
+N(`f(x) = 4x + 2. Find f(−3).`,-10,0.001,'',`4 × (−3) + 2 = −12 + 2 = −10.`),
+W('calcDrill',{skill:'flin',need:4},`Practise substituting. Get 4 right to master it.`,`Every time: replace x with the number, then work it out.`),
+T(`<h3>Key points</h3><ul><li>A <b>function</b> turns an input into an output.</li><li><b>f(x)</b> means "the output of f when the input is x".</li><li>To find f(4), <b>substitute</b>: replace every x with 4.</li><li>Put negative numbers in <b>brackets</b>.</li></ul>`)]),
+LH('c1-1-2','Squares and order of operations',8,'Substituting into functions with x², including negative numbers, without tripping up.',[
+RM(`<p>A function turns an input into an output. To find <b>f(3)</b>, replace every x with 3. Put negatives in brackets.</p>`),
+T(`<h3>Functions with x²</h3><p>Calculus uses lots of functions with powers, like:</p><div class="eq">f(x) = x² + 1</div><p>x² means x × x. So f(3) = 3 × 3 + 1 = 10.</p>`),
+N(`f(x) = x² + 1. Find f(4).`,17,0.001,'',`4² = 16, plus 1 is 17.`),
+T(`<h3>The order matters</h3><p>Always do things in this order: <b>brackets</b>, then <b>powers</b>, then <b>multiply and divide</b>, then <b>add and subtract</b>.</p><p>So 3x² with x = 2 means: square first (2² = 4), <i>then</i> times 3 = 12. It isn't (3 × 2)² = 36.</p>`),
+Q(`f(x) = 3x². What is f(2)?`,[`12`,`36`,`6`,`18`],0,`Square first: 2² = 4. Then × 3 = 12.`),
+T(`<h3>The big trap: squaring negatives</h3><p>A negative number squared is <b>positive</b>, because minus times minus is plus:</p><div class="eq">(−3)² = (−3) × (−3) = 9</div><p>That's why the brackets matter. On a calculator, type (−3)² with the brackets, or you may get −9.</p>`),
+Q(`What is (−5)²?`,[`25`,`−25`,`−10`,`10`],0,`(−5) × (−5) = +25.`),
+N(`f(x) = x² − 2x. Find f(−3).`,15,0.001,'',`(−3)² − 2 × (−3) = 9 + 6 = 15.`),
+W('stepCalc',{steps:[`f(x) = 2x² − 3x + 1. We want f(−2).`,`Replace every x with (−2): 2(−2)² − 3(−2) + 1`,`Powers first: (−2)² = 4, so 2 × 4 = 8`,`Next term: −3 × (−2) = +6`,`Add them up: 8 + 6 + 1 = <b>15</b>`]},`Work through this example one step at a time.`,`Brackets, powers, then multiply, then add.`),
+W('calcDrill',{skill:'fsub',need:5},`Your turn. Get 5 right to master it.`,`You can substitute into any function with x² now.`),
+T(`<h3>Key points</h3><ul><li>Order: <b>brackets, powers, multiply/divide, add/subtract</b>.</li><li>A negative squared is <b>positive</b>: (−3)² = 9.</li><li>Use brackets when you substitute negatives.</li></ul>`)]),
+LH('c1-1-3','Graphs of functions',8,'Every function has a graph. Meet the shapes calculus works with most.',[
+RM(`<p>f(x) is the output when the input is x. To find it, substitute. Negatives in brackets, and powers before multiplying.</p>`),
+T(`<h3>Turning a function into a picture</h3><p>Work out f(x) for lots of inputs and plot each pair as a point (x, f(x)). Join them up and you get the <b>graph</b> of the function.</p><p>We usually call the output <b>y</b>, so we write <b>y = f(x)</b>. Up the y-axis is the output.</p>`),
+Q(`On the graph of y = f(x), which axis shows the output?`,[`The y-axis (up)`,`The x-axis (across)`,`Neither`,`Both`],0,`x goes across (input); y goes up (output).`),
+W('fnPlot',{x:[-3,3],y:[-8,8],xl:'x',yl:'y',sl:[['k','Function',1,5,1,2,function(v){return ['','y = x','y = x²','y = x³','y = 1/x','y = √x'][v]}]],curves:function(p){var F=[null,function(x){return x},function(x){return x*x},function(x){return x*x*x},function(x){return Math.abs(x)<0.03?NaN:1/x},function(x){return Math.sqrt(x)}];return [[F[p.k],'--accent',3]]},read:function(p){return ['','<b>y = x</b>: a straight line through the origin. Same steepness everywhere.','<b>y = x²</b>: a U-shape called a parabola. Steep at the sides, flat at the bottom.','<b>y = x³</b>: an S-shape. Flat in the middle, very steep further out.','<b>y = 1/x</b>: two separate curves. It never touches either axis.','<b>y = √x</b>: only exists for x ≥ 0. Steep at first, then flattens.'][p.k]},goal:function(p){return p.k===5},goalMsg:'Look at all five shapes. Finish on y = √x.'},`Slide through the five shapes. Notice which are straight and which curve.`,`Only y = x is straight. The rest curve, so their steepness keeps changing. Calculus measures that changing steepness.`),
 T(`<h3>Steepness changes on a curve</h3><p>On a straight line, the steepness is the same everywhere. On a curve like y = x², it's flat at the bottom and gets steeper and steeper as you move out.</p><p>The whole of calculus starts from one question: <b>how steep is a curve at one exact point?</b> You'll answer it in Level 2.</p>`),
 Q(`Which of these graphs has the same steepness everywhere?`,[`y = x`,`y = x²`,`y = x³`,`y = √x`],0,`Only a straight line has a constant steepness.`),
 Q(`Which shape is y = x²?`,[`A U-shape (parabola)`,`A straight line`,`An S-shape`,`Two separate curves`],0,`A parabola, flat at the bottom.`),
@@ -906,93 +1009,4 @@ N(`Find ∫<sub>0</sub><sup>π</sup> cos²x dx. (3 decimal places)`,1.571,0.002,
 T(`<h3>Two more you'll meet</h3><ul><li>sin x cos x = ½ sin 2x, so ∫ sin x cos x dx = −¼ cos 2x + C.</li><li>∫ tan x dx = ∫ sin x / cos x dx = <b>−ln|cos x| + C</b> (the top is minus the derivative of the bottom).</li></ul>`),
 Q(`Why does ∫ tan x dx give a ln?`,[`sin x is minus the derivative of cos x, so it's −f′/f`,`Because tan x is a power of x`,`Because tan x equals 1/x`,`It doesn't: it gives sec²x`],0,`∫ f′/f dx = ln|f|.`),
 T(`<h3>Key points</h3><ul><li><b>sin²x = ½(1 − cos 2x)</b>, <b>cos²x = ½(1 + cos 2x)</b>.</li><li>Identities turn squares into cos 2x.</li><li>∫ tan x dx = −ln|cos x| + C.</li></ul>`)]),
-LH('c8-1-2','Odd powers of sin and cos',10,'Save one factor, convert the rest, and substitute: odd powers fall apart.',[
-RM(`<p>Substitution: if u = cos x then du = −sin x dx. sin²x = 1 − cos²x.</p>`),
-T(`<h3>The trick for an odd power</h3><p>For ∫ sin³x dx:</p><ol><li><b>Save one</b> sin x to go with dx.</li><li><b>Convert</b> the rest using sin²x = 1 − cos²x.</li><li><b>Substitute</b> u = cos x.</li></ol>`),
-W('stepCalc',{steps:[`∫ sin³x dx = ∫ sin²x × sin x dx`,`Convert: ∫ (1 − cos²x) sin x dx`,`Let u = cos x, so du = −sin x dx: −∫ (1 − u²) du`,`= −u + u³/3 + C`,`<b>= −cos x + (cos³x)/3 + C</b>`]},`Integrate sin³x.`,`Differentiate the answer to check: you get sin x − cos²x sin x = sin³x.`),
-Q(`For ∫ cos⁵x dx, what substitution do you use?`,[`u = sin x, after saving one cos x`,`u = cos x, after saving one sin x`,`u = x⁵`,`u = tan x`],0,`Save one cos x for du = cos x dx.`),
-Q(`Which identity converts the leftover cos²x into sin x terms?`,[`cos²x = 1 − sin²x`,`cos²x = 1 + sin²x`,`cos²x = 2 cos x`,`cos²x = sin 2x`],0,`sin² + cos² = 1.`),
-N(`Find ∫<sub>0</sub><sup>π/2</sup> cos³x dx. (3 decimal places)`,0.667,0.002,'',`= [sin x − sin³x/3] from 0 to π/2 = 1 − 1/3 = 2/3.`),
-QE(`d/dx arctan x = …`,[`1/(1 + x²)`,`1/√(1 − x²)`,`sec²x`,`1/x`],0,`From Level 7.`),
-T(`<h3>Key points</h3><ul><li>Odd power: <b>save one, convert the rest, substitute</b>.</li><li>sin: save sin x, u = cos x. cos: save cos x, u = sin x.</li><li>Even powers: use the double-angle identities instead.</li></ul>`)]),
-LH('c8-1-3','Trig substitution',11,'Square roots like √(a² − x²) are the equation of a circle. A trig substitution makes the root vanish.',[
-RM(`<p>1 − sin²θ = cos²θ and 1 + tan²θ = sec²θ. ∫ cos²θ dθ = θ/2 + (sin 2θ)/4 + C. d/dx arctan x = 1/(1 + x²).</p>`),
-T(`<h3>Make the square root disappear</h3><p>In √(a² − x²), let <b>x = a sin θ</b>. Then a² − x² = a²(1 − sin²θ) = a²cos²θ, and the root is just <b>a cos θ</b>.</p><table class="wtable"><tr><th>You see</th><th>Substitute</th><th>Because</th></tr><tr><td>√(a² − x²)</td><td>x = a sin θ</td><td>1 − sin² = cos²</td></tr><tr><td>√(a² + x²)</td><td>x = a tan θ</td><td>1 + tan² = sec²</td></tr><tr><td>√(x² − a²)</td><td>x = a sec θ</td><td>sec² − 1 = tan²</td></tr></table>`),
-Q(`Which substitution suits √(9 − x²)?`,[`x = 3 sin θ`,`x = 3 tan θ`,`x = 9 sin θ`,`x = 3 sec θ`],0,`a² − x² with a = 3.`),
-W('stepCalc',{steps:[`Area of a quarter circle: ∫<sub>0</sub><sup>a</sup> √(a² − x²) dx`,`x = a sin θ, dx = a cos θ dθ. Limits: x = 0 → θ = 0; x = a → θ = π/2`,`√(a² − x²) = a cos θ, so the integral is ∫<sub>0</sub><sup>π/2</sup> a cos θ × a cos θ dθ = a² ∫ cos²θ dθ`,`= a² [θ/2 + (sin 2θ)/4] from 0 to π/2 = a² × π/4`,`<b>= πa²/4</b>: a quarter of πa². Calculus proves the area of a circle.`]},`Prove the area of a circle.`,`Change the limits when you change the variable.`),
-T(`<h3>The arctan integral</h3><p>With x = a tan θ, dx = a sec²θ dθ and a² + x² = a²sec²θ, so:</p><div class="eq">∫ 1/(a² + x²) dx = (1/a) arctan(x/a) + C</div>`),
-W('calcDrill',{skill:'arctanint',need:3},`The arctan integral. Get 3 right to master it.`,`(1/a) arctan(x/a).`),
-T(`<h3>Key points</h3><ul><li>√(a² − x²): <b>x = a sin θ</b>. √(a² + x²): <b>x = a tan θ</b>.</li><li>Change dx and the limits too.</li><li><b>∫ 1/(a² + x²) dx = (1/a) arctan(x/a) + C</b>.</li></ul>`)])
-]});
-
-U({id:'c8-2',track:'calc',level:8,title:'Partial fractions',icon:'A/B',color:'#1D9E75',desc:'Split a fraction into simpler pieces, integrate each into a log, and choose the right method.',lessons:[
-LH('c8-2-1','Splitting a fraction',10,'Adding fractions is easy. Doing it backwards is the key to a whole family of integrals.',[
-RM(`<p>Adding fractions: 2/(x − 1) + 3/(x + 2) = [2(x + 2) + 3(x − 1)] ÷ [(x − 1)(x + 2)] = (5x + 1)/[(x − 1)(x + 2)].</p>`),
-T(`<h3>Backwards</h3><p>Given (5x + 1) ÷ [(x − 1)(x + 2)], we want to recover:</p><div class="eq">A/(x − 1) + B/(x + 2)</div><p>These simpler pieces are called <b>partial fractions</b>. Each one integrates to a log.</p>`),
-W('stepCalc',{steps:[`(5x + 1)/[(x − 1)(x + 2)] = A/(x − 1) + B/(x + 2)`,`Multiply through by (x − 1)(x + 2): 5x + 1 = A(x + 2) + B(x − 1)`,`Put x = 1 (kills the B term): 6 = 3A, so A = 2`,`Put x = −2 (kills the A term): −9 = −3B, so B = 3`,`<b>= 2/(x − 1) + 3/(x + 2)</b>`]},`Find A and B.`,`Choose x values that make one bracket zero.`),
-T(`<h3>The cover-up shortcut</h3><p>To find A in A/(x − 1): <b>cover</b> (x − 1) in the original fraction and put x = 1 into what's left: (5 + 1)/(1 + 2) = 2. Same answer, in your head.</p>`),
-Q(`3/[(x − 2)(x + 1)] = A/(x − 2) + B/(x + 1). What is A?`,[`1`,`3`,`−1`,`1/3`],0,`Cover (x − 2), put x = 2: 3/(2 + 1) = 1.`),
-W('calcDrill',{skill:'pfrac',need:4},`Partial fractions. Get 4 right to master it.`,`Cover each bracket and substitute its root.`),
-T(`<h3>Key points</h3><ul><li><b>Partial fractions</b> undo adding fractions.</li><li>Multiply through, then choose x to kill a bracket.</li><li><b>Cover-up</b> is the fast way for distinct linear factors.</li></ul>`)]),
-LH('c8-2-2','Integrating with partial fractions',10,'Once a fraction is split, every piece is a log, an arctan or a simple power.',[
-RM(`<p>∫ 1/(x − a) dx = ln|x − a| + C. ∫ 1/(a² + x²) dx = (1/a) arctan(x/a) + C. Cover-up finds A and B.</p>`),
-T(`<h3>Split, then integrate</h3><p>∫ (5x + 1)/[(x − 1)(x + 2)] dx = ∫ [2/(x − 1) + 3/(x + 2)] dx</p><div class="eq">= 2 ln|x − 1| + 3 ln|x + 2| + C</div>`),
-Q(`∫ 4/(x + 3) dx = …`,[`4 ln|x + 3| + C`,`4/(x + 3)² + C`,`ln|4x + 12| + C`,`4x + 3 + C`],0,`A constant times a log.`),
-W('calcDrill',{skill:'pfint',need:3},`Definite integrals by partial fractions. Get 3 right to master it.`,`1/(x(x + 1)) = 1/x − 1/(x + 1).`),
-T(`<h3>Repeated factors</h3><p>If a factor is squared, you need a term for each power:</p><div class="eq">1/[x(x − 1)²] = A/x + B/(x − 1) + C/(x − 1)²</div><p>Here A = 1, B = −1, C = 1. The squared term integrates as a power: ∫ (x − 1)<sup>−2</sup> dx = −1/(x − 1).</p>`),
-Q(`How many partial fractions for 1/[(x + 2)(x − 3)²]?`,[`Three`,`Two`,`One`,`Four`],0,`A/(x + 2) + B/(x − 3) + C/(x − 3)².`),
-T(`<h3>A quadratic that won't factorise</h3><p>For 1/(x² + 4), there are no real roots. Its piece integrates to an arctan: ∫ 1/(x² + 4) dx = ½ arctan(x/2) + C.</p>`),
-T(`<h3>Key points</h3><ul><li>Linear factors → <b>logs</b>.</li><li>Squared factors need a term for <b>each power</b>.</li><li>Unfactorisable quadratics → <b>arctan</b>.</li></ul>`)]),
-LH('c8-2-3','Choosing a method',10,'You now know six integration methods. The skill is picking the right one first time.',[
-RM(`<p>Methods so far: standard integrals, substitution, by parts, identities, trig substitution, partial fractions.</p>`),
-T(`<h3>Improper fractions: divide first</h3><p>If the top's power is <b>at least</b> the bottom's, divide first. (x² + 1)/(x − 1): long division gives x + 1 + 2/(x − 1). Now each piece is easy: x²/2 + x + 2 ln|x − 1| + C.</p>`),
-Q(`What should you do first with ∫ x³/(x² − 1) dx?`,[`Divide, because the top's power is higher`,`Use partial fractions straight away`,`Integrate by parts`,`Use x = sin θ`],0,`Top power ≥ bottom power: divide.`),
-T(`<h3>A decision list</h3><ol><li>Is it a <b>standard integral</b> (or one after simplifying)? Do it.</li><li>Is there a function <b>and its derivative</b>? <b>Substitution</b>.</li><li>A <b>product</b> of different types (x eˣ, x sin x, ln x)? <b>By parts</b>.</li><li>Powers of <b>sin and cos</b>? <b>Identities</b> or save-one.</li><li>A <b>√(a² ± x²)</b>? <b>Trig substitution</b>.</li><li>A <b>fraction of polynomials</b>? <b>Divide if needed, then partial fractions</b>.</li></ol>`),
-W('matchPairs',{pairs:[['∫ 2x eˣ² dx','Substitution: u = x²'],['∫ x cos x dx','By parts'],['∫ 1/[(x − 1)(x + 4)] dx','Partial fractions'],['∫ √(16 − x²) dx','Trig substitution'],['∫ cos²x dx','Double-angle identity']]},`Match each integral to its method.`),
-T(`<h3>In the plant: logistic growth</h3><p>Some things grow exponentially until they hit a limit: dy/dt = ky(1 − y). Separating gives ∫ 1/[y(1 − y)] dy, which partial fractions split into ∫ [1/y + 1/(1 − y)] dy. The answer is the S-shaped <b>logistic curve</b>.</p>`),
-QE(`∫ sin²x dx uses which identity?`,[`sin²x = ½(1 − cos 2x)`,`sin²x = 1 + cos²x`,`sin²x = 2 sin x cos x`,`sin²x = tan²x`],0,`Double angle.`),
-T(`<h3>Key points</h3><ul><li><b>Divide first</b> if the top's power is at least the bottom's.</li><li>Work down the decision list.</li><li>Partial fractions solve the logistic equation.</li></ul>`)])
-]});
-
-U({id:'c8-3',track:'calc',level:8,title:'Improper integrals',icon:'∫∞',color:'#378ADD',desc:'Integrals to infinity and integrals of functions that blow up, and when they still give a finite answer.',lessons:[
-LH('c8-3-1','Integrating to infinity',10,'Can an area that goes on forever be finite? Sometimes, yes.',[
-RM(`<p>lim<sub>x→∞</sub> 1/x = 0. ∫ x⁻² dx = −x⁻¹ + C.</p>`),
-T(`<h3>Define it with a limit</h3><p>You can't put ∞ into a formula. So integrate to a finite b, then let b → ∞:</p><div class="eq">∫<sub>1</sub><sup>∞</sup> f(x) dx = lim<sub>b→∞</sub> ∫<sub>1</sub><sup>b</sup> f(x) dx</div><p>If the limit is a finite number, the integral <b>converges</b>. If not, it <b>diverges</b>.</p>`),
-W('stepCalc',{steps:[`∫<sub>1</sub><sup>∞</sup> 1/x² dx`,`Up to b: ∫<sub>1</sub><sup>b</sup> x⁻² dx = [−1/x] from 1 to b = 1 − 1/b`,`Let b → ∞: 1/b → 0`,`<b>= 1</b>. The infinitely long region has area exactly 1.`]},`An infinite region with a finite area.`,`The curve falls fast enough that the area adds up to a finite total.`),
-W('fnPlot',{x:[0.5,20],y:[0,1.2],xl:'x',yl:'1/x²',sl:[['b','Upper limit b',2,20,0.5,4]],curves:function(){return [[function(x){return 1/(x*x)},'--accent',3]]},marks:function(p,P,col){var c=P.c;c.globalAlpha=0.25;c.fillStyle=col('--accent');c.beginPath();c.moveTo(P.X(1),P.Y(0));for(var x=1;x<=p.b;x+=0.05)c.lineTo(P.X(x),P.Y(1/(x*x)));c.lineTo(P.X(p.b),P.Y(0));c.fill();c.globalAlpha=1},read:function(p){return 'Area from 1 to '+p.b+' = 1 − 1/'+p.b+' = <b>'+(1-1/p.b).toFixed(4)+'</b>'},goal:function(p){return p.b>=15},goalMsg:'Push b up to 15 or more.'},`Push the upper limit out. The area creeps up towards 1 but never passes it.`,`The shaded area approaches 1.`),
-Q(`An improper integral "converges" when…`,[`the limit is a finite number`,`the function is never zero`,`the area is infinite`,`b equals infinity exactly`],0,`A finite answer.`),
-W('calcDrill',{skill:'improper',need:4},`Integrals to infinity. Get 4 right to master it.`,`For p > 1: ∫₁^∞ k/xᵖ dx = k/(p − 1).`),
-T(`<h3>Key points</h3><ul><li><b>∫<sub>a</sub><sup>∞</sup> = lim<sub>b→∞</sub> ∫<sub>a</sub><sup>b</sup></b>.</li><li>Finite limit: <b>converges</b>. Otherwise: <b>diverges</b>.</li><li>∫<sub>1</sub><sup>∞</sup> 1/x² dx = 1.</li></ul>`)]),
-LH('c8-3-2','The p-test',9,'1/x² gives a finite area, but 1/x doesn\'t. Where exactly is the dividing line?',[
-RM(`<p>∫<sub>1</sub><sup>∞</sup> f dx = lim<sub>b→∞</sub> ∫<sub>1</sub><sup>b</sup> f dx. ∫ 1/x dx = ln x + C, and ln b → ∞ as b → ∞.</p>`),
-T(`<h3>1/x diverges</h3><p>∫<sub>1</sub><sup>b</sup> 1/x dx = ln b. As b → ∞, ln b grows forever (slowly, but without limit). So <b>∫<sub>1</sub><sup>∞</sup> 1/x dx diverges</b>, even though 1/x → 0.</p>`),
-Q(`1/x → 0 as x → ∞. Does that make ∫<sub>1</sub><sup>∞</sup> 1/x dx finite?`,[`No: it diverges, because ln b grows forever`,`Yes: it equals 1`,`Yes: it equals 0`,`Only for whole numbers`],0,`Going to zero isn't enough. It has to go fast enough.`),
-T(`<h3>The p-test</h3><div class="eq">∫<sub>1</sub><sup>∞</sup> 1/xᵖ dx converges to 1/(p − 1) if p > 1, and diverges if p ≤ 1</div>${KY([['p > 1','falls fast enough: finite area',''],['p ≤ 1','falls too slowly: infinite area','']])}`),
-W('matchPairs',{pairs:[['∫₁^∞ 1/x³ dx','Converges to 1/2'],['∫₁^∞ 1/√x dx','Diverges (p = ½)'],['∫₁^∞ 1/x dx','Diverges (p = 1)'],['∫₁^∞ 1/x¹·⁵ dx','Converges to 2']]},`Match each integral to its result.`),
-T(`<h3>Gabriel's horn</h3><p>Spin y = 1/x (for x ≥ 1) around the x-axis. Its volume is π∫ 1/x² dx = <b>π</b>, finite. Its surface area involves ∫ 1/x dx and is <b>infinite</b>. A horn you could fill with paint but never paint.</p>`),
-QE(`2/[(x − 1)(x + 1)] = A/(x − 1) + B/(x + 1). A = ?`,[`1`,`2`,`−1`,`½`],0,`Cover (x − 1), x = 1: 2/2 = 1.`),
-T(`<h3>Key points</h3><ul><li>∫<sub>1</sub><sup>∞</sup> 1/x dx <b>diverges</b>.</li><li><b>p-test</b>: converges if p > 1, to 1/(p − 1).</li><li>Going to zero isn't enough: it has to go fast enough.</li></ul>`)]),
-LH('c8-3-3','Blow-ups and the mean lifetime',10,'Functions that shoot to infinity can still have finite areas, and ∫ e^(−λt) gives the average life of an atom.',[
-RM(`<p>Improper integrals are defined with limits. ∫ e<sup>−ax</sup> dx = −(1/a)e<sup>−ax</sup> + C. Decay: N = N₀e<sup>−λt</sup>.</p>`),
-T(`<h3>When the function blows up</h3><p>1/√x → ∞ as x → 0. Approach the bad point with a limit:</p><div class="eq">∫<sub>0</sub><sup>1</sup> 1/√x dx = lim<sub>a→0⁺</sub> [2√x]<sub>a</sub><sup>1</sup> = 2 − 0 = 2</div><p>Finite. But ∫<sub>0</sub><sup>1</sup> 1/x dx = lim (−ln a) = ∞: diverges.</p>`),
-Q(`Near 0, which has a finite area: 1/√x or 1/x?`,[`1/√x (area 2)`,`1/x`,`Both`,`Neither`],0,`Near zero the rule flips: p < 1 converges.`),
-T(`<h3>Exponential tails</h3><div class="eq">∫<sub>0</sub><sup>∞</sup> e<sup>−λt</sup> dt = 1/λ</div><p>Exponential decay falls faster than any power, so these integrals always converge.</p>`),
-W('calcDrill',{skill:'expimp',need:4},`Exponential integrals to infinity. Get 4 right to master it.`,`∫₀^∞ ke<sup>−ax</sup> dx = k/a.`),
-T(`<h3>How long does an atom live, on average?</h3><p>The fraction of atoms decaying between t and t + dt is λe<sup>−λt</sup> dt. The average lifetime weights each time by that fraction:</p><div class="eq">τ = ∫<sub>0</sub><sup>∞</sup> t λe<sup>−λt</sup> dt = 1/λ</div><p>(Integrate by parts.) So the <b>mean lifetime</b> is 1/λ = T½ ÷ ln 2 ≈ 1.44 half-lives.</p>`),
-N(`A nuclide has λ = 0.05 per second. Its mean lifetime in seconds?`,20,0.001,'s',`τ = 1/λ = 1/0.05 = 20 s.`),
-T(`<h3>Key points</h3><ul><li>Blow-ups: approach the bad point with a limit.</li><li><b>∫<sub>0</sub><sup>∞</sup> e<sup>−λt</sup> dt = 1/λ</b>.</li><li>Mean lifetime <b>τ = 1/λ</b> ≈ 1.44 half-lives.</li></ul>`)])
-]});
-
-F('c8-1-1',[Q(`cos²x = …`,[`½(1 + cos 2x)`,`½(1 − cos 2x)`,`1 − sin x`,`2 cos x`],0,`Double angle.`),N(`∫<sub>0</sub><sup>2π</sup> sin²x dx? (3 d.p.)`,3.142,0.002,'',`= π.`),Q(`∫ tan x dx = …`,[`−ln|cos x| + C`,`sec²x + C`,`ln|sin x| + C`,`tan²x/2 + C`],0,`−f′/f.`),Q(`sin x cos x = …`,[`½ sin 2x`,`sin 2x`,`cos 2x`,`½ cos 2x`],0,`Double angle.`),Q(`Why use an identity for sin²x?`,[`To swap the square for cos 2x, which is easy`,`Because sin²x has no integral`,`To get a log`,`To make it bigger`],0,`Easy to integrate.`)]);
-F('c8-1-2',[Q(`∫ sin³x dx: what do you save?`,[`one sin x`,`one cos x`,`sin²x`,`nothing`],0,`For du.`),Q(`If u = sin x, du = …`,[`cos x dx`,`−cos x dx`,`sin x dx`,`dx`],0,`Derivative of sin.`),N(`∫<sub>0</sub><sup>π</sup> sin³x dx? (3 d.p.)`,1.333,0.002,'',`[−cos x + cos³x/3] = 4/3.`),Q(`Even powers of sin and cos need…`,[`double-angle identities`,`save-one`,`partial fractions`,`by parts only`],0,`Squares.`),Q(`sin²x in terms of cos: …`,[`1 − cos²x`,`1 + cos²x`,`cos²x − 1`,`2cos²x`],0,`Pythagoras.`)]);
-F('c8-1-3',[GN('arctanint'),Q(`√(a² + x²) suggests…`,[`x = a tan θ`,`x = a sin θ`,`x = a sec θ`,`u = x²`],0,`1 + tan² = sec².`),Q(`With x = a sin θ, √(a² − x²) = …`,[`a cos θ`,`a sin θ`,`a tan θ`,`a`],0,`a²cos²θ under the root.`),Q(`When you substitute, the limits must…`,[`change to θ values`,`stay the same`,`be removed`,`double`],0,`New variable, new limits.`),N(`∫<sub>0</sub><sup>2</sup> √(4 − x²) dx? (3 d.p.)`,3.142,0.002,'',`Quarter circle of radius 2: π.`)]);
-F('c8-2-1',[GN('pfrac'),GN('pfrac'),Q(`Partial fractions undo…`,[`adding fractions`,`multiplying brackets`,`differentiation`,`integration`],0,`Backwards adding.`),Q(`To find A in A/(x − 3), substitute x = …`,[`3`,`−3`,`0`,`1`],0,`Root of the bracket.`),GN('pfrac')]);
-F('c8-2-2',[GN('pfint'),Q(`∫ 1/(x − 5) dx = …`,[`ln|x − 5| + C`,`−1/(x − 5)² + C`,`x − 5 + C`,`5 ln x + C`],0,`Log.`),Q(`∫ 1/(x − 1)² dx = …`,[`−1/(x − 1) + C`,`ln|x − 1|² + C`,`2/(x − 1) + C`,`ln|x − 1| + C`],0,`A power.`),Q(`1/(x² + 9) integrates to…`,[`(1/3) arctan(x/3) + C`,`ln(x² + 9) + C`,`3 arctan(3x) + C`,`1/x + C`],0,`arctan.`),Q(`A squared factor (x − 2)² needs how many terms?`,[`two: B/(x − 2) and C/(x − 2)²`,`one`,`three`,`none`],0,`One per power.`)]);
-F('c8-2-3',[Q(`∫ x eˣ dx uses…`,[`by parts`,`partial fractions`,`trig substitution`,`identities`],0,`Product of types.`),Q(`∫ 2x cos(x²) dx uses…`,[`substitution`,`by parts`,`partial fractions`,`identities`],0,`Function and derivative.`),Q(`(x² + 3)/(x + 1) needs what first?`,[`division`,`partial fractions`,`trig substitution`,`nothing`],0,`Top power ≥ bottom.`),Q(`The logistic equation is solved with…`,[`partial fractions`,`trig substitution`,`identities`,`by parts`],0,`1/[y(1 − y)].`),Q(`∫ √(1 − x²) dx uses…`,[`x = sin θ`,`x = tan θ`,`u = 1 − x²`,`by parts`],0,`Trig substitution.`)]);
-F('c8-3-1',[GN('improper'),GN('improper'),Q(`∫<sub>1</sub><sup>∞</sup> f dx is defined as…`,[`lim<sub>b→∞</sub> ∫<sub>1</sub><sup>b</sup> f dx`,`f(∞) − f(1)`,`always infinite`,`∫<sub>1</sub><sup>100</sup> f dx`],0,`A limit.`),Q(`If the limit is infinite, the integral…`,[`diverges`,`converges`,`equals zero`,`equals one`],0,`No finite answer.`),GN('improper')]);
-F('c8-3-2',[Q(`∫<sub>1</sub><sup>∞</sup> 1/x dx…`,[`diverges`,`= 1`,`= 0`,`= ln 2`],0,`ln b → ∞.`),Q(`∫<sub>1</sub><sup>∞</sup> 1/xᵖ converges when…`,[`p > 1`,`p < 1`,`p = 1`,`always`],0,`The p-test.`),N(`∫<sub>1</sub><sup>∞</sup> 1/x⁴ dx?`,0.3333,0.005,'',`1/(4 − 1).`),Q(`Gabriel's horn has finite…`,[`volume`,`surface area`,`length`,`all of these`],0,`π.`),Q(`∫<sub>1</sub><sup>∞</sup> 1/√x dx…`,[`diverges`,`= 2`,`= 1`,`= ½`],0,`p = ½ ≤ 1.`)]);
-F('c8-3-3',[GN('expimp'),GN('expimp'),N(`∫<sub>0</sub><sup>1</sup> 1/√x dx?`,2,0.001,'',`[2√x].`),Q(`The mean lifetime of a nuclide is…`,[`1/λ`,`λ`,`ln 2/λ`,`2/λ`],0,`τ = 1/λ.`),N(`T½ = 6.93 s. Mean lifetime (s)? (3 s.f.)`,10,0.01,'s',`λ = 0.1, τ = 10 s.`)]);
-GOALS.calc8={icon:'🛠️',title:'Integrate almost anything',story:'Each unit adds a technique to your integration kit, until no standard integral can stop you.',final:'Calculus 2 integration complete',steps:['Trig integrals','Partial fractions','Improper integrals']};
-/* ========== CALCULUS · LEVEL 9 · Applications of integration ========== */
-CGEN.areabetween=function(){var k=cR(1,6),v=Math.round(k*k*k/6*1000)/1000;
- return {p:'Find the area between y = '+cCo(k)+'x and y = x². (3 decimal places if needed)',b:[cB(v,'area = ','','area',false,0.002)],e:'They cross where x² = '+cCo(k)+'x: x = 
+LH('c8-1-2','Odd powers of sin and cos',10,'Save one factor, co

@@ -1,4 +1,70 @@
-grows.'],
+ter}.cfc button.on{border-color:var(--accent);background:var(--accent-bg,var(--soft))}.cfc em{flex-basis:100%;font-size:13px;color:var(--muted)}'+
+ '.lmed{margin-left:auto;font-size:20px;line-height:1;align-self:center;flex:none}.umix{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0 4px}.umm{font:800 13px var(--mono,monospace);color:var(--muted);margin-right:auto}.umix .wbtn{font-size:14px}'+
+ '.lxc .lxq{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}.lxq li{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:4px}.lxq li span{font-size:13px;color:var(--muted)}.lxq li div{display:flex;gap:6px;flex-wrap:wrap}.lxw{display:flex;align-items:baseline;gap:8px;margin:6px 0 10px}.lxw b{font:800 34px var(--mono,monospace)}.lxw span{color:var(--muted)}'+
+ '.mdtime{border:0;cursor:pointer;font:800 13px var(--mono,monospace)}.mdtime.on{background:var(--amber,#ef9f27);color:#2a1800}.mdtbar{position:relative;height:22px;border-radius:999px;background:var(--soft2,var(--line));overflow:hidden;margin:-4px 0 12px}.mdtbar i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,var(--glow,#0a9fd0),var(--glow2,#6a5af0));transition:width .25s linear}.mdtbar.low i{background:var(--bad-line,#d64545)}.mdtbar span{position:relative;display:block;text-align:center;font:800 12px/22px var(--mono,monospace);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.4)}.mdtbar[hidden]{display:none}'+
+ '.cdcard.wex{border-color:var(--accent);background:linear-gradient(180deg,var(--accent-bg,var(--soft)),var(--panel) 60%)}.cdslip{margin-top:6px;padding:8px 12px;border-radius:10px;background:rgba(239,159,39,.14);color:var(--text);font-weight:600}'+
+ '.exh .exsc{flex:none;width:72px;height:72px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--panel);border:4px solid var(--accent);font:800 24px var(--mono,monospace);line-height:1}.exh .exsc small{font-size:12px;color:var(--muted)}.exh .exsc span{font:700 10px var(--sans,inherit);color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-top:2px}'+
+ '.mdseg i.half{background:var(--amber,#ef9f27)}.mdseg i.miss{background:var(--bad-line,#d64545)}.exm{font:800 13px var(--mono,monospace);color:var(--muted)}.exms{margin-top:8px;padding:10px 12px;border-radius:10px;border:1px dashed var(--line)}.exend{text-align:center;padding:10px 0}.exbig{font:800 54px var(--mono,monospace)}.exbig small{font-size:22px;color:var(--muted)}.exend b{font-size:22px}'+
+ '@media (max-width:560px){.lst{font-size:23px}.lsh{font-size:15.5px}}';document.head.appendChild(st)})();
+/* ===== lab challenges: every simulation that used to be a free play now sets a task, and asks a question you answer by watching it ===== */
+var LABCH={
+ 'graphLab:explore:lin':['Make the gradient m negative, then slide the intercept c up and down.','What does changing c do to the line?',['Moves it up or down without changing its slope','Makes it steeper','Turns it round the origin','Makes it curve'],'c is where the line crosses the y-axis. Changing it slides the whole line up or down; only m changes the slope.'],
+ 'graphLab:explore:quad':['Slide a below zero and watch the curve.','What happens when a is negative?',['The parabola flips into a ∩ shape','It moves to the right','It becomes a straight line','It gets wider but stays ∪-shaped'],'The sign of a decides which way up the parabola is: positive gives ∪, negative gives ∩.'],
+ 'graphLab:explore:sq':['Drag the tracer to x = 2, then to x = −2.','What are the two heights?',['Both 4','4 and −4','2 and −2','4 and 0'],'(−2)² = (−2) × (−2) = 4, the same as 2². The graph of y = x² is symmetrical about the y-axis.'],
+ 'graphLab:explore:pow':['Set the power n to 0.','What does the graph become?',['A flat line at y = 1','A flat line at y = 0','A straight line through the origin','A parabola'],'Anything (except 0) to the power 0 is 1, so y = x⁰ = 1 everywhere.'],
+ 'graphLab:explore:cubic':['Set the bend a to 0, then slowly raise it to 5.','With a = 5, how many turning points does the curve have?',['Two: a hump and a dip','None','One','Three'],'y = x³ − ax: once a is positive, dy/dx = 3x² − a = 0 has two solutions, so there is a maximum and a minimum.'],
+ 'graphLab:explore:ex':['Drag the tracer along the curve and compare the height with the gradient.','What do you notice?',['The gradient always equals the height','The gradient is always 1','The gradient is half the height','The gradient is zero at x = 0'],'That is what makes e special: the derivative of eˣ is eˣ.'],
+ 'graphLab:explore:ln':['Drag the tracer to x = 1.','What is the height there?',['0','1','e','It isn\'t defined'],'ln 1 = 0 because e⁰ = 1. Every log curve crosses the x-axis at x = 1.'],
+ 'graphLab:explore:quad2':null,
+ 'graphLab:deriv:sq':['Move the tracer to x = 3 and read the gradient.','What is the gradient of y = x² at x = 3?',['6','9','3','2'],'dy/dx = 2x, so at x = 3 the gradient is 6.'],
+ 'graphLab:deriv:quad':['Find the point where the curve turns round.','What is the gradient at the turning point?',['0','1','The same as the height','The same as a'],'At a turning point the tangent is flat, so dy/dx = 0. That is how you find turning points with calculus.'],
+ 'graphLab:deriv:pow':['Set n = 3 and move the tracer to x = 2.','What is the gradient there?',['12','8','6','4'],'dy/dx = 3x², so at x = 2 it is 3 × 4 = 12.'],
+ 'graphLab:deriv:period':['Make the period τ shorter.','What happens to the curve?',['It rises faster','It rises more slowly','It stays the same','It starts to fall'],'P = P₀e^(t/τ): a smaller τ means power multiplies faster, so the curve is steeper.'],
+ 'graphLab:secant:sq':['Let h shrink towards zero (or drag it down yourself).','As h shrinks, the chord\'s gradient gets closer to…',['The gradient of the tangent at that point','Zero','Infinity','The height of the curve'],'That limit is the derivative: the gradient of the tangent.'],
+ 'graphLab:stationary:cubic':['Find the hump (the local maximum) with the tracer.','Moving left to right through the maximum, the gradient changes from…',['Positive to negative','Negative to positive','Zero to positive','It doesn\'t change'],'Uphill, flat, then downhill: + → 0 → −. That sign change is what tells you it is a maximum.'],
+ 'graphLab:stationary:quad':['Keep a positive and find where the gradient is zero.','What kind of stationary point is it?',['A minimum','A maximum','A point of inflection','There isn\'t one'],'With a > 0 the parabola is ∪-shaped, so its only stationary point is a minimum.'],
+ 'graphLab:chain:chain':['Move the tracer to x = 0.','What is dy/dx at x = 0 for y = sin(x²)?',['0','1','2','It isn\'t defined'],'Chain rule: dy/dx = 2x cos(x²). At x = 0 that is 0.'],
+ 'graphLab:chain:prod':['Find the highest point of the curve with the tracer.','At what x is y = 3x·e^(−x/2) biggest?',['x = 2','x = 0','x = 1','x = 4'],'Product rule: dy/dx = 3e^(−x/2)(1 − x/2), which is zero at x = 2.'],
+ 'graphLab:chain:quot':['Find the highest point of the curve.','Where is y = 2x / (x² + 1) biggest?',['At x = 1, where y = 1','At x = 0','At x = 2','At x = −1'],'Quotient rule gives dy/dx = 2(1 − x²)/(x² + 1)², zero at x = ±1; x = 1 is the maximum, y = 2/2 = 1.'],
+ 'graphLab:area':['Use the lab to shade the area under the curve and watch the total.','Area below the x-axis counts as…',['Negative','Positive','Zero','Double'],'Integration adds up y × width, and y is negative below the axis, so those strips count as negative.'],
+ 'graphLab:area:sq':['Shade the area under y = x² and check the total.','What is the area under y = x² from x = 0 to x = 3?',['9','27','3','6'],'∫₀³ x² dx = [x³/3]₀³ = 27/3 = 9.'],
+ 'graphLab:area:pow':['Change the power n and watch how the area changes.','Which is the rule for integrating xⁿ?',['xⁿ⁺¹ ÷ (n + 1) + C','n xⁿ⁻¹','xⁿ⁺¹','xⁿ ÷ (n + 1)'],'Add one to the power, then divide by the new power. (It is the reverse of differentiating.)'],
+ 'graphLab:area:inv':['Shade the area under the curve from x = 1 outwards.','What is ∫ (1/x) dx?',['ln x + C','x⁰ ÷ 0','−1/x²','1/x²'],'The power rule fails for n = −1; instead the integral of 1/x is ln x.'],
+ 'graphLab:area:ex':['Shade some area under y = eˣ.','What is ∫ eˣ dx?',['eˣ + C','eˣ⁺¹ ÷ (x + 1)','x eˣ','ln x'],'eˣ is its own derivative, so it is also its own integral.'],
+ 'graphLab:area:exp':['Change the rate k and watch the area.','What is ∫ e^(kx) dx?',['e^(kx) ÷ k + C','k e^(kx)','e^(kx)','e^(kx+1) ÷ (kx + 1)'],'Differentiating e^(kx) gives k e^(kx), so integrating divides by k.'],
+ 'graphLab:area:sin':['Shade the first hump of the sine curve.','What is the area under y = sin x from 0 to π?',['2','0','1','π'],'∫₀^π sin x dx = [−cos x]₀^π = 1 − (−1) = 2.'],
+ 'graphLab:area:power':['Shade the area under the power curve.','What does the area under a power–time graph give you?',['The energy produced','The average power','The efficiency','The peak power'],'Energy = power × time, so adding up power × each small time step gives the total energy.'],
+ 'graphLab:area:lin':['Shade the area under the straight line.','What shape is the area under a straight line between two x-values?',['A trapezium (or a triangle)','A circle','Always a rectangle','A parabola'],'Under a sloping line the region has two parallel vertical sides: a trapezium. Its area is the average height × width.'],
+ 'graphLab:area:quad':['Slide the curve down so part of it dips below the x-axis, then shade it.','How does the part below the axis count?',['As negative area','As positive area','It is ignored','As double'],'Below the axis y is negative, so y × width is negative.'],
+ 'graphLab:euler':['Make the step size h bigger, then smaller.','What happens to Euler\'s estimate as h gets bigger?',['It drifts further from the true curve','It gets more accurate','Nothing changes','It becomes exact'],'Each Euler step follows the slope in a straight line. Big steps miss more of the curve\'s bend.'],
+ 'graphLab:ode':['Tap the slope field in a few different places to drop particles.','What do the particles do?',['Follow the slopes, each tracing its own solution curve','All follow the same curve','Move in straight lines','Stay where they start'],'A differential equation gives the slope everywhere; each starting point gives a different solution.'],
+ 'graphLab:motion':['Drag the tracer and watch the gradient of the displacement graph.','The gradient of a displacement–time graph is…',['Velocity','Acceleration','Distance','Time'],'Change in displacement ÷ change in time is velocity. The gradient of velocity–time is acceleration.'],
+ 'graphLab:trig':['Compare the sine curve with its gradient curve.','What is the derivative of sin x?',['cos x','−cos x','−sin x','tan x'],'Where sin x is steepest (x = 0) its gradient is 1 = cos 0; at its peak the gradient is 0 = cos(π/2).'],
+ 'reactorSim':['Push the control rods all the way in, then pull them out slowly.','As you pull the rods out, what happens to k?',['It rises, because fewer neutrons are absorbed','It falls','It stays the same','It goes negative'],'Rods absorb neutrons. Fewer absorbed means more go on to cause fission, so k goes up.'],
+ 'kinetics:growth':['Add a little reactivity, watch the period, then add more.','More positive reactivity gives a period that is…',['Shorter: power rises faster','Longer','Unchanged','Negative'],'The period τ is the time for power to grow by a factor of e. More reactivity means faster growth, so a shorter period.'],
+ 'kinetics:period':['Set a period of about 26 s and watch for a minute.','Roughly how much does the power grow each minute with a 26 s period?',['About 10 times','About 2 times','About 26%','It doesn\'t grow'],'SUR = 26.06 ÷ τ = 1 decade per minute, a factor of 10.'],
+ 'kinetics:jump':['Add reactivity suddenly and watch the first few seconds closely.','What does the power do first?',['Jumps up quickly, then rises on a steady period','Rises smoothly from zero','Falls','Swings up and down'],'Prompt neutrons respond almost instantly (the prompt jump); after that the delayed neutrons set a slower, steady period.'],
+ 'kinetics:burst':['Add more reactivity than β (one dollar) and watch.','Above prompt critical, how fast does power rise?',['In milliseconds, without waiting for delayed neutrons','Slowly, over minutes','Not at all','Only if the rods are in'],'Above ρ = β, prompt neutrons alone keep the chain growing, so the timescale drops to the prompt generation time.'],
+ 'kinetics:decayheat':['Shut the reactor down and read the heat output just after.','Just after shutdown, decay heat is about…',['6–7% of full power','0%','50%','100%'],'Fission products keep decaying. At 3000 MW that is about 200 MW just after a trip, which is why cooling must continue.'],
+ 'kinetics:feedback':['Add a reactivity step and watch where the power settles.','With negative temperature feedback, the power…',['Rises, then levels off at a new steady power','Rises for ever','Falls to zero','Swings wildly'],'As the fuel and water heat up they remove reactivity, until the step is cancelled out and power stops rising.'],
+ 'kinetics:ni':['Raise power from shutdown and watch which instruments read.','Which range covers the very lowest powers?',['Source range: it counts individual neutron pulses','Power range','Only the temperature gauges','The turbine meters'],'Source, intermediate and power range detectors overlap to cover about ten decades of power.'],
+ 'kinetics:xenon':['Reduce power and watch the xenon over the next few hours.','After a power reduction, xenon first…',['Builds up, adding negative reactivity','Disappears straight away','Stays constant','Adds positive reactivity'],'Iodine-135 made at the higher power keeps decaying into xenon, but fewer neutrons are burning the xenon away, so it builds up.'],
+ 'thermoLab:sat':['Lower the pressure, then heat the water.','When the pressure is lower, the boiling point is…',['Lower','Higher','Always 100 °C','Gone'],'Boiling point depends on pressure. That is why a PWR runs at 155 bar: so its water stays liquid at over 300 °C.'],
+ 'thermoLab:heat':['Heat the water until it boils and keep heating.','While it boils at constant pressure, the temperature…',['Stays the same','Keeps rising','Falls','Doubles'],'The energy goes into turning water into steam (latent heat), not into raising the temperature.'],
+ 'thermoLab:pin':['Turn the linear heat rate up.','Which temperature rises the most?',['The fuel centre','The coolant','The cladding outside','None of them'],'Heat has to conduct out through the pellet, which is a poor conductor, so the centre runs far hotter than the surface.'],
+ 'thermoLab:channel':['Raise the power and watch the water as it flows up the channel.','Where is there most steam (void)?',['Near the top, where the water has picked up the most heat','At the bottom','Evenly everywhere','Nowhere'],'The water heats up as it rises, so steam quality and void fraction increase towards the top.'],
+ 'thermoLab:adiabatic':['Lose the cooling after the trip and watch the fuel temperature.','With no cooling, the fuel temperature…',['Climbs steadily: decay heat has nowhere to go','Falls','Stays steady','Drops to the coolant temperature'],'Decay heat keeps being made. With nothing carrying it away, it all goes into heating the fuel.'],
+ 'panelLab:watch:loca':['Start the event and watch the pressuriser.','During a LOCA, the pressuriser pressure and level…',['Both fall','Both rise','Pressure rises, level falls','Stay the same'],'Coolant is escaping through the break, so the system loses both inventory (level) and pressure.'],
+ 'panelLab:watch:slb':['Start the event and watch the primary temperature.','After a steam line break, the primary temperature…',['Falls: the steam generators overcool the primary','Rises','Stays the same','Swings up and down'],'Steam pours out, taking extra heat from the primary. With a negative MTC, that cooling adds reactivity.'],
+ 'panelLab:watch:feed':['Start the event and watch the primary.','When feedwater is lost, the primary temperature and pressure…',['Rise: the steam generators stop removing heat','Fall','Stay the same','Drop to zero'],'With no feedwater the steam generators boil dry, so heat builds up in the primary.'],
+ 'panelLab:watch:turbine':['Start the event and watch the steam pressure.','When the turbine trips, the steam pressure first…',['Rises, because the steam suddenly has nowhere to go','Falls','Stays the same','Drops to zero'],'The turbine stop valves shut. Steam dumps and relief valves open to stop the pressure rising too far.'],
+ 'panelLab:watch:loop':['Start the event and watch what powers the pumps.','When off-site power is lost, what keeps the safety systems running?',['The emergency diesel generators','The main turbine','Nothing: they stop','The control room lights'],'The diesels start within seconds and load the safety buses in sequence.'],
+ 'cycleLab:balance':['Read where each part of the 100 MW of heat ends up.','Roughly how much of the heat becomes electricity?',['About a third','About 90%','About 10%','All of it'],'A PWR is about 33–37% efficient. Most of the heat leaves in the condenser cooling water.'],
+ 'cycleLab:plant':['Turn the reactor power up and follow the steam to the generator.','What does more reactor power give you?',['More steam, so more electricity','Less electricity','The same electricity, just a hotter sea','Lower steam flow'],'More heat makes more steam, which drives the turbine harder.'],
+ 'cycleLab:grid':['Raise the demand on the grid and watch the frequency.','When demand is more than supply, the grid frequency…',['Falls below 50 Hz','Rises above 50 Hz','Stays at exactly 50 Hz','Drops to 0 Hz'],'The spinning generators slow down as they are loaded, so frequency falls until more power is added.'],
+ 'cycleLab:fuel':['Press Reprocess the used fuel and watch the flows.','What does reprocessing let you do?',['Recover uranium and plutonium to make new fuel','Destroy all the waste','Make the fuel non-radioactive','Turn the waste into coal'],'Reprocessing separates reusable uranium and plutonium; the remaining fission products are still high-level waste.'],
+ 'decayLab:single':['Watch the nuclei decay for two half-lives.','After two half-lives, what fraction is left?',['A quarter','A half','None','A third'],'Half are left after one half-life, and half of those after the next: ½ × ½ = ¼.'],
+ 'decayLab:count':['Change the count rate and watch how the counts scatter.','Counting more events makes the percentage uncertainty…',['Smaller','Larger','Unchanged','Zero'],'Uncertainty is √N, so the percentage is √N ÷ N = 1/√N, which falls as N grows.'],
  'decayLab:delayed':['Watch when each neutron appears after fission.','Where do delayed neutrons come from?',['The decay of some fission products, seconds after fission','The fission itself, instantly','The control rods','The coolant'],'About 0.65% of neutrons from U-235 are delayed. They slow the reactor\'s response enough to control it.'],
  'decayLab:chain':['Make the daughter\'s half-life much shorter than the parent\'s.','What does the daughter\'s activity do?',['Catches up with the parent\'s and then follows it','Stays at zero','Grows for ever','Is always double the parent\'s'],'That is secular (or transient) equilibrium: the daughter decays as fast as it is made.'],
  'decayLab:types':['Pick beta-minus decay and watch the nucleus.','In beta-minus decay, what happens?',['Mass number stays the same; proton number goes up by 1','Mass number falls by 4','Mass number goes up by 1','Proton number falls by 1'],'A neutron turns into a proton, an electron and an antineutrino. A stays the same and Z goes up by 1.'],
@@ -959,143 +1025,4 @@ function paceSteps(prose){var kids=[].slice.call(prose.children).filter(function
  kids.forEach(function(x,i){if(i===0){if(/^(UL|OL)$/.test(x.tagName)){var li=[].slice.call(x.children);li.slice(1).forEach(function(y){steps.push(y)})}return}
   if(/^(UL|OL)$/.test(x.tagName)&&x.children.length>=3){steps.push(x.children[0]);[].slice.call(x.children).forEach(function(y,j){if(j)steps.push(y)});x.dataset.pcl=1}else steps.push(x)});
  return steps}
-var rT_pc=rT;rT=function(c,b){rT_pc(c,b);if(!paceOn())return;var prose=b.lastElementChild;if(!prose||!prose.classList.contains('prose'))return;
- try{paceLinks(prose,c)}catch(e){if(window.console)console.error(e)}
- var h3=prose.querySelector('h3'),kp=h3&&/key points|recap|summary/i.test(h3.textContent);
- if(c._again||kp){mainBtn('Continue',nextCard);return}
- var steps=paceSteps(prose),k=0,dots=null;
- function done(){if(dots)dots.remove();mainBtn('Got it → Continue',nextCard);skipBtn(function(){paceHelp(c,b,prose)},'🤔 Not sure yet')}
- if(!steps.length){done();return}
- steps.forEach(function(x){x.classList.add('pchid')});
- /* a list that starts hidden keeps its first point with it */
- [].forEach.call(prose.querySelectorAll('[data-pcl]'),function(ul){if(ul.children[0].classList.contains('pchid')&&ul.previousElementSibling)ul.classList.add('pchid')});
- dots=document.createElement('div');dots.className='pcdots';dots.setAttribute('aria-hidden','true');dots.innerHTML='<i class="on"></i>'+steps.map(function(){return '<i></i>'}).join('');prose.appendChild(dots);
- function show(x){x.classList.remove('pchid');x.classList.add('pcin');var ul=x.parentNode;if(ul&&ul.classList&&ul.classList.contains('pchid'))ul.classList.remove('pchid')}
- function next(){if(k>=steps.length){done();return}show(steps[k]);k++;var is=dots.querySelectorAll('i');if(is[k])is[k].classList.add('on');
-  try{steps[k-1].scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}if(k>=steps.length)done();else label()}
- function label(){mainBtn('Next bit ↓',next);skipBtn(function(){while(k<steps.length){show(steps[k]);k++}done()},'Show it all')}
- label()};
-/* "not sure yet": key words, a question to try now, and the card again before the end of the lesson */
-function paceHelp(c,b,prose){skipBtn(null);if(c._pcHelp)return;c._pcHelp=1;var G=glossBuild(),here=[],before=[],seen={};
- [].forEach.call(prose.querySelectorAll('b,strong'),function(x){var k=x.textContent.replace(/\s+/g,' ').trim().toLowerCase();if(seen[k]||!G[k])return;seen[k]=1;here.push(G[k])});
- [].forEach.call(prose.querySelectorAll('.pcterm'),function(x){var k=x.dataset.k;if(seen[k]||!G[k])return;seen[k]=1;before.push(G[k])});
- function row(g){return '<li><b>'+qcEsc(g.t)+'</b><span>'+qcEsc(g.d)+'</span></li>'}
- var l=UNITS[P.ui].lessons[P.li],q=null;try{q=qcBuild(c,qcPool(l))}catch(e){}if(!q&&typeof HANDQ!=='undefined'){var hk=HANDQ[c._key];if(hk)q=Object.assign({},hk)}
- if(!P._pcCopy){P.cards=P.cards.slice();P._pcCopy=1}
- if(q){q._auto=1;q._key=null;P.cards.splice(P.i+1,0,q)}
- var at=-1;for(var i=P.i+1;i<P.cards.length;i++){var x=P.cards[i];if(x.t==='T'&&/<h3[^>]*>\s*(key points|recap|summary)/i.test(x.h||'')){at=i;break}}
- if(at<0)for(i=P.cards.length-1;i>P.i;i--)if(P.cards[i].t==='Z'){at=i;break}
- if(at>P.i)P.cards.splice(at,0,{t:'T',h:'<div class="pcagain">🔁 One more look</div>'+c.h,_again:1,_key:null});
- var box=el('div','pchelp pcin',null,b);
- box.innerHTML='<div class="pchk">No rush. Let\'s slow down.</div>'+
-  '<ol class="pcsteps"><li><b>Read it once more, slowly.</b> One sentence at a time. Picture what\'s happening in the reactor.</li>'+
-  (here.length?'<li><b>The new words on this card:</b><ul class="pcgl">'+here.map(row).join('')+'</ul></li>':'')+
-  (before.length?'<li><b>It builds on these, from earlier:</b><ul class="pcgl">'+before.map(row).join('')+'</ul></li>':'')+
-  '<li><b>'+(q?'Try a question on it next.':'Carry on, and it\'ll make more sense with the questions.')+'</b> Getting it wrong is fine: it\'s how it sticks.</li></ol>'+
-  '<p class="small">You\'ll see this card again before the end of the lesson'+(at>P.i?'':'')+'.</p>'+
-  (document.querySelector('#player.open .pask')?'<button type="button" class="wbtn" id="pcAsk">💬 Ask about this card</button>':'');
- var ab=box.querySelector('#pcAsk');if(ab)ab.onclick=function(){var h=prose.querySelector('h3');askAbout('Can you explain this more simply, with an everyday example? '+(h?h.textContent:l.title))};
- mainBtn(q?'Try a question →':'Continue',nextCard);try{box.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}}
-/* before you start: two questions from last lesson, so what this lesson builds on is fresh */
-var rS_pc=rS;rS=function(c,b){if(paceOn()&&!P._pcRec&&P.i===0){P._pcRec=1;var u=UNITS[P.ui],prev=P.li>0?u.lessons[P.li-1]:null;
-  if(prev&&S.done[prev.id]){var qs=prev.cards.filter(function(x){return x.t==='Q'&&x.o&&typeof x.a==='number'&&x.o.length>=2}).slice();
-   for(var i=qs.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=qs[i];qs[i]=qs[j];qs[j]=t}
-   var add=qs.slice(0,2).map(function(x){var y=Object.assign({},x);y.p='<span class="fromb">From last lesson</span> '+x.p;y._auto=1;y._key=null;return y});
-   if(add.length){if(!P._pcCopy){P.cards=P.cards.slice();P._pcCopy=1}Array.prototype.splice.apply(P.cards,[1,0].concat(add))}}}
- rS_pc(c,b)};
-(function(){var st=document.createElement('style');st.textContent='.pchid{display:none!important}.pcin{animation:pcin .35s ease}@keyframes pcin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}@media(prefers-reduced-motion:reduce){.pcin{animation:none}}'+
- '.pcdots{display:flex;gap:6px;margin:14px 0 0}.pcdots i{width:9px;height:9px;border-radius:50%;background:var(--soft2);transition:background .2s}.pcdots i.on{background:var(--accent)}'+
- '.pcterm{border-bottom:2px dotted var(--accent);cursor:pointer;border-radius:2px}.pcterm:hover,.pcterm:focus{background:var(--accent-bg);outline:none}'+
- '.pcpop{background:var(--accent-bg);border-radius:12px;padding:9px 12px;margin:4px 0 10px;font-size:15px;line-height:1.5}.pcpop p{margin:2px 0 0}.pcpk{font:800 11px var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--accent-text)}'+
- '.pchelp{margin-top:16px;background:var(--bg);border:2px solid var(--accent);border-radius:16px;padding:14px 16px}.pchk{font-weight:800;font-size:17px;margin-bottom:6px}.pcsteps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:9px;font-size:15px;line-height:1.5}'+
- '.pcgl{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}.pcgl li{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:7px 10px;display:flex;flex-direction:column;gap:2px}.pcgl li span{font-size:14px;color:var(--muted)}'+
- '.pchelp .small{margin:10px 0 0}.pchelp .wbtn{margin-top:10px}.pcagain{display:inline-block;font:800 11px var(--sans);letter-spacing:.05em;text-transform:uppercase;background:var(--accent-bg);color:var(--accent-text);border-radius:999px;padding:3px 10px;margin-bottom:8px}';
- document.head.appendChild(st)})();
-/* ===== equations: real fractions in every .eq box, a step-by-step "learn this equation" card,
-   rebuilding it from memory, spaced review of equations, and number practice from the formula itself ===== */
-var FX_OPS='+−-×·÷/=≈≠→←⇒±≤≥<>,;∝',FX_REL='+−-=≈≠→←⇒±≤≥<>,;∝',FX_FN=/^(ln|log|sin|cos|tan|exp|lim|max|min)$/;
-function fxDec(s){return s.replace(/&nbsp;/g,' ').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&#39;/g,"'")}
-/* tokens: atoms (with their sub/sup), operators, spaces, brackets. Anything else in the HTML and we leave the box alone. */
-function fxTok(html){var t=[],i=0,s=String(html),n=s.length,cur=null;
- function push(x){t.push(x);cur=null}
- while(i<n){var ch=s[i];
-  if(ch==='<'){var j=s.indexOf('>',i);if(j<0)return null;var tag=s.slice(i+1,j).trim().toLowerCase(),nm=tag.replace(/^\//,'').split(/\s/)[0];
-   if(nm==='sub'||nm==='sup'){if(tag[0]==='/')return null;var cl=s.indexOf('</'+nm+'>',j);if(cl<0)return null;var inner=s.slice(j+1,cl),last=t[t.length-1];
-    if(!last||(last.k!=='a'&&last.k!=='c'))return null;last.h+='<'+nm+'>'+inner+'</'+nm+'>';if(nm==='sup')last.sup=inner;else last.sub=inner;i=cl+nm.length+3;cur=null;continue}
-   if(nm==='br'){push({k:'br'});i=j+1;continue}
-   return null}
-  if(ch==='&'){var m=s.slice(i).match(/^&(nbsp|lt|gt|amp|quot|#39);/);if(m){var d=fxDec(m[0]);i+=m[0].length;if(d===' '){if(t.length&&t[t.length-1].k!=='sp')push({k:'sp'});else cur=null;continue}if(d==='<'||d==='>'){push({k:'op',c:d});continue}if(cur)cur.h+=m[0];else{cur={k:'a',h:m[0]};t.push(cur)}continue}}
-  if(/\s/.test(ch)){if(t.length&&t[t.length-1].k!=='sp')push({k:'sp'});else cur=null;i++;continue}
-  if('([{'.indexOf(ch)>=0){push({k:'o',c:ch});i++;continue}
-  if(')]}'.indexOf(ch)>=0){push({k:'c',c:ch,h:ch});i++;continue}
-  if(FX_OPS.indexOf(ch)>=0){var isOp=true;if(ch==='-'){var pv=s[i-1],nx=s[i+1];isOp=!pv||/\s/.test(pv)||!nx||/\s/.test(nx)}
-   if(isOp){push({k:'op',c:ch});i++;continue}}
-  if(cur){cur.h+=ch}else{cur={k:'a',h:ch};t.push(cur)}i++}
- while(t.length&&t[t.length-1].k==='sp')t.pop();while(t.length&&t[0].k==='sp')t.shift();
- return t}
-/* nest brackets, then turn / and ÷ into fractions */
-function fxNest(t){var root=[],st=[root],gs=[];
- for(var i=0;i<t.length;i++){var x=t[i];if(x.k==='o'){var g={k:'g',o:x.c,ch:[],c:''};st[st.length-1].push(g);st.push(g.ch);gs.push(g);continue}
-  if(x.k==='c'){if(st.length<2)return null;var g2=gs.pop();g2.c=x.h;g2.sup=x.sup;st.pop();continue}st[st.length-1].push(x)}
- if(st.length!==1)return null;return fxFrac(root)}
-function fxOpnd(x){return x&&(x.k==='a'||x.k==='g'||x.k==='f')}
-function fxUnwrap(a){var b=a.filter(function(x){return x.k!=='sp'});if(b.length===1&&b[0].k==='g'&&!/<su[bp]>/.test(b[0].c||''))return b[0].ch;return a}
-function fxFrac(items){items.forEach(function(x){if(x.k==='g')x.ch=fxFrac(x.ch)});
- var i,a=items.slice();
- for(i=1;i<a.length-1;i++){var x=a[i];if(x.k==='op'&&x.c==='/'&&a[i-1].k!=='sp'&&a[i+1].k!=='sp'&&fxOpnd(a[i-1])&&fxOpnd(a[i+1])){
-  var l=i-1;while(l-1>=0&&fxOpnd(a[l-1]))l--;var r=i+1;while(r+1<a.length&&fxOpnd(a[r+1]))r++;
-  var f={k:'f',n:fxUnwrap(a.slice(l,i)),d:fxUnwrap(a.slice(i+1,r+1))};a.splice(l,r-l+1,f);i=l}}
- for(i=0;i<a.length;i++){x=a[i];if(x.k==='op'&&(x.c==='÷'||x.c==='/')){
-  var j=i-1;while(j>=0&&a[j].k==='sp')j--;var L=j;while(L>=0&&a[L].k!=='br'&&!(a[L].k==='op'&&FX_REL.indexOf(a[L].c)>=0))L--;L++;
-  var k=i+1;while(k<a.length&&a[k].k==='sp')k++;var R=k;if(R<a.length&&a[R].k==='op'&&(a[R].c==='−'||a[R].c==='-')&&fxOpnd(a[R+1]))R++;if(R>=a.length||!fxOpnd(a[R]))continue;while(R+1<a.length&&fxOpnd(a[R+1]))R++;
-  if(j<L||j<0)continue;var nn=a.slice(L,j+1);while(nn.length&&nn[0].k==='sp')nn.shift();if(!nn.length)continue;
-  var f2={k:'f',n:fxUnwrap(nn),d:fxUnwrap(a.slice(k,R+1))};a.splice(L,R-L+1,f2);i=L}}
- a.forEach(function(x){if(x.k==='g'&&!x.sup&&!/<su[bp]>/.test(x.c||'')){var b=x.ch.filter(function(y){return y.k!=='sp'});if(b.length===1&&b[0].k==='f')x.bare=1}});
- return a}
-function fxHas(items,k){return items.some(function(x){return x.k===k||(x.k==='g'&&fxHas(x.ch,k))||(x.k==='f'&&(fxHas(x.n,k)||fxHas(x.d,k)))})}
-/* render; o.leaf(x) can replace an atom (blanks, numbers, highlights) */
-function fxR(items,o){o=o||{};var out='';
- items.forEach(function(x,i){
-  if(x.k==='a')out+=o.leaf?o.leaf(x):'<span class="fxa">'+x.h+'</span>';
-  else if(x.k==='op')out+='<span class="fxo'+(x.c===','?' fxc':'')+'">'+x.c+'</span>';
-  else if(x.k==='sp'){var p=items[i-1],q=items[i+1];if(p&&q&&p.k!=='op'&&q.k!=='op')out+='<span class="fxs"> </span>'}
-  else if(x.k==='br')out+='<br>';
-  else if(x.k==='g'){var tall=fxHas(x.ch,'f');if(x.bare)out+=fxR(x.ch,o);else out+='<span class="fxb'+(tall?' tall':'')+'">'+x.o+'</span>'+fxR(x.ch,o)+'<span class="fxb'+(tall?' tall':'')+'">'+String(x.c).replace(/<su[bp]>[\s\S]*$/,'')+'</span>'+((x.c||'').match(/<su[bp]>[\s\S]*$/)||[''])[0]}
-  else if(x.k==='f')out+='<span class="fxf"><span class="fxn">'+fxR(x.n,o)+'</span><span class="fxd">'+fxR(x.d,o)+'</span></span>'});
- return out}
-function fxUpgrade(el){if(el.dataset.fx)return;el.dataset.fx='1';try{var t=fxTok(el.innerHTML);if(!t)return;var tr=fxNest(t);if(!tr||!fxHas(tr,'f'))return;el.innerHTML=fxR(tr);el.classList.add('fxon')}catch(e){}}
-(function(){var q=[],sch=false;function run(){sch=false;var list=q;q=[];list.forEach(function(n){if(!n.isConnected)return;if(n.classList&&n.classList.contains('eq'))fxUpgrade(n);if(n.querySelectorAll)[].forEach.call(n.querySelectorAll('.eq:not([data-fx])'),fxUpgrade)})}
- function add(n){if(n.nodeType!==1)return;q.push(n);if(!sch){sch=true;(window.requestAnimationFrame||setTimeout)(run)}}
- try{new MutationObserver(function(ms){ms.forEach(function(m){[].forEach.call(m.addedNodes,add)})}).observe(document.body,{childList:true,subtree:true})}catch(e){}
- setTimeout(function(){add(document.body)},50)})();
-/* ----- analysing a formula: its symbols, what they mean, and (when we can) a way to work it out ----- */
-var FX_GREEK={'α':'alpha','β':'beta','γ':'gamma','δ':'delta','Δ':'change in','ε':'epsilon','η':'eta','θ':'theta','κ':'kappa','λ':'lambda','μ':'mu','ν':'nu','π':'pi','ρ':'rho','σ':'sigma','Σ':'sigma','τ':'tau','φ':'phi','ϕ':'phi','ω':'omega','Ω':'omega','ψ':'psi','χ':'chi','ξ':'xi'};
-var FX_SUPD={'⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9','⁻':'-','⁺':'+'};
-function fxNorm(h){return String(h).replace(/\s+/g,'').replace(/<sup>[\s\S]*?<\/sup>/g,'')}
-function fxStrip(h){var d=document.createElement('div');d.innerHTML=h;return d.textContent}
-function fxPow(a){/* trailing ² or <sup>2</sup> on an atom */var h=a.h,p=null,m=h.match(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺]+$/);if(m){p=m[0].split('').map(function(c){return FX_SUPD[c]}).join('');h=h.slice(0,-m[0].length)}return {base:h,pow:p}}
-function fxRows(cardH){var d=document.createElement('div');d.innerHTML=cardH||'';var out=[];[].forEach.call(d.querySelectorAll('.key .krow'),function(r){var s=r.querySelector('.ks'),m=r.querySelector('.km'),u=r.querySelector('.ku');if(!s||!m)return;
- String(s.innerHTML).split(/\s*(?:,|\band\b)\s*/).forEach(function(sym){if(sym.trim())out.push({h:sym.trim(),m:m.innerHTML,u:u?u.innerHTML:''})})});return out}
-function fxNum(s){var t=fxStrip(s).replace(/−/g,'-').replace(/\s/g,''),m=t.match(/^(-?[0-9]*\.?[0-9]+)(?:[×x]10\^?([-−⁻0-9⁰¹²³⁴⁵⁶⁷⁸⁹]+))?/);if(!m)return null;var v=parseFloat(m[1]);if(m[2]){var e=m[2].split('').map(function(c){return FX_SUPD[c]||c}).join('').replace('−','-');v*=Math.pow(10,parseFloat(e))}return isFinite(v)?v:null}
-function fxSymInfo(r){var u=r.u||'',fixed=null;if(/^\s*[-−]?\d/.test(fxStrip(u))&&!/\bto\b/.test(fxStrip(u))){fixed=fxNum(u);u=u.replace(/^\s*[-−]?[0-9.]+(\s*×\s*10(<sup>[^<]*<\/sup>|[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+))?\s*/,'')}
- var rg=fxStrip(r.u||'').match(/^\s*([-−]?[0-9.]+)\s*(?:to|–|-)\s*([0-9.]+)/);return {h:r.h,m:r.m,u:rg?'':u,fixed:fixed,lo:rg?parseFloat(rg[1].replace('−','-')):null,hi:rg?parseFloat(rg[2]):null}}
-function fxSplitAtoms(items,S){/* split tight atoms like "ρg" into known symbols */var keys=Object.keys(S).sort(function(a,b){return b.length-a.length}),out=[];
- items.forEach(function(x){if(x.k==='g'){x.ch=fxSplitAtoms(x.ch,S);out.push(x);return}if(x.k==='f'){x.n=fxSplitAtoms(x.n,S);x.d=fxSplitAtoms(x.d,S);out.push(x);return}
-  if(x.k!=='a'){out.push(x);return}var pw=fxPow(x),nb=fxNorm(pw.base);if(S[nb]||/^[0-9.]+$/.test(nb)||FX_FN.test(nb)){out.push(x);return}
-  var rest=pw.base.replace(/<sup>[\s\S]*$/,''),sup=(pw.base.match(/<sup>[\s\S]*$/)||[''])[0],parts=[],g=0;
-  while(rest.length&&g++<12){var hit=null;for(var i=0;i<keys.length;i++){var kh=S[keys[i]].h.replace(/\s+/g,'');if(rest.replace(/\s+/g,'').indexOf(kh)===0){hit=kh;break}}
-   if(!hit){var nm=rest.match(/^[0-9.]+/);if(nm)hit=nm[0];else break}parts.push(hit);rest=rest.replace(/^\s+/,'').slice(hit.length)}
-  if(rest.length||parts.length<2){out.push(x);return}
-  parts.forEach(function(p,i){var y={k:'a',h:p};if(i===parts.length-1){y.h+=sup+(pw.pow?(x.h.match(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺]+$/)||[''])[0]:'');if(x.sup)y.sup=x.sup}out.push(y)})});
- return out}
-function fxIndex(items,acc){acc=acc||{n:0,list:[]};items.forEach(function(x){if(x.k==='a'){x.ti=acc.n++;acc.list.push(x)}else if(x.k==='g')fxIndex(x.ch,acc);else if(x.k==='f'){fxIndex(x.n,acc);fxIndex(x.d,acc)}});return acc}
-/* is this atom a variable (by its symbol key), a number, a function, or unknown? */
-function fxKind(x,S){var pw=fxPow(x),nb=fxNorm(pw.base);if(/^[0-9.]+$/.test(nb))return {t:'n',v:parseFloat(nb),pow:pw.pow};if(nb==='e')return {t:'e',pow:pw.pow};if(nb==='π')return {t:'n',v:Math.PI,pow:pw.pow};
- if(FX_FN.test(nb))return {t:'fn',f:nb};if(nb==='√')return {t:'fn',f:'sqrt'};if(nb.charAt(0)==='√'){var k2=fxKind({h:pw.base.slice(1)},S);if(k2.t==='v'||k2.t==='n')return {t:'sqrtof',in:k2,pow:pw.pow}}
- if(S[nb])return {t:'v',key:nb,pow:pw.pow};return {t:'?',key:nb,pow:pw.pow}}
-var FX_DICT={'∫':['The integral sign','Add up lots of tiny slices: it finds the area under a curve.'],'∬':['A double integral','Integrate twice: over an area instead of along a line.'],'∮':['An integral round a closed loop','Add up all the way round the loop.'],
- 'dx':['A tiny bit of x','Tells you which letter you\'re integrating or differentiating with respect to: here, x.'],'dy':['A tiny bit of y','dy ÷ dx is the gradient: how fast y changes when x changes.'],'dt':['A tiny bit of time','Tells you it\'s changing with time.'],'dθ':['A tiny bit of angle','Tells you you\'re working with respect to the angle θ.'],'du':['A tiny bit of u','Used when you swap x for a new letter u (substitution).'],
- 'd':['d, for "a tiny change in"','d/dx means "differentiate with respect to x": find the gradient.'],'C':['The constant of integration','Constants disappear when you differentiate, so you add + C when you integrate.'],'e':['e, about 2.718','eˣ is special: it\'s its own gradient.'],'ln':['The natural log','The opposite of eˣ: ln(eˣ) = x.'],'lim':['The limit','The value it gets closer and closer to.'],
- 'n':['A number','Often the power (like the 2 in x²), or a count.'],'x':['The variable','The input: it can be any value.'],'y':['The output, or a second variable','Often its value depends on x.'],'a':['A constant','A fixed number.'],'b':['A constant','A fixed number.'],'k':['A constant','A fixed number.'],'c':['A constant','A fixed number (on a straight line, where it crosses the y-axis).'],'m':['The gradient','How steep the line is.'],'t':['Time','How much time has passed.'],
- 'π':['Pi, about 3.142','The circumference of any circle divided by its diameter.'],'Σ':['Sum','Add up all the values.'],'f':['The function','f(x) means "work out f for this x".'],'θ':['An angle','Measured in degrees or radians.'],'i':['The imaginary unit','i × i = −1.'],'∞':['Infinity','Bigger than any number.'],'h':['A small step','A tiny gap that shrinks towards 0.'],'u':['A new letter','Stands for part of the expression, to make it simpler.'],'v':['A second function','Used with u in the product and quotient rules.']};
-var FX_EN=/^(to|of|at|if|in|is|as|or|on|by|and|the|new|old|for|top|end|use|its|get|put|not|can|has|was|are|way|per|sum|let|own|two|one|any|all|
+var rT_pc=rT;rT=func

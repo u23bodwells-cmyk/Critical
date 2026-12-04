@@ -1,4 +1,143 @@
-but|how|why|say|see|then|from|with|when|area|gradient|point|rate|where|each|step|value|width|height|total|number|change)$/i;
+tion(c,b){rT_pc(c,b);if(!paceOn())return;var prose=b.lastElementChild;if(!prose||!prose.classList.contains('prose'))return;
+ try{paceLinks(prose,c)}catch(e){if(window.console)console.error(e)}
+ var h3=prose.querySelector('h3'),kp=h3&&/key points|recap|summary/i.test(h3.textContent);
+ if(c._again||kp){mainBtn('Continue',nextCard);return}
+ var steps=paceSteps(prose),k=0,dots=null;
+ function done(){if(dots)dots.remove();mainBtn('Got it → Continue',nextCard);skipBtn(function(){paceHelp(c,b,prose)},'🤔 Not sure yet')}
+ if(!steps.length){done();return}
+ steps.forEach(function(x){x.classList.add('pchid')});
+ /* a list that starts hidden keeps its first point with it */
+ [].forEach.call(prose.querySelectorAll('[data-pcl]'),function(ul){if(ul.children[0].classList.contains('pchid')&&ul.previousElementSibling)ul.classList.add('pchid')});
+ dots=document.createElement('div');dots.className='pcdots';dots.setAttribute('aria-hidden','true');dots.innerHTML='<i class="on"></i>'+steps.map(function(){return '<i></i>'}).join('');prose.appendChild(dots);
+ function show(x){x.classList.remove('pchid');x.classList.add('pcin');var ul=x.parentNode;if(ul&&ul.classList&&ul.classList.contains('pchid'))ul.classList.remove('pchid')}
+ function next(){if(k>=steps.length){done();return}show(steps[k]);k++;var is=dots.querySelectorAll('i');if(is[k])is[k].classList.add('on');
+  try{steps[k-1].scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}if(k>=steps.length)done();else label()}
+ function label(){mainBtn('Next bit ↓',next);skipBtn(function(){while(k<steps.length){show(steps[k]);k++}done()},'Show it all')}
+ label()};
+/* "not sure yet": key words, a question to try now, and the card again before the end of the lesson */
+function paceHelp(c,b,prose){skipBtn(null);if(c._pcHelp)return;c._pcHelp=1;var G=glossBuild(),here=[],before=[],seen={};
+ [].forEach.call(prose.querySelectorAll('b,strong'),function(x){var k=x.textContent.replace(/\s+/g,' ').trim().toLowerCase();if(seen[k]||!G[k])return;seen[k]=1;here.push(G[k])});
+ [].forEach.call(prose.querySelectorAll('.pcterm'),function(x){var k=x.dataset.k;if(seen[k]||!G[k])return;seen[k]=1;before.push(G[k])});
+ function row(g){return '<li><b>'+qcEsc(g.t)+'</b><span>'+qcEsc(g.d)+'</span></li>'}
+ var l=UNITS[P.ui].lessons[P.li],q=null;try{q=qcBuild(c,qcPool(l))}catch(e){}if(!q&&typeof HANDQ!=='undefined'){var hk=HANDQ[c._key];if(hk)q=Object.assign({},hk)}
+ if(!P._pcCopy){P.cards=P.cards.slice();P._pcCopy=1}
+ if(q){q._auto=1;q._key=null;P.cards.splice(P.i+1,0,q)}
+ var at=-1;for(var i=P.i+1;i<P.cards.length;i++){var x=P.cards[i];if(x.t==='T'&&/<h3[^>]*>\s*(key points|recap|summary)/i.test(x.h||'')){at=i;break}}
+ if(at<0)for(i=P.cards.length-1;i>P.i;i--)if(P.cards[i].t==='Z'){at=i;break}
+ if(at>P.i)P.cards.splice(at,0,{t:'T',h:'<div class="pcagain">🔁 One more look</div>'+c.h,_again:1,_key:null});
+ var box=el('div','pchelp pcin',null,b);
+ box.innerHTML='<div class="pchk">No rush. Let\'s slow down.</div>'+
+  '<ol class="pcsteps"><li><b>Read it once more, slowly.</b> One sentence at a time. Picture what\'s happening in the reactor.</li>'+
+  (here.length?'<li><b>The new words on this card:</b><ul class="pcgl">'+here.map(row).join('')+'</ul></li>':'')+
+  (before.length?'<li><b>It builds on these, from earlier:</b><ul class="pcgl">'+before.map(row).join('')+'</ul></li>':'')+
+  '<li><b>'+(q?'Try a question on it next.':'Carry on, and it\'ll make more sense with the questions.')+'</b> Getting it wrong is fine: it\'s how it sticks.</li></ol>'+
+  '<p class="small">You\'ll see this card again before the end of the lesson'+(at>P.i?'':'')+'.</p>'+
+  (document.querySelector('#player.open .pask')?'<button type="button" class="wbtn" id="pcAsk">💬 Ask about this card</button>':'');
+ var ab=box.querySelector('#pcAsk');if(ab)ab.onclick=function(){var h=prose.querySelector('h3');askAbout('Can you explain this more simply, with an everyday example? '+(h?h.textContent:l.title))};
+ mainBtn(q?'Try a question →':'Continue',nextCard);try{box.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}}
+/* before you start: two questions from last lesson, so what this lesson builds on is fresh */
+var rS_pc=rS;rS=function(c,b){if(paceOn()&&!P._pcRec&&P.i===0){P._pcRec=1;var u=UNITS[P.ui],prev=P.li>0?u.lessons[P.li-1]:null;
+  if(prev&&S.done[prev.id]){var qs=prev.cards.filter(function(x){return x.t==='Q'&&x.o&&typeof x.a==='number'&&x.o.length>=2}).slice();
+   for(var i=qs.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=qs[i];qs[i]=qs[j];qs[j]=t}
+   var add=qs.slice(0,2).map(function(x){var y=Object.assign({},x);y.p='<span class="fromb">From last lesson</span> '+x.p;y._auto=1;y._key=null;return y});
+   if(add.length){if(!P._pcCopy){P.cards=P.cards.slice();P._pcCopy=1}Array.prototype.splice.apply(P.cards,[1,0].concat(add))}}}
+ rS_pc(c,b)};
+(function(){var st=document.createElement('style');st.textContent='.pchid{display:none!important}.pcin{animation:pcin .35s ease}@keyframes pcin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}@media(prefers-reduced-motion:reduce){.pcin{animation:none}}'+
+ '.pcdots{display:flex;gap:6px;margin:14px 0 0}.pcdots i{width:9px;height:9px;border-radius:50%;background:var(--soft2);transition:background .2s}.pcdots i.on{background:var(--accent)}'+
+ '.pcterm{border-bottom:2px dotted var(--accent);cursor:pointer;border-radius:2px}.pcterm:hover,.pcterm:focus{background:var(--accent-bg);outline:none}'+
+ '.pcpop{background:var(--accent-bg);border-radius:12px;padding:9px 12px;margin:4px 0 10px;font-size:15px;line-height:1.5}.pcpop p{margin:2px 0 0}.pcpk{font:800 11px var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--accent-text)}'+
+ '.pchelp{margin-top:16px;background:var(--bg);border:2px solid var(--accent);border-radius:16px;padding:14px 16px}.pchk{font-weight:800;font-size:17px;margin-bottom:6px}.pcsteps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:9px;font-size:15px;line-height:1.5}'+
+ '.pcgl{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}.pcgl li{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:7px 10px;display:flex;flex-direction:column;gap:2px}.pcgl li span{font-size:14px;color:var(--muted)}'+
+ '.pchelp .small{margin:10px 0 0}.pchelp .wbtn{margin-top:10px}.pcagain{display:inline-block;font:800 11px var(--sans);letter-spacing:.05em;text-transform:uppercase;background:var(--accent-bg);color:var(--accent-text);border-radius:999px;padding:3px 10px;margin-bottom:8px}';
+ document.head.appendChild(st)})();
+/* ===== equations: real fractions in every .eq box, a step-by-step "learn this equation" card,
+   rebuilding it from memory, spaced review of equations, and number practice from the formula itself ===== */
+var FX_OPS='+−-×·÷/=≈≠→←⇒±≤≥<>,;∝',FX_REL='+−-=≈≠→←⇒±≤≥<>,;∝',FX_FN=/^(ln|log|sin|cos|tan|exp|lim|max|min)$/;
+function fxDec(s){return s.replace(/&nbsp;/g,' ').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&#39;/g,"'")}
+/* tokens: atoms (with their sub/sup), operators, spaces, brackets. Anything else in the HTML and we leave the box alone. */
+function fxTok(html){var t=[],i=0,s=String(html),n=s.length,cur=null;
+ function push(x){t.push(x);cur=null}
+ while(i<n){var ch=s[i];
+  if(ch==='<'){var j=s.indexOf('>',i);if(j<0)return null;var tag=s.slice(i+1,j).trim().toLowerCase(),nm=tag.replace(/^\//,'').split(/\s/)[0];
+   if(nm==='sub'||nm==='sup'){if(tag[0]==='/')return null;var cl=s.indexOf('</'+nm+'>',j);if(cl<0)return null;var inner=s.slice(j+1,cl),last=t[t.length-1];
+    if(!last||(last.k!=='a'&&last.k!=='c'))return null;last.h+='<'+nm+'>'+inner+'</'+nm+'>';if(nm==='sup')last.sup=inner;else last.sub=inner;i=cl+nm.length+3;cur=null;continue}
+   if(nm==='br'){push({k:'br'});i=j+1;continue}
+   return null}
+  if(ch==='&'){var m=s.slice(i).match(/^&(nbsp|lt|gt|amp|quot|#39);/);if(m){var d=fxDec(m[0]);i+=m[0].length;if(d===' '){if(t.length&&t[t.length-1].k!=='sp')push({k:'sp'});else cur=null;continue}if(d==='<'||d==='>'){push({k:'op',c:d});continue}if(cur)cur.h+=m[0];else{cur={k:'a',h:m[0]};t.push(cur)}continue}}
+  if(/\s/.test(ch)){if(t.length&&t[t.length-1].k!=='sp')push({k:'sp'});else cur=null;i++;continue}
+  if('([{'.indexOf(ch)>=0){push({k:'o',c:ch});i++;continue}
+  if(')]}'.indexOf(ch)>=0){push({k:'c',c:ch,h:ch});i++;continue}
+  if(FX_OPS.indexOf(ch)>=0){var isOp=true;if(ch==='-'){var pv=s[i-1],nx=s[i+1];isOp=!pv||/\s/.test(pv)||!nx||/\s/.test(nx)}
+   if(isOp){push({k:'op',c:ch});i++;continue}}
+  if(cur){cur.h+=ch}else{cur={k:'a',h:ch};t.push(cur)}i++}
+ while(t.length&&t[t.length-1].k==='sp')t.pop();while(t.length&&t[0].k==='sp')t.shift();
+ return t}
+/* nest brackets, then turn / and ÷ into fractions */
+function fxNest(t){var root=[],st=[root],gs=[];
+ for(var i=0;i<t.length;i++){var x=t[i];if(x.k==='o'){var g={k:'g',o:x.c,ch:[],c:''};st[st.length-1].push(g);st.push(g.ch);gs.push(g);continue}
+  if(x.k==='c'){if(st.length<2)return null;var g2=gs.pop();g2.c=x.h;g2.sup=x.sup;st.pop();continue}st[st.length-1].push(x)}
+ if(st.length!==1)return null;return fxFrac(root)}
+function fxOpnd(x){return x&&(x.k==='a'||x.k==='g'||x.k==='f')}
+function fxUnwrap(a){var b=a.filter(function(x){return x.k!=='sp'});if(b.length===1&&b[0].k==='g'&&!/<su[bp]>/.test(b[0].c||''))return b[0].ch;return a}
+function fxFrac(items){items.forEach(function(x){if(x.k==='g')x.ch=fxFrac(x.ch)});
+ var i,a=items.slice();
+ for(i=1;i<a.length-1;i++){var x=a[i];if(x.k==='op'&&x.c==='/'&&a[i-1].k!=='sp'&&a[i+1].k!=='sp'&&fxOpnd(a[i-1])&&fxOpnd(a[i+1])){
+  var l=i-1;while(l-1>=0&&fxOpnd(a[l-1]))l--;var r=i+1;while(r+1<a.length&&fxOpnd(a[r+1]))r++;
+  var f={k:'f',n:fxUnwrap(a.slice(l,i)),d:fxUnwrap(a.slice(i+1,r+1))};a.splice(l,r-l+1,f);i=l}}
+ for(i=0;i<a.length;i++){x=a[i];if(x.k==='op'&&(x.c==='÷'||x.c==='/')){
+  var j=i-1;while(j>=0&&a[j].k==='sp')j--;var L=j;while(L>=0&&a[L].k!=='br'&&!(a[L].k==='op'&&FX_REL.indexOf(a[L].c)>=0))L--;L++;
+  var k=i+1;while(k<a.length&&a[k].k==='sp')k++;var R=k;if(R<a.length&&a[R].k==='op'&&(a[R].c==='−'||a[R].c==='-')&&fxOpnd(a[R+1]))R++;if(R>=a.length||!fxOpnd(a[R]))continue;while(R+1<a.length&&fxOpnd(a[R+1]))R++;
+  if(j<L||j<0)continue;var nn=a.slice(L,j+1);while(nn.length&&nn[0].k==='sp')nn.shift();if(!nn.length)continue;
+  var f2={k:'f',n:fxUnwrap(nn),d:fxUnwrap(a.slice(k,R+1))};a.splice(L,R-L+1,f2);i=L}}
+ a.forEach(function(x){if(x.k==='g'&&!x.sup&&!/<su[bp]>/.test(x.c||'')){var b=x.ch.filter(function(y){return y.k!=='sp'});if(b.length===1&&b[0].k==='f')x.bare=1}});
+ return a}
+function fxHas(items,k){return items.some(function(x){return x.k===k||(x.k==='g'&&fxHas(x.ch,k))||(x.k==='f'&&(fxHas(x.n,k)||fxHas(x.d,k)))})}
+/* render; o.leaf(x) can replace an atom (blanks, numbers, highlights) */
+function fxR(items,o){o=o||{};var out='';
+ items.forEach(function(x,i){
+  if(x.k==='a')out+=o.leaf?o.leaf(x):'<span class="fxa">'+x.h+'</span>';
+  else if(x.k==='op')out+='<span class="fxo'+(x.c===','?' fxc':'')+'">'+x.c+'</span>';
+  else if(x.k==='sp'){var p=items[i-1],q=items[i+1];if(p&&q&&p.k!=='op'&&q.k!=='op')out+='<span class="fxs"> </span>'}
+  else if(x.k==='br')out+='<br>';
+  else if(x.k==='g'){var tall=fxHas(x.ch,'f');if(x.bare)out+=fxR(x.ch,o);else out+='<span class="fxb'+(tall?' tall':'')+'">'+x.o+'</span>'+fxR(x.ch,o)+'<span class="fxb'+(tall?' tall':'')+'">'+String(x.c).replace(/<su[bp]>[\s\S]*$/,'')+'</span>'+((x.c||'').match(/<su[bp]>[\s\S]*$/)||[''])[0]}
+  else if(x.k==='f')out+='<span class="fxf"><span class="fxn">'+fxR(x.n,o)+'</span><span class="fxd">'+fxR(x.d,o)+'</span></span>'});
+ return out}
+function fxUpgrade(el){if(el.dataset.fx)return;el.dataset.fx='1';try{var t=fxTok(el.innerHTML);if(!t)return;var tr=fxNest(t);if(!tr||!fxHas(tr,'f'))return;el.innerHTML=fxR(tr);el.classList.add('fxon')}catch(e){}}
+(function(){var q=[],sch=false;function run(){sch=false;var list=q;q=[];list.forEach(function(n){if(!n.isConnected)return;if(n.classList&&n.classList.contains('eq'))fxUpgrade(n);if(n.querySelectorAll)[].forEach.call(n.querySelectorAll('.eq:not([data-fx])'),fxUpgrade)})}
+ function add(n){if(n.nodeType!==1)return;q.push(n);if(!sch){sch=true;(window.requestAnimationFrame||setTimeout)(run)}}
+ try{new MutationObserver(function(ms){ms.forEach(function(m){[].forEach.call(m.addedNodes,add)})}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+ setTimeout(function(){add(document.body)},50)})();
+/* ----- analysing a formula: its symbols, what they mean, and (when we can) a way to work it out ----- */
+var FX_GREEK={'α':'alpha','β':'beta','γ':'gamma','δ':'delta','Δ':'change in','ε':'epsilon','η':'eta','θ':'theta','κ':'kappa','λ':'lambda','μ':'mu','ν':'nu','π':'pi','ρ':'rho','σ':'sigma','Σ':'sigma','τ':'tau','φ':'phi','ϕ':'phi','ω':'omega','Ω':'omega','ψ':'psi','χ':'chi','ξ':'xi'};
+var FX_SUPD={'⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9','⁻':'-','⁺':'+'};
+function fxNorm(h){return String(h).replace(/\s+/g,'').replace(/<sup>[\s\S]*?<\/sup>/g,'')}
+function fxStrip(h){var d=document.createElement('div');d.innerHTML=h;return d.textContent}
+function fxPow(a){/* trailing ² or <sup>2</sup> on an atom */var h=a.h,p=null,m=h.match(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺]+$/);if(m){p=m[0].split('').map(function(c){return FX_SUPD[c]}).join('');h=h.slice(0,-m[0].length)}return {base:h,pow:p}}
+function fxRows(cardH){var d=document.createElement('div');d.innerHTML=cardH||'';var out=[];[].forEach.call(d.querySelectorAll('.key .krow'),function(r){var s=r.querySelector('.ks'),m=r.querySelector('.km'),u=r.querySelector('.ku');if(!s||!m)return;
+ String(s.innerHTML).split(/\s*(?:,|\band\b)\s*/).forEach(function(sym){if(sym.trim())out.push({h:sym.trim(),m:m.innerHTML,u:u?u.innerHTML:''})})});return out}
+function fxNum(s){var t=fxStrip(s).replace(/−/g,'-').replace(/\s/g,''),m=t.match(/^(-?[0-9]*\.?[0-9]+)(?:[×x]10\^?([-−⁻0-9⁰¹²³⁴⁵⁶⁷⁸⁹]+))?/);if(!m)return null;var v=parseFloat(m[1]);if(m[2]){var e=m[2].split('').map(function(c){return FX_SUPD[c]||c}).join('').replace('−','-');v*=Math.pow(10,parseFloat(e))}return isFinite(v)?v:null}
+function fxSymInfo(r){var u=r.u||'',fixed=null;if(/^\s*[-−]?\d/.test(fxStrip(u))&&!/\bto\b/.test(fxStrip(u))){fixed=fxNum(u);u=u.replace(/^\s*[-−]?[0-9.]+(\s*×\s*10(<sup>[^<]*<\/sup>|[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+))?\s*/,'')}
+ var rg=fxStrip(r.u||'').match(/^\s*([-−]?[0-9.]+)\s*(?:to|–|-)\s*([0-9.]+)/);return {h:r.h,m:r.m,u:rg?'':u,fixed:fixed,lo:rg?parseFloat(rg[1].replace('−','-')):null,hi:rg?parseFloat(rg[2]):null}}
+function fxSplitAtoms(items,S){/* split tight atoms like "ρg" into known symbols */var keys=Object.keys(S).sort(function(a,b){return b.length-a.length}),out=[];
+ items.forEach(function(x){if(x.k==='g'){x.ch=fxSplitAtoms(x.ch,S);out.push(x);return}if(x.k==='f'){x.n=fxSplitAtoms(x.n,S);x.d=fxSplitAtoms(x.d,S);out.push(x);return}
+  if(x.k!=='a'){out.push(x);return}var pw=fxPow(x),nb=fxNorm(pw.base);if(S[nb]||/^[0-9.]+$/.test(nb)||FX_FN.test(nb)){out.push(x);return}
+  var rest=pw.base.replace(/<sup>[\s\S]*$/,''),sup=(pw.base.match(/<sup>[\s\S]*$/)||[''])[0],parts=[],g=0;
+  while(rest.length&&g++<12){var hit=null;for(var i=0;i<keys.length;i++){var kh=S[keys[i]].h.replace(/\s+/g,'');if(rest.replace(/\s+/g,'').indexOf(kh)===0){hit=kh;break}}
+   if(!hit){var nm=rest.match(/^[0-9.]+/);if(nm)hit=nm[0];else break}parts.push(hit);rest=rest.replace(/^\s+/,'').slice(hit.length)}
+  if(rest.length||parts.length<2){out.push(x);return}
+  parts.forEach(function(p,i){var y={k:'a',h:p};if(i===parts.length-1){y.h+=sup+(pw.pow?(x.h.match(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺]+$/)||[''])[0]:'');if(x.sup)y.sup=x.sup}out.push(y)})});
+ return out}
+function fxIndex(items,acc){acc=acc||{n:0,list:[]};items.forEach(function(x){if(x.k==='a'){x.ti=acc.n++;acc.list.push(x)}else if(x.k==='g')fxIndex(x.ch,acc);else if(x.k==='f'){fxIndex(x.n,acc);fxIndex(x.d,acc)}});return acc}
+/* is this atom a variable (by its symbol key), a number, a function, or unknown? */
+function fxKind(x,S){var pw=fxPow(x),nb=fxNorm(pw.base);if(/^[0-9.]+$/.test(nb))return {t:'n',v:parseFloat(nb),pow:pw.pow};if(nb==='e')return {t:'e',pow:pw.pow};if(nb==='π')return {t:'n',v:Math.PI,pow:pw.pow};
+ if(FX_FN.test(nb))return {t:'fn',f:nb};if(nb==='√')return {t:'fn',f:'sqrt'};if(nb.charAt(0)==='√'){var k2=fxKind({h:pw.base.slice(1)},S);if(k2.t==='v'||k2.t==='n')return {t:'sqrtof',in:k2,pow:pw.pow}}
+ if(S[nb])return {t:'v',key:nb,pow:pw.pow};return {t:'?',key:nb,pow:pw.pow}}
+var FX_DICT={'∫':['The integral sign','Add up lots of tiny slices: it finds the area under a curve.'],'∬':['A double integral','Integrate twice: over an area instead of along a line.'],'∮':['An integral round a closed loop','Add up all the way round the loop.'],
+ 'dx':['A tiny bit of x','Tells you which letter you\'re integrating or differentiating with respect to: here, x.'],'dy':['A tiny bit of y','dy ÷ dx is the gradient: how fast y changes when x changes.'],'dt':['A tiny bit of time','Tells you it\'s changing with time.'],'dθ':['A tiny bit of angle','Tells you you\'re working with respect to the angle θ.'],'du':['A tiny bit of u','Used when you swap x for a new letter u (substitution).'],
+ 'd':['d, for "a tiny change in"','d/dx means "differentiate with respect to x": find the gradient.'],'C':['The constant of integration','Constants disappear when you differentiate, so you add + C when you integrate.'],'e':['e, about 2.718','eˣ is special: it\'s its own gradient.'],'ln':['The natural log','The opposite of eˣ: ln(eˣ) = x.'],'lim':['The limit','The value it gets closer and closer to.'],
+ 'n':['A number','Often the power (like the 2 in x²), or a count.'],'x':['The variable','The input: it can be any value.'],'y':['The output, or a second variable','Often its value depends on x.'],'a':['A constant','A fixed number.'],'b':['A constant','A fixed number.'],'k':['A constant','A fixed number.'],'c':['A constant','A fixed number (on a straight line, where it crosses the y-axis).'],'m':['The gradient','How steep the line is.'],'t':['Time','How much time has passed.'],
+ 'π':['Pi, about 3.142','The circumference of any circle divided by its diameter.'],'Σ':['Sum','Add up all the values.'],'f':['The function','f(x) means "work out f for this x".'],'θ':['An angle','Measured in degrees or radians.'],'i':['The imaginary unit','i × i = −1.'],'∞':['Infinity','Bigger than any number.'],'h':['A small step','A tiny gap that shrinks towards 0.'],'u':['A new letter','Stands for part of the expression, to make it simpler.'],'v':['A second function','Used with u in the product and quotient rules.']};
+var FX_EN=/^(to|of|at|if|in|is|as|or|on|by|and|the|new|old|for|top|end|use|its|get|put|not|can|has|was|are|way|per|sum|let|own|two|one|any|all|but|how|why|say|see|then|from|with|when|area|gradient|point|rate|where|each|step|value|width|height|total|number|change)$/i;
 function fxLetters(items){var out=[];items.forEach(function(x){if(x.k==='g'){x.ch=fxLetters(x.ch);out.push(x);return}if(x.k==='f'){x.n=fxLetters(x.n);x.d=fxLetters(x.d);out.push(x);return}
   if(x.k!=='a'){out.push(x);return}var b=fxBase(x.h),n=fxNorm(b);if(!/^[a-z]{2,3}$/.test(n)||FX_FN.test(n)||FX_EN.test(n)||/^d[a-zθ]$/.test(n)||FX_DICT[n]){out.push(x);return}
   var tail=x.h.slice(b.length);n.split('').forEach(function(ch,i){var y={k:'a',h:ch+(i===n.length-1?tail:'')};if(i===n.length-1&&x.sup)y.sup=x.sup;out.push(y)})});return out}
@@ -842,76 +981,4 @@ var LONGQ={
  'ap3-1':[{q:'Describe an experiment to find g using a simple pendulum.',m:6,p:[['Measure the length from the pivot to the centre of the bob',['centre of the bob','center']],['Displace by a small angle (under about 10°)',['small angle','10']],['Time 10 or 20 oscillations and divide to get T',['10 oscillations','20 oscillations','oscillations','divide']],['Use a fiducial marker at the centre of the swing',['fiducial','marker']],['Repeat for several lengths',['several lengths','different lengths']],['Plot T² against L: gradient = 4π²/g',['t²','t^2','gradient','4π²']]],model:'Measure the length L from the pivot to the centre of the bob. Pull the bob aside by a small angle (under about 10°) and release. Using a fiducial marker at the centre of the swing, time 20 oscillations and divide by 20 to get T. Repeat for several lengths. Since T = 2π√(L/g), a graph of T² against L is a straight line with gradient 4π²/g, so g = 4π² ÷ gradient.'}],
  'ap3-4':[{q:'Explain how a thermal fission reactor is controlled, including the roles of the moderator, control rods and coolant.',m:6,p:[['Fission releases fast neutrons, which must be slowed to cause more fission in U-235',['fast neutron']],['The moderator (e.g. water) slows neutrons by elastic collisions',['moderator','elastic','collision']],['Control rods (e.g. boron) absorb neutrons',['control rod','absorb']],['Rods are moved to keep exactly one fission causing another (k = 1, critical)',['k = 1','critical','one further fission','steady']],['The coolant carries heat away from the core to the steam generator',['coolant','heat away','steam']],['Fully inserting the rods shuts the reactor down',['shut','scram','trip']]],model:'Fission of U-235 releases fast neutrons, but slow (thermal) neutrons are far more likely to cause further fission. The moderator, such as water, slows the neutrons through elastic collisions with light nuclei. Control rods, made of a neutron absorber like boron, are raised or lowered so that on average exactly one neutron from each fission causes another fission: the reactor is critical and the power steady. The coolant carries the heat from the core to the steam generator. In an emergency, fully inserting the rods absorbs enough neutrons to shut the reactor down.'}],
  'ac2-3':[{q:'Use the Maxwell–Boltzmann distribution to explain why a catalyst increases the rate of a reaction.',m:4,p:[['The distribution shows how many particles have each energy',['distribution','number of particles']],['A catalyst provides an alternative route with a lower activation energy',['alternative','lower activation energy','lower ea']],['A larger proportion of particles have energy at least Ea (more area under the curve beyond it)',['proportion','area','greater than']],['So there are more successful collisions per second',['successful','per second']]],model:'The Maxwell–Boltzmann distribution shows the number of particles with each energy. A catalyst provides an alternative reaction route with a lower activation energy. With Ea moved to the left, a larger proportion of particles (more area under the curve beyond Ea) have enough energy to react, so there are more successful collisions per second and the rate increases. The distribution itself doesn\'t change.'}],
- 'ac2-2':[{q:'Explain the shapes and bond angles of methane (CH₄) and ammonia (NH₃).',m:6,p:[['Electron pairs repel and get as far apart as possible',['repel','far apart']],['CH₄ has 4 bonding pairs: tetrahedral, 109.5°',['tetrahedral','109.5']],['NH₃ has 3 bonding pairs and 1 lone pair',['lone pair']],['Lone pairs repel more strongly than bonding pairs',['more strongly','lone pair repel','greater repulsion']],['So NH₃ is trigonal pyramidal',['pyramid']],['with a bond angle of about 107°',['107']]],model:'Electron pairs around a central atom repel each other and get as far apart as possible. Methane has four bonding pairs, so it is tetrahedral with bond angles of 109.5°. Ammonia has three bonding pairs and one lone pair. Lone pairs repel more strongly than bonding pairs, squeezing the N–H bonds together, so ammonia is trigonal pyramidal with a bond angle of about 107°.'}],
- th8:[{q:'Explain what "defence in depth" means for a nuclear power station.',m:6,p:[['Several independent layers of protection, so no single failure causes harm',['layers','independent','single failure']],['Preventing faults: good design, quality and operation',['prevent','design']],['Detecting and controlling faults: alarms and control systems',['detect','alarm','control']],['Safety systems: automatic trip and emergency cooling',['trip','emergency cooling','safety system']],['Physical barriers: fuel pellet, cladding, primary circuit, containment',['barrier','cladding','containment']],['Emergency plans to protect the public if all else fails',['emergency plan','public','evacuat']]],model:'Defence in depth means having several independent layers of protection, so that no single failure can lead to harm. The first layer is preventing faults through good design, quality and careful operation. The next detects and controls faults with alarms and control systems. If that fails, automatic safety systems trip the reactor and provide emergency cooling. Physical barriers (the fuel pellet, fuel cladding, primary circuit and containment building) keep radioactivity in. Finally, emergency plans protect the public if everything else fails.'}],
- th9:[{q:'A worker must repair a valve near a radioactive pipe. Explain how they would keep their dose as low as reasonably practicable.',m:6,p:[['Time: plan and practise so the job is done quickly',['practise','practice']],['Distance: stay as far away as possible; dose falls with the inverse square law',['inverse square']],['Shielding: put lead or concrete between the worker and the source',['shield','lead','concrete']],['Wear a dosimeter to measure the dose received',['dosimeter','badge']],['Use protective clothing to avoid contamination',['protective clothing','contamination','ppe']],['Follow ALARP: keep the dose as low as reasonably practicable',['alarp','reasonably practicable']]],model:'The worker keeps their dose ALARP using time, distance and shielding. They plan and rehearse the job so they spend as little time near the pipe as possible. They work from as far away as practical, since dose rate falls with the inverse square of distance, using long tools where possible. Temporary lead shielding is placed between them and the pipe. They wear a dosimeter to record their dose, and protective clothing to avoid contamination.'}]};
-
-/* ===== Lesson extras ===== */
-function lxKP(out){for(var i=out.length-1;i>=0;i--)if(out[i].t==='T'&&/<h3[^>]*>\s*(key points|recap|summary)/i.test(out[i].h||''))return i;for(i=out.length-1;i>=0;i--)if(out[i].t==='Z')return i;return out.length}
-function lxExp(x){var e=Math.floor(Math.log10(Math.abs(x)));if(Math.abs(x)/Math.pow(10,e)>=9.995)e++;return e}
-/* 1. walk me through it: after two misses on a calculation */
-function rescueOffer(c){try{if(!c||c.t!=='N'||typeof c.a!=='number'||P.mode==='sess'&&c._rescued)return;skipBtn(function(){if(!P._pcCopy){P.cards=P.cards.slice();P._pcCopy=1}P.cards.splice(P.i+1,0,Object.assign(W('rescue',{c:c},'🪜 Let\'s walk through it',''),{_auto:1,_key:null}));skipBtn(null);nextCard()},'🪜 Walk me through it')}catch(e){if(window.console)console.error(e)}}
-WIDGETS.rescue=function(box,par){var c=par.c,a=c.a,w=el('div','rcw','',box),t=symTxt(c.e||'').replace(/\.\s*$/,''),parts=t.split(/\s=\s/),steps=[];
- el('div','rcq','<b>The question:</b> '+c.p,w);
- var qtxt=symTxt(String(c.p).replace(/<sup>(.*?)<\/sup>/g,'^$1')),nums=[],re=/(\d+(?:\.\d+)?(?:\s*×\s*10\s*[−\-⁻]?[\d⁰¹²³⁴⁵⁶⁷⁸⁹]+)?)\s*(nm|μm|mm|cm|km|m\/s|m²|m³|m|kg|g|s|ms|μs|ns|J|kJ|MJ|eV|keV|MeV|GeV|W|kW|MW|GW|V|A|Ω|Hz|K|°C|N|Pa|bar|Bq|Sv|mSv|μSv|u|mol|%|pcm|barns?)?(?![\w])/g,mm;while((mm=re.exec(qtxt))&&nums.length<6){if(qtxt.charAt(mm.index-1)==='^'||/×\s*$/.test(qtxt.slice(Math.max(0,mm.index-3),mm.index)))continue;if(mm[2]||/×/.test(mm[1]))nums.push(mm[1]+(mm[2]?' '+mm[2]:''))}
- var fl=[];try{var lk=String(c._key||'').split('#')[0],LB=lk&&lessonById(lk);if(LB)fl=fxLessonEqs(UNITS[LB.ui].lessons[LB.li],LB.ui).slice(0,3)}catch(e){}
- if(nums.length||fl.length)steps.push(['What do you know?',(nums.length?'<p>Write these down first, with their units:</p><div class="rcchips">'+nums.map(function(x){return '<span>'+tlEsc(x)+'</span>'}).join('')+'</div>':'')+(fl.length?'<p>Formulas from this lesson. Which one links what you know to what you want?</p>'+fl.map(function(q){return '<div class="eq rcf" data-fx="1">'+fxR(q.an.tree)+'</div>'}).join(''):'')]);
- var lines=t.split(/(?<=[.!?])\s+(?=[A-Z0-9])|,\s*so\s+/).map(function(x){return x.trim()}).filter(function(x){return x.length>2});if(lines.length>1)steps.push(['lines',lines]);
- var big=a!==0&&(Math.abs(a)>=1000||Math.abs(a)<0.01);if(big)steps.push(['pow']);steps.push(['final']);var n=0;
- function next(){if(n>=steps.length)return;var s=steps[n],num=n+1,d=el('div','rcs','',w);n++;
-  if(s[0]==='pow'){var k=lxExp(a),opts=[k,k+1,k-1,k+3].filter(function(v,i,A){return A.indexOf(v)===i});symShuffle(opts);d.innerHTML='<b>'+num+'. Powers of ten first</b><p>Before the digits: roughly what power of ten will the answer be?</p><div class="rcopts"></div><p class="rcfb"></p>';var O=d.querySelector('.rcopts'),fb=d.querySelector('.rcfb');
-   opts.forEach(function(v){var b=document.createElement('button');b.type='button';b.className='rrop';b.textContent='about 10'+symExpStr(v);b.onclick=function(){[].forEach.call(O.children,function(x){x.disabled=true});fb.innerHTML=(v===k?'✓ Right: ':'✗ It\'s about 10'+symExpStr(k)+'. ')+'Work the powers separately: add them when you multiply, subtract them when you divide. Then do the digits.';var nb=document.createElement('button');nb.type='button';nb.className='wbtn';nb.textContent='Next →';nb.onclick=function(){nb.remove();next()};d.appendChild(nb)};O.appendChild(b)});return}
-  if(s[0]==='final'){d.innerHTML='<b>'+num+'. Now the whole answer</b><div class="numrow"><input class="numin" inputmode="decimal" autocomplete="off" placeholder="Your answer"><span class="numunit">'+(c.u||'')+'</span><button type="button" class="wbtn pri">Check</button></div><p class="rcfb"></p>';var inp=d.querySelector('input'),fb=d.querySelector('.rcfb'),tries=0;
-   d.querySelector('button').onclick=function(){var v=parseNum(inp.value);if(isNaN(v)){fb.textContent='Type a number, like 3.2e-19.';return}var tol=c.tol==null?0.02:c.tol,ok=a===0?Math.abs(v)<=(tol||1e-9):Math.abs(v-a)<=Math.abs(a)*(tol+1e-9);tries++;
-    if(ok){inp.disabled=true;this.disabled=true;fb.innerHTML='✓ That\'s it! Next time, go in the same order: formula → numbers in → powers of ten → digits.';try{sfx('right')}catch(e){}}else if(tries>=3){inp.disabled=true;this.disabled=true;fb.innerHTML='The answer is <b>'+gSci(a)+(c.u?' '+tlEsc(c.u):'')+'</b>. '+(c.e||'')}else{var r=a?v/a:0,hint=a&&Math.abs(Math.log10(Math.abs(r))-Math.round(Math.log10(Math.abs(r))))<0.03&&Math.round(Math.log10(Math.abs(r)))!==0?'Your digits are right but the power of ten is off by '+Math.round(Math.log10(Math.abs(r)))+'.':big?'The answer is about 10'+symExpStr(lxExp(a))+'. Check each step again.':'Check each step again.';fb.textContent='Not yet. '+hint}};return}
-  if(s[0]==='lines'){var L=s[1],li=0;d.innerHTML='<b>'+num+'. The working, one line at a time</b><p>Try each line on paper first, then tap to check it.</p><div class="rclines"></div>';var box2=d.querySelector('.rclines'),lb=document.createElement('button');lb.type='button';lb.className='wbtn';lb.textContent='Show line 1';d.appendChild(lb);
-   lb.onclick=function(){el('div','rcl',tlEsc(L[li]),box2);li++;if(li>=L.length){lb.remove();next()}else lb.textContent='Show line '+(li+1)};return}
-  d.innerHTML='<b>'+num+'. '+s[0]+'</b>'+s[1];var nb=document.createElement('button');nb.type='button';nb.className='wbtn';nb.textContent='Got it →';nb.onclick=function(){nb.remove();next()};d.appendChild(nb)}
- next()};
-/* 4. label the diagram */
-WIDGETS.labelDia=function(box,par){var D=DIAS[par.d];if(!D)return;var w=el('div','ldw','',box),vb=D.vb.split(' ').map(Number),placed={},sel=null,done=false;
- w.innerHTML='<p class="ldi">Tap a label, then tap the number it belongs to.</p><div class="ldd" style="aspect-ratio:'+vb[2]+'/'+vb[3]+'"><svg viewBox="'+D.vb+'" class="lds">'+D.svg+'</svg></div><div class="ldchips"></div><p class="rcfb"></p>';
- var dd=w.querySelector('.ldd'),chips=w.querySelector('.ldchips'),fb=w.querySelector('.rcfb'),spots=[];
- D.s.forEach(function(s,i){var b=document.createElement('button');b.type='button';b.className='ldspot';b.style.left=(100*s[0]/vb[2])+'%';b.style.top=(100*s[1]/vb[3])+'%';b.textContent=i+1;b.onclick=function(){if(done)return;if(sel==null){fb.textContent='Pick a label first.';return}for(var k in placed)if(placed[k]===sel)delete placed[k];placed[i]=sel;sel=null;draw()};dd.appendChild(b);spots.push(b)});
- var labels=symShuffle(D.s.map(function(s){return s[2]}).concat(D.x||[]));
- function draw(){chips.innerHTML='';labels.forEach(function(L){var used=false;for(var k in placed)if(placed[k]===L)used=k;var b=document.createElement('button');b.type='button';b.className='ldchip'+(sel===L?' on':'')+(used!==false?' used':'');b.textContent=(used!==false?(+used+1)+': ':'')+L;b.onclick=function(){if(done)return;sel=sel===L?null:L;draw()};chips.appendChild(b)});
-  spots.forEach(function(b,i){b.classList.toggle('filled',placed[i]!=null);b.title=placed[i]||''})}
- draw();return {check:function(){var n=D.s.length,got=0,miss=[];D.s.forEach(function(s,i){if(placed[i]===s[2])got++;else miss.push(i)});if(Object.keys(placed).length<n)return {ok:false,msg:'Label all '+n+' numbers first ('+Object.keys(placed).length+' done).'};
-  spots.forEach(function(b,i){b.classList.toggle('good',miss.indexOf(i)<0);b.classList.toggle('bad',miss.indexOf(i)>=0)});if(!miss.length){done=true;return {ok:true,msg:'All '+n+' labels right: '+D.s.map(function(s,i){return (i+1)+' '+s[2]}).join(', ')+'.'}}
-  miss.forEach(function(i){delete placed[i]});draw();spots.forEach(function(b,i){b.classList.toggle('bad',miss.indexOf(i)>=0)});return {ok:false,msg:got+' of '+n+' right. The red numbers have been cleared: try those again.'}}}};
-/* 5. concept map: tap two ideas to link them */
-WIDGETS.cmap=function(box,par){var N=par.n.length,found={},sel=null,miss=0,w=el('div','cmw','',box);w.innerHTML='<p class="ldi">Tap two ideas to join them with an arrow. The link words below are the ones to find.</p><div class="cmd"><svg viewBox="0 0 360 280" class="cms"><defs><marker id="cmA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs><g class="cmg"></g></svg></div><div class="cmclues"></div><p class="rcfb"></p>';
- var d=w.querySelector('.cmd'),g=w.querySelector('.cmg'),clues=w.querySelector('.cmclues'),fb=w.querySelector('.rcfb'),pos=[],btns=[];
- par.n.forEach(function(t,i){var ang=-Math.PI/2+2*Math.PI*i/N,x=180+135*Math.cos(ang),y=140+105*Math.sin(ang);pos.push([x,y]);var b=document.createElement('button');b.type='button';b.className='cmnode';b.style.left=(100*x/360)+'%';b.style.top=(100*y/280)+'%';b.textContent=t;b.onclick=function(){tap(i)};d.appendChild(b);btns.push(b)});
- function draw(){var h='';par.e.forEach(function(e,k){if(!found[k])return;var a=pos[e[0]],b=pos[e[1]],dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy),s=26/L,x1=a[0]+dx*s,y1=a[1]+dy*s,x2=b[0]-dx*s*1.25,y2=b[1]-dy*s*1.25,mx=(a[0]+b[0])/2-dy/L*10,my=(a[1]+b[1])/2+dx/L*10;
-   h+='<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" class="cml" marker-end="url(#cmA)"/><text x="'+mx+'" y="'+(my+3)+'" class="cmt">'+tlEsc(e[2])+'</text>'});g.innerHTML=h;
-  var left=par.e.filter(function(e,k){return !found[k]});clues.innerHTML='<b>'+(par.e.length-left.length)+' of '+par.e.length+' links</b> · '+par.e.map(function(e,k){return '<span class="cmc'+(found[k]?' done':'')+'">'+tlEsc(e[2])+'</span>'}).join('');btns.forEach(function(b,i){b.classList.toggle('on',sel===i)})}
- function tap(i){if(sel==null){sel=i;fb.textContent='Now tap the idea it links to.';draw();return}if(sel===i){sel=null;draw();return}var a=sel,b=i,hit=-1;sel=null;par.e.forEach(function(e,k){if(!found[k]&&((e[0]===a&&e[1]===b)||(e[0]===b&&e[1]===a)))hit=k});
-  if(hit>=0){found[hit]=1;var e=par.e[hit];fb.innerHTML='✓ '+tlEsc(par.n[e[0]])+' → <i>'+tlEsc(e[2])+'</i> → '+tlEsc(par.n[e[1]]);try{sfx('right')}catch(x){}}else{miss++;fb.textContent='No direct link between those two. Think about what one does to the other.'}draw()}
- var hb=document.createElement('button');hb.type='button';hb.className='linkbtn';hb.textContent='💡 Hint';hb.onclick=function(){var k=par.e.findIndex(function(e,k){return !found[k]});if(k<0)return;var e=par.e[k];fb.innerHTML='Hint: start from <b>'+tlEsc(par.n[e[0]])+'</b>. It "'+tlEsc(e[2])+'" something.';btns[e[0]].classList.add('pulse');setTimeout(function(){btns[e[0]].classList.remove('pulse')},1500)};w.appendChild(hb);
- draw();return {check:function(){var n=par.e.filter(function(e,k){return !found[k]}).length;return n?{ok:false,msg:'Find all the links first: '+n+' to go.'}:{ok:true,msg:'You\'ve mapped the whole unit.'+(miss?' ('+miss+' wrong tries along the way.)':' No wrong tries!')}}}};
-/* 7. test out: three questions, skip ahead if you know it */
-WIDGETS.testOut=function(box,par){var w=el('div','tow','',box),i=0,right=0;w.innerHTML='<p>Think you already know this lesson? Get these <b>3 questions</b> right and you can skip ahead to the practice. If not, no problem: you\'ll go through it slowly.</p><button type="button" class="wbtn pri tostart">Try the 3-question check</button><p class="small">Or press Continue to learn it from the start.</p><div class="toq"></div>';
- var Q=w.querySelector('.toq');w.querySelector('.tostart').onclick=function(){this.remove();show()};
- function show(){if(i>=par.qs.length)return end();var c=par.qs[i],idx=symShuffle(c.o.map(function(_,k){return k}));Q.innerHTML='<p class="toh">Question '+(i+1)+' of '+par.qs.length+'</p><div class="qprompt">'+c.p+'</div><div class="opts"></div>';var O=Q.querySelector('.opts');
-  idx.forEach(function(k){var b=document.createElement('button');b.type='button';b.className='opt';b.innerHTML=c.o[k];b.onclick=function(){[].forEach.call(O.children,function(x){x.disabled=true});var ok=k===c.a;if(ok)right++;b.classList.add(ok?'right':'wrong');if(!ok)[].forEach.call(O.children,function(x){if(x.innerHTML===c.o[c.a])x.classList.add('right')});try{sfx(ok?'right':'wrong')}catch(e){}i++;setTimeout(show,ok?600:1400)};O.appendChild(b)})}
- function end(){if(right===par.qs.length){Q.innerHTML='<p class="tores">🎉 3 out of 3. You know the basics!</p><button type="button" class="wbtn pri">⏩ Skip to the practice</button><p class="small">Or press Continue to go through the lesson anyway.</p>';Q.querySelector('button').onclick=function(){var j=-1;for(var k=P.i+1;k<P.cards.length;k++){var c=P.cards[k];if((c.t==='W'&&c.w==='calcDrill')||c.t==='E'||c._symk){j=k;break}}if(j<0)j=lxKP(P.cards);P.i=Math.min(j,P.cards.length-1);showCard()}}
-  else Q.innerHTML='<p class="tores">'+right+' out of 3. Let\'s go through it properly, one step at a time. Press Continue.</p>'}};
-/* 8. long-answer exam questions */
-WIDGETS.longQ=function(box,par){var w=el('div','lqw','',box),marked=false;w.innerHTML='<div class="qprompt">'+par.q+' <span class="lqm">['+par.m+' marks]</span></div><textarea class="rsta lqa" rows="7" placeholder="Write your answer in full sentences. Aim for one clear point per mark."></textarea><p class="small lqwc">0 words</p><button type="button" class="wbtn pri lqmark">Mark my answer</button><div class="lqres"></div>';
- var ta=w.querySelector('.lqa'),wc=w.querySelector('.lqwc'),R=w.querySelector('.lqres');ta.oninput=function(){wc.textContent=resWords(ta.value)+' words'};
- w.querySelector('.lqmark').onclick=function(){if(resWords(ta.value)<15){wc.textContent='Write a bit more first (at least 15 words).';return}this.remove();ta.readOnly=true;marked=true;var txt=ta.value.toLowerCase();
-  R.innerHTML='<b>Tick each marking point your answer makes.</b> Ones that look like they\'re in your answer are ticked already: check them honestly.<div class="lqpts">'+par.p.map(function(p,i){var hit=p[1].some(function(k){return txt.indexOf(k.toLowerCase())>=0});return '<label><input type="checkbox" data-i="'+i+'"'+(hit?' checked':'')+'> '+tlEsc(p[0])+(hit?' <span class="lqhit">found</span>':'')+'</label>'}).join('')+'</div><p class="lqsc"></p><details><summary>Show the model answer</summary><p>'+tlEsc(par.model)+'</p></details>';
-  function sc(){var n=R.querySelectorAll('input:checked').length;R.querySelector('.lqsc').innerHTML='Your mark: <b>'+Math.min(par.m,n)+' / '+par.m+'</b>'+(n<par.p.length?' · Missing points are the ones to learn.':'')}[].forEach.call(R.querySelectorAll('input'),function(c){c.onchange=sc});sc()};
- return {check:function(){if(!marked)return {ok:false,msg:'Write your answer, then press "Mark my answer".'};var n=Math.min(par.m,R.querySelectorAll('input:checked').length);try{var L=S.longq||(S.longq={}),k=symTxt(par.q).slice(0,60);L[k]=Math.max(L[k]||0,n);save()}catch(e){}return {ok:true,head:n+' / '+par.m,msg:n>=par.m?'Full marks!':'Read the model answer and note the points you missed.'}}}};
-function lqCards(list){return list.map(function(q){return Object.assign(W('longQ',q,'✍️ Long-answer question',''),{_auto:1,_key:null})})}
-/* put it all into the lessons */
-var playCards_lx2=playCards;playCards=function(l){var out=playCards_lx2(l);if(out._lx2)return out;out._lx2=1;
- try{var lc=fxLoc(l);if(!lc)return out;var u=UNITS[lc.ui],tr=trk(lc.ui),last=u.lessons[u.lessons.length-1]===l,front=0;for(var i=0;i<out.length;i++)if(out[i].t==='S'){front=i+1;break}
-  /* labels, concept map and long answers go just before the key points */
-  var kp=lxKP(out),add=[];if(LABEL[l.id]&&DIAS[LABEL[l.id]])add.push(Object.assign(W('labelDia',{d:LABEL[l.id]},'🏷 Label the diagram: '+DIAS[LABEL[l.id]].t,''),{_auto:1,_key:null}));
-  if(last&&CMAP[u.id])add.push(Object.assign(W('cmap',CMAP[u.id],'🗺 Concept map: '+u.title,''),{_auto:1,_key:null}));
-  if(/^(gp4-3-2|gc4-3-1|gc4-3-2|ap4-2-2)$/.test(l.id)){var pool=[];for(var k in LONGQ){var ix=UNITS.findIndex(function(x){return x.id===k});if(ix>=0&&trk(ix)===tr)pool=pool.concat(LONGQ[k])}add=add.concat(lqCards(symShuffle(pool).slice(0,2)))}
-  if(add.length)out.splice.apply(out,[kp,0].concat(add));
-  /* estimate before the first calculation with a big or tiny answer */
-  for(i=front;i<out.length;i++){var c=out[i];if(c.t==='N'&&typeof c.a==='number'&&c.a!==0
+ 'ac2-2':[{q:'Explain the shapes and bond angles of methane (CH₄) and ammonia (NH₃).',m:6,p:[['Electron pairs repel and get as far apart as possible',['repel','far apart']],['CH₄ has 4 bonding pairs: tetrahedral, 109.5°',['tetrahedral','109.5']],['NH₃ has 3 bonding pairs and 1 lone pair',['lone pair']],['Lone pairs repel more strongly than bonding pairs',['more strongly','lone pair repel','greater repulsion']],['So NH₃ is trigonal pyramidal',['pyramid']],['with a bond angle of about 107°',['107']]],model:'Electron pairs around a central atom repel each other and get as far apart as possible. Methane has four bonding pairs, so it is tetrahedral
