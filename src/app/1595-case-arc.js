@@ -29,8 +29,8 @@
   var cards=c.days.map(function(d,i){var f=F(a,i),dn=CF.dayDone(c,i),lk=locked(c,i),t=d.cards.length,k=0;d.cards.forEach(function(_,j){var r=o.s['d'+i+'c'+j];if(r&&r.ok)k++});
    return '<li><button type="button" class="cffd '+(dn?'dn':lk?'lk':'op')+(i===cur?' cur':'')+'" data-fd="'+i+'"><span class="cffh"><span class="cffn">'+String(i+1).padStart(2,'0')+'</span><span class="cffs">'+(dn?'✓ FINDING':lk?'🔒 DAY '+(i+1):'? OPEN · DAY '+(i+1))+'</span></span>'+
     (dn?'<b>'+E(f.t)+'</b><span class="cfafx">'+E(f.s)+'</span>':'<b class="cffq">'+E(f.pending||'')+'</b>')+(dn?'':'<span class="cffp"><i style="width:'+(k/t*100)+'%"></i></span>')+'</button></li>'}).join('');
-  var vd='<li><div class="cfvd'+(fin?' dn':'')+'"><span class="cffh"><span class="cffn">V</span><span class="cffs">'+(fin?'⚖ VERDICT':'VERDICT')+'</span></span>'+(fin?'<b>'+E(a.verdict)+'</b><span class="cfafx">'+E(a.goal)+'</span>':'<b class="cffq">Verdict pending · '+n+' of '+N+' findings</b><span class="cfafx">'+E(a.goal)+'</span>')+'</div></li>';
-  return '<section class="cfboard" aria-label="Investigation board"><div class="cfbh"><span class="cfpt">INVESTIGATION BOARD</span><span class="cfabn">'+n+'/'+N+' FINDINGS · STEP '+sp.d+' OF '+sp.t+'</span></div><div class="cfbq"><span>THE QUESTION</span>'+E(a.q)+'</div><div class="cfbpr"><i style="width:'+(sp.t?sp.d/sp.t*100:0)+'%"></i></div><ol class="cfabl">'+cards+vd+'</ol></section>'}
+  var vd=fin?'<li>'+CASEV.vcard(c)+'</li>':'<li><div class="cfvd'+(fin?' dn':'')+'"><span class="cffh"><span class="cffn">V</span><span class="cffs">'+(fin?'⚖ VERDICT':'VERDICT')+'</span></span>'+(fin?'<b>'+E(a.verdict)+'</b><span class="cfafx">'+E(a.goal)+'</span>':'<b class="cffq">Verdict pending · '+n+' of '+N+' findings</b><span class="cfafx">'+E(a.goal)+'</span>')+'</div></li>';
+  return '<section class="cfboard" aria-label="Investigation board"><div class="cfbh"><span class="cfpt">INVESTIGATION BOARD</span><span class="cfabn">'+n+'/'+N+' FINDINGS · STEP '+sp.d+' OF '+sp.t+'</span></div><div class="cfbq"><span>THE QUESTION</span>'+E(a.q)+'</div>'+(CASEV.gutT(c)?CASEV.gutShow(c):n?'':CASEV.gutBox(c,'cfbgut'))+CASEV.susHTML(c)+'<div class="cfbpr"><i style="width:'+(sp.t?sp.d/sp.t*100:0)+'%"></i></div><ol class="cfabl">'+cards+vd+'</ol></section>'}
 
  /* the chain so far, compact: done findings and what's still open */
  function sofar(c,upto){var a=arc(c),dn=[],op=0;c.days.forEach(function(_,i){if(CF.dayDone(c,i))dn.push('<span class="dn">✓ '+E(F(a,i).t)+'</span>');else if(i!==upto)op++});
@@ -42,18 +42,18 @@
   var days=B.querySelector('.cfdays'),hero=B.querySelector('.cfhero');
   if(days&&hero&&!B.querySelector('.cfdeb')&&!B.querySelector('.cfrepw')){
    if(!hero.querySelector('.cfinv')){var h1=hero.querySelector('h1');var bn=el(bar(c,firstOpen(c)));if(h1)after(h1,bn);else hero.appendChild(bn)}
-   if(!B.querySelector('.cfboard')){var bd=el(board(c));after(hero,bd);[].forEach.call(bd.querySelectorAll('[data-fd]'),function(b){b.onclick=function(){var d=B.querySelector('.cfday[data-d="'+b.dataset.fd+'"]');if(d)d.click()}})}}
+   if(!B.querySelector('.cfboard')){var bd=el(board(c));after(hero,bd);[].forEach.call(bd.querySelectorAll('[data-fd]'),function(b){b.onclick=function(){var d=B.querySelector('.cfday[data-d="'+b.dataset.fd+'"]');if(d)d.click()}});CASEV.bindGut(bd,c);var vg=bd.querySelector('.cfvgo');if(vg)vg.onclick=function(){CASEV.open(c)}}}
   /* briefing */
   var br=B.querySelector('.cfbrief'),k;
   if(br&&!br.querySelector('.cfinv')&&(k=br.querySelector('.cfkick'))&&(m=k.textContent.match(/DAY (\d+) OF/))){var di=+m[1]-1,f=F(a,di),dn=CF.dayDone(c,di);after(k,el(bar(c,di)));
-   var ld=br.querySelector('.cflede')||k;after(ld,el('<div class="cfpanel cfbuild"><div class="cfpt">TODAY BUILDS FINDING '+(di+1)+' OF '+c.days.length+'</div><p class="cfbq2">'+(dn?'✓ '+E(f.t):'? '+E(f.pending||f.t||''))+'</p>'+sofar(c,di)+'</div>'))}
+   var ld=br.querySelector('.cflede')||k;after(ld,el('<div class="cfpanel cfbuild"><div class="cfpt">TODAY BUILDS FINDING '+(di+1)+' OF '+c.days.length+'</div><p class="cfbq2">'+(dn?'✓ '+E(f.t):'? '+E(f.pending||f.t||''))+'</p>'+sofar(c,di)+'</div>'));if(di===0&&!dn){var gb=after(br.querySelector('.cfbuild'),el(CASEV.gutBox(c)));CASEV.bindGut(gb,c)}}
   /* debrief */
   var db=B.querySelector('.cfdeb');
   if(db&&!db.querySelector('.cfinv')&&(k=db.querySelector('.cfkick'))&&(m=k.textContent.match(/DAY (\d+) DEBRIEF/))){var di2=+m[1]-1,f2=F(a,di2),h=db.querySelector('.cfhero'),hh=h&&h.querySelector('h1');
    if(hh)after(hh,el(bar(c,di2)));
    if(h&&CF.dayDone(c,di2)){var n=nDone(c),N=c.days.length,nx=firstOpen(c);
     after(h,el('<div class="cfpanel cfpin"><div class="cfpt">📌 FINDING '+(di2+1)+' PINNED TO THE BOARD · '+n+' OF '+N+'</div><div class="cfapc"><span class="cfpp" aria-hidden="true"></span><span class="cffn">'+String(di2+1).padStart(2,'0')+'</span><b>'+E(f2.t)+'</b><span class="cfafx">'+E(f2.s)+'</span></div>'+
-     '<div class="cfpst">'+chain(c,di2)+'<span>'+(nx<0?'All findings in. <b>Verdict:</b> '+E(a.verdict):'Still open: '+(N-n)+' · next: <b>'+E(F(a,nx).pending||'')+'</b>')+'</span></div></div>'))}}
+     '<div class="cfpst">'+chain(c,di2)+'<span>'+(nx<0?'All findings in. <b>Your turn:</b> deliver the verdict.':'Still open: '+(N-n)+' · next: <b>'+E(F(a,nx).pending||'')+'</b>')+'</span></div></div>'))}}
   /* bench */
   var R=CF._R(),pl=B.querySelector('.cfplay');
   if(pl&&R&&R.c===c){var di3=R.di;
@@ -64,8 +64,8 @@
   /* report */
   var P=B.querySelector('.cfpaper');
   if(P&&!P.querySelector('.cfpverd')){var hc=[].filter.call(P.querySelectorAll('h2'),function(x){return /Conclusion$/.test(x.textContent)})[0];
-   if(hc){var fin=CF.done(c);after(hc,el('<div class="cfpverd">'+(fin?'<p class="cfpans"><b>Verdict.</b> '+E(a.verdict)+'</p>':'<p class="cfpans"><b>Verdict pending</b> · '+nDone(c)+' of '+c.days.length+' findings.</p>')+'<p><b>Answer to the question</b> “'+E(a.q)+'” '+(fin?'Answered by the seven findings below. <span class="cfpgoal">'+E(a.goal)+'</span>':'<i>Still open.</i>')+'</p>'+
-    '<p class="cfcap"><b>Chain of reasoning.</b></p><ol class="cfpch">'+c.days.map(function(_,i){var f=F(a,i);return CF.dayDone(c,i)?'<li><b>'+E(f.t)+'.</b> '+E(f.s)+'</li>':'<li class="op"><i>Open: '+E(f.pending||'')+'</i></li>'}).join('')+'</ol></div>'))}}}
+   if(hc){var fin=CF.done(c);after(hc,el('<div class="cfpverd">'+(fin?CASEV.repHTML(c):'<p class="cfpans"><b>Verdict pending</b> · '+nDone(c)+' of '+c.days.length+' findings.</p>')+'<p><b>Answer to the question</b> “'+E(a.q)+'” '+(fin?'Answered by the seven findings below. <span class="cfpgoal">'+E(a.goal)+'</span>':'<i>Still open.</i>')+'</p>'+
+    '<p class="cfcap"><b>Chain of reasoning.</b></p><ol class="cfpch">'+c.days.map(function(_,i){var f=F(a,i);return CF.dayDone(c,i)?'<li><b>'+E(f.t)+'.</b> '+E(f.s)+'</li>':'<li class="op"><i>Open: '+E(f.pending||'')+'</i></li>'}).join('')+'</ol></div>'));var pv=P.querySelector('.cfpvgo');if(pv)pv.onclick=function(){CASEV.open(c)}}}}
 
  function attach(x){X=x;new MutationObserver(decorate).observe(x,{childList:true,subtree:true});new MutationObserver(decorate).observe(x,{attributes:true,attributeFilter:['class']});decorate()}
  function find(){var x=document.getElementById('cfx');if(x&&x!==X)attach(x)}

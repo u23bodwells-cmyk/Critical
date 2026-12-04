@@ -1,4 +1,4 @@
-]+'</span></div>';return '<div class="'+(t&&d>=t?'full':'')+'"><b>'+d+'<small>/'+t+'</small></b><span>'+r[1]+'</span><s><u style="width:'+(t?d/t*100:0)+'%"></u></s></div>'}
+k[r[0]]||0,d=dn[r[0]]||0;if(!live)return '<div><b>'+t+'</b><span>'+r[1]+'</span></div>';return '<div class="'+(t&&d>=t?'full':'')+'"><b>'+d+'<small>/'+t+'</small></b><span>'+r[1]+'</span><s><u style="width:'+(t?d/t*100:0)+'%"></u></s></div>'}
   var tm=live?CF.timeOn(c):0,m=Math.round(tm/60),tl=m<60?m+'<small>m</small>':Math.floor(m/60)+'<small>h</small>'+String(m%60).padStart(2,'0');
   var cells=spec.map(cell).join('')+(live?'<div><b>'+tl+'</b><span>TIME LOGGED</span></div>':'<div><b>'+(mins/60).toFixed(1)+'</b><span>HOURS</span></div>');
   var bars=c.days.map(function(d,i){var on=o&&o.d[i];return '<i'+(on?' class="dn"':'')+' style="height:'+Math.round(30+70*d.cards.length/Math.max.apply(null,c.days.map(function(x){return x.cards.length})))+'%" title="Day '+(i+1)+'"></i>'}).join('');
@@ -178,6 +178,17 @@ CASEARC('qm1',{
   {t:'Uncertainty stops the collapse',pending:'Why doesn\'t the electron spiral into the proton?',s:'Squeezing the electron raises its kinetic energy faster than its potential energy falls, so atoms have a minimum size.'},
   {t:'The rules work together',pending:'Do all these rules hold together in one live atom?',s:'Photons are absorbed only if they match a gap (12.09 eV yes, 12.50 eV no); above 13.6 eV ionises.'}
  ],
+ suspects:[
+  {t:'Red light just needs more time',day:0,why:'Each red photon carries less energy than the work function.'},
+  {t:'Light is only a wave',day:1,why:'The photoelectric effect needs photons; the double slit needs waves.'},
+  {t:'Electrons are tiny balls',day:2,why:'Balls make no rings, yet the rings shrink as 1/√V.'},
+  {t:'The electron spirals into the proton',day:5,why:'Squeezing it raises its kinetic energy faster than potential energy falls.'}
+ ],
+ vk:[['Light comes in photons, E = hf',['photon','hf','packet','quanta','quantum of light','particles of light','particle of light'],0],
+  ['Matter is wavy too',['wavy','matter wave','wavelength','de broglie','h/p','diffract','behave like waves','behaves like a wave','are waves'],2],
+  ['Atoms have fixed energy levels',['energy level','levels','discrete','quantised','quantized','fixed energ','certain energ','exact colour','exact color'],3],
+  ['Uncertainty keeps the atom its size',['uncertainty','heisenberg','size','collapse','spiral','δx','minimum'],5]],
+ vneed:3,vmin:25,
  verdict:'<b>Only quantum mechanics fits all the evidence</b>: light comes in photons, matter is wavy, and atoms have fixed energy levels and a size kept by uncertainty.'
 });
 CASEARC('qm2',{
@@ -192,6 +203,17 @@ CASEARC('qm2',{
   {t:'Measuring changes the state',pending:'Why do atoms forget their spin between magnets?',s:'Spin gives up or down with P = cos²(θ/2), measuring wipes the old answer, and Bell rules out hidden instructions.'},
   {t:'Measurement steers the beam',pending:'Can you predict silver atoms through chains of magnets?',s:'A middle 45° magnet raised the 90° up count from 50% to 73%: measuring really changes the state.'}
  ],
+ suspects:[
+  {t:'The middle detectors are broken',day:0,why:'ψ has a node mid-box, so no hits there.'},
+  {t:'The particle is a proton',day:2,why:'The 1/m law weighed it at 207 electron masses: a muon.'},
+  {t:'Atoms remember their spin',day:5,why:'After a 90° magnet, half come out up and half down.'},
+  {t:'Hidden instructions fix each answer',day:5,why:'Bell tests rule out answers fixed in advance.'}
+ ],
+ vk:[['|ψ|² gives the odds',['probability','odds','chance','|ψ|²','ψ²','born','likely'],0],
+  ['Only special energies are allowed',['special energ','certain energ','quantis','quantiz','discrete','energy level','allowed energ','only some energ'],1],
+  ['It tunnels through barriers',['tunnel','barrier','through walls','through the wall','through a wall','leak'],4],
+  ['Measuring changes the state',['measur','observ','look','detect'],5]],
+ vneed:3,vmin:25,
  verdict:'The ghost obeys a wavefunction: |ψ|² gives the odds, only special energies are allowed, it tunnels through barriers, and measuring changes it. Nothing is definite until you look.'
 });
 CASEARC('qm3',{
@@ -206,6 +228,18 @@ CASEARC('qm3',{
   {t:'Spin is a vector',pending:'How do you predict a proton spin\'s measurements?',s:'A proton\'s spin is a 2-component vector: projecting predicts each result, tomography rebuilt one, and in the magnet it precesses.'},
   {t:'Tipped spins broadcast',pending:'What do pulses do to a spin inside the scanner?',s:'A 180° pulse flips ↑ to ↓; a 90° pulse tips spins onto the equator, where they sweep round, broadcasting.'}
  ],
+ suspects:[
+  {t:'The dip is just noise',day:0,why:'Amplitudes add before squaring, so the two routes cancel.'},
+  {t:'The average is a possible reading',day:2,why:'One run gives only an eigenvalue: 1.5 or 6.0 eV.'},
+  {t:'The spectrometer has an offset',day:3,why:'Levels are (n + ½)ħω, so the ground state keeps ½ħω.'},
+  {t:'Any radio frequency would work',day:4,why:'Only 64 MHz photons match the proton spin gap.'}
+ ],
+ vk:[['Amplitudes add, then square',['amplitude','interfer','cancel','add then square','squared'],0],
+  ['Measurements give eigenvalues',['eigenvalue','eigenstate','operator','measur'],2],
+  ['Radio photons match the spin gap',['64 mhz','photon','gap','resonan','radio'],4],
+  ['Tipped spins precess and broadcast',['90','tip','precess','sweep','broadcast','rotat','signal'],6],
+  ['Every part runs on quantum mechanics',['quantum','every part','all parts','sign off','signed off','safe'],6]],
+ vneed:3,vmin:25,
  verdict:'Signed off: every part runs on quantum mechanics, and protons tipped by a 90° pulse precess at 64 MHz, broadcasting the radio signal that becomes the image.'
 });
 CASEARC('qm4',{
@@ -220,6 +254,17 @@ CASEARC('qm4',{
   {t:'The green is forbidden oxygen',pending:'Which rule does the green line break, and where can it shine?',s:'The green line is a forbidden jump that only shines where atoms are left alone long enough: it is oxygen.'},
   {t:'Selection rules govern every jump',pending:'Which ways down may a live atom\'s electron go?',s:'Only jumps the selection rules allow happen fast, giving 656, 122 and 103 nm light, while 2s stays stuck.'}
  ],
+ suspects:[
+  {t:'Hydrogen makes the green line',day:1,why:'No hydrogen jump gives its energy: it fits no level gap.'},
+  {t:'A new light element',day:3,why:'Every Z from 1 to 30 is already taken.'},
+  {t:'Forbidden lines can never shine',day:5,why:'In thin gas the ion waits out its 37 s and glows.'}
+ ],
+ vk:[['Nebulium is not a new element',['not an element','not a new element','no new element','isn\'t an element','isn\'t a new element','no gap','no room','periodic table','every z','already taken'],3],
+  ['It is oxygen',['oxygen','o iii','oiii'],5],
+  ['Doubly ionised',['doubly','ionis','ioniz','lost two electrons','missing two electrons','two electrons missing'],5],
+  ['A forbidden transition',['forbidden','selection rule','δl = 0','not allowed','breaks the rule','metastable','long-lived','lives long','slow jump'],5],
+  ['Only a near-empty nebula allows it',['thin','empty','vacuum','low density','sparse','collision','bumped','rarely'],5]],
+ vneed:3,vmin:25,
  verdict:'Nebulium is not an element: it is doubly ionised oxygen, glowing on a forbidden transition that only a near-empty nebula allows.'
 });
 CASEARC('qm5',{
@@ -234,6 +279,17 @@ CASEARC('qm5',{
   {t:'Casimir yes, everything no',pending:'Can empty space really push the vacuum chip\'s plates?',s:'Casimir force is real (130 kPa at 10 nm), but the Standard Model lacks gravity: Claim F is mixed.'},
   {t:'Every prediction held',pending:'Does the live processor behave as the amplitudes predict?',s:'Interference, a Bell pair and a 13.9 µs wait giving 75% all matched: the panel can sign its verdict.'}
  ],
+ suspects:[
+  {t:'A perfect superposition source',day:0,why:'Its arrow is only 0.80 long: a mixed state.'},
+  {t:'Qubits that remember long enough',day:1,why:'T₂ = 20 µs leaves room for only about 400 gates.'},
+  {t:'Breaking RSA within a year',day:3,why:'Shor needs about 4 million physical qubits.'},
+  {t:'A simulator that explains gravity',day:5,why:'Gravity and dark matter aren\'t in the Standard Model at all.'}
+ ],
+ vk:[['Fund the antimatter wing',['antimatter','anti-matter','positron','511'],4],
+  ['Fund the vacuum chip: Casimir is real',['casimir','vacuum chip','vacuum','empty space'],5],
+  ['The quantum computer doesn\'t hold up',['quantum computer','send back','send it back','sent back','reject','not fund','don\'t fund','overclaim','exaggerat','decoher','rsa','shor'],3],
+  ['The claims need honest numbers',['honest','numbers','data','evidence','realistic','qubits'],6]],
+ vneed:3,vmin:25,
  verdict:'Fund the antimatter wing and the vacuum chip, whose Casimir force is real; send the quantum computer back for honest numbers.'
 });
 CASEARC('qm6',{
@@ -248,6 +304,17 @@ CASEARC('qm6',{
   {t:'Algebra alone gives levels',pending:'Can levels and spin come without solving differential equations?',s:'Ladder operators give (n + ½)ħω, a stopping series makes n whole (3d here), and commutators allow spin ½.'},
   {t:'Packets split as predicted',pending:'Will fired wave packets split exactly as the maths predicts?',s:'Each packet split as predicted: 3% back off the 4 eV step, about 1 in 400 through a thick barrier.'}
  ],
+ suspects:[
+  {t:'Reuse the infinite well answer',day:1,why:'Finite walls let ψ leak out as an exponential tail.'},
+  {t:'Nothing reflects when E > V₀',day:2,why:'A sudden change in wavenumber reflects part of the wave.'},
+  {t:'A zero-width well binds nothing',day:3,why:'Integrating across x = 0 gives one bound state.'},
+  {t:'The levels were just guessed',day:5,why:'Commutators alone give (n + ½)ħω, with no guessing.'}
+ ],
+ vk:[['It all follows from the Schrödinger equation',['schrödinger','schrodinger','schroedinger','equation','wave equation'],0],
+  ['Each result was derived step by step',['deriv','step','working','proof','prove','follow','maths','math','algebra'],0],
+  ['The results matched the lab data',['match','data','experiment','agree','lab','measure','predict'],6],
+  ['Levels, tunnelling and uncertainty',['level','tunnel','barrier','reflect','uncertainty','ħ/2','box','well','gamow'],4]],
+ vneed:3,vmin:25,
  verdict:'Every circled result follows from the Schrödinger equation and a few honest steps, and each one matched the professor\'s lab data.'
 });
 CASEARC('qm7',{
@@ -262,6 +329,18 @@ CASEARC('qm7',{
   {t:'Every particle is a field quantum',pending:'What are the experiment\'s particles really made of?',s:'Particles are quanta of fields, Noether\'s theorem gives conservation laws, and local gauge symmetry forces a massless photon.'},
   {t:'The local limit is beaten',pending:'Can entangled pairs beat the limit every local theory obeys?',s:'Local theories obey |S| ≤ 2; entangled pairs hit 2√2, and the real source still reaches about 2.6.'}
  ],
+ suspects:[
+  {t:'Only the classical path counts',day:3,why:'Every path adds an equal arrow; stationary ones survive.'},
+  {t:'Each atom has its own state',day:4,why:'Each half alone is completely random; only the pair is pure.'},
+  {t:'Local hidden instructions',day:6,why:'Local theories obey |S| ≤ 2, but the pairs reached about 2.6.'},
+  {t:'Faster-than-light messages',day:6,why:'Bob sees 50/50 whatever Alice does.'}
+ ],
+ vk:[['Not locally real',['not locally real','locally real','local realism','local hidden','no local','nonlocal','non-local','local theor'],6],
+  ['The CHSH limit is beaten',['chsh','s ≤ 2','2.6','2√2','limit','bell','beat','exceed','violat'],6],
+  ['Entangled pairs',['entangl','pair','correlat'],4],
+  ['Each side alone is random',['random','50/50','50 50','each side','mixed'],4],
+  ['Relativity is safe',['relativity','faster than light','faster-than-light','no signal','message','causal','safe'],6]],
+ vneed:3,vmin:25,
  verdict:'The universe is not locally real: entangled pairs beat the CHSH limit of |S| ≤ 2, reaching about 2.6, yet each side alone sees random results, so relativity is safe.'
 });
 /* ===== Case arc: each case file is one investigation, one question, seven findings and a verdict ===== */
@@ -295,8 +374,8 @@ CASEARC('qm7',{
   var cards=c.days.map(function(d,i){var f=F(a,i),dn=CF.dayDone(c,i),lk=locked(c,i),t=d.cards.length,k=0;d.cards.forEach(function(_,j){var r=o.s['d'+i+'c'+j];if(r&&r.ok)k++});
    return '<li><button type="button" class="cffd '+(dn?'dn':lk?'lk':'op')+(i===cur?' cur':'')+'" data-fd="'+i+'"><span class="cffh"><span class="cffn">'+String(i+1).padStart(2,'0')+'</span><span class="cffs">'+(dn?'✓ FINDING':lk?'🔒 DAY '+(i+1):'? OPEN · DAY '+(i+1))+'</span></span>'+
     (dn?'<b>'+E(f.t)+'</b><span class="cfafx">'+E(f.s)+'</span>':'<b class="cffq">'+E(f.pending||'')+'</b>')+(dn?'':'<span class="cffp"><i style="width:'+(k/t*100)+'%"></i></span>')+'</button></li>'}).join('');
-  var vd='<li><div class="cfvd'+(fin?' dn':'')+'"><span class="cffh"><span class="cffn">V</span><span class="cffs">'+(fin?'⚖ VERDICT':'VERDICT')+'</span></span>'+(fin?'<b>'+E(a.verdict)+'</b><span class="cfafx">'+E(a.goal)+'</span>':'<b class="cffq">Verdict pending · '+n+' of '+N+' findings</b><span class="cfafx">'+E(a.goal)+'</span>')+'</div></li>';
-  return '<section class="cfboard" aria-label="Investigation board"><div class="cfbh"><span class="cfpt">INVESTIGATION BOARD</span><span class="cfabn">'+n+'/'+N+' FINDINGS · STEP '+sp.d+' OF '+sp.t+'</span></div><div class="cfbq"><span>THE QUESTION</span>'+E(a.q)+'</div><div class="cfbpr"><i style="width:'+(sp.t?sp.d/sp.t*100:0)+'%"></i></div><ol class="cfabl">'+cards+vd+'</ol></section>'}
+  var vd=fin?'<li>'+CASEV.vcard(c)+'</li>':'<li><div class="cfvd'+(fin?' dn':'')+'"><span class="cffh"><span class="cffn">V</span><span class="cffs">'+(fin?'⚖ VERDICT':'VERDICT')+'</span></span>'+(fin?'<b>'+E(a.verdict)+'</b><span class="cfafx">'+E(a.goal)+'</span>':'<b class="cffq">Verdict pending · '+n+' of '+N+' findings</b><span class="cfafx">'+E(a.goal)+'</span>')+'</div></li>';
+  return '<section class="cfboard" aria-label="Investigation board"><div class="cfbh"><span class="cfpt">INVESTIGATION BOARD</span><span class="cfabn">'+n+'/'+N+' FINDINGS · STEP '+sp.d+' OF '+sp.t+'</span></div><div class="cfbq"><span>THE QUESTION</span>'+E(a.q)+'</div>'+(CASEV.gutT(c)?CASEV.gutShow(c):n?'':CASEV.gutBox(c,'cfbgut'))+CASEV.susHTML(c)+'<div class="cfbpr"><i style="width:'+(sp.t?sp.d/sp.t*100:0)+'%"></i></div><ol class="cfabl">'+cards+vd+'</ol></section>'}
 
  /* the chain so far, compact: done findings and what's still open */
  function sofar(c,upto){var a=arc(c),dn=[],op=0;c.days.forEach(function(_,i){if(CF.dayDone(c,i))dn.push('<span class="dn">✓ '+E(F(a,i).t)+'</span>');else if(i!==upto)op++});
@@ -308,18 +387,18 @@ CASEARC('qm7',{
   var days=B.querySelector('.cfdays'),hero=B.querySelector('.cfhero');
   if(days&&hero&&!B.querySelector('.cfdeb')&&!B.querySelector('.cfrepw')){
    if(!hero.querySelector('.cfinv')){var h1=hero.querySelector('h1');var bn=el(bar(c,firstOpen(c)));if(h1)after(h1,bn);else hero.appendChild(bn)}
-   if(!B.querySelector('.cfboard')){var bd=el(board(c));after(hero,bd);[].forEach.call(bd.querySelectorAll('[data-fd]'),function(b){b.onclick=function(){var d=B.querySelector('.cfday[data-d="'+b.dataset.fd+'"]');if(d)d.click()}})}}
+   if(!B.querySelector('.cfboard')){var bd=el(board(c));after(hero,bd);[].forEach.call(bd.querySelectorAll('[data-fd]'),function(b){b.onclick=function(){var d=B.querySelector('.cfday[data-d="'+b.dataset.fd+'"]');if(d)d.click()}});CASEV.bindGut(bd,c);var vg=bd.querySelector('.cfvgo');if(vg)vg.onclick=function(){CASEV.open(c)}}}
   /* briefing */
   var br=B.querySelector('.cfbrief'),k;
   if(br&&!br.querySelector('.cfinv')&&(k=br.querySelector('.cfkick'))&&(m=k.textContent.match(/DAY (\d+) OF/))){var di=+m[1]-1,f=F(a,di),dn=CF.dayDone(c,di);after(k,el(bar(c,di)));
-   var ld=br.querySelector('.cflede')||k;after(ld,el('<div class="cfpanel cfbuild"><div class="cfpt">TODAY BUILDS FINDING '+(di+1)+' OF '+c.days.length+'</div><p class="cfbq2">'+(dn?'✓ '+E(f.t):'? '+E(f.pending||f.t||''))+'</p>'+sofar(c,di)+'</div>'))}
+   var ld=br.querySelector('.cflede')||k;after(ld,el('<div class="cfpanel cfbuild"><div class="cfpt">TODAY BUILDS FINDING '+(di+1)+' OF '+c.days.length+'</div><p class="cfbq2">'+(dn?'✓ '+E(f.t):'? '+E(f.pending||f.t||''))+'</p>'+sofar(c,di)+'</div>'));if(di===0&&!dn){var gb=after(br.querySelector('.cfbuild'),el(CASEV.gutBox(c)));CASEV.bindGut(gb,c)}}
   /* debrief */
   var db=B.querySelector('.cfdeb');
   if(db&&!db.querySelector('.cfinv')&&(k=db.querySelector('.cfkick'))&&(m=k.textContent.match(/DAY (\d+) DEBRIEF/))){var di2=+m[1]-1,f2=F(a,di2),h=db.querySelector('.cfhero'),hh=h&&h.querySelector('h1');
    if(hh)after(hh,el(bar(c,di2)));
    if(h&&CF.dayDone(c,di2)){var n=nDone(c),N=c.days.length,nx=firstOpen(c);
     after(h,el('<div class="cfpanel cfpin"><div class="cfpt">📌 FINDING '+(di2+1)+' PINNED TO THE BOARD · '+n+' OF '+N+'</div><div class="cfapc"><span class="cfpp" aria-hidden="true"></span><span class="cffn">'+String(di2+1).padStart(2,'0')+'</span><b>'+E(f2.t)+'</b><span class="cfafx">'+E(f2.s)+'</span></div>'+
-     '<div class="cfpst">'+chain(c,di2)+'<span>'+(nx<0?'All findings in. <b>Verdict:</b> '+E(a.verdict):'Still open: '+(N-n)+' · next: <b>'+E(F(a,nx).pending||'')+'</b>')+'</span></div></div>'))}}
+     '<div class="cfpst">'+chain(c,di2)+'<span>'+(nx<0?'All findings in. <b>Your turn:</b> deliver the verdict.':'Still open: '+(N-n)+' · next: <b>'+E(F(a,nx).pending||'')+'</b>')+'</span></div></div>'))}}
   /* bench */
   var R=CF._R(),pl=B.querySelector('.cfplay');
   if(pl&&R&&R.c===c){var di3=R.di;
@@ -330,8 +409,8 @@ CASEARC('qm7',{
   /* report */
   var P=B.querySelector('.cfpaper');
   if(P&&!P.querySelector('.cfpverd')){var hc=[].filter.call(P.querySelectorAll('h2'),function(x){return /Conclusion$/.test(x.textContent)})[0];
-   if(hc){var fin=CF.done(c);after(hc,el('<div class="cfpverd">'+(fin?'<p class="cfpans"><b>Verdict.</b> '+E(a.verdict)+'</p>':'<p class="cfpans"><b>Verdict pending</b> · '+nDone(c)+' of '+c.days.length+' findings.</p>')+'<p><b>Answer to the question</b> “'+E(a.q)+'” '+(fin?'Answered by the seven findings below. <span class="cfpgoal">'+E(a.goal)+'</span>':'<i>Still open.</i>')+'</p>'+
-    '<p class="cfcap"><b>Chain of reasoning.</b></p><ol class="cfpch">'+c.days.map(function(_,i){var f=F(a,i);return CF.dayDone(c,i)?'<li><b>'+E(f.t)+'.</b> '+E(f.s)+'</li>':'<li class="op"><i>Open: '+E(f.pending||'')+'</i></li>'}).join('')+'</ol></div>'))}}}
+   if(hc){var fin=CF.done(c);after(hc,el('<div class="cfpverd">'+(fin?CASEV.repHTML(c):'<p class="cfpans"><b>Verdict pending</b> · '+nDone(c)+' of '+c.days.length+' findings.</p>')+'<p><b>Answer to the question</b> “'+E(a.q)+'” '+(fin?'Answered by the seven findings below. <span class="cfpgoal">'+E(a.goal)+'</span>':'<i>Still open.</i>')+'</p>'+
+    '<p class="cfcap"><b>Chain of reasoning.</b></p><ol class="cfpch">'+c.days.map(function(_,i){var f=F(a,i);return CF.dayDone(c,i)?'<li><b>'+E(f.t)+'.</b> '+E(f.s)+'</li>':'<li class="op"><i>Open: '+E(f.pending||'')+'</i></li>'}).join('')+'</ol></div>'));var pv=P.querySelector('.cfpvgo');if(pv)pv.onclick=function(){CASEV.open(c)}}}}
 
  function attach(x){X=x;new MutationObserver(decorate).observe(x,{childList:true,subtree:true});new MutationObserver(decorate).observe(x,{attributes:true,attributeFilter:['class']});decorate()}
  function find(){var x=document.getElementById('cfx');if(x&&x!==X)attach(x)}
@@ -422,6 +501,122 @@ CASEARC('qm7',{
 @media print{.cfinv,.cfboard{display:none}}
 `;document.head.appendChild(css);
 })();
+/* ===== Case verdict: your first guess, the suspects the case rules out, and the verdict you deliver ===== */
+/* Reads three optional fields of a CASEARC: suspects:[{t, day, why}] (rival explanations, ruled out when Day `day`,
+   0-based, is done), vk:[[label,[keywords],finding]] with vneed and vmin (the key ideas a verdict is judged on).
+   st(c).gut = {t, at}: a one-line first guess, asked on the Day 1 briefing and on the empty board.
+   st(c).vd = {t, res, found, at}: the student's verdict. Once submitted it is THE case verdict, then it is judged
+   right / partly / wrong against vk and the official verdict is shown for comparison. 1595 calls these helpers
+   for the board, the briefing, the debrief and the report; cases without an arc show nothing new. */
+var CASEV=(function(){
+ function E(s){return CF.esc(s)}
+ function arc(c){var a=c&&CASE_ARCS[c.id];return a&&a.findings&&a.findings.length?a:null}
+ function strip(h){var d=document.createElement('div');d.innerHTML=h||'';return d.textContent}
+ function words(t){return (String(t||'').trim().match(/\S+/g)||[]).length}
+ var RES={right:['r','✓ RIGHT','Right'],partly:['p','◐ PARTLY RIGHT','Partly right'],wrong:['w','✗ WRONG','Wrong']},XP={right:50,partly:30,wrong:10};
+ function badge(res){var r=RES[res]||RES.wrong;return '<span class="cfvbadge '+r[0]+'">'+r[1]+'</span>'}
+
+ /* your first guess */
+ function gutT(c){var g=CF._st(c).gut;return g&&g.t?g.t:''}
+ function gutBox(c,cls){return '<label class="cfgut '+(cls||'')+'"><span>Your first answer to the question: <em>just a guess, before any evidence</em></span><input type="text" class="cfguti" maxlength="160" placeholder="My guess is…" value="'+E(gutT(c))+'"></label>'}
+ function gutShow(c){var t=gutT(c);return t?'<div class="cfgutv"><span>YOUR FIRST GUESS</span>“'+E(t)+'”</div>':''}
+ function bindGut(root,c){var i=root&&root.querySelector('.cfguti');if(!i||i._b)return;i._b=1;
+  function keep(){var o=CF._st(c),v=i.value.trim();if(v){o.gut={t:v,at:(o.gut&&o.gut.at)||today()}}else delete o.gut;save()}
+  i.addEventListener('input',function(){clearTimeout(i._t);i._t=setTimeout(keep,500)});i.addEventListener('change',keep);i.addEventListener('blur',keep)}
+
+ /* suspects */
+ function sus(c){var a=arc(c);return a&&a.suspects&&a.suspects.length?a.suspects:null}
+ function out(c,s){return CF.dayDone(c,s.day)}
+ function susHTML(c){var S=sus(c);if(!S)return '';var n=S.filter(function(s){return out(c,s)}).length;
+  return '<div class="cfsus"><span class="cfsul">SUSPECTS · '+n+' OF '+S.length+' RULED OUT</span><ul>'+S.map(function(s){return out(c,s)?'<li class="out"><b><s>✗ '+E(s.t)+'</s></b><span> · ruled out Day '+(s.day+1)+': '+E(s.why)+'</span></li>':'<li class="op"><b>? '+E(s.t)+'</b></li>'}).join('')+'</ul></div>'}
+
+ /* marking */
+ function judge(c,t){var a=arc(c),vk=a.vk||[],f=CF.keyFound(t,vk),k=f.filter(Boolean).length,need=a.vneed||Math.ceil(vk.length*0.6);
+  return {res:k>=need?'right':k>=Math.max(1,Math.ceil(need/2))?'partly':'wrong',found:vk.filter(function(_,i){return f[i]}).map(function(v){return v[0]}),f:f,k:k,need:need}}
+
+ /* the verdict card on the board (only once the case is done) */
+ function vcard(c){var a=arc(c),vd=CF._st(c).vd;
+  return '<button type="button" class="cfvd dn cfvgo'+(vd?' has':'')+'"><span class="cffh"><span class="cffn">V</span><span class="cffs">⚖ VERDICT</span></span>'+
+   (vd?'<b>“'+E(vd.t.length>140?vd.t.slice(0,137)+'…':vd.t)+'”</b>'+badge(vd.res)+'<span class="cfafx">Your verdict · tap to compare</span>':'<b>✍ Write your verdict</b><span class="cfafx">All 7 findings are in. Answer the question in your own words.</span>')+'</button>'}
+
+ /* the report's conclusion */
+ function repHTML(c){var a=arc(c),o=CF._st(c),vd=o.vd,g=gutT(c);
+  return (vd?'<p class="cfpans cfpyou"><b>Your verdict.</b> '+badge(vd.res)+' “'+E(vd.t)+'”</p><p class="cfpans cfpoff"><b>What the evidence shows.</b> '+a.verdict+'</p>':
+   '<p class="cfpans cfpyou"><b>Your verdict</b> hasn\'t been delivered yet. <button type="button" class="cfbtn cfpvgo">✍ Deliver your verdict</button></p>')+
+   (g?'<p class="cfpgut"><b>Your first guess</b>, before any evidence: “'+E(g)+'”</p>':'')}
+
+ /* the verdict screen */
+ function open(c){var a=arc(c);if(!a)return;var x=CF._open(),o=CF._st(c);CF._stop();CF._head(c,'⚖ Verdict');var B=x.querySelector('.cfbody'),vd=o.vd,g=gutT(c),S=sus(c)||[];
+  var ref='<div class="cfvref"><div><div class="cfpt">YOUR FIRST GUESS</div><p>'+(g?'“'+E(g)+'”':'<i>none recorded</i>')+'</p></div>'+
+   '<div><div class="cfpt">PINNED FINDINGS</div><ol>'+a.findings.map(function(f,i){return '<li'+(CF.dayDone(c,i)?'':' class="op"')+'>'+(CF.dayDone(c,i)?'✓ ':'? ')+E(f.t)+'</li>'}).join('')+'</ol></div>'+
+   (S.length?'<div><div class="cfpt">RULED OUT</div><ul>'+S.map(function(s){return out(c,s)?'<li>✗ <s>'+E(s.t)+'</s></li>':'<li class="op">? '+E(s.t)+'</li>'}).join('')+'</ul></div>':'')+'</div>';
+  var q='<div class="cfvq"><span>THE QUESTION</span>'+E(a.q)+'</div>';
+  if(vd){var j=judge(c,vd.t),vk=a.vk||[],r=RES[vd.res]||RES.wrong;
+   B.innerHTML='<div class="cfwrap cfvdw"><div class="cfkick">VERDICT · CASE FILE '+E(c.code)+'</div><h1>The case verdict</h1>'+q+
+    '<div class="cfvcase '+r[0]+'"><div class="cfpt">⚖ CASE VERDICT · DELIVERED BY YOU</div><blockquote>“'+E(vd.t)+'”</blockquote><div class="cfvstamp '+r[0]+'">'+r[1]+'</div></div>'+
+    '<div class="cfpanel cfvjudge"><div class="cfpt">HOW IT WAS JUDGED · '+j.k+' OF '+vk.length+' KEY IDEAS ('+j.need+' NEEDED)</div><ul class="cfcon">'+vk.map(function(v,i){return j.f[i]?'<li class="y">✓ '+E(v[0])+'</li>':'<li class="n">○ Missed: '+E(v[0])+(v[2]!=null?' <small>· see Finding '+(v[2]+1)+'</small>':'')+'</li>'}).join('')+'</ul></div>'+
+    '<div class="cfpanel cfvoff"><div class="cfpt">WHAT THE EVIDENCE ACTUALLY SHOWS</div><p>'+a.verdict+'</p></div>'+
+    '<div class="cfpanel cfvchg"><div class="cfpt">HOW YOUR THINKING CHANGED</div><div class="cfvtwo"><div><span>YOUR FIRST GUESS</span>'+(g?'“'+E(g)+'”':'<i>none recorded</i>')+'</div><div class="now"><span>YOUR VERDICT</span>“'+E(vd.t)+'”</div></div></div>'+
+    '<div class="cfbtnrow"><button type="button" class="cfbtn cfvback">Back to the case file</button><button type="button" class="cfbtn pri cfvrep">📄 Read your case report</button></div></div>';
+   B.querySelector('.cfvrep').onclick=function(){CF.report(c)}}
+  else{var min=a.vmin||25;
+   B.innerHTML='<div class="cfwrap cfvdw"><div class="cfkick">VERDICT · CASE FILE '+E(c.code)+'</div><h1>Deliver your verdict</h1>'+q+ref+
+    '<label class="cfvl" for="cfvta">Answer the question in your own words, using your findings</label><textarea id="cfvta" class="cfvta" rows="5" placeholder="My verdict is…"></textarea><p class="cfsmall cfvwc"></p><div class="cfvmsg" role="status"></div>'+
+    '<p class="cfsmall">Once delivered, it\'s locked in as the case verdict. Then you\'ll see how it compares with the evidence.</p>'+
+    '<div class="cfbtnrow"><button type="button" class="cfbtn cfvback">Back to the case file</button><button type="button" class="cfbtn pri cfvsub">⚖ Deliver verdict</button></div></div>';
+   var ta=B.querySelector('.cfvta'),wc=B.querySelector('.cfvwc'),msg=B.querySelector('.cfvmsg');ta.value=o.vdraft||'';
+   function cnt(){wc.textContent=words(ta.value)+' words (at least '+min+')'}cnt();
+   ta.oninput=function(){cnt();o.vdraft=ta.value;clearTimeout(ta._t);ta._t=setTimeout(save,600)};
+   B.querySelector('.cfvsub').onclick=function(){var t=ta.value.trim(),n=words(t);if(n<min){msg.innerHTML='Keep writing: '+n+' of '+min+' words. Say what the answer is and which findings show it.';return}
+    if(o.vd)return open(c);var j=judge(c,t);o.vd={t:t,res:j.res,found:j.found,at:today()};delete o.vdraft;save();var xp=XP[j.res];try{addXP(xp)}catch(e){}
+    try{toast('⚖','Verdict delivered: +'+xp+' XP',RES[j.res][2])}catch(e){}open(c)}}
+  B.querySelector('.cfvback').onclick=function(){CF.hub(c)};B.scrollTop=0}
+
+ var css=document.createElement('style');css.textContent=`
+.cfgut{display:block;margin:10px 0 12px;font-size:13.5px;color:#cfe6ff}.cfgut span{display:block;margin-bottom:5px}.cfgut em{color:#8aa0c0;font-style:normal}
+.cfguti{display:block;width:100%;box-sizing:border-box;background:rgba(2,8,20,.75);color:#e6f1ff;border:1px dashed rgba(255,181,71,.55);border-radius:8px;padding:9px 10px;font:15px/1.4 system-ui,sans-serif}.cfguti:focus{outline:none;border-style:solid;border-color:#ffb547}
+.cfbrief .cfgut{padding:10px 12px;border-radius:10px;background:rgba(255,181,71,.05);border:1px solid rgba(255,181,71,.2)}
+.cfgutv{margin:-4px 0 10px;font-size:14px;color:#ffe1b0;font-style:italic}.cfgutv span,.cfsul,.cfvq span,.cfvtwo span,.cfvstamp{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.1em;font-style:normal}
+.cfgutv span{font-size:10px;color:#ffb547;margin-right:8px}
+.cfsus{margin:0 0 12px;padding:8px 10px;border-radius:10px;background:rgba(255,95,95,.04);border:1px solid rgba(255,120,120,.22)}
+.cfsul{display:block;font-size:10px;color:#ff9d9d;margin-bottom:5px}
+.cfsus ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.cfsus li{font-size:12.5px;line-height:1.35;padding:4px 9px;border-radius:999px;border:1px dashed rgba(255,181,71,.5);color:#ffe1b0}
+.cfsus li.out{border:1px solid rgba(255,120,120,.3);border-radius:8px;color:#8aa0c0;background:rgba(0,0,0,.18)}
+.cfsus li.out b{color:#ff9d9d;font-weight:600}.cfsus li.out s{text-decoration-thickness:2px;text-decoration-color:rgba(255,120,120,.85)}
+.cfvd.cfvgo{cursor:pointer;animation:cfvglow 2.2s ease-in-out infinite}.cfvd.cfvgo.has{animation:none}.cfvd.cfvgo:hover{filter:brightness(1.15)}
+@keyframes cfvglow{50%{box-shadow:0 0 30px rgba(255,181,71,.45)}}
+.cfvbadge{align-self:flex-start;display:inline-block;padding:2px 8px;border-radius:6px;font:700 10.5px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.08em;vertical-align:middle}
+.cfvbadge.r{background:rgba(74,222,128,.18);color:#4ade80;border:1px solid rgba(74,222,128,.5)}.cfvbadge.p{background:rgba(255,181,71,.16);color:#ffb547;border:1px solid rgba(255,181,71,.5)}.cfvbadge.w{background:rgba(255,95,95,.16);color:#ff7a7a;border:1px solid rgba(255,95,95,.5)}
+.cfvdw{max-width:860px}.cfvdw h1{margin:4px 0 10px}
+.cfvq{margin:0 0 12px;padding:10px 12px;border-left:3px solid #7ef9ff;border-radius:8px;background:rgba(4,14,32,.72);font-size:17px;font-weight:700;color:#fff;line-height:1.3}.cfvq span{display:block;font-size:10px;font-weight:400;color:#ffb547;margin-bottom:3px}
+.cfvref{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:10px;margin:0 0 14px;font-size:12.5px;color:#b8cce6}.cfvref>div{padding:8px 10px;border:1px solid rgba(95,212,255,.18);border-radius:10px;background:rgba(7,18,38,.6)}
+.cfvref .cfpt{margin:0 0 4px;font-size:10px}.cfvref p{margin:0;color:#ffe1b0}.cfvref ol,.cfvref ul{list-style:none;margin:0;padding:0}.cfvref li{margin:2px 0;line-height:1.3}.cfvref ol li{color:#b8f5cf}.cfvref ul li{color:#ff9d9d}.cfvref li.op{color:#8aa0c0;opacity:.7}
+.cfvl{display:block;font-weight:700;color:#e8f4ff;margin:0 0 6px}
+.cfvta{display:block;width:100%;box-sizing:border-box;background:rgba(2,8,20,.75);color:#e6f1ff;border:1px solid rgba(255,181,71,.5);border-radius:10px;padding:12px;font:16px/1.5 system-ui,sans-serif;resize:vertical}.cfvta:focus{outline:none;border-color:#ffb547;box-shadow:0 0 0 2px rgba(255,181,71,.2)}
+.cfvmsg{color:#ffb547;font-size:14px;min-height:1px}
+.cfvcase{position:relative;margin:0 0 14px;padding:16px 16px 14px;border-radius:14px;border:2px solid;background:rgba(7,18,38,.75)}
+.cfvcase.r{border-color:#4ade80;box-shadow:0 0 24px rgba(74,222,128,.18)}.cfvcase.p{border-color:#ffb547;box-shadow:0 0 24px rgba(255,181,71,.18)}.cfvcase.w{border-color:#ff6b6b;box-shadow:0 0 24px rgba(255,95,95,.18)}
+.cfvcase .cfpt{color:#cfe6ff}.cfvcase blockquote{margin:0;padding-right:150px;font-size:17px;line-height:1.45;color:#fff}
+.cfvstamp{position:absolute;right:14px;top:14px;padding:6px 10px;border:3px solid;border-radius:8px;font-size:15px;font-weight:800;transform:rotate(-6deg);animation:cfvslam .45s cubic-bezier(.2,1.6,.4,1) both .1s}
+.cfvstamp.r{color:#4ade80}.cfvstamp.p{color:#ffb547}.cfvstamp.w{color:#ff6b6b}
+@keyframes cfvslam{0%{opacity:0;transform:rotate(-6deg) scale(2.2)}100%{opacity:1;transform:rotate(-6deg)}}
+@media (prefers-reduced-motion:reduce){.cfvstamp,.cfvd.cfvgo{animation:none}}
+.cfvjudge,.cfvoff,.cfvchg{margin:0 0 12px}.cfvjudge .cfcon{display:flex;flex-wrap:wrap;gap:6px;margin:0}.cfvjudge .cfcon li{margin:0;padding:3px 9px;border-radius:999px;font-size:13.5px;border:1px solid rgba(74,222,128,.4);background:rgba(74,222,128,.07)}.cfvjudge .cfcon li.n{border:1px dashed rgba(255,120,120,.45);background:rgba(255,95,95,.05);color:#ffb0b0}.cfvjudge small{color:#8aa0c0}.cfvoff p{margin:0;font-size:15px;line-height:1.45;color:#e8f4ff}.cfvoff .cfpt{color:#ffb547}
+.cfvtwo{display:grid;grid-template-columns:1fr 1fr;gap:10px}.cfvtwo>div{padding:10px;border-radius:10px;border:1px dashed rgba(138,160,192,.5);color:#b8cce6;font-size:14px;line-height:1.4}.cfvtwo>div.now{border:1px solid rgba(126,249,255,.5);color:#fff}
+.cfvtwo span{display:block;font-size:10px;color:#8aa0c0;margin-bottom:4px}.cfvtwo .now span{color:#7ef9ff}
+.cfpyou .cfvbadge{margin:0 4px}.cfpaper .cfvbadge.r{color:#11632f;background:#dff3e5;border-color:#11632f}.cfpaper .cfvbadge.p{color:#7a4a00;background:#fbecd2;border-color:#7a4a00}.cfpaper .cfvbadge.w{color:#8a1c1c;background:#f8dede;border-color:#8a1c1c}.cfpgut{font-style:italic;opacity:.85}
+@media (max-width:640px){.cfvref{grid-template-columns:1fr}.cfvtwo{grid-template-columns:1fr}.cfvcase blockquote{padding-right:0;font-size:16px}.cfvstamp{position:static;display:inline-block;margin-top:10px}.cfvq{font-size:15px}}
+@media print{.cfpvgo{display:none}.cfvbadge{border:1px solid #000;color:#000;background:none}}
+`;document.head.appendChild(css);
+ return {arc:arc,gutBox:gutBox,gutShow:gutShow,gutT:gutT,bindGut:bindGut,susHTML:susHTML,vcard:vcard,repHTML:repHTML,open:open,judge:judge,strip:strip};
+})();
+try{window.CASEV=CASEV}catch(_){}
+/* the finale gets a way straight to the verdict */
+if(typeof GOAL!=='undefined'&&GOAL.finale){var finale_v=GOAL.finale;GOAL.finale=function(c){var r=finale_v.apply(this,arguments);try{var a=CASEV.arc(c),row=a&&document.querySelector('#cfx .cffin .cffw .cfbtnrow');
+ if(row&&!row.querySelector('.cffvd')){var b=document.createElement('button');b.type='button';b.className='cfbtn pri cffvd';b.textContent=CF._st(c).vd?'⚖ See your verdict':'✍ Deliver your verdict';row.insertBefore(b,row.firstChild);
+  var rp=row.querySelector('.cffrep');if(rp)rp.classList.remove('pri');
+  b.onclick=function(){var sk=document.querySelector('#cfx .cfskip');if(sk&&sk.style.display!=='none')sk.click();CASEV.open(c)}}}catch(e){}return r}}
 /* ===== Open to a question: opening the app lands straight on one question, so starting takes no decision =====
    The main menu sends a fresh launch to critical.html#q (see index.html). Coming back to Critical after 30 minutes
    away does the same. It's one question you've already got right before, so it's a quick win, and then you choose

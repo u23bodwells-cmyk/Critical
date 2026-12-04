@@ -11,6 +11,17 @@ CASEARC('qm1',{
   {t:'Uncertainty stops the collapse',pending:'Why doesn\'t the electron spiral into the proton?',s:'Squeezing the electron raises its kinetic energy faster than its potential energy falls, so atoms have a minimum size.'},
   {t:'The rules work together',pending:'Do all these rules hold together in one live atom?',s:'Photons are absorbed only if they match a gap (12.09 eV yes, 12.50 eV no); above 13.6 eV ionises.'}
  ],
+ suspects:[
+  {t:'Red light just needs more time',day:0,why:'Each red photon carries less energy than the work function.'},
+  {t:'Light is only a wave',day:1,why:'The photoelectric effect needs photons; the double slit needs waves.'},
+  {t:'Electrons are tiny balls',day:2,why:'Balls make no rings, yet the rings shrink as 1/√V.'},
+  {t:'The electron spirals into the proton',day:5,why:'Squeezing it raises its kinetic energy faster than potential energy falls.'}
+ ],
+ vk:[['Light comes in photons, E = hf',['photon','hf','packet','quanta','quantum of light','particles of light','particle of light'],0],
+  ['Matter is wavy too',['wavy','matter wave','wavelength','de broglie','h/p','diffract','behave like waves','behaves like a wave','are waves'],2],
+  ['Atoms have fixed energy levels',['energy level','levels','discrete','quantised','quantized','fixed energ','certain energ','exact colour','exact color'],3],
+  ['Uncertainty keeps the atom its size',['uncertainty','heisenberg','size','collapse','spiral','δx','minimum'],5]],
+ vneed:3,vmin:25,
  verdict:'<b>Only quantum mechanics fits all the evidence</b>: light comes in photons, matter is wavy, and atoms have fixed energy levels and a size kept by uncertainty.'
 });
 CASEARC('qm2',{
@@ -25,6 +36,17 @@ CASEARC('qm2',{
   {t:'Measuring changes the state',pending:'Why do atoms forget their spin between magnets?',s:'Spin gives up or down with P = cos²(θ/2), measuring wipes the old answer, and Bell rules out hidden instructions.'},
   {t:'Measurement steers the beam',pending:'Can you predict silver atoms through chains of magnets?',s:'A middle 45° magnet raised the 90° up count from 50% to 73%: measuring really changes the state.'}
  ],
+ suspects:[
+  {t:'The middle detectors are broken',day:0,why:'ψ has a node mid-box, so no hits there.'},
+  {t:'The particle is a proton',day:2,why:'The 1/m law weighed it at 207 electron masses: a muon.'},
+  {t:'Atoms remember their spin',day:5,why:'After a 90° magnet, half come out up and half down.'},
+  {t:'Hidden instructions fix each answer',day:5,why:'Bell tests rule out answers fixed in advance.'}
+ ],
+ vk:[['|ψ|² gives the odds',['probability','odds','chance','|ψ|²','ψ²','born','likely'],0],
+  ['Only special energies are allowed',['special energ','certain energ','quantis','quantiz','discrete','energy level','allowed energ','only some energ'],1],
+  ['It tunnels through barriers',['tunnel','barrier','through walls','through the wall','through a wall','leak'],4],
+  ['Measuring changes the state',['measur','observ','look','detect'],5]],
+ vneed:3,vmin:25,
  verdict:'The ghost obeys a wavefunction: |ψ|² gives the odds, only special energies are allowed, it tunnels through barriers, and measuring changes it. Nothing is definite until you look.'
 });
 CASEARC('qm3',{
@@ -39,6 +61,18 @@ CASEARC('qm3',{
   {t:'Spin is a vector',pending:'How do you predict a proton spin\'s measurements?',s:'A proton\'s spin is a 2-component vector: projecting predicts each result, tomography rebuilt one, and in the magnet it precesses.'},
   {t:'Tipped spins broadcast',pending:'What do pulses do to a spin inside the scanner?',s:'A 180° pulse flips ↑ to ↓; a 90° pulse tips spins onto the equator, where they sweep round, broadcasting.'}
  ],
+ suspects:[
+  {t:'The dip is just noise',day:0,why:'Amplitudes add before squaring, so the two routes cancel.'},
+  {t:'The average is a possible reading',day:2,why:'One run gives only an eigenvalue: 1.5 or 6.0 eV.'},
+  {t:'The spectrometer has an offset',day:3,why:'Levels are (n + ½)ħω, so the ground state keeps ½ħω.'},
+  {t:'Any radio frequency would work',day:4,why:'Only 64 MHz photons match the proton spin gap.'}
+ ],
+ vk:[['Amplitudes add, then square',['amplitude','interfer','cancel','add then square','squared'],0],
+  ['Measurements give eigenvalues',['eigenvalue','eigenstate','operator','measur'],2],
+  ['Radio photons match the spin gap',['64 mhz','photon','gap','resonan','radio'],4],
+  ['Tipped spins precess and broadcast',['90','tip','precess','sweep','broadcast','rotat','signal'],6],
+  ['Every part runs on quantum mechanics',['quantum','every part','all parts','sign off','signed off','safe'],6]],
+ vneed:3,vmin:25,
  verdict:'Signed off: every part runs on quantum mechanics, and protons tipped by a 90° pulse precess at 64 MHz, broadcasting the radio signal that becomes the image.'
 });
 CASEARC('qm4',{
@@ -53,6 +87,17 @@ CASEARC('qm4',{
   {t:'The green is forbidden oxygen',pending:'Which rule does the green line break, and where can it shine?',s:'The green line is a forbidden jump that only shines where atoms are left alone long enough: it is oxygen.'},
   {t:'Selection rules govern every jump',pending:'Which ways down may a live atom\'s electron go?',s:'Only jumps the selection rules allow happen fast, giving 656, 122 and 103 nm light, while 2s stays stuck.'}
  ],
+ suspects:[
+  {t:'Hydrogen makes the green line',day:1,why:'No hydrogen jump gives its energy: it fits no level gap.'},
+  {t:'A new light element',day:3,why:'Every Z from 1 to 30 is already taken.'},
+  {t:'Forbidden lines can never shine',day:5,why:'In thin gas the ion waits out its 37 s and glows.'}
+ ],
+ vk:[['Nebulium is not a new element',['not an element','not a new element','no new element','isn\'t an element','isn\'t a new element','no gap','no room','periodic table','every z','already taken'],3],
+  ['It is oxygen',['oxygen','o iii','oiii'],5],
+  ['Doubly ionised',['doubly','ionis','ioniz','lost two electrons','missing two electrons','two electrons missing'],5],
+  ['A forbidden transition',['forbidden','selection rule','δl = 0','not allowed','breaks the rule','metastable','long-lived','lives long','slow jump'],5],
+  ['Only a near-empty nebula allows it',['thin','empty','vacuum','low density','sparse','collision','bumped','rarely'],5]],
+ vneed:3,vmin:25,
  verdict:'Nebulium is not an element: it is doubly ionised oxygen, glowing on a forbidden transition that only a near-empty nebula allows.'
 });
 CASEARC('qm5',{
@@ -67,6 +112,17 @@ CASEARC('qm5',{
   {t:'Casimir yes, everything no',pending:'Can empty space really push the vacuum chip\'s plates?',s:'Casimir force is real (130 kPa at 10 nm), but the Standard Model lacks gravity: Claim F is mixed.'},
   {t:'Every prediction held',pending:'Does the live processor behave as the amplitudes predict?',s:'Interference, a Bell pair and a 13.9 µs wait giving 75% all matched: the panel can sign its verdict.'}
  ],
+ suspects:[
+  {t:'A perfect superposition source',day:0,why:'Its arrow is only 0.80 long: a mixed state.'},
+  {t:'Qubits that remember long enough',day:1,why:'T₂ = 20 µs leaves room for only about 400 gates.'},
+  {t:'Breaking RSA within a year',day:3,why:'Shor needs about 4 million physical qubits.'},
+  {t:'A simulator that explains gravity',day:5,why:'Gravity and dark matter aren\'t in the Standard Model at all.'}
+ ],
+ vk:[['Fund the antimatter wing',['antimatter','anti-matter','positron','511'],4],
+  ['Fund the vacuum chip: Casimir is real',['casimir','vacuum chip','vacuum','empty space'],5],
+  ['The quantum computer doesn\'t hold up',['quantum computer','send back','send it back','sent back','reject','not fund','don\'t fund','overclaim','exaggerat','decoher','rsa','shor'],3],
+  ['The claims need honest numbers',['honest','numbers','data','evidence','realistic','qubits'],6]],
+ vneed:3,vmin:25,
  verdict:'Fund the antimatter wing and the vacuum chip, whose Casimir force is real; send the quantum computer back for honest numbers.'
 });
 CASEARC('qm6',{
@@ -81,6 +137,17 @@ CASEARC('qm6',{
   {t:'Algebra alone gives levels',pending:'Can levels and spin come without solving differential equations?',s:'Ladder operators give (n + ½)ħω, a stopping series makes n whole (3d here), and commutators allow spin ½.'},
   {t:'Packets split as predicted',pending:'Will fired wave packets split exactly as the maths predicts?',s:'Each packet split as predicted: 3% back off the 4 eV step, about 1 in 400 through a thick barrier.'}
  ],
+ suspects:[
+  {t:'Reuse the infinite well answer',day:1,why:'Finite walls let ψ leak out as an exponential tail.'},
+  {t:'Nothing reflects when E > V₀',day:2,why:'A sudden change in wavenumber reflects part of the wave.'},
+  {t:'A zero-width well binds nothing',day:3,why:'Integrating across x = 0 gives one bound state.'},
+  {t:'The levels were just guessed',day:5,why:'Commutators alone give (n + ½)ħω, with no guessing.'}
+ ],
+ vk:[['It all follows from the Schrödinger equation',['schrödinger','schrodinger','schroedinger','equation','wave equation'],0],
+  ['Each result was derived step by step',['deriv','step','working','proof','prove','follow','maths','math','algebra'],0],
+  ['The results matched the lab data',['match','data','experiment','agree','lab','measure','predict'],6],
+  ['Levels, tunnelling and uncertainty',['level','tunnel','barrier','reflect','uncertainty','ħ/2','box','well','gamow'],4]],
+ vneed:3,vmin:25,
  verdict:'Every circled result follows from the Schrödinger equation and a few honest steps, and each one matched the professor\'s lab data.'
 });
 CASEARC('qm7',{
@@ -95,5 +162,17 @@ CASEARC('qm7',{
   {t:'Every particle is a field quantum',pending:'What are the experiment\'s particles really made of?',s:'Particles are quanta of fields, Noether\'s theorem gives conservation laws, and local gauge symmetry forces a massless photon.'},
   {t:'The local limit is beaten',pending:'Can entangled pairs beat the limit every local theory obeys?',s:'Local theories obey |S| ≤ 2; entangled pairs hit 2√2, and the real source still reaches about 2.6.'}
  ],
+ suspects:[
+  {t:'Only the classical path counts',day:3,why:'Every path adds an equal arrow; stationary ones survive.'},
+  {t:'Each atom has its own state',day:4,why:'Each half alone is completely random; only the pair is pure.'},
+  {t:'Local hidden instructions',day:6,why:'Local theories obey |S| ≤ 2, but the pairs reached about 2.6.'},
+  {t:'Faster-than-light messages',day:6,why:'Bob sees 50/50 whatever Alice does.'}
+ ],
+ vk:[['Not locally real',['not locally real','locally real','local realism','local hidden','no local','nonlocal','non-local','local theor'],6],
+  ['The CHSH limit is beaten',['chsh','s ≤ 2','2.6','2√2','limit','bell','beat','exceed','violat'],6],
+  ['Entangled pairs',['entangl','pair','correlat'],4],
+  ['Each side alone is random',['random','50/50','50 50','each side','mixed'],4],
+  ['Relativity is safe',['relativity','faster than light','faster-than-light','no signal','message','causal','safe'],6]],
+ vneed:3,vmin:25,
  verdict:'The universe is not locally real: entangled pairs beat the CHSH limit of |S| ≤ 2, reaching about 2.6, yet each side alone sees random results, so relativity is safe.'
 });
