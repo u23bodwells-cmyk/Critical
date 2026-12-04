@@ -256,68 +256,679 @@ hen make with the z axis? (cos θ = L_z ÷ |L|) Give it in degrees.',a:function(
  ]}
  ]});
 })();
-/* ===== Open to a question: opening the app lands straight on one question, so starting takes no decision =====
-   The main menu sends a fresh launch to critical.html#q (see index.html). Coming back to Critical after 30 minutes
-   away does the same. It's one question you've already got right before, so it's a quick win, and then you choose
-   whether to keep going. Progress → Settings → "When you open Critical" turns it off. */
-var OPENQ=(function(){
- var K='critical_open_q',CK='critical_open_q_count',GAP=30*60e3,hidAt=0;
- function on(){try{return localStorage.getItem(K)!=='off'}catch(_){return true}}
- function hasDone(){try{return !!S.done&&Object.keys(S.done).length>0}catch(_){return false}}
- /* nothing else is happening: no lesson part-way through, no game, no popup the user is reading */
- function playerOpen(){var p=$('player');return !!(p&&p.classList.contains('open'))}
- function busy(){return (playerOpen()&&!(typeof P!=='undefined'&&P&&P.finished))||!!document.querySelector('.arn')}
- function popup(){var m=$('modal');return !!(m&&m.classList.contains('open'))||!!document.querySelector('.ghov,.bedov,.shmod,.wiov')}
- function free(){return !busy()&&!popup()}
- function count(){var n=0;try{n=+localStorage.getItem(CK)||0}catch(_){}return n}
- function go(){if(!on()||!hasDone()||!free())return false;var c=null;try{c=ONE.pick()}catch(_){}if(!c)return false;
-  ONE.start();if(typeof P!=='undefined'&&P&&P.mode==='one'){P.launch=true;bar();return true}return false}
- /* a strip above the question: skip it and go straight to today's plan (or the next lesson), or to the menu */
- var css=document.createElement('style');css.textContent='.oqbar{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;max-width:720px;margin:4px auto 0;padding:10px 16px 0}'+
-  '.oqbar span{font-size:13px;color:var(--muted)}.oqbar button{font:inherit;font-size:13px;font-weight:700;padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--soft);color:var(--text);cursor:pointer}'+
-  '.oqbar button.oqp{background:var(--accent-bg);border-color:var(--accent);color:var(--accent)}';document.head.appendChild(css);
- function planLeft(){try{return PLAN.todayLeft&&PLAN.todayLeft()&&!(PLAN.running&&PLAN.running())}catch(_){return false}}
- function toPlan(){closePlayer();if(planLeft()){PLAN.start();return}var na=nextAction();if(na)runAction(na)}
- function toMenu(){closePlayer();location.href='./'}
- function bar(){var old=$('oqBar');if(old)old.remove();var sc=$('pScroll');if(!sc)return;var mins=0;try{mins=PLAN.leftMins?PLAN.leftMins():0}catch(_){}
-  var b=document.createElement('div');b.id='oqBar';b.className='oqbar';
-  b.innerHTML='<span>Or go</span><button type="button" class="oqp" id="oqPlan">'+(planLeft()?'Straight to today\'s plan'+(mins?' ('+mins+' min)':''):'Straight to the next lesson')+'</button><button type="button" id="oqMenu">To the menu</button>';
-  sc.insertBefore(b,sc.firstChild);$('oqPlan').onclick=toPlan;$('oqMenu').onclick=toMenu}
- /* the strip belongs to this question only */
- var cp=closePlayer;closePlayer=function(){var b=$('oqBar');if(b)b.remove();return cp.apply(this,arguments)};
- /* critical.html#q: start once the page is ready, then take the #q off the address so a reload doesn't repeat it */
- /* if a one-off popup (what's new, restore your data...) got there first, the question opens once it's closed */
- function hash(){if(!/^#q$/i.test(location.hash))return;try{history.replaceState(null,'',location.pathname+location.search)}catch(_){}
-  var t0=Date.now();(function again(){if(go()||busy())return;if(popup()&&Date.now()-t0<120e3)setTimeout(again,1000)})()}
- setTimeout(hash,0);window.addEventListener('hashchange',hash);
- /* back after a long break: treat it like opening the app */
- document.addEventListener('visibilitychange',function(){if(document.hidden){hidAt=Date.now();return}
-  if(hidAt&&Date.now()-hidAt>=GAP)setTimeout(go,400);hidAt=0});
- /* the finish screen says how many times you've started just by opening Critical */
- var fin=ONE.finish;ONE.finish=function(){var launch=typeof P!=='undefined'&&P&&P.launch,r=fin.apply(this,arguments);
-  if(launch){var n=count()+1;try{localStorage.setItem(CK,String(n))}catch(_){}
-   var ob=$('oqBar');if(ob)ob.remove();
-   var stop=$('oneStop');if(stop){var mb=document.createElement('button');mb.className='skip';mb.id='oqMenu2';mb.textContent='To the menu';mb.onclick=toMenu;stop.parentNode.appendChild(mb)}
-   var p=document.querySelector('#pBody .done-screen h2+p');
-   if(p){var s=document.createElement('p');s.className='note oqn';s.style.cssText='font-size:14px;margin-top:6px';
-    s.textContent=n===1?'You started just by opening Critical. That\'s the barrier beaten.':'That\'s '+n+' times you\'ve started just by opening Critical.';
-    p.parentNode.insertBefore(s,p.nextSibling)}}
-  return r};
- /* Progress → Settings */
- function row(){var ts=$('themeSel');if(!ts||$('oqSel'))return;var after=($('motSel')||ts).closest('.wrow');if(!after)return;
-  var w=document.createElement('div');w.className='wrow';
-  w.innerHTML='<label for="oqSel">When you open Critical</label><select id="oqSel"><option value="on">Start with one question</option><option value="off">Show the menu</option></select>';
-  after.parentNode.insertBefore(w,after.nextSibling);$('oqSel').value=on()?'on':'off';
-  $('oqSel').onchange=function(){try{if(this.value==='off')localStorage.setItem(K,'off');else localStorage.removeItem(K)}catch(_){}try{SYNC.mark()}catch(_){}}}
- var rr=renderReview;renderReview=function(){var r=rr.apply(this,arguments);try{row()}catch(e){if(window.console)console.error(e)}return r};
- return {go:go,on:on}
+/* ===== Case files: a live two-qubit quantum processor drawn as two Bloch balls (the Level 5 finale) ===== */
+/* Card type 'qpu'. Two qubits, q₀ and q₁, each drawn as an arrow in its own Bloch ball (|0⟩ at the top,
+   |1⟩ at the bottom, |+⟩ = (|0⟩ + |1⟩)/√2 along x). A circuit applies H, X or Z to either qubit, CNOT (q₀
+   controls q₁) and W, a wait of t µs, during which the environment fades the coherences as e^(−t/T₂) and
+   relaxes the populations to |0⟩ as e^(−t/T₁). The pair is a real 4 × 4 density matrix, so a qubit that is
+   entangled has a short arrow of its own (a Bell pair's arrows sit at the centres) and a glowing link shows
+   how entangled the pair is (from the partial transpose). Then 200 copies are measured in the 0/1 basis and
+   land in four bars: 00, 01, 10, 11, written q₀ then q₁.
+   mode:'lab' is free play; otherwise card.shot = {cfg:{g:[gates], t:µs}, o:[options], a:right option, why}.
+   Gates are 'H0','X0','Z0','H1','X1','Z1','CX' and 'W'. The sneak peek runs CF.K.qpu.demo. */
+(function(){
+ var T1D=50,T2D=20,R2=Math.SQRT1_2,LAB=['00','01','10','11'],COL=['#7ef9ff','#ffb547','#ff5fa2','#4ade80'],MAXG=8;
+ var G1={H:[[R2,R2],[R2,-R2]],X:[[0,1],[1,0]],Z:[[1,0],[0,-1]],I:[[1,0],[0,1]]};
+ function zero(){return [[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]}
+ function mul(A,B){var C=zero();for(var i=0;i<4;i++)for(var j=0;j<4;j++){var s=0;for(var k=0;k<4;k++)s+=A[i][k]*B[k][j];C[i][j]=s}return C}
+ function tp(A){var C=zero();for(var i=0;i<4;i++)for(var j=0;j<4;j++)C[i][j]=A[j][i];return C}
+ function kron(a,b){var C=zero();for(var i=0;i<4;i++)for(var j=0;j<4;j++)C[i][j]=a[i>>1][j>>1]*b[i&1][j&1];return C}
+ function lift(g,q){return q===0?kron(g,G1.I):kron(G1.I,g)}
+ function gate(tok){if(tok==='CX')return [[1,0,0,0],[0,1,0,0],[0,0,0,1],[0,0,1,0]];return lift(G1[tok[0]],+tok[1])}
+ function conj(U,r){return mul(mul(U,r),tp(U))}
+ function chan(r,Ks){var o=zero();Ks.forEach(function(K){var t=conj(K,r);for(var i=0;i<4;i++)for(var j=0;j<4;j++)o[i][j]+=t[i][j]});return o}
+ /* the environment for t µs on each qubit: energy loss to |0⟩ (T₁), then extra dephasing so coherences fade as e^(−t/T₂) */
+ function wait(r,t,T1,T2){T2=Math.min(T2,2*T1);var g=1-Math.exp(-t/T1),l=Math.min(1,Math.exp(-t/T2+t/(2*T1)));
+  for(var q=0;q<2;q++){r=chan(r,[lift([[1,0],[0,Math.sqrt(1-g)]],q),lift([[0,Math.sqrt(g)],[0,0]],q)]);r=chan(r,[lift([[Math.sqrt((1+l)/2),0],[0,Math.sqrt((1+l)/2)]],q),lift([[Math.sqrt((1-l)/2),0],[0,-Math.sqrt((1-l)/2)]],q)])}return r}
+ function machine(cfg){return {T1:cfg.T1||T1D,T2:cfg.T2||T2D}}
+ function states(cfg){var m=machine(cfg),r=zero();r[0][0]=1;var out=[r];(cfg.g||[]).forEach(function(tok){r=tok==='W'?wait(r,+cfg.t||0,m.T1,m.T2):conj(gate(tok),r);out.push(r)});return out}
+ function probs(cfg){var s=states(cfg),r=s[s.length-1],p=[0,1,2,3].map(function(i){return Math.max(0,r[i][i])}),t=p[0]+p[1]+p[2]+p[3]||1;return p.map(function(v){return v/t})}
+ /* one qubit's own arrow: x = 2ρ₀₁, z = ρ₀₀ − ρ₁₁ of its reduced density matrix (everything here is real, so y = 0) */
+ function arrowOf(r,q){if(q===0)return [2*(r[0][2]+r[1][3]),0,(r[0][0]+r[1][1])-(r[2][2]+r[3][3])];return [2*(r[0][1]+r[2][3]),0,(r[0][0]+r[2][2])-(r[1][1]+r[3][3])]}
+ /* entanglement: twice the negativity (the size of the negative eigenvalues of the partial transpose), 1 for a Bell pair */
+ function eig(A){var a=A.map(function(r){return r.slice()}),n=4;for(var sw=0;sw<40;sw++){var off=0;for(var i=0;i<n;i++)for(var j=i+1;j<n;j++)off+=a[i][j]*a[i][j];if(off<1e-18)break;
+   for(var p=0;p<n;p++)for(var q=p+1;q<n;q++){if(Math.abs(a[p][q])<1e-15)continue;var th=(a[q][q]-a[p][p])/(2*a[p][q]),t=(th>=0?1:-1)/(Math.abs(th)+Math.sqrt(th*th+1)),c=1/Math.sqrt(t*t+1),s=t*c;
+    for(var k=0;k<n;k++){var akp=a[k][p],akq=a[k][q];a[k][p]=c*akp-s*akq;a[k][q]=s*akp+c*akq}for(k=0;k<n;k++){var apk=a[p][k],aqk=a[q][k];a[p][k]=c*apk-s*aqk;a[q][k]=s*apk+c*aqk}}}
+  return [a[0][0],a[1][1],a[2][2],a[3][3]]}
+ function ent(r){var P=zero();for(var i=0;i<4;i++)for(var j=0;j<4;j++)P[(i&2)|(j&1)][(j&2)|(i&1)]=r[i][j];var n=0;eig(P).forEach(function(v){if(v<0)n-=v});return Math.max(0,Math.min(1,2*n))}
+ function rotv(v,b,al){var c=Math.cos(al),s=Math.sin(al),d=v[0]*b[0]+v[1]*b[1]+v[2]*b[2],cr=[b[1]*v[2]-b[2]*v[1],b[2]*v[0]-b[0]*v[2],b[0]*v[1]-b[1]*v[0]];return [0,1,2].map(function(i){return v[i]*c+cr[i]*s+b[i]*d*(1-c)})}
+ var AXIS={H:[R2,0,R2],X:[1,0,0],Z:[0,0,1]};
+ function gname(tok){return tok==='CX'?'CNOT':tok==='W'?'wait':tok[0]+' on q'+(tok[1]==='0'?'₀':'₁')}
+ function qpu(box,opt){opt=opt||{};var cv=document.createElement('canvas'),wrap=el('div','cf3d',null,box);wrap.appendChild(cv);var info=el('div','cf3dinfo',null,box),cnt=el('div','cfsgc',null,box);
+  var ctx=cv.getContext('2d'),W=0,Hh=480,R=80,yaw=0.55,pitch=0.32,drag=null,anim={stop:false},cfg={g:[],t:0},S=[],run=null,dots=[],res=null,ghost=false,stars=[],cur=null;CF._raf(anim);
+  function size(){var r=wrap.getBoundingClientRect(),dpr=window.devicePixelRatio||1;W=Math.max(280,r.width);cv.width=W*dpr;cv.height=Hh*dpr;cv.style.height=Hh+'px';ctx.setTransform(dpr,0,0,dpr,0,0);R=Math.max(52,Math.min(W*0.19,86));stars=[];for(var i=0;i<80;i++)stars.push([Math.random()*W,Math.random()*Hh,Math.random()*1.2+0.2,Math.random()*6.3])}
+  function C(q){return [W*(q?0.73:0.27),222]}
+  /* physics (x toward you, y right, z up) → screen, around the centre of ball q */
+  function P(p,q){var c=C(q),x=p[0],y=p[1],z=p[2],sa=Math.sin(yaw),ca=Math.cos(yaw),sp=Math.sin(pitch),cp=Math.cos(pitch),sx=-x*sa+y*ca,dz=x*ca+y*sa,sy=-z*cp+dz*sp,d2=dz*cp+z*sp,f=4/(4-d2*0.9);return [c[0]+sx*R*f,c[1]+sy*R*f,d2,f]}
+  function line(a,b,q,col,w,dash){var p=P(a,q),r=P(b,q);ctx.save();ctx.strokeStyle=col;ctx.lineWidth=w||1;if(dash)ctx.setLineDash(dash);ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(r[0],r[1]);ctx.stroke();ctx.restore()}
+  function ring(fn,q){var prev=null;for(var i=0;i<=72;i++){var a=i/72*2*Math.PI,p=P(fn(a),q);if(prev){ctx.strokeStyle='rgba(95,212,255,'+(p[2]>0?0.5:0.14)+')';ctx.lineWidth=p[2]>0?1.2:1;ctx.beginPath();ctx.moveTo(prev[0],prev[1]);ctx.lineTo(p[0],p[1]);ctx.stroke()}prev=p}}
+  function label(p,q,t,col,font){var s=P(p,q);ctx.fillStyle=col;ctx.font=font||'12px ui-monospace,monospace';ctx.textAlign='center';ctx.fillText(t,s[0],s[1]);ctx.textAlign='left'}
+  function glow(x,y,c,r,b){ctx.save();ctx.shadowColor=c;ctx.shadowBlur=b||12;ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();ctx.restore()}
+  function arrow(v,q,col,w,alpha){var o=P([0,0,0],q),t=P(v,q),dx=t[0]-o[0],dy=t[1]-o[1],L=Math.hypot(dx,dy);ctx.save();ctx.globalAlpha=alpha==null?1:alpha;ctx.strokeStyle=col;ctx.fillStyle=col;ctx.shadowColor=col;ctx.shadowBlur=14;
+   if(L<4){ctx.beginPath();ctx.arc(o[0],o[1],5,0,7);ctx.fill();ctx.restore();return}var ux=dx/L,uy=dy/L,hs=Math.min(11*t[3],L*0.6);ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(o[0],o[1]);ctx.lineTo(t[0]-ux*hs*0.8,t[1]-uy*hs*0.8);ctx.stroke();
+   ctx.beginPath();ctx.moveTo(t[0],t[1]);ctx.lineTo(t[0]-ux*hs-uy*hs*0.5,t[1]-uy*hs+ux*hs*0.5);ctx.lineTo(t[0]-ux*hs+uy*hs*0.5,t[1]-uy*hs-ux*hs*0.5);ctx.closePath();ctx.fill();ctx.restore()}
+  function ball(q,v,gv){var c0=P([0,0,0],q),g=ctx.createRadialGradient(c0[0]-R*0.3,c0[1]-R*0.35,R*0.1,c0[0],c0[1],R*1.05);g.addColorStop(0,'rgba(95,212,255,.14)');g.addColorStop(1,'rgba(95,212,255,.02)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(c0[0],c0[1],R*1.02,0,7);ctx.fill();ctx.strokeStyle='rgba(95,212,255,.35)';ctx.lineWidth=1.2;ctx.stroke();
+   ring(function(a){return [Math.cos(a),Math.sin(a),0]},q);ring(function(a){return [Math.cos(a),0,Math.sin(a)]},q);ring(function(a){return [0,Math.cos(a),Math.sin(a)]},q);
+   line([0,0,-1.2],[0,0,1.2],q,'rgba(232,244,255,.4)',1.2);line([-1.2,0,0],[1.2,0,0],q,'rgba(232,244,255,.25)',1);line([0,-1.2,0],[0,1.2,0],q,'rgba(232,244,255,.25)',1);
+   label([0,0,1.34],q,'|0⟩','#e8f4ff','bold 12px ui-monospace,monospace');label([0,0,-1.44],q,'|1⟩','#e8f4ff','bold 12px ui-monospace,monospace');label([1.38,0,0],q,'|+⟩','rgba(232,244,255,.8)');
+   if(gv)arrow(gv,q,'#7ef9ff',2,0.35);var col=q?'#ffd76a':'#7ef9ff';arrow(v,q,col,3.5);var tp2=P(v,q),L=Math.hypot(v[0],v[1],v[2]);if(L>0.04)glow(tp2[0],tp2[1],'#ffffff',2.6,14);glow(c0[0],c0[1],col,3.5);
+   ctx.fillStyle='#e8f4ff';ctx.font='bold 13px ui-monospace,monospace';ctx.textAlign='center';ctx.fillText('q'+(q?'₁':'₀'),C(q)[0],C(q)[1]+R*1.62);ctx.fillStyle='#8fb3d9';ctx.font='11px ui-monospace,monospace';ctx.fillText('arrow '+L.toFixed(2),C(q)[0],C(q)[1]+R*1.62+14);ctx.textAlign='left'}
+  function link(e,ts){if(e<0.03)return;var a=C(0),b=C(1),x0=a[0]+R*1.1,x1=b[0]-R*1.1,y=a[1];if(x1<=x0+10)return;ctx.save();ctx.strokeStyle='rgba(255,95,162,'+(0.25+0.75*e).toFixed(2)+')';ctx.shadowColor='#ff5fa2';ctx.shadowBlur=16*e;ctx.lineWidth=1.5+2.5*e;ctx.beginPath();
+   for(var i=0;i<=60;i++){var u=i/60,x=x0+(x1-x0)*u,yy=y+Math.sin(u*Math.PI*6-ts/180)*7*e*Math.sin(u*Math.PI);if(i)ctx.lineTo(x,yy);else ctx.moveTo(x,yy)}ctx.stroke();ctx.restore();
+   ctx.fillStyle='#ff9cc8';ctx.font='11px ui-monospace,monospace';ctx.textAlign='center';ctx.fillText('entangled '+Math.round(e*100)+'%',(a[0]+b[0])/2,x1-x0<110?y+R*1.62:y-16);ctx.textAlign='left'}
+  /* the circuit, drawn as two wires */
+  function circuit(hi){var y0=36,y1=68,xa=70,xb=W-44,n=cfg.g.length,sp=n?Math.min(64,(xb-xa)/n):0;ctx.save();ctx.fillStyle='rgba(2,8,20,.55)';ctx.fillRect(6,12,W-12,74);
+   ctx.strokeStyle='rgba(232,244,255,.45)';ctx.lineWidth=1.3;[y0,y1].forEach(function(y,q){ctx.beginPath();ctx.moveTo(xa-8,y);ctx.lineTo(xb+14,y);ctx.stroke();ctx.fillStyle='#bfe3ff';ctx.font='12px ui-monospace,monospace';ctx.fillText('q'+(q?'₁':'₀')+' |0⟩',12,y+4)});
+   cfg.g.forEach(function(tok,i){var x=xa+sp*(i+0.5),on=hi===i,c=on?'#7ef9ff':'#e8f4ff';ctx.shadowColor='#7ef9ff';ctx.shadowBlur=on?14:0;
+    if(tok==='CX'){ctx.strokeStyle=c;ctx.fillStyle=c;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x,y0);ctx.lineTo(x,y1+9);ctx.stroke();ctx.beginPath();ctx.arc(x,y0,4.5,0,7);ctx.fill();ctx.beginPath();ctx.arc(x,y1,9,0,7);ctx.stroke();ctx.beginPath();ctx.moveTo(x-9,y1);ctx.lineTo(x+9,y1);ctx.stroke()}
+    else if(tok==='W'){ctx.fillStyle=on?'rgba(126,249,255,.25)':'rgba(255,181,71,.16)';ctx.strokeStyle=on?c:'#ffb547';ctx.lineWidth=1.5;ctx.beginPath();ctx.rect(x-Math.min(24,sp/2-3),y0-12,2*Math.min(24,sp/2-3),y1-y0+24);ctx.fill();ctx.stroke();ctx.fillStyle=on?c:'#ffb547';ctx.font='bold 11px ui-monospace,monospace';ctx.textAlign='center';ctx.fillText('wait',x,(y0+y1)/2-2);ctx.font='10px ui-monospace,monospace';ctx.fillText((+cfg.t).toFixed(cfg.t%1?1:0)+' µs',x,(y0+y1)/2+11);ctx.textAlign='left'}
+    else{var y=tok[1]==='0'?y0:y1,s=Math.min(11,sp/2-3);ctx.fillStyle=on?'rgba(126,249,255,.3)':'#0d2244';ctx.strokeStyle=c;ctx.lineWidth=1.6;ctx.beginPath();ctx.rect(x-s,y-s,2*s,2*s);ctx.fill();ctx.stroke();ctx.fillStyle=c;ctx.font='bold 13px ui-monospace,monospace';ctx.textAlign='center';ctx.fillText(tok[0],x,y+5);ctx.textAlign='left'}ctx.shadowBlur=0});
+   [y0,y1].forEach(function(y){ctx.strokeStyle=hi==='m'?'#7ef9ff':'#ff5fa2';ctx.lineWidth=1.4;ctx.beginPath();ctx.rect(xb+14,y-9,22,18);ctx.stroke();ctx.beginPath();ctx.arc(xb+25,y+5,7,Math.PI,2*Math.PI);ctx.stroke();ctx.beginPath();ctx.moveTo(xb+25,y+5);ctx.lineTo(xb+31,y-5);ctx.stroke()});
+   if(!n){ctx.fillStyle='#8fb3d9';ctx.font='12px system-ui,sans-serif';ctx.fillText('no gates yet',xa+6,(y0+y1)/2+4)}ctx.restore()}
+  function bars(pred){var bx=W*0.1,bw=W*0.8/4,base=Hh-24,hmax=Math.min(78,Hh-base+70),n=res?res.n:0;ctx.save();ctx.strokeStyle='rgba(95,212,255,.25)';ctx.beginPath();ctx.moveTo(bx,base);ctx.lineTo(bx+4*bw,base);ctx.stroke();
+   for(var i=0;i<4;i++){var x=bx+i*bw+bw*0.2,w=bw*0.6,f=n?res.c[i]/n:0;if(pred){ctx.strokeStyle='rgba(232,244,255,.45)';ctx.setLineDash([4,3]);ctx.strokeRect(x,base-hmax*pred[i],w,hmax*pred[i]);ctx.setLineDash([])}
+    if(f>0){ctx.fillStyle=COL[i];ctx.globalAlpha=0.8;ctx.fillRect(x,base-hmax*f,w,hmax*f);ctx.globalAlpha=1}
+    ctx.fillStyle=COL[i];ctx.font='bold 13px ui-monospace,monospace';ctx.textAlign='center';ctx.fillText('|'+LAB[i]+'⟩',x+w/2,base+16);if(n){ctx.fillStyle='#e8f4ff';ctx.font='11px ui-monospace,monospace';ctx.fillText(res.c[i],x+w/2,base-hmax*f-5)}ctx.textAlign='left'}ctx.restore();return [bx,bw,base,hmax]}
+  /* what to show now: each one-qubit gate turns that qubit's arrow; CNOT and waiting blend the pair's state */
+  function now(){if(!S.length)S=states(cfg);if(run&&run.ph==='ev'&&run.k<cfg.g.length){var k=run.k,u=Math.min(1,run.el/run.d),e=u<0.5?2*u*u:1-Math.pow(-2*u+2,2)/2,tok=cfg.g[k],a=S[k],b=S[k+1];
+    if(tok!=='CX'&&tok!=='W'){var q=+tok[1],v=[arrowOf(a,0),arrowOf(a,1)];v[q]=rotv(v[q],AXIS[tok[0]],Math.PI*e);return {v:v,e:ent(a),hi:k}}
+    var m=zero();for(var i=0;i<4;i++)for(var j=0;j<4;j++)m[i][j]=a[i][j]*(1-e)+b[i][j]*e;return {v:[arrowOf(m,0),arrowOf(m,1)],e:ent(m),hi:k}}
+   var r=(run&&run.ph==='me')||res?S[S.length-1]:S[0];return {v:[arrowOf(r,0),arrowOf(r,1)],e:ent(r),hi:run&&run.ph==='me'?'m':null}}
+  function frame(ts){if(anim.stop)return;if(!W){requestAnimationFrame(frame);return}ctx.clearRect(0,0,W,Hh);var g=ctx.createRadialGradient(W/2,Hh/2,10,W/2,Hh/2,Math.max(W,Hh)/1.2);g.addColorStop(0,'rgba(40,90,160,.25)');g.addColorStop(1,'rgba(5,12,28,0)');ctx.fillStyle=g;ctx.fillRect(0,0,W,Hh);
+   stars.forEach(function(s){ctx.fillStyle='rgba(200,230,255,'+(0.2+0.2*Math.sin(ts/900+s[3]))+')';ctx.fillRect(s[0],s[1],s[2],s[2])});
+   var d=now();cur=d;circuit(d.hi);var fin=S[S.length-1],gh=ghost&&!run&&!res&&cfg.g.length?[arrowOf(fin,0),arrowOf(fin,1)]:null;
+   link(d.e,ts);ball(0,d.v[0],gh&&gh[0]);ball(1,d.v[1],gh&&gh[1]);var B=bars(ghost&&!run?probs(cfg):null);
+   dots.forEach(function(o){var u=Math.min(1,o.u),e=u<0.5?2*u*u:1-Math.pow(-2*u+2,2)/2,sx=W/2+o.j[0],sy=C(0)[1]+o.j[1],tx=B[0]+(o.k+0.5)*B[1],ty=B[2]-6,x=sx+(tx-sx)*e,y=sy+(ty-sy)*e-Math.sin(e*Math.PI)*30;glow(x,y,COL[o.k],2.4,8)});
+   requestAnimationFrame(frame)}
+  function tally(){if(!res){cnt.innerHTML='';return}var pc=function(v){return Math.round(v*100)+'%'};cnt.innerHTML=LAB.map(function(l,i){return '<div style="border-color:'+COL[i]+'66"><span>|'+l+'⟩ · q₀ = '+l[0]+', q₁ = '+l[1]+'</span><b style="color:'+COL[i]+'">'+res.c[i]+' · '+pc(res.n?res.c[i]/res.n:0)+'</b></div>'}).join('')}
+  function step(){if(!run||anim.stop)return;var t=performance.now(),dt=Math.min(0.5,(t-run.last)/1000);run.last=t;run.el+=dt;
+   if(run.ph==='ev'){if(run.k>=cfg.g.length){run.ph='me';run.el=0}else if(run.el>=run.d+0.25){run.k++;run.el=0;run.d=cfg.g[run.k]==='W'?1.8:0.85;if(run.k>=cfg.g.length){run.ph='me';run.el=0}}}
+   else{var want=Math.min(run.N,Math.floor(run.el/run.ME*run.N));while(run.made<want){var u=Math.random(),k=0,acc=run.p[0];while(u>acc&&k<3){k++;acc+=run.p[k]}run.made++;dots.push({k:k,u:0,j:[(Math.random()-0.5)*40,(Math.random()-0.5)*30]})}
+    dots.forEach(function(o){if(o.u<1){o.u+=dt/0.55;if(o.u>=1){o.u=1;res.c[o.k]++;res.n++}}});dots=dots.filter(function(o){return o.u<1});tally();
+    if(run.made>=run.N&&!dots.length){var r=run;run=null;if(r.done)r.done(res);return}}
+   setTimeout(step,30)}
+  cv.addEventListener('pointerdown',function(e){drag=[e.clientX,e.clientY,yaw,pitch];try{cv.setPointerCapture(e.pointerId)}catch(_){}});
+  cv.addEventListener('pointermove',function(e){if(!drag)return;yaw=drag[2]-(e.clientX-drag[0])*0.01;pitch=Math.max(-1.2,Math.min(1.3,drag[3]+(e.clientY-drag[1])*0.01))});
+  function up(){drag=null}cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);cv.style.touchAction='none';
+  setTimeout(function(){size();requestAnimationFrame(frame)},0);try{new ResizeObserver(size).observe(wrap)}catch(e){}
+  info.innerHTML='<b>Drag to rotate.</b> Each ball is one qubit: its arrow points to |0⟩ at the top, |1⟩ at the bottom, |+⟩ sideways. A short arrow means that qubit has no pure state of its own. The pink link shows entanglement. The bars at the bottom count the measurements, q₀ first.';
+  return {set:function(c){if(run)return;cfg={g:(c.g||[]).slice(),t:+c.t||0,T1:c.T1,T2:c.T2};S=states(cfg);dots=[];res=null;tally()},ghost:function(v){ghost=v},
+   fire:function(N,done){if(run)return;S=states(cfg);dots=[];res={c:[0,0,0,0],n:0};tally();run={N:N||200,made:0,el:0,ph:'ev',k:0,d:cfg.g[0]==='W'?1.8:0.85,ME:2.2,p:probs(cfg),last:performance.now(),done:done};step()},
+   busy:function(){return !!run},say:function(h){info.innerHTML=h},state:function(){return cur}}}
+
+ function pct(p){return p.map(function(v,i){return v>0.005?'|'+LAB[i]+'⟩ '+Math.round(v*100)+'%':''}).filter(Boolean).join(', ')}
+ CF.K.qpu=function(card,B,rec){el('div','cfprompt',card.p,B);var Q=qpu(B),ctl=el('div','cf3dctl',null,B);
+  if(card.mode==='lab'){var L={g:['H0','CX'],t:13.9};Q.ghost(true);
+   ctl.innerHTML='<div class="cfpt">ADD A GATE</div><div class="cfqg">'+[['H0','H on q₀'],['X0','X on q₀'],['Z0','Z on q₀'],['CX','CNOT q₀ → q₁'],['H1','H on q₁'],['X1','X on q₁'],['Z1','Z on q₁'],['W','Wait']].map(function(b){return '<button type="button" class="cfbtn" data-g="'+b[0]+'">'+b[1]+'</button>'}).join('')+'</div>'+
+    '<div class="cfsl cfqt"><label><span>Each wait lasts</span><b></b></label><input type="range" min="0" max="60" step="0.1" value="13.9"></div><p class="cfsmall">The machine from Day 2: T₁ = 50 µs, T₂ = 20 µs. The faint arrows and dashed bars show where the circuit ends up.</p>'+
+    '<div class="cf3dbtns"><button type="button" class="cfbtn" data-q="undo">↶ Undo</button><button type="button" class="cfbtn" data-q="clear">Clear</button><button type="button" class="cfbtn pri cfqf">⚡ Run 200 shots</button></div>';
+   var rg=ctl.querySelector('input'),bb=ctl.querySelector('.cfqt b');function upd(){L.t=+rg.value;bb.textContent=L.t.toFixed(1)+' µs';Q.set(L)}rg.oninput=upd;upd();
+   [].forEach.call(ctl.querySelectorAll('[data-g]'),function(b){b.onclick=function(){if(Q.busy())return;if(L.g.length>=MAXG){Q.say('That\'s the most this processor runs: '+MAXG+' steps. Undo one, or clear the circuit.');return}L.g.push(b.dataset.g);Q.set(L)}});
+   ctl.querySelector('[data-q=undo]').onclick=function(){if(Q.busy())return;L.g.pop();Q.set(L)};ctl.querySelector('[data-q=clear]').onclick=function(){if(Q.busy())return;L.g=[];Q.set(L)};
+   ctl.querySelector('.cfqf').onclick=function(){if(Q.busy())return;Q.set(L);Q.fire(200,function(r){Q.say('<b>Done.</b> '+LAB.map(function(l,i){return r.c[i]+' × |'+l+'⟩'}).join(', ')+'. Squaring the amplitudes predicts '+(pct(probs(L))||'nothing')+'.')})};
+   return {}}
+  var s=card.shot,box=el('div','cfopts',null,ctl),sel=-1,fired=!!rec.ok,fb=el('div','cfexp',null,ctl),fb2=el('div','cf3dbtns','<button type="button" class="cfbtn pri cffire" disabled>🔒 Commit your prediction first</button>',ctl),fbtn=fb2.querySelector('button');Q.set(s.cfg);
+  el('div','cfpt','YOUR PREDICTION',box);s.o.forEach(function(t,i){var b=el('button','cfopt',t,box);b.type='button';b.onclick=function(){if(fired)return;sel=i;[].forEach.call(box.querySelectorAll('.cfopt'),function(x){x.classList.toggle('sel',x===b)});fbtn.disabled=false;fbtn.textContent='⚡ Run the circuit on 200 copies'}});
+  if(fired){fbtn.disabled=false;fbtn.textContent='⚡ Run it again';box.querySelectorAll('.cfopt')[s.a].classList.add('good');fb.innerHTML=s.why}
+  var inst={manual:function(go){inst._go=go}};
+  fbtn.onclick=function(){if(Q.busy()||(sel<0&&!fired))return;fbtn.disabled=true;Q.set(s.cfg);Q.fire(200,function(){fbtn.disabled=false;fbtn.textContent='⚡ Run it again';if(fired)return;fired=true;var ok=sel===s.a;if(!ok){rec.w=(rec.w||0)+1;save()}
+    [].forEach.call(box.querySelectorAll('.cfopt'),function(x,i){if(i===s.a)x.classList.add('good');else if(i===sel)x.classList.add('meh')});
+    fb.innerHTML=(ok?'<b>Your prediction was spot on.</b> ':'<b>Not what you predicted, and that\'s exactly why physicists run experiments.</b> ')+s.why+'<p class="cfsmall">With 200 copies the counts wobble by a few percent each run, just like a real quantum computer.</p>';if(inst._go)inst._go(ok?'<b>Prediction confirmed.</b>':'<b>Experiment done.</b> Now you know.')})};
+  return inst};
+ /* the briefing's demo: a few circuits on a loop until the sneak peek closes */
+ CF.K.qpu.demo=function(box,c,alive){var Q=qpu(box),runs=[{g:['H0','CX'],t:0,s:'H then CNOT: a Bell pair. Watch both arrows shrink into the centres as the link lights up.'},{g:['H0','H0'],t:0,s:'H twice: the two routes to |1⟩ cancel.'},{g:['H0','W','H0'],t:13.9,s:'H, wait 13.9 µs while the environment fades the superposition, then H again.'},{g:['X0','CX'],t:0,s:'X then CNOT.'},{g:['H0','CX','X1'],t:0,s:'A Bell pair with a deliberate error on q₁.'}],k=0;
+  (function go(){if(!alive())return;var r=runs[k%runs.length];k++;Q.set(r);Q.say('<b>Demo run '+k+':</b> '+r.s+' Then 120 copies are measured. On Day '+c.days.length+' you\'ll predict the counts first.');Q.fire(120,function(){setTimeout(go,1800)})})()};
+ CF.qpu=qpu;CF.qpuP=probs;CF.qpuStates=states;CF.qpuArrow=arrowOf;CF.qpuEnt=ent;
+ var css=document.createElement('style');css.textContent='.cfqg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:6px 0 12px}.cfqg .cfbtn{padding:8px 6px;font-size:14px;min-height:40px}.cfqt{margin:6px 0}@media (max-width:560px){.cfqg{grid-template-columns:repeat(2,1fr)}}';document.head.appendChild(css);
 })();
-try{window.OPENQ=OPENQ}catch(_){}
-UNITS.forEach(function(u){u.lessons.forEach(function(l){l.cards.forEach(function(c){if(c.t==='W'&&c.w==='calcDrill'&&c.par&&!c.par.rule&&c.e)c.par.rule=c.e})})});
-/* XP earned in other Critical apps (Chain) waits in critical_xp_inbox as {days:{'YYYY-MM-DD':xp}} until Critical is open, then lands here as normal XP on the day it was earned, so it counts for the streak, daily goal and season pass */
-(function(){var K='critical_xp_inbox';function take(){var o=null;try{o=JSON.parse(localStorage.getItem(K)||'null')}catch(e){}if(!o||!o.days)return;try{localStorage.removeItem(K)}catch(e){}
-  var t=today(),tot=0;Object.keys(o.days).sort().forEach(function(d){var n=Math.round(+o.days[d]||0);if(n<=0||!/^\d{4}-\d{2}-\d{2}$/.test(d)||d>t)return;tot+=n;if(d===t)addXP(n);else{S.xp+=n;S.hist[d]=(S.hist[d]||0)+n;pruneHist();save();updHeader()}});
-  if(tot){try{checkBadges()}catch(e){}try{toast('📱','+'+tot.toLocaleString('en-GB')+' XP from Chain','Your scrolling counts towards your season pass','quest')}catch(e){}}}
- setTimeout(take,1200);document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(take,300)});addEventListener('storage',function(e){if(e.key===K)setTimeout(take,100)})})();
-checkBadges(true);quests();updHeader();showPage('learn');
+/* ===== Case file QM-05: The Frontier Proposal (the Quantum Level 5 project) ===== */
+/* Built from Quantum Level 5: density matrices ρ = Σpᵢ|ψᵢ⟩⟨ψᵢ| (coherences off the diagonal, purity Tr ρ² from 1
+   down to ½, the Bloch ball: pure on the surface, mixed inside), decoherence (entangling with the environment,
+   T₁ energy loss to |0⟩, T₂ loss of coherence, T₂ ≤ 2T₁, a dust grain decoheres in 10⁻³¹ s), the measurement
+   problem and its interpretations, gates X, Z, H and CNOT (linear and reversible, H twice gives back |0⟩),
+   Bell states from H then CNOT, no-cloning, teleportation with two classical bits, 2ⁿ amplitudes (Level 2),
+   Grover's (π/4)√N against N/2, Shor and RSA, the 3-qubit bit-flip code and about 1000 physical qubits per
+   logical qubit, E² = (pc)² + (mc²)², the Dirac equation and antimatter, mₑc² = 0.511 MeV, the 1.022 MeV pair
+   threshold (a nucleus takes up the momentum), two 511 keV photons back to back, PET, QED's α ≈ 1/137 per pair
+   of vertices and g − 2 to five loops, fields as oscillators with Eₙ = (n + ½)ħω and Fock states, the Casimir
+   effect, the 10¹²⁰ cosmological constant problem, the Standard Model (quark charges, confinement, what it
+   leaves out) and the range of a force ≈ ħc/mc² (the level's problem sheet).
+   Given in the cards because the lessons don't spell them out: the qubit ρ = ½(1 + z, x / x, 1 − z) with
+   z = P(0) − P(1) and x = P(+) − P(−), decay laws e^(−t/T₁) and e^(−t/T₂), Bell correlations cos²(Δ/2),
+   the 4000-logical-qubit RSA estimate, PET timing distance = cΔt/2, the Casimir data, and 1 atm ≈ 100 kPa.
+   Constants: mₑc² = 0.511 MeV, c = 3.00e8 m/s, α = 1/137, ħc = 197 MeV fm, λ (nm) = 1240 ÷ E (eV). */
+(function(){
+ var AX='stroke="#5fd4ff" stroke-width="2" fill="none"',TX='fill="#bfe3ff" font-size="12" font-family="ui-monospace,monospace"';
+ function svg(inner){return '<svg viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg">'+inner+'</svg>'}
+ function arr(x1,y1,x2,y2,col,lab,lx,ly){var a=Math.atan2(y2-y1,x2-x1),h=10;return '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+col+'" stroke-width="3"/><path d="M'+x2+' '+y2+' L'+(x2-h*Math.cos(a-0.4)).toFixed(1)+' '+(y2-h*Math.sin(a-0.4)).toFixed(1)+' L'+(x2-h*Math.cos(a+0.4)).toFixed(1)+' '+(y2-h*Math.sin(a+0.4)).toFixed(1)+'Z" fill="'+col+'"/>'+(lab?'<text x="'+lx+'" y="'+ly+'" '+TX+' fill="'+col+'">'+lab+'</text>':'')}
+ function wavy(x1,y1,x2,y2,col){var d='',L=Math.hypot(x2-x1,y2-y1),nx=-(y2-y1)/L,ny=(x2-x1)/L;for(var i=0;i<=60;i++){var u=i/60,w=Math.sin(u*Math.PI*10)*6;d+=(i?'L':'M')+(x1+(x2-x1)*u+nx*w).toFixed(1)+' '+(y1+(y2-y1)*u+ny*w).toFixed(1)}return '<path d="'+d+'" stroke="'+col+'" stroke-width="3" fill="none"/>'}
+ function dot(x,y,col,lab,lx,ly){return '<circle cx="'+x+'" cy="'+y+'" r="6" fill="'+col+'"/>'+(lab?'<text x="'+lx+'" y="'+ly+'" '+TX+' fill="'+col+'">'+lab+'</text>':'')}
+ function ballSvg(cx,cy,r){return '<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="rgba(95,212,255,.06)" stroke="#5fd4ff" stroke-width="1.5"/><line x1="'+cx+'" y1="'+(cy-r-8)+'" x2="'+cx+'" y2="'+(cy+r+8)+'" stroke="#5fd4ff" stroke-width="1" stroke-dasharray="3 4"/><line x1="'+(cx-r-8)+'" y1="'+cy+'" x2="'+(cx+r+8)+'" y2="'+cy+'" stroke="#5fd4ff" stroke-width="1" stroke-dasharray="3 4"/>'}
+ /* Day 1: the phase sweep, fraction "+" = ½(1 + r cos φ) with r = 0.80, 1000 qubits per setting */
+ var D1=[[0,0.902],[30,0.843],[60,0.714],[90,0.494],[120,0.32],[150,0.158],[180,0.096],[210,0.156],[240,0.302],[270,0.507],[300,0.704],[330,0.823]];
+ /* Day 2: the coherence after waiting t µs, C = e^(−t/T₂) with T₂ = 20 µs, plus noise */
+ var D2=[[0,0.994],[5,0.766],[10,0.61],[15,0.458],[20,0.371],[25,0.277],[30,0.206],[35,0.171],[40,0.137],[45,0.116],[50,0.079],[55,0.072],[60,0.058]];
+ /* Day 4: the 3-qubit bit-flip code, logical error rate 3p² − 2p³ at physical error rate p, plus 2% noise */
+ var D4=[[0.001,0.00000305],[0.002,0.0000118],[0.005,0.0000747],[0.01,0.000291],[0.02,0.00121],[0.05,0.00744]];
+ /* Day 5: cloud-chamber tracks, E = √((pc)² + (0.511)²) MeV, plus 0.6% noise */
+ var D5=[[0.1,0.524],[0.2,0.546],[0.3,0.593],[0.4,0.651],[0.5,0.715],[0.6,0.789],[0.8,0.95],[1,1.12],[1.2,1.309],[1.5,1.573]];
+ /* Day 6: the Casimir pressure, π²ħc/240d⁴ (130 kPa at 10 nm), plus 3% noise */
+ var D6=[[10,134],[15,24.3],[20,8.04],[30,1.52],[40,0.496],[60,0.0995],[80,0.0321],[100,0.013]];
+ var rV=function(V){return V.r?V.r.v:0.80},T1V=function(V){return V.T1?V.T1.v:50},T2V=function(V){return V.T2?V.T2.v:20},grV=function(V){return V.gr?V.gr.v:7.854},
+  nCV=function(V){return V.nC?V.nC.v:2},ACV=function(V){return V.AC?V.AC.v:3},m0V=function(V){return V.m0?V.m0.v:0.511},nKV=function(V){return V.nK?V.nK.v:4},P10V=function(V){return V.P10?V.P10.v:130};
+ function purityTxt(r){return r>0.995?'pure':r<0.02?'completely mixed':'mixed'}
+
+CASE({id:'qm5',track:'qm',level:5,code:'QM-05',title:'The Frontier Proposal',
+ tagline:'A new lab wants millions to build a quantum computer, an antimatter wing and a chip powered by empty space. The proposal makes seven bold claims. Some are true, some are wishful thinking. The review panel needs a physicist to test every one.',
+ teaser:'Your Level 5 goal: a 7-day investigation that reviews a proposal for a lab at the frontier of physics. Catch a "perfect" qubit source making mixtures, measure how fast qubits forget, prove that a CNOT can\'t copy, check whether a machine can break RSA, weigh antimatter and fit the force of empty space, and finish by running a live two-qubit quantum processor.',
+ badge:{name:"Frontier Physicist",icon:"🌌"},
+ clues:["Coherences live off the diagonal of ρ. Day 1: catch a \"perfect\" qubit source making mixtures.",
+  "T₂ is how long a superposition survives. Day 2: measure it, and test a bold claim about it.",
+  "Decoherence makes things look classical, but it doesn't pick the outcome. Day 2: spot the flaw in the proposal.",
+  "H twice gives back |0⟩: two routes cancel. Day 3: prove that HZH acts like X.",
+  "A CNOT can't copy a superposition. Day 3: prove why the proposal's backup plan makes a Bell pair instead.",
+  "Grover takes √N steps, and one good qubit needs about 1000 noisy ones. Day 4: can this machine break RSA?",
+  "E² = (pc)² + (mc²)². Day 5: weigh a mystery particle from its cloud-chamber tracks.",
+  "Annihilation gives two 511 keV photons, back to back. Day 5: locate a positron from a timing gap.",
+  "Every loop costs a factor of α ≈ 1/137. Day 6: see why five loops give ten significant figures.",
+  "A particle is one quantum of a field. Day 6: count the energy in a Fock state.",
+  "Fewer modes fit between the plates. Day 6: fit the Casimir force of empty space.",
+  "Gravity and dark matter aren't in the Standard Model. Day 6: catch the proposal overreaching. Day 7: run the machine live."],
+ promise:["Catch a \"perfect\" qubit source making mixtures, using density matrices and the Bloch ball","Measure how fast a quantum computer's qubits forget, and prove that a CNOT can't copy a qubit","Find out whether a 1000-qubit machine could really break the internet's encryption","Weigh antimatter from its tracks, and fit the force that empty space exerts on two plates","Run a live two-qubit quantum processor: superposition, entanglement and decoherence you can watch"],
+ intro:'<p>The Frontier Lab proposal is on the panel\'s desk. It asks for a fortune to build three things: a superconducting quantum computer, an antimatter wing with a positron source, and a "vacuum chip" whose plates are pushed together by nothing at all. To win the money it makes seven claims, one for each part of the machine.</p><p>Every claim rests on the physics of this level: density matrices and decoherence, gates and entanglement, Dirac\'s antimatter, quantum fields and the empty vacuum. Over seven days you\'ll test each claim with data, then run the processor yourself and write the panel\'s verdict.</p><p class="cfsmall">About 6 to 8 hours in total. Day 7, on a weekend, is the longest.</p>',
+ video:{yt:'-UrdExQW0cs',title:'What makes quantum computers SO powerful?',by:'Veritasium',
+  intro:'Before the project, watch Veritasium explain how a quantum computer could one day break the encryption that protects the internet, and why people are already preparing for it. Everything in it is in this level: superposition, interference, Shor\'s algorithm and why big error-free quantum computers are so hard to build. On Day 4 you\'ll check whether the proposal\'s machine is anywhere close.',
+  watch:['Why would anyone store encrypted messages today that they can\'t yet read?','What hard maths problem keeps RSA encryption safe, and why is it hard for ordinary computers?','How does the quantum computer use superposition and interference, rather than just trying every answer at once?','What is being done to protect our data before big quantum computers arrive?'],
+  reflect:['In your own words, why can\'t a quantum computer simply read out every answer in its superposition at once?','Why do you think building a quantum computer big enough to break RSA is so hard?']},
+ days:[
+ /* ---------------- DAY 1 ---------------- */
+ {t:'The source that isn\'t pure',sub:'Density matrices, purity and the Bloch ball: is a "perfect" superposition really a mixture?',mins:45,cards:[
+  {k:'T',h:`<h2>Exhibit A: the qubit source</h2><p>The proposal opens with a bold line: <i>"Claim A: our source makes every qubit in the perfect superposition |+⟩ = (|0⟩ + |1⟩)/√2."</i></p><p>The panel's technician took 2000 qubits from the source. She measured 1000 in the 0/1 basis (along z) and 1000 in the +/− basis (along x, where |±⟩ = (|0⟩ ± |1⟩)/√2):</p><table class="cftab"><tr><th>Measured along</th><th>Result</th><th>Count</th><th>Result</th><th>Count</th></tr><tr><th>z</th><td>0</td><td>503</td><td>1</td><td>497</td></tr><tr><th>x</th><td>+</td><td>902</td><td>−</td><td>98</td></tr></table><p>A perfect |+⟩ would come out + every single time. Today: find out what the source really makes.</p>`},
+  {k:'think',p:'Along z the counts are 50/50, exactly what |+⟩ predicts. Why isn\'t that enough to back Claim A?',o:[
+   ['A 50/50 mixture of |0⟩ and |1⟩ also gives 50/50 along z. Only a measurement along x tells a superposition from a mixture, because only the superposition has coherences.',1,'Right. The diagonal of ρ (the populations) is the same for both. The off-diagonal coherences only show up when you measure along x.'],
+   ['It is enough: 50/50 along z proves it\'s a superposition.',0,'A noisy source that makes |0⟩ half the time and |1⟩ the other half gives 50/50 too, with no superposition at all.'],
+   ['The counts along z should be exactly 500 and 500, so the source is faulty.',0,'With 1000 qubits the counts wobble by about ±16. 503 and 497 are perfectly consistent with 50/50.'],
+   ['Measuring along z destroys the qubits, so the result means nothing.',0,'Each qubit is changed by the measurement, but the statistics of the results are exactly what you need.']]},
+  {k:'calc',p:'Warm-up. A faulty source makes |0⟩ 70% of the time and |1⟩ 30% of the time, at random. Its density matrix is ρ = 0.7|0⟩⟨0| + 0.3|1⟩⟨1| = (0.7 0 / 0 0.3). What is its purity Tr(ρ²)?',a:0.58,tol:0.01,u:'',
+   hints:['ρ² is diagonal too: square each diagonal entry.','Tr(ρ²) = 0.7² + 0.3².'],e:'Tr(ρ²) = 0.49 + 0.09 = 0.58, well below 1: a mixed state. With nothing off the diagonal, it can never interfere.'},
+  {k:'T',h:`<h3>From counts to a density matrix</h3><p>Every qubit state, pure or mixed, is a point in the <b>Bloch ball</b>. For a state in the x–z plane (all this source makes), its density matrix and its arrow (x, z) are:</p><div class="eq">ρ = ½ (1 + z &nbsp; x / x &nbsp; 1 − z), &nbsp; z = P(0) − P(1), &nbsp; x = P(+) − P(−)</div><p>The arrow's length r = √(x² + z²) is 1 on the surface (a pure state), less than 1 inside (mixed), and 0 at the centre, the completely mixed state ρ = ½ × identity. Check: |+⟩ has x = 1, z = 0, which gives off-diagonal entries of ½, just as in the lesson.</p>`},
+  {k:'calc',p:'Use the technician\'s counts. What is the source\'s x = P(+) − P(−)?',a:0.804,tol:0.01,u:'',save:['x','Bloch x of the source, from the counts',''],
+   hints:['P(+) = 902 ÷ 1000.'],e:'x = 0.902 − 0.098 = 0.804, and z = 0.503 − 0.497 = 0.006, so the arrow lies almost exactly along x. The coherence (off-diagonal entry) is x/2 = 0.402, where a perfect |+⟩ has 0.5.'},
+  {k:'derive',tag:'PROOF',p:'Prove the purity rule for a qubit: Tr(ρ²) = ½(1 + x² + z²) = ½(1 + r²).',
+   lines:[['ρ = ½ (1 + z &nbsp; x / x &nbsp; 1 − z)','start'],['ρ² = ¼ ((1 + z)² + x² &nbsp; … / … &nbsp; x² + (1 − z)²)','Multiply the matrix by itself: row times column'],['Tr(ρ²) = ¼ [(1 + z)² + (1 − z)² + 2x²]','The trace adds the diagonal entries'],['= ¼ [2 + 2z² + 2x²] = ½(1 + r²)','(1 + z)² + (1 − z)² = 2 + 2z²']],
+   extra:['Square each entry of ρ separately','Off-diagonal entries never count','The trace of ρ² is the trace of ρ, squared'],
+   e:'So purity depends only on the arrow\'s length: 1 on the surface (r = 1), ½ at the centre (r = 0). Shortening the arrow and losing purity are the same thing.'},
+  {k:'fit',tag:'DATA',p:'<b>Phase sweep.</b> To be sure the arrow isn\'t tilted, the technician turns each qubit\'s phase by φ (a turn round z) before measuring along x, 1000 qubits per setting. The fraction "+" should be ½(1 + r cos(φ − φ₀)), where r is the arrow\'s length and φ₀ its direction round the equator. Find r and φ₀.',
+   par:[['r','arrow length r',0,1,0.01,0.5,2],['ph','direction φ₀',-90,90,1,40,0,'°']],
+   f:function(x,P){return 0.5*(1+P.r*Math.cos((x-P.ph)*Math.PI/180))},data:D1,x0:0,x1:330,y0:0,y1:1.1,xl:'phase turned φ (°)',yl:'fraction measured +',tol:0.025,
+   save:[['r','Length of the source\'s Bloch arrow','']],
+   hints:['The fraction peaks at φ = 0, so φ₀ is close to 0.','The peak is ½(1 + r) ≈ 0.9 and the dip ½(1 − r) ≈ 0.1.'],
+   e:'r = 0.80 and φ₀ = 0°. The arrow points along x, but it is only 80% as long as a pure state\'s: the source makes a mixed state.'},
+  {k:'calc',p:'Using your fitted length, what is the source\'s purity, Tr(ρ²) = ½(1 + r²)?',a:function(V){var r=rV(V);return 0.5*(1+r*r)},tol:0.02,u:'',save:['pur','Purity of the source',''],
+   e:'½(1 + 0.64) = 0.82. A perfect superposition has purity 1 and a coin-toss mixture ½. Claim A fails.'},
+  {k:'plot',tag:'EXPLORE',p:'Slide the arrow length r from 1 (a perfect superposition) down to 0 (a 50/50 mixture). The orange curve is the phase sweep; the dashed curve is what a perfect |+⟩ gives. Watch the coherence and the purity.',
+   par:[['r','arrow length r',0,1,0.01,0.8,2]],f:function(x,P){return 0.5*(1+P.r*Math.cos(x*Math.PI/180))},f2:function(x){return 0.5*(1+Math.cos(x*Math.PI/180))},
+   read:function(P){return '<div class="cfreadg"><span>Coherence (off-diagonal) <b>'+(P.r/2).toFixed(2)+'</b></span><span>Purity <b>'+(0.5*(1+P.r*P.r)).toFixed(2)+'</b></span><span>State <b>'+purityTxt(P.r)+'</b></span></div>'},x0:0,x1:360,y0:0,y1:1.1,xl:'phase turned φ (°)',yl:'fraction measured +'},
+  {k:'calc',p:'The panel suspects the source makes a perfect |+⟩ some of the time and a completely random qubit (ρ = ½ × identity) the rest. With a fraction p perfect, ρ = p|+⟩⟨+| + (1 − p)½I. Its off-diagonal entry is p/2, so x = p. What fraction p of the qubits come out perfect? Give it as a decimal.',a:function(V){return rV(V)},tol:0.02,u:'',
+   hints:['The arrow lies along x, so x = r.'],e:'p = r = 0.80: one qubit in five is scrambled by noise before it leaves the source. That\'s ρ = Σpᵢ|ψᵢ⟩⟨ψᵢ| at work.'},
+  {k:'choice',p:'Where is the source\'s state in the Bloch ball?',o:['Inside the ball, 0.8 of the way from the centre towards |+⟩','On the surface, at |+⟩','At the centre','At the top, |0⟩'],a:0,
+   why:{1:'Only pure states sit on the surface, and r = 0.8 < 1.',2:'The centre is the completely mixed state, r = 0: the x counts would then be 50/50.',3:'|0⟩ would give 0 every time along z, not 503 and 497.'},
+   e:'Mixing shortens the Bloch arrow. This source sits inside the ball on the x axis, at r = 0.8.'},
+  {k:'draw',tag:'SKETCH',p:'Sketch a slice through the Bloch ball (a circle) with |0⟩ at the top and |1⟩ at the bottom. Mark the perfect |+⟩, the 50/50 mixture, and the source\'s real state.',guide:'circle',
+   look:[['dots',2,'Points marked'],['h',1,'An arrow along x'],['strokes',3,'Several things drawn']],
+   model:svg(ballSvg(160,100,80)+'<text x="150" y="12" '+TX+'>|0⟩</text><text x="150" y="198" '+TX+'>|1⟩</text>'+dot(240,100,'#7ef9ff','|+⟩ (pure)',246,90)+dot(160,100,'#ff5fa2','50/50 mixture',96,122)+arr(160,100,224,100,'#ffb547')+dot(224,100,'#ffb547','',0,0)+'<text x="186" y="142" '+TX+' fill="#ffb547">source: r = 0.8</text>'),
+   tips:['Pure states live on the surface; the perfect |+⟩ is on the equator, on the x axis.','The 50/50 mixture is the centre: no arrow at all.','The source is on the way between: an arrow 0.8 long, still pointing along x.']},
+  {k:'explain',tag:'THEORY',title:'Superposition or mixture?',p:'Write the panel\'s verdict on Claim A. Explain the difference between a superposition and a mixture, how the counts and the phase sweep show which the source makes, and what its purity tells you.',min:80,
+   c:[['A superposition has off-diagonal coherences; a mixture has none',['coheren','off-diagonal']],['Measuring along z can\'t tell them apart; measuring along x can',['along x','along z','+/−','x basis']],['The density matrix describes pure and mixed states',['density matrix','matrix']],['The Bloch arrow is shorter than 1: r = 0.80',['0.80','0.8','shorter','length']],['Purity ½(1 + r²) = 0.82, below 1',['purity','0.82']],['Verdict: the source is mixed, about 80% perfect, so Claim A fails',['claim a','fails','false','mixed']]],
+   model:'<p>A <b>superposition</b> like |+⟩ and a 50/50 <b>mixture</b> of |0⟩ and |1⟩ give the same results <b>along z</b>: the diagonal of the <b>density matrix</b> is ½ and ½ in both. The difference is off the diagonal: only the superposition has <b>coherences</b>, and they show up <b>along x</b>, where |+⟩ gives + every time and the mixture gives 50/50.</p><p>The source gave + 902 times out of 1000, so x = 0.804, and the phase sweep confirmed an arrow of <b>length r = 0.80</b>, pointing along x but <b>shorter</b> than a pure state\'s. That puts it inside the Bloch ball, with <b>purity</b> ½(1 + r²) = <b>0.82</b>. It behaves like a perfect |+⟩ 80% of the time and a random qubit 20% of the time. <b>Verdict: Claim A fails.</b> The source makes a mixed state.</p>'}
+ ]},
+ /* ---------------- DAY 2 ---------------- */
+ {t:'The qubits that forget',sub:'Decoherence: measure T₁ and T₂, test the proposal\'s memory claim, and face the measurement problem',mins:50,cards:[
+  {k:'T',h:`<h2>Exhibit B: the processor's memory</h2><p><i>"Claim B: our qubits hold their superpositions for 100 µs, long enough for 5000 gates."</i></p><p>The panel ran the two standard tests on one of the processor's qubits:</p><ul><li><b>Energy loss (T₁).</b> Put the qubit in |1⟩ with an X gate, wait, then see how often it's still |1⟩. Populations relax as <b>P(1) = e<sup>−t/T₁</sup></b>.</li><li><b>Loss of coherence (T₂).</b> Put the qubit in |+⟩ with an H gate, wait, then measure the sideways part of its Bloch arrow (its coherence). Coherences fade as <b>e<sup>−t/T₂</sup></b>.</li></ul><p>Today: measure T₁ and T₂, and put Claim B to the test.</p>`},
+  {k:'think',p:'Nothing touches the qubit while it waits. So why does its superposition fade?',o:[
+   ['Stray photons, vibrations and atoms keep interacting with it. Each leaves a record of the qubit\'s state in the environment, entangling the two, so the qubit\'s own coherences fade.',1,'That\'s decoherence: the environment is constantly "measuring" the qubit. Looked at on its own, its superposition turns into a mixture.'],
+   ['The qubit runs out of energy, like a battery.',0,'Losing energy is T₁. A superposition can lose its coherence (T₂) without any energy changing at all.'],
+   ['Superpositions have a fixed lifetime set by Planck\'s constant.',0,'There is no built-in lifetime: colder, better isolated qubits keep their coherence longer.'],
+   ['Someone in the lab is secretly measuring it.',0,'Nobody needs to: the environment does it automatically.']]},
+  {k:'calc',p:'Energy test: after a 40 µs wait, the qubit was still |1⟩ in 449 runs out of 1000. Use P(1) = e<sup>−t/T₁</sup> to find T₁, in µs.',a:-40/Math.log(0.449),tol:0.02,u:'µs',save:['T1','Energy relaxation time T₁','µs'],
+   hints:['Take logs: ln P(1) = −t/T₁.','T₁ = −40 ÷ ln(0.449).'],e:'ln 0.449 = −0.801, so T₁ = 40 ÷ 0.801 = 50 µs.'},
+  {k:'fit',tag:'DATA',p:'Coherence test: the sideways length of the arrow after each wait. Fit C = C₀e<sup>−t/T₂</sup>, where C₀ is the starting length, to find T₂.',
+   par:[['C0','starting length C₀',0.5,1.2,0.01,0.8,2],['T2','coherence time T₂',2,100,0.5,60,1,'µs']],
+   f:function(x,P){return P.C0*Math.exp(-x/P.T2)},data:D2,x0:0,x1:60,y0:0,y1:1.1,xl:'waiting time t (µs)',yl:'coherence (sideways length)',tol:0.02,
+   save:[['T2','Coherence time T₂','µs']],
+   hints:['At t = 0 the arrow is full length, so C₀ ≈ 1.','The coherence falls to 1/e ≈ 0.37 when t = T₂: read off when that happens.'],
+   e:'C₀ = 1 and T₂ = 20 µs: after 20 µs only 37% of the coherence is left.'},
+  {k:'calc',p:'The lesson says T₂ can never be more than 2T₁. What is T₂ ÷ T₁ for this processor?',a:function(V){return T2V(V)/T1V(V)},tol:0.03,u:'',
+   e:'20 ÷ 50 = 0.4, comfortably below 2. As usual, the coherence goes first: the superposition is lost long before the energy.'},
+  {k:'calc',p:'Claim B says superpositions last 100 µs. What fraction of the coherence is left after 100 µs?',a:function(V){return Math.exp(-100/T2V(V))},tol:0.03,u:'',
+   hints:['e<sup>−100/T₂</sup>.'],e:'e<sup>−100/20</sup> = e<sup>−5</sup> = 0.0067: less than 1% is left. By 100 µs the "superposition" is a mixture.'},
+  {k:'calc',p:'One gate takes 50 ns. How many gates fit into one coherence time T₂?',a:function(V){return T2V(V)*1000/50},tol:0.03,u:'gates',save:['ng','Gates per coherence time','gates'],
+   hints:['20 µs = 20 000 ns.'],e:'20 000 ns ÷ 50 ns = 400 gates, not 5000. Claim B overstates the machine more than tenfold.'},
+  {k:'plot',tag:'EXPLORE',p:'A qubit starts in |+⟩. The orange curve is its coherence; the dashed curve is P(0), which climbs from ½ towards 1 as energy leaks away. Change T₁ and T₂, and move the time marker. Which effect wins on this machine?',
+   par:[['T1','T₁',5,100,1,50,0,'µs'],['T2','T₂',2,100,1,20,0,'µs'],['t','time t',0,100,0.5,20,1,'µs']],
+   f:function(x,P){return Math.exp(-x/Math.min(P.T2,2*P.T1))},f2:function(x,P){return 1-0.5*Math.exp(-x/P.T1)},markX:function(P){return P.t},markl:'t',
+   read:function(P){var T2=Math.min(P.T2,2*P.T1),C=Math.exp(-P.t/T2),z=1-Math.exp(-P.t/P.T1);return '<div class="cfreadg"><span>Coherence <b>'+C.toFixed(2)+'</b></span><span>P(0) <b>'+((1+z)/2).toFixed(2)+'</b></span><span>Purity <b>'+(0.5*(1+C*C+z*z)).toFixed(2)+'</b></span>'+(P.T2>2*P.T1?'<span>T₂ capped at 2T₁ <b>'+T2+' µs</b></span>':'')+'</div>'},x0:0,x1:100,y0:0,y1:1.1,xl:'waiting time t (µs)',yl:'coherence / P(0)'},
+  {k:'derive',tag:'PROOF',p:'Explain decoherence step by step: how does a superposition become a mixture without anyone measuring it?',
+   lines:[['The qubit starts in a|0⟩ + b|1⟩, with coherences in its ρ','start'],['A stray photon scatters differently off |0⟩ and |1⟩','Every interaction leaves a record of which state it was in'],['Now the qubit and the photon are entangled: a|0⟩|photon A⟩ + b|1⟩|photon B⟩','The interaction links the qubit to its environment'],['Looked at alone, the qubit\'s coherences fade: ρ → (|a|² 0 / 0 |b|²), a mixture','Populations stay; the coherences are gone'],['The mixture says "0 or 1", but not which one','So decoherence alone doesn\'t pick the outcome']],
+   extra:['The photon collapses the qubit to |0⟩','Energy leaks away, so it drops to |0⟩','Decoherence picks the outcome at random'],
+   e:'This is why big, warm objects never show superpositions. But the last line is the measurement problem: a mixture still lists both outcomes, and something else must say which one you see.'},
+  {k:'calc',p:'A dust grain in air decoheres in about 10<sup>−31</sup> s. How many times longer does the processor\'s qubit keep its coherence? Give it × 10<sup>26</sup>.',a:function(V){return T2V(V)*1e-6/1e-31/1e26},tol:0.03,u:'× 10²⁶',
+   e:'20 × 10⁻⁶ ÷ 10⁻³¹ = 2 × 10²⁶. That\'s why dust (and cats) are never seen in superpositions, and why qubits are cooled to 0.01 K and isolated so carefully.'},
+  {k:'choice',p:'The proposal adds: "Decoherence solves the measurement problem, so our machine needs no interpretation." What\'s the flaw?',o:['Decoherence explains why big things look classical, but a mixture still says "one of these", not which one happens','Nothing: decoherence picks the outcome','Decoherence only happens inside quantum computers','The Copenhagen interpretation proved the measurement problem was solved'],a:0,
+   why:{1:'Decoherence turns a superposition into a mixture. Which outcome you actually get is still unexplained.',2:'It happens to everything that interacts with its surroundings: dust grains, cats, detectors.',3:'Copenhagen says not to ask what happens between measurements. That sidesteps the problem rather than solving it.'},
+   e:'Smooth Schrödinger evolution versus sudden collapse: the measurement problem is still open.'},
+  {k:'choice',p:'A panel member says: "If collapse is a real physical process in big systems, bigger and bigger superpositions should eventually show it." Which interpretation is she describing?',o:['Objective collapse (GRW, Penrose)','Many-worlds','Copenhagen','Pilot wave'],a:0,
+   why:{1:'Many-worlds has no collapse at all: every outcome happens, each in its own branch.',2:'Copenhagen doesn\'t say what collapse physically is.',3:'Pilot-wave theory has real particle positions guided by the wave, and no collapse.'},
+   e:'Objective collapse theories differ from ordinary quantum mechanics for big enough superpositions, so experiments can test them. Molecules of 2000 atoms have already been put in superpositions.'},
+  {k:'draw',tag:'SKETCH',p:'Sketch a slice of the Bloch ball and the path the tip of a qubit\'s arrow takes during a long wait, starting from |+⟩: first the sideways part shrinks (T₂), then it creeps up to |0⟩ (T₁).',guide:'circle',
+   look:[['curve',1,'A curved path drawn'],['up',1,'The path rises towards |0⟩'],['strokes',2,'Ball and path']],
+   model:svg(ballSvg(160,100,80)+'<text x="150" y="12" '+TX+'>|0⟩</text><text x="150" y="198" '+TX+'>|1⟩</text><text x="246" y="94" '+TX+'>|+⟩</text>'+arr(160,100,238,100,'#5fd4ff')+'<path d="M238 100 Q190 98 168 60 T160 22" stroke="#ffb547" stroke-width="3" fill="none" stroke-dasharray="6 4"/>'+dot(160,22,'#4ade80','end: |0⟩',170,30)+'<text x="190" y="140" '+TX+' fill="#ffb547">shrinks sideways fast (T₂)</text><text x="34" y="56" '+TX+' fill="#ffb547">rises slowly (T₁)</text>'),
+   tips:['Starting on the surface at |+⟩: a pure superposition.','T₂ = 20 µs is shorter, so the sideways part shrinks first and the tip moves inside the ball: a mixed state.','T₁ = 50 µs then pulls it up to |0⟩, the lowest-energy state, back on the surface.']},
+  {k:'explain',tag:'THEORY',title:'The verdict on Claim B',p:'Write the panel\'s verdict on Claim B. Explain decoherence, what T₁ and T₂ measure, your fitted values and what they mean for the machine, and what decoherence does and doesn\'t explain about measurement.',min:80,
+   c:[['Decoherence: the environment entangles with the qubit and its coherences fade',['decoheren','environment','entangle']],['T₁ is energy loss (populations relax to |0⟩)',['t₁','t1','energy','relax']],['T₂ is loss of coherence: a superposition becomes a mixture',['t₂','t2','coheren','mixture']],['Fitted T₂ = 20 µs and T₁ = 50 µs',['20 µs','50 µs','20','50']],['Only about 400 gates fit, and under 1% is left at 100 µs: Claim B fails',['400','0.0067','1%','fails','false']],['Decoherence doesn\'t pick the outcome: the measurement problem is open',['measurement problem','which one','outcome','interpretation']]],
+   model:'<p>No qubit is truly isolated. Stray photons and vibrations interact with it and leave a record of its state in the <b>environment</b>, so the two become <b>entangled</b> and the qubit\'s own coherences fade. That\'s <b>decoherence</b>: a superposition turns into a <b>mixture</b>.</p><p><b>T₁</b> measures <b>energy</b> loss, the populations relaxing to |0⟩; the panel found T₁ = <b>50 µs</b>. <b>T₂</b> measures the loss of <b>coherence</b>; the fit gave T₂ = <b>20 µs</b>, below 2T₁ as it must be. With 50 ns gates, only about <b>400</b> gates fit into T₂, and after 100 µs less than <b>1%</b> of the coherence is left (e<sup>−5</sup> = 0.0067). <b>Claim B fails</b> by more than a factor of ten.</p><p>Decoherence explains why big things look classical, but it doesn\'t say <b>which one</b> outcome happens: the <b>measurement problem</b> is still open, and interpretations such as Copenhagen, many-worlds and objective collapse disagree about it.</p>'}
+ ]},
+ /* ---------------- DAY 3 ---------------- */
+ {t:'The circuit that can\'t copy',sub:'Gates and interference, Bell pairs, no-cloning and teleportation',mins:50,cards:[
+  {k:'T',h:`<h2>Exhibit C: the circuit designs</h2><p><i>"Claim C: our processor makes entangled Bell pairs on demand, and it backs up every qubit by copying it onto a spare qubit with a CNOT."</i></p><p>The gates the processor runs:</p><table class="cftab"><tr><th>X</th><td>|0⟩ ↔ |1⟩</td></tr><tr><th>Z</th><td>|0⟩ → |0⟩, &nbsp;|1⟩ → −|1⟩</td></tr><tr><th>H</th><td>|0⟩ → (|0⟩ + |1⟩)/√2, &nbsp;|1⟩ → (|0⟩ − |1⟩)/√2</td></tr><tr><th>CNOT</th><td>flips the second qubit if the first is |1⟩</td></tr></table><p>Every gate is <b>linear</b>: it acts on each part of a superposition separately. Two-qubit states are written |q₀q₁⟩. Today: check both halves of the claim.</p>`},
+  {k:'calc',p:'Apply H to |0⟩, then H again. The amplitude for |1⟩ adds the two routes: (1/√2)(1/√2) through |0⟩, plus (1/√2)(−1/√2) through |1⟩. What is it?',a:0,tol:0.01,u:'',
+   hints:['½ + (−½).'],e:'½ − ½ = 0. The two routes cancel, so H(H|0⟩) = |0⟩. Interference does the work, just as in every quantum algorithm.'},
+  {k:'calc',p:'A qubit starts in |0⟩. Apply X, then H. What is the amplitude of |1⟩? Give it as a decimal.',a:-Math.SQRT1_2,tol:0.01,u:'',
+   hints:['X|0⟩ = |1⟩.','H|1⟩ = (|0⟩ − |1⟩)/√2.'],e:'The amplitude is −1/√2 = −0.707. Measuring still gives 50/50: the minus sign only shows when amplitudes interfere.'},
+  {k:'derive',tag:'PROOF',p:'Prove that H, then Z, then H turns |0⟩ into |1⟩, so HZH acts like an X gate.',
+   lines:[['H|0⟩ = (|0⟩ + |1⟩)/√2','start'],['Z gives (|0⟩ − |1⟩)/√2','Z flips the sign of |1⟩ only'],['H gives ½[(|0⟩ + |1⟩) − (|0⟩ − |1⟩)]','H is linear: it acts on each part separately'],['= |1⟩','The |0⟩ parts cancel and the |1⟩ parts add']],
+   extra:['Z flips |0⟩ into |1⟩','H twice is an X gate','Measure after each gate'],
+   e:'Z alone changes nothing you can measure along z, but sandwiched between two H gates it decides which way the interference goes. You\'ll run this on the real processor on Day 7.'},
+  {k:'think',p:'Which circuit makes the Bell pair (|00⟩ + |11⟩)/√2 from |00⟩?',o:[
+   ['H on q₀, then a CNOT with q₀ as the control.',1,'H gives (|00⟩ + |10⟩)/√2; the CNOT flips q₁ in the second part only, giving (|00⟩ + |11⟩)/√2.'],
+   ['A CNOT first, then H on q₀.',0,'The CNOT does nothing to |00⟩ (its control is 0), so you just get (|00⟩ + |10⟩)/√2: not entangled.'],
+   ['H on both qubits.',0,'That gives all four outcomes equally, (|00⟩ + |01⟩ + |10⟩ + |11⟩)/2, and each qubit keeps a state of its own.'],
+   ['X on both qubits.',0,'That gives |11⟩: no superposition at all.']]},
+  {k:'calc',p:'Start from |10⟩ instead (an X on q₀ first), then apply H to q₀ and a CNOT. What is the amplitude of |11⟩ in the result?',a:-Math.SQRT1_2,tol:0.01,u:'',
+   hints:['H|1⟩ = (|0⟩ − |1⟩)/√2, so the pair is (|00⟩ − |10⟩)/√2.','The CNOT flips q₁ in the |10⟩ part.'],e:'(|00⟩ − |10⟩)/√2 becomes (|00⟩ − |11⟩)/√2, so the amplitude is −0.707. Another Bell state: the two qubits still always agree.'},
+  {k:'choice',p:'You measure q₀ of the Bell pair (|00⟩ + |11⟩)/√2 and get 1. What will q₁ give?',o:['1, with certainty','0, with certainty','0 or 1, 50/50','It depends how far apart they are'],a:0,
+   why:{1:'The only part of the state with q₀ = 1 is |11⟩.',2:'It was 50/50 before you measured q₀. Afterwards only |11⟩ is left.',3:'Distance makes no difference: that\'s what Einstein called spooky.'},
+   e:'The pair always agrees. On its own each qubit looks 50/50: only the pair has a definite state.'},
+  {k:'plot',tag:'EXPLORE',p:'Measure each qubit of a Bell pair along a direction in the x–z plane (an angle round the Bloch circle). The orange curve is the chance both give the same result, cos²(Δ/2), where Δ is the angle between the two detectors. The dashed line is the best a "hidden instructions" model can do, as in Bell\'s test in Level 2. Where do they differ most?',
+   par:[['d','angle between the detectors Δ',0,180,1,60,0,'°']],f:function(x){var c=Math.cos(x*Math.PI/360);return c*c},f2:function(x){return 1-x/180},markX:function(P){return P.d},markl:'Δ',
+   read:function(P){var q=Math.pow(Math.cos(P.d*Math.PI/360),2),h=1-P.d/180;return '<div class="cfreadg"><span>Quantum <b>'+Math.round(q*100)+'%</b></span><span>Hidden instructions <b>'+Math.round(h*100)+'%</b></span><span>Difference <b>'+Math.round((q-h)*100)+' points</b></span></div>'},x0:0,x1:180,y0:0,y1:1.1,xl:'angle between the detectors Δ (°)',yl:'chance of the same result'},
+  {k:'derive',tag:'PROOF',p:'Now the backup plan. Prove that the CNOT "copier" can\'t copy an unknown qubit.',
+   lines:[['The copier: a CNOT with the qubit as control and a blank |0⟩ as target','start'],['|0⟩|0⟩ → |00⟩ and |1⟩|0⟩ → |11⟩: it copies 0 and 1 perfectly','The CNOT flips the target only when the control is 1'],['Feed it (|0⟩ + |1⟩)/√2: out comes (|00⟩ + |11⟩)/√2','Gates are linear: each part goes through separately'],['A real copy would be (|0⟩ + |1⟩)(|0⟩ + |1⟩)/2 = (|00⟩ + |01⟩ + |10⟩ + |11⟩)/2','Multiply out two copies of the superposition'],['They differ: it makes a Bell pair, not a copy','No device can copy an unknown state (no-cloning)']],
+   extra:['The CNOT measures the control qubit','Copies of a superposition add together','Square the amplitudes first'],
+   e:'Linearity is the whole proof: anything that copies |0⟩ and |1⟩ must turn a superposition into an entangled pair. Half of Claim C is true (it makes Bell pairs); the backup plan is impossible.'},
+  {k:'calc',p:'If the copier really worked, feeding it |+⟩ would give |+⟩|+⟩ = (|00⟩ + |01⟩ + |10⟩ + |11⟩)/2. In that case, what fraction of measurements would give 01?',a:0.25,tol:0.01,u:'',
+   e:'(½)² = 0.25. The CNOT "copier" gives 01 in 0% of runs (it makes a Bell pair), so one quick test shows it isn\'t copying.'},
+  {k:'calc',p:'Teleportation: Alice sends Bob a qubit\'s state using a shared Bell pair plus two ordinary bits. Bob is on Mars, 2.25 × 10<sup>11</sup> m away. What is the shortest time before his qubit can be in the right state, in minutes? (c = 3.00 × 10<sup>8</sup> m/s)',a:2.25e11/3e8/60,tol:0.02,u:'min',
+   hints:['Bob needs Alice\'s two bits before he can apply his correction.','t = distance ÷ c, then divide by 60.'],e:'2.25 × 10¹¹ ÷ 3.00 × 10⁸ = 750 s = 12.5 min. Until the two bits arrive Bob\'s qubit is useless, so entanglement never beats light. And Alice\'s original is destroyed by her measurement: the state moves, it is never copied.'},
+  {k:'draw',tag:'SKETCH',p:'Draw the Bell-pair circuit: two horizontal wires for q₀ and q₁ starting in |0⟩, an H box on q₀, then a CNOT (a dot on q₀ joined to ⊕ on q₁), then a measurement on each wire.',guide:'grid',
+   look:[['h',2,'Two wires'],['v',1,'The CNOT\'s vertical line'],['loop',1,'A box, dot or ⊕']],
+   model:svg('<text x="10" y="64" '+TX+'>q₀ |0⟩</text><text x="10" y="144" '+TX+'>q₁ |0⟩</text><line x1="64" y1="60" x2="290" y2="60" stroke="#e8f4ff" stroke-width="2"/><line x1="64" y1="140" x2="290" y2="140" stroke="#e8f4ff" stroke-width="2"/><rect x="90" y="44" width="32" height="32" fill="#0d2244" stroke="#7ef9ff" stroke-width="2"/><text x="100" y="66" fill="#7ef9ff" font-size="16" font-family="ui-monospace,monospace">H</text><line x1="180" y1="60" x2="180" y2="152" stroke="#ffb547" stroke-width="2.5"/><circle cx="180" cy="60" r="6" fill="#ffb547"/><circle cx="180" cy="140" r="12" fill="none" stroke="#ffb547" stroke-width="2.5"/><line x1="168" y1="140" x2="192" y2="140" stroke="#ffb547" stroke-width="2.5"/><rect x="250" y="46" width="30" height="28" fill="none" stroke="#ff5fa2" stroke-width="2"/><rect x="250" y="126" width="30" height="28" fill="none" stroke="#ff5fa2" stroke-width="2"/><text x="120" y="186" '+TX+'>out: (|00⟩ + |11⟩)/√2</text>'),
+   tips:['Time runs left to right: H first, then the CNOT.','The dot marks the control (q₀); the ⊕ marks the qubit that gets flipped (q₁).','Swap the order of H and CNOT and you get no entanglement at all.']},
+  {k:'explain',tag:'THEORY',title:'The verdict on Claim C',p:'Write the panel\'s verdict on Claim C. Explain how gates and interference work, how H and CNOT make a Bell pair, why the CNOT copier can\'t work, and what teleportation can and can\'t do.',min:80,
+   c:[['Gates are linear, reversible rotations; amplitudes for different routes add and can cancel (HH = identity)',['linear','interfer','cancel','revers']],['H then CNOT makes the Bell pair (|00⟩ + |11⟩)/√2',['bell','h then cnot','|00⟩ + |11⟩','00⟩ + |11']],['In a Bell pair the qubits always agree, but each alone is 50/50',['always agree','50/50','agree']],['No-cloning: the copier makes a Bell pair, not a copy',['no-cloning','no cloning','copy','clon']],['Teleportation needs two classical bits, so nothing beats light (12.5 min to Mars)',['teleport','two bits','12.5','classical']],['Verdict: Bell pairs yes, copying no',['half','claim c','impossible','true']]],
+   model:'<p>Quantum gates are <b>linear</b>, <b>reversible</b> rotations, so amplitudes for different routes add up and can <b>cancel</b>: H twice gives back |0⟩ because the routes to |1⟩ (+½ and −½) cancel, and HZH acts like X. That <b>interference</b> is what quantum algorithms use.</p><p><b>H then CNOT</b> turns |00⟩ into the <b>Bell</b> pair (|00⟩ + |11⟩)/√2: the qubits <b>always agree</b>, though each alone is 50/50. So the first half of <b>Claim C</b> is <b>true</b>.</p><p>The backup plan is <b>impossible</b>. The CNOT copies |0⟩ and |1⟩, but because it\'s linear it turns |+⟩ into a Bell pair, not |+⟩|+⟩ (a real copy would give 01 a quarter of the time; the Bell pair never does). That\'s the <b>no-cloning</b> theorem. <b>Teleportation</b> moves a state without copying it: Alice\'s measurement destroys her original, and Bob must wait for her <b>two classical bits</b>, 12.5 minutes if he\'s on Mars.</p>'}
+ ]},
+ /* ---------------- DAY 4 ---------------- */
+ {t:'Can it break the internet?',sub:'Amplitudes, Grover\'s search, Shor and RSA, and the true cost of error correction',mins:50,cards:[
+  {k:'T',h:`<h2>Exhibit D: the big promise</h2><p><i>"Claim D: our 1000-qubit processor will break the RSA encryption that protects the internet within a year, and search any database instantly."</i></p><p>The machine's specifications, and two numbers the panel's cryptographer added:</p><table class="cftab"><tr><th>Physical qubits</th><td>1000</td></tr><tr><th>Error per gate</th><td>about 1 in 100</td></tr><tr><th>Logical qubits Shor's algorithm needs for 2048-bit RSA</th><td>about 4000</td></tr><tr><th>Physical qubits per logical qubit (surface code)</th><td>about 1000</td></tr></table><p>Today: work out what a machine like this can really do.</p>`},
+  {k:'think',p:'What actually makes a quantum algorithm fast?',o:[
+   ['It arranges interference so the amplitudes of wrong answers cancel and the right answer\'s add up.',1,'A measurement only ever gives one result, so the trick is to make the right result likely before you look.'],
+   ['It tries all 2ⁿ answers at once and reads them all out.',0,'You can\'t read them out: one measurement gives one answer.'],
+   ['Its gates are much faster than ordinary transistors.',0,'Quantum gates are actually slower. The advantage is in how many steps are needed.'],
+   ['It never makes errors.',0,'Today\'s qubits make plenty of errors: that\'s the whole problem.']]},
+  {k:'calc',p:'A 50-qubit state is described by 2<sup>50</sup> amplitudes. How many is that? Give it × 10<sup>15</sup>.',a:Math.pow(2,50)/1e15,tol:0.02,u:'× 10¹⁵',
+   hints:['2¹⁰ ≈ 1000, so 2⁵⁰ ≈ 1000⁵, but work it out exactly.'],e:'2⁵⁰ = 1.13 × 10¹⁵, and each extra qubit doubles it. Storing them all at 16 bytes each would take 18 petabytes: that\'s why ordinary computers can\'t simulate big quantum ones.'},
+  {k:'calc',p:'A database has N = 10<sup>12</sup> unsorted entries. How many steps does Grover\'s search need, (π/4)√N? Give it × 10<sup>5</sup>.',a:Math.PI/4*1e6/1e5,tol:0.02,u:'× 10⁵',save:['gr','Grover steps for 10¹² entries','× 10⁵'],
+   e:'(π/4) × 10⁶ = 7.85 × 10⁵ steps.'},
+  {k:'calc',p:'An ordinary search needs about N/2 tries. How many times fewer steps does Grover\'s need? Give it × 10<sup>5</sup>.',a:function(V){return 5e11/(grV(V)*1e5)/1e5},tol:0.02,u:'× 10⁵',
+   hints:['5 × 10¹¹ ÷ 7.85 × 10⁵.'],e:'About 6.4 × 10⁵ times fewer. A huge speed-up, but it still takes nearly a million steps. "Instantly" is wrong: Grover\'s steps still grow as √N.'},
+  {k:'plot',tag:'EXPLORE',p:'Steps needed to search N entries, on log scales: the dashed line is an ordinary search (N/2), the orange curve Grover\'s (π/4)√N. Slide N. How does the speed-up grow?',
+   par:[['e','database size N = 10^e',1,15,0.1,6,1]],f:function(x){return Math.PI/4*Math.sqrt(x)},f2:function(x){return x/2},markX:function(P){return Math.pow(10,P.e)},markl:'Grover',
+   read:function(P){var N=Math.pow(10,P.e),g=Math.PI/4*Math.sqrt(N);return '<div class="cfreadg"><span>Ordinary <b>'+CF.fmtH(N/2)+'</b></span><span>Grover <b>'+CF.fmtH(g)+'</b></span><span>Speed-up <b>'+CF.fmtH(N/2/g)+'×</b></span></div>'},x0:10,x1:1e15,y0:1,y1:1e15,logx:1,logy:1,xl:'number of entries N',yl:'steps'},
+  {k:'fit',tag:'DATA',p:'<b>Error-correction data.</b> The panel tested the 3-qubit bit-flip code (0 stored as 000 and 1 as 111, with neighbours\' parities checked and any single flip fixed) at different physical error rates p. Fit P<sub>L</sub> = A·p<sup>n</sup> to the logical error rate on the log-log graph: the slope gives n.',
+   par:[['nC','power n',1,3,0.01,1.3,2],['AC','prefactor A',0.5,6,0.05,1,2]],
+   f:function(x,P){return P.AC*Math.pow(x,P.nC)},data:D4,x0:5e-4,x1:0.1,y0:1e-7,y1:0.03,logx:1,logy:1,xl:'physical error rate p',yl:'logical error rate',tol:0.015,
+   save:[['nC','Bit-flip code: power n',''],['AC','Bit-flip code: prefactor A','']],
+   hints:['A power law is a straight line on a log-log graph: n is its slope.','When p goes up 10 times (0.001 to 0.01), the logical rate goes up about 100 times.'],
+   e:'n = 2 and A = 3: P<sub>L</sub> ≈ 3p². A single flip is always fixed; only two flips at once can beat the code.'},
+  {k:'derive',tag:'PROOF',p:'Show why the bit-flip code gives P<sub>L</sub> ≈ 3p².',
+   lines:[['0 is stored as 000 and 1 as 111; parity checks find and fix any single flip','start'],['So the stored bit is only lost if two or three qubits flip','A majority vote outvotes one flip'],['P(exactly two flip) = 3p²(1 − p)','There are 3 ways to choose which two flip'],['P(all three flip) = p³, so P<sub>L</sub> = 3p² − 2p³ ≈ 3p²','Add the cases; for small p the p³ terms are tiny']],
+   extra:['P<sub>L</sub> = 3p, one for each qubit','Errors can\'t be corrected because of no-cloning','Copy the qubit three times first'],
+   e:'Matches your fit. The code never copies the unknown state (impossible), and the parity checks never read the stored value, only whether neighbours agree.'},
+  {k:'calc',p:'Use your fitted P<sub>L</sub> = A·p<sup>n</sup>. For a good modern qubit with p = 0.001, what is the logical error rate? Give it × 10<sup>−6</sup>.',a:function(V){return ACV(V)*Math.pow(0.001,nCV(V))/1e-6},tol:0.03,u:'× 10⁻⁶',
+   hints:['3 × (0.001)².'],e:'3 × (0.001)² = 3 × 10⁻⁶, over 300 times rarer than a bare qubit\'s errors. That only works because p is small: at p = ½, 3p² − 2p³ = ½ and the code stops helping at all. The proposal\'s 1-in-100 gates give 3 × 10⁻⁴: better, but nowhere near good enough for Shor.'},
+  {k:'calc',p:'A reliable logical qubit needs about 1000 physical qubits with a surface code. How many physical qubits would Shor\'s algorithm need for 4000 logical qubits? Give it in millions.',a:4,tol:0.01,u:'million',
+   e:'4000 × 1000 = 4 million physical qubits, 4000 times more than the proposal\'s 1000. Their whole machine makes about one logical qubit.'},
+  {k:'choice',p:'So why is "break RSA within a year" not believable?',o:['Shor\'s algorithm needs thousands of error-corrected logical qubits, and 1000 noisy physical qubits make about one','Shor\'s algorithm doesn\'t work on RSA','RSA is protected by the no-cloning theorem','Factoring is easy anyway, so RSA was never safe'],a:0,
+   why:{1:'Shor\'s algorithm factors huge numbers fast, which is exactly what breaks RSA.',2:'No-cloning protects quantum key distribution, not RSA.',3:'Factoring huge numbers is practically impossible for ordinary computers: RSA relies on it.'},
+   e:'This is a NISQ machine: noisy and intermediate-scale. A future, large, error-corrected computer could break RSA, which is why post-quantum encryption is already being rolled out. Claim D fails on both counts.'},
+  {k:'draw',tag:'SKETCH',p:'Sketch steps against database size N on log-log axes: one line for an ordinary search and one for Grover\'s. Mind which is steeper.',guide:'axes',ax:['log N','log steps'],
+   look:[['up',2,'Two rising lines'],['strokes',2,'Both lines drawn']],
+   model:svg('<path d="M40 12 V170 H308" '+AX+'/><text x="300" y="188" text-anchor="end" '+TX+'>log N</text><text x="12" y="20" '+TX+'>log steps</text><line x1="44" y1="166" x2="280" y2="24" stroke="#5fd4ff" stroke-width="3" stroke-dasharray="6 4"/><line x1="44" y1="160" x2="290" y2="100" stroke="#ffb547" stroke-width="3"/><text x="200" y="56" '+TX+' fill="#5fd4ff">ordinary: slope 1</text><text x="190" y="128" '+TX+' fill="#ffb547">Grover: slope ½</text>'),
+   tips:['On log-log axes, N/2 is a straight line of slope 1 and (π/4)√N a straight line of slope ½.','The gap between them (the speed-up) keeps growing, but Grover\'s line still rises.','Shor\'s speed-up for factoring is far bigger: exponential, not square-root.']},
+  {k:'explain',tag:'THEORY',title:'The verdict on Claim D',p:'Write the panel\'s verdict on Claim D. Explain how quantum algorithms get their speed, what Grover and Shor can do, how error correction works without copying, and what it costs.',min:80,
+   c:[['Speed comes from interference, not from reading out every answer',['interfer','cancel','one answer']],['Grover needs about (π/4)√N steps: fast, but not instant',['grover','√n','7.85','not instant']],['Shor factors fast, which would break RSA',['shor','factor','rsa']],['Error correction spreads one qubit over many and checks parities without copying',['parity','error correction','bit-flip','000']],['The code gives P_L ≈ 3p²',['3p²','3p','squared','p²']],['A logical qubit costs about 1000 physical ones: 4 million needed, so Claim D fails',['1000','4 million','million','fails','logical']]],
+   model:'<p>Quantum algorithms don\'t read out every answer at once. They use <b>interference</b> so the wrong answers <b>cancel</b>, then a single measurement gives the right one. <b>Grover</b>\'s search takes about <b>(π/4)√N</b> steps: for 10¹² entries, 7.85 × 10⁵ instead of 5 × 10¹¹. Huge, but <b>not instant</b>. <b>Shor</b>\'s algorithm <b>factors</b> fast, which would break <b>RSA</b>.</p><p>But qubits make errors, and no-cloning forbids backups. <b>Error correction</b> spreads one logical qubit over several physical ones and checks <b>parity</b>, never the stored value. The <b>bit-flip</b> code (000 and 111) gave <b>P<sub>L</sub> ≈ 3p²</b>, so errors get much rarer only when p is small. Real machines need about <b>1000</b> physical qubits per <b>logical</b> qubit, so Shor\'s 4000 logical qubits need about <b>4 million</b> physical ones. The proposal has 1000. <b>Claim D fails.</b></p>'}
+ ]},
+ /* ---------------- DAY 5 ---------------- */
+ {t:'Matter\'s mirror image',sub:'Relativistic energy, a particle weighed from its tracks, pair production, annihilation and PET',mins:50,cards:[
+  {k:'T',h:`<h2>Exhibit E: the antimatter wing</h2><p><i>"Claim E: our positron source, made with fluorine-18, will let the lab image samples just like a hospital PET scanner."</i></p><p>Before testing it, the panel checks the antimatter physics on an old cloud-chamber photograph taken in a magnet. For each of ten tracks, the curvature gives the particle's momentum (written as pc) and how far it travels gives its total energy E:</p><table class="cftab"><tr><th>pc (MeV)</th><td>0.1</td><td>0.2</td><td>0.3</td><td>0.4</td><td>0.5</td><td>0.6</td><td>0.8</td><td>1.0</td><td>1.2</td><td>1.5</td></tr><tr><th>E (MeV)</th><td>0.524</td><td>0.546</td><td>0.593</td><td>0.651</td><td>0.715</td><td>0.789</td><td>0.950</td><td>1.120</td><td>1.309</td><td>1.573</td></tr></table><p>Every track curls the <b>opposite</b> way to an electron's. Today: identify the particle, then test the PET claim.</p>`},
+  {k:'think',p:'Why can\'t the Schrödinger equation describe these particles?',o:[
+   ['It uses E = p²/2m, which only works at low speeds. These particles move close to the speed of light, so they need E² = (pc)² + (mc²)².',1,'Dirac made quantum mechanics obey relativity in 1928, and spin, g = 2 and antimatter all fell out of his equation.'],
+   ['It only works for atoms.',0,'It works for any slow particle, free or trapped.'],
+   ['It can\'t handle charged particles.',0,'It handles charge fine: that\'s how it solves hydrogen. The problem is speed.'],
+   ['Cloud chambers are too cold for it.',0,'Temperature has nothing to do with it.']]},
+  {k:'calc',p:'Warm-up: an electron (mc² = 0.511 MeV) has pc = 1.022 MeV. What is its total energy E, in MeV?',a:Math.sqrt(1.022*1.022+0.511*0.511),tol:0.02,u:'MeV',
+   hints:['E = √((pc)² + (mc²)²).'],e:'E = √(1.022² + 0.511²) = √1.306 = 1.143 MeV. Rest energy and momentum combine like the sides of a right-angled triangle.'},
+  {k:'fit',tag:'DATA',p:'Fit E = √((pc)² + (mc²)²) to the tracks: find the particle\'s rest energy mc².',
+   par:[['m0','rest energy mc² (MeV)',0.05,1.5,0.001,0.2,3,'MeV']],
+   f:function(x,P){return Math.sqrt(x*x+P.m0*P.m0)},data:D5,x0:0,x1:1.6,y0:0,y1:1.7,xl:'momentum pc (MeV)',yl:'total energy E (MeV)',tol:0.006,
+   save:[['m0','Rest energy of the mystery particle','MeV']],
+   hints:['At small momentum, E is almost all rest energy.','Read where the curve would meet the E axis at pc = 0.'],
+   e:'mc² = 0.511 MeV: exactly an electron\'s rest energy.'},
+  {k:'choice',p:'The particle has the same rest energy as an electron, but its tracks curl the opposite way in the magnet. What is it?',o:['A positron: the electron\'s antiparticle','A proton','A heavier cousin of the electron','A photon'],a:0,
+   why:{1:'A proton is far heavier than an electron: its rest energy would be much more than 0.511 MeV.',2:'A heavier particle would have a bigger mc² than 0.511 MeV.',3:'Photons have no mass (mc² = 0) and no charge, so they leave no curved track.'},
+   e:'Same mass, opposite charge: a positron. That\'s how Carl Anderson found antimatter in cosmic-ray tracks in 1932, four years after Dirac\'s equation predicted it.'},
+  {k:'calc',p:'One track has pc = 2.0 MeV. Using your rest energy, what is that particle\'s kinetic energy, E − mc², in MeV?',a:function(V){var m=m0V(V);return Math.sqrt(4+m*m)-m},tol:0.02,u:'MeV',
+   hints:['E = √(2.0² + 0.511²) first.'],e:'E = √(4 + 0.261) = 2.064 MeV, so the kinetic energy is 2.064 − 0.511 = 1.553 MeV.'},
+  {k:'plot',tag:'EXPLORE',p:'The orange curve is the true energy, E = √((pc)² + (mc²)²), for an electron or positron. The dashed curve is what Schrödinger\'s E = mc² + p²/2m predicts (written as mc² + (pc)²/2mc²). Slide the momentum. When does the low-speed version go badly wrong?',
+   par:[['pc','momentum pc',0,3,0.01,0.3,2,'MeV']],f:function(x){return Math.sqrt(x*x+0.261121)},f2:function(x){return 0.511+x*x/1.022},markX:function(P){return P.pc},markl:'pc',
+   read:function(P){var t=Math.sqrt(P.pc*P.pc+0.261121),s=0.511+P.pc*P.pc/1.022;return '<div class="cfreadg"><span>True E <b>'+t.toFixed(3)+' MeV</b></span><span>Low-speed E <b>'+s.toFixed(3)+' MeV</b></span><span>Error <b>'+((s-t)/t*100).toFixed(1)+'%</b></span></div>'},x0:0,x1:3,y0:0,y1:5,xl:'momentum pc (MeV)',yl:'total energy E (MeV)'},
+  {k:'calc',p:'The source\'s gamma rays can make pairs too. A 1.50 MeV photon makes an electron and a positron near a nucleus. How much kinetic energy do the two share, in MeV?',a:1.5-1.022,tol:0.02,u:'MeV',
+   hints:['Making the pair costs 2 × 0.511 MeV of rest energy.'],e:'1.50 − 1.022 = 0.478 MeV. Below 1.022 MeV no pair can form at all. (The nucleus is needed to take up some momentum.)'},
+  {k:'derive',tag:'PROOF',p:'A positron meets an electron, both at rest, and they annihilate. Prove that two 511 keV photons fly out back to back.',
+   lines:[['Before: total momentum 0, total energy 2 × 0.511 MeV = 1.022 MeV','start'],['The photons\' momenta must add to zero: equal and opposite','Momentum is conserved'],['For a photon E = pc, so equal momenta mean equal energies','Put m = 0 in E² = (pc)² + (mc²)²'],['Each photon carries 1.022 ÷ 2 = 0.511 MeV = 511 keV','Energy is conserved and shared equally']],
+   extra:['One photon carries all the energy','Each photon has a mass of 0.511 MeV','Energy isn\'t conserved when matter is destroyed'],
+   e:'One photon on its own couldn\'t do it: it would carry momentum that wasn\'t there before. Two back-to-back photons are exactly what PET scanners look for.'},
+  {k:'calc',p:'What is the wavelength of one 511 keV annihilation photon? (λ in nm = 1240 ÷ E in eV) Give it in picometres.',a:1240/511000*1000,tol:0.02,u:'pm',
+   hints:['E = 511 000 eV.','1 nm = 1000 pm.'],e:'λ = 1240 ÷ 511 000 = 0.00243 nm = 2.43 pm: a gamma ray, far smaller than an atom. It passes out of the body easily, which is what a scanner needs.'},
+  {k:'calc',p:'Two detectors on opposite sides of the PET ring catch a photon pair. One photon arrives 0.40 ns before the other. How far from the midpoint of the line between the detectors was the annihilation? (distance = c × Δt ÷ 2, c = 3.00 × 10<sup>8</sup> m/s) Give it in cm.',a:3e8*0.4e-9/2*100,tol:0.02,u:'cm',
+   hints:['c × Δt = 3.00 × 10⁸ × 0.40 × 10⁻⁹ m.'],e:'c × Δt = 0.12 m, and half of that is 6 cm, on the side of the detector that fired first. The line between the detectors says where the positron died; the timing says where along it. Claim E is sound: this is exactly how a hospital PET scanner works.'},
+  {k:'draw',tag:'SKETCH',p:'Sketch a PET ring: a circle of detectors, a point where a positron annihilates (not at the centre), and the two photons flying out back to back to hit the ring.',guide:'circle',
+   look:[['strokes',2,'Photons drawn'],['dots',1,'The annihilation point'],['ink',1.5,'A full picture']],
+   model:svg('<circle cx="160" cy="100" r="85" fill="none" stroke="#5fd4ff" stroke-width="6" stroke-dasharray="10 4"/>'+dot(185,80,'#ff5fa2','e⁺ e⁻ → γγ',196,74)+wavy(185,80,240,32,'#ffb547')+wavy(185,80,96,157,'#ffb547')+'<text x="240" y="26" '+TX+' fill="#ffb547">511 keV</text><text x="40" y="176" '+TX+' fill="#ffb547">511 keV</text><line x1="96" y1="157" x2="240" y2="32" stroke="#e8f4ff" stroke-width="1" stroke-dasharray="3 4"/>'),
+   tips:['The two photons fly in exactly opposite directions: momentum was zero before.','The two detectors that fire define a line; the source is somewhere on it.','The earlier hit is on the side nearer the source: c × Δt ÷ 2 tells you how far from the middle.']},
+  {k:'explain',tag:'THEORY',title:'The verdict on Claim E',p:'Write the panel\'s verdict on Claim E. Explain why relativity is needed, how you identified the particle, how pairs are made and destroyed, and how a PET scanner uses that.',min:80,
+   c:[['Relativity needs E² = (pc)² + (mc²)²; E = p²/2m fails at high speed',['relativ','e² =','(pc)²','dirac']],['The fit gave mc² = 0.511 MeV',['0.511']],['Same mass, opposite charge: a positron (antimatter)',['positron','antimatter','antiparticle','opposite charge']],['Pair production needs at least 1.022 MeV',['1.022','pair production']],['Annihilation gives two 511 keV photons back to back (momentum conservation)',['511','back to back','opposite','momentum']],['PET uses the photon pairs and timing (6 cm) to locate the source: Claim E is sound',['pet','6 cm','timing','sound','true']]],
+   model:'<p>At high speed E = p²/2m fails, and <b>relativity</b> needs <b>E² = (pc)² + (mc²)²</b>. <b>Dirac</b>\'s relativistic equation predicted spin, g = 2 and negative-energy states that turned out to be <b>antimatter</b>.</p><p>Fitting the cloud-chamber tracks gave a rest energy of <b>0.511 MeV</b>, an electron\'s mass, yet the tracks curl the other way: the same mass with <b>opposite charge</b>, a <b>positron</b>. A photon needs at least <b>1.022 MeV</b> to make an electron–positron pair (a 1.50 MeV photon leaves the pair 0.478 MeV to share). When a positron meets an electron they annihilate into two <b>511</b> keV photons flying <b>back to back</b>, because the total <b>momentum</b> was zero.</p><p>A <b>PET</b> scanner catches those pairs: the two detectors give a line, and the <b>timing</b> gives the position along it (a 0.40 ns gap means 6 cm from the middle). <b>Claim E is sound.</b></p>'}
+ ]},
+ /* ---------------- DAY 6 ---------------- */
+ {t:'The force of nothing',sub:'Fields and Fock states, QED\'s α, the Casimir force from empty space, and the edge of the Standard Model',mins:55,cards:[
+  {k:'T',h:`<h2>Exhibit F: the vacuum chip</h2><p><i>"Claim F: our simulator will model quantum fields and run the complete Standard Model, which will explain dark matter and gravity. And our Casimir chip pushes two plates together using nothing but empty space."</i></p><p>The simulator stores each mode of a field as an oscillator with energies E = (n + ½)ħω, and lists how many quanta are in each mode: a Fock state |n₁, n₂, n₃, …⟩. The chip's plates have been measured too. Today: test every part of the claim.</p>`},
+  {k:'think',p:'In the simulator, what is a particle?',o:[
+   ['One quantum of excitation of a field: adding a particle means adding one quantum to one of the field\'s modes.',1,'That\'s quantum field theory. It\'s also why every electron is identical: they\'re all ripples in the same electron field.'],
+   ['A tiny ball that moves through the field.',0,'In QFT there is nothing but the fields: particles are their quanta.'],
+   ['A whole mode of the field.',0,'A mode can hold 0, 1, 2, ... quanta: the particles are the quanta, not the mode.'],
+   ['Something with no energy.',0,'Each quantum of a mode carries energy ħω.']]},
+  {k:'calc',p:'The simulator holds a field with three modes, ħω₁ = 1, ħω₂ = 2 and ħω₃ = 3 units, in the Fock state |2, 0, 1⟩. How much energy is there above the vacuum, in units?',a:5,tol:0.01,u:'units',
+   hints:['Each quantum in mode k adds ħω<sub>k</sub>.'],e:'2 × 1 + 0 × 2 + 1 × 3 = 5 units: three particles, two of them in mode 1.'},
+  {k:'calc',p:'Now include the zero-point energy ½ħω of every mode, even the empty one. What is the total energy of |2, 0, 1⟩, in units?',a:8,tol:0.01,u:'units',
+   hints:['The vacuum alone has ½(1 + 2 + 3).'],e:'The vacuum |0, 0, 0⟩ already holds ½(1 + 2 + 3) = 3 units, so the total is 5 + 3 = 8. Empty space is never truly empty.'},
+  {k:'calc',p:'QED: each extra pair of vertices (one more loop) multiplies a diagram\'s contribution by about α ≈ 1/137. Roughly how much smaller is a five-loop contribution than the simplest one, about α⁵? Give it × 10<sup>−11</sup>.',a:Math.pow(1/137,5)/1e-11,tol:0.02,u:'× 10⁻¹¹',
+   hints:['(1/137)⁵ = 1 ÷ 137⁵.'],e:'(1/137)⁵ = 2.07 × 10⁻¹¹. That\'s why the electron\'s g − 2 needed five loops (over 12 000 diagrams) to match experiment to more than 10 significant figures: each loop adds about two more.'},
+  {k:'draw',tag:'SKETCH',p:'Sketch the simplest Feynman diagram for two electrons repelling: two electron lines coming in, a wavy virtual photon passing between two vertices, and two electron lines going out.',guide:'grid',
+   look:[['strokes',4,'Four electron lines and a photon'],['curve',1,'A wavy photon line']],
+   model:svg(arr(60,180,110,110,'#e8f4ff','e⁻',40,176)+arr(110,110,60,30,'#e8f4ff','e⁻',40,30)+arr(260,180,210,110,'#e8f4ff','e⁻',266,176)+arr(210,110,260,30,'#e8f4ff','e⁻',266,30)+wavy(110,110,210,110,'#ffb547')+dot(110,110,'#7ef9ff','',0,0)+dot(210,110,'#7ef9ff','',0,0)+'<text x="128" y="96" '+TX+' fill="#ffb547">virtual γ</text><text x="76" y="132" '+TX+' fill="#7ef9ff">vertex</text><text x="190" y="132" '+TX+' fill="#7ef9ff">vertex</text><text x="140" y="194" '+TX+'>time ↑</text>'),
+   tips:['Each vertex is where a photon is emitted or absorbed.','The internal photon is virtual: it can\'t be detected and doesn\'t obey E² = (pc)² + (mc²)².','With only two vertices this is the biggest single term. Every extra pair of vertices makes a diagram about α ≈ 1/137 times smaller.']},
+  {k:'fit',tag:'DATA',p:'<b>The Casimir chip.</b> The pressure pushing the plates together at different gaps d. Fit P = P₁₀·(10 nm ÷ d)<sup>n</sup> on the log-log graph: n is the slope and P₁₀ the pressure at a 10 nm gap.',
+   par:[['nK','power n',1,6,0.01,2,2],['P10','P₁₀: pressure at 10 nm',10,300,1,60,0,'kPa']],
+   f:function(x,P){return P.P10*Math.pow(10/x,P.nK)},data:D6,x0:8,x1:120,y0:0.005,y1:400,logx:1,logy:1,xl:'gap d (nm)',yl:'pressure (kPa)',tol:0.02,
+   save:[['nK','Casimir power n',''],['P10','Casimir pressure at a 10 nm gap','kPa']],
+   hints:['Doubling the gap from 10 to 20 nm cuts the pressure about 16 times.','2⁴ = 16.'],
+   e:'n = 4 and P₁₀ ≈ 130 kPa: at a 10 nm gap that\'s more than one atmosphere (about 100 kPa). The force falls off as 1/d⁴, so it only matters at tiny gaps.'},
+  {k:'calc',p:'Using your fit, what pressure pushes the plates together at a 50 nm gap, in pascals?',a:function(V){return P10V(V)*Math.pow(10/50,nKV(V))*1000},tol:0.03,u:'Pa',
+   hints:['(10 ÷ 50)⁴ = 1/625.','1 kPa = 1000 Pa.'],e:'130 kPa ÷ 625 = 0.208 kPa = 208 Pa. Five times the gap, 625 times less pressure.'},
+  {k:'derive',tag:'PROOF',p:'Explain the Casimir force step by step.',
+   lines:[['Every mode of the field has zero-point energy ½ħω, even in the vacuum','start'],['Between the plates only standing waves that fit are allowed','Like a particle in a box, only whole numbers of half-wavelengths fit'],['So there is less zero-point energy between the plates than outside','Fewer modes, each with ½ħω'],['The plates are pushed together','Closing the gap removes even more modes and lowers the energy']],
+   extra:['Static charge builds up on the plates','Gravity pulls the plates together','There is more energy between the plates than outside'],
+   e:'Predicted by Casimir in 1948 and measured in 1997. This part of Claim F is real physics: the chip really is pushed by "nothing".'},
+  {k:'choice',p:'Add up the zero-point energy of every mode of every field, and gravity should feel it as a cosmological constant. What does the measurement say?',o:['The real vacuum energy is about 10¹²⁰ times smaller than this estimate, and nobody knows why','It matches the estimate exactly','The vacuum has no energy at all','It makes the universe\'s expansion slow down'],a:0,
+   why:{1:'The mismatch is 120 orders of magnitude.',2:'The Casimir force shows that zero-point energy is real.',3:'The expansion is accelerating (found in 1998), as a small positive vacuum energy would do.'},
+   e:'The cosmological constant problem: often called the worst prediction in physics, and probably a clue to quantum gravity.'},
+  {k:'calc',p:'A force carried by a particle of mass m has a range of about ħc ÷ mc², with ħc = 197 MeV fm (from this level\'s problem sheet). The weak force is carried by the W boson, mc² = 80 400 MeV. What is its range? Give it × 10<sup>−3</sup> fm.',a:197/80400*1000,tol:0.02,u:'× 10⁻³ fm',
+   hints:['197 ÷ 80 400.'],e:'About 2.45 × 10⁻³ fm, hundreds of times shorter than the 1.4 fm range of the pion (about the size of a nucleus), which is why the weak force is so short-ranged. The photon is massless, so electromagnetism\'s range is infinite.'},
+  {k:'choice',p:'The proposal says the simulator "will run the complete Standard Model, and so explain dark matter and gravity". What\'s wrong?',o:['Gravity and dark matter aren\'t in the Standard Model at all','The Standard Model leaves out the photon','Nothing: the Standard Model explains everything','The simulator could pull single quarks out to study them'],a:0,
+   why:{1:'The photon carries electromagnetism, right at the heart of the Standard Model.',2:'It covers three of the four forces, and none of the dark matter, which is about 85% of all matter.',3:'Confinement: the strong force grows with distance, so quarks are never found alone.'},
+   e:'Gravity has no accepted quantum theory, and dark matter, neutrino masses and the matter–antimatter imbalance all lie beyond the Standard Model. Claim F is half real physics, half hype.'},
+  {k:'explain',tag:'THEORY',title:'The verdict on Claim F',p:'Write the panel\'s verdict on Claim F. Explain fields and particles, why empty space has energy, the Casimir force you fitted, why QED can be calculated diagram by diagram, and what the Standard Model leaves out.',min:90,
+   c:[['A particle is one quantum of a field; states are Fock states',['quantum of','fock','field']],['Every mode keeps zero-point energy ½ħω, so the vacuum isn\'t empty',['zero-point','zero point','½ħω','vacuum']],['Casimir: fewer modes between the plates push them together, P ∝ 1/d⁴',['casimir','1/d⁴','d⁴','fewer modes','n = 4']],['Fitted 130 kPa at 10 nm, about an atmosphere',['130','atmosphere','kpa']],['QED: α ≈ 1/137 makes each loop smaller',['1/137','α','loop','feynman']],['The Standard Model leaves out gravity and dark matter',['gravity','dark matter','standard model']]],
+   model:'<p>In quantum field theory every kind of particle has a <b>field</b>, a set of oscillators, one for each mode. A particle is one <b>quantum of</b> a mode, and states are listed as <b>Fock</b> states: |2, 0, 1⟩ holds 5 units above the vacuum. Every mode keeps its <b>zero-point</b> energy ½ħω, so even the <b>vacuum</b> holds energy (3 units here).</p><p>Between two plates fewer modes fit, so there is less zero-point energy inside than out and the plates are pushed together: the <b>Casimir</b> force. The fit gave P ∝ <b>1/d⁴</b> with <b>130</b> kPa at 10 nm, more than an <b>atmosphere</b>, and 208 Pa at 50 nm. That part of the claim is real.</p><p>QED adds Feynman diagrams in order: each <b>loop</b> costs about <b>α ≈ 1/137</b>, so five loops (about 2 × 10⁻¹¹) reach ten significant figures. But the <b>Standard Model</b> has no <b>gravity</b> and no <b>dark matter</b>, and the vacuum energy it suggests is 10¹²⁰ times too big. Claim F is half physics, half hype.</p>'}
+ ]},
+ /* ---------------- DAY 7 ---------------- */
+ {t:'Run the machine',sub:'A live two-qubit processor: predict the counts with amplitudes, then watch superposition, entanglement and decoherence',mins:90,cards:[
+  {k:'T',h:`<h2>Final day: run the machine</h2><p>The panel lets you run the Frontier Lab's processor yourself: two qubits, q₀ and q₁, both starting in |0⟩. Each is drawn as an arrow in its own Bloch ball: |0⟩ at the top, |1⟩ at the bottom, |+⟩ sideways. A shorter arrow means that qubit is mixed or entangled, and a pink link lights up when the pair is entangled.</p><ul><li>Gates: <b>H</b>, <b>X</b> and <b>Z</b> on either qubit, and <b>CNOT</b> (q₀ controls q₁).</li><li><b>Wait</b>: the qubits sit for t µs while the environment works on them. Coherences fade as e<sup>−t/T₂</sup> and populations relax towards |0⟩ as e<sup>−t/T₁</sup>, with the Day 2 values T₂ = 20 µs and T₁ = 50 µs.</li><li>Then 200 copies are measured in the 0/1 basis. Results are written q₀q₁: |10⟩ means q₀ = 1 and q₁ = 0.</li></ul><p>For every shot: <b>work it out</b> on paper (follow the amplitudes gate by gate and square at the end), <b>commit</b>, then run it.</p>`},
+  {k:'qpu',mode:'lab',tag:'LAB',p:'Free play. Add gates to the circuit, set how long each wait lasts, and run 200 shots. The faint arrows and dashed bars show where the circuit ends up. Drag the balls to rotate them. Try: H on q₀ then CNOT (a Bell pair), then add a wait and watch the entanglement fade.'},
+  {k:'think',p:'How do you predict a shot?',o:[
+   ['Follow the amplitudes gate by gate (each gate acts on every part of the superposition), square them at the end, and during a wait shrink the coherences by e^(−t/T₂).',1,'Exactly what you did on Days 2 and 3. The processor does the same sums, then samples 200 results.'],
+   ['Count the gates: an even number always gives |00⟩.',0,'H, Z, H is three gates and ends in |10⟩, but H, X is two and gives 50/50.'],
+   ['Every outcome is equally likely, because measurement is random.',0,'Each result is random, but the probabilities are exact and predictable.'],
+   ['Only the last gate matters.',0,'Every gate changes the amplitudes, and earlier ones decide how later ones interfere.']]},
+  {k:'calc',p:'Shot 1: H on q₀, then measure both qubits. What fraction of the shots come out |10⟩?',a:0.5,tol:0.02,u:'',hints:['H|0⟩ = (|0⟩ + |1⟩)/√2, and q₁ stays |0⟩.'],e:'The state is (|00⟩ + |10⟩)/√2, so |10⟩ comes out half the time.'},
+  {k:'qpu',tag:'SHOT 1',p:'H on q₀, then measure.',shot:{cfg:{g:['H0']},o:['50% |00⟩, 50% |10⟩','50% |00⟩, 50% |01⟩','25% of each outcome','100% |10⟩'],a:0,
+   why:'H puts q₀ into (|0⟩ + |1⟩)/√2 and leaves q₁ alone: (|00⟩ + |10⟩)/√2. On the Bloch ball q₀\'s arrow swings down to |+⟩, still full length: a pure superposition.'}},
+  {k:'calc',p:'Shot 2: H on q₀ twice. What fraction come out |00⟩?',a:1,tol:0.01,u:'',hints:['Day 3: the two routes to |1⟩ cancel.'],e:'1: H(H|0⟩) = |0⟩.'},
+  {k:'qpu',tag:'SHOT 2',p:'H on q₀, then H on q₀ again, then measure.',shot:{cfg:{g:['H0','H0']},o:['100% |00⟩','50% |00⟩, 50% |10⟩','100% |10⟩','25% of each outcome'],a:0,
+   why:'The second H undoes the first: the routes to |1⟩ (+½ and −½) cancel. Watch q₀\'s arrow swing out to |+⟩ and straight back up.'}},
+  {k:'calc',p:'Shot 3 makes a Bell pair (H on q₀, then CNOT). Look at q₀ on its own: it gives 0 or 1 at 50/50, and measured along x it is 50/50 too (each half of a Bell pair is random along every axis). So x = P(+) − P(−) and z = P(0) − P(1) are both 0. What is the length of q₀\'s Bloch arrow, r = √(x² + z²)?',a:0,tol:0.01,u:'',
+   hints:['Day 1: r = √(x² + z²).'],e:'r = 0: the centre of the ball, the completely mixed state. Neither qubit has a state of its own; only the pair does.'},
+  {k:'qpu',tag:'SHOT 3',p:'H on q₀, then CNOT, then measure.',shot:{cfg:{g:['H0','CX']},o:['50% |00⟩, 50% |11⟩, and both arrows shrink to the centres','50% |00⟩, 50% |11⟩, and both arrows point sideways','25% of each outcome','100% |11⟩'],a:0,
+   why:'A Bell pair, (|00⟩ + |11⟩)/√2: the qubits always agree, never |01⟩ or |10⟩. Each qubit alone is completely mixed, so both arrows shrink to the centres, and the entanglement link lights up. The information is all in the pair.'}},
+  {k:'calc',p:'Shot 4: H, Z, then H, all on q₀. Using your Day 3 proof, what fraction come out |10⟩?',a:1,tol:0.01,u:'',hints:['HZH acts like X.'],e:'1: HZH|0⟩ = |1⟩, so every shot is |10⟩.'},
+  {k:'qpu',tag:'SHOT 4',p:'H, Z, H on q₀, then measure.',shot:{cfg:{g:['H0','Z0','H0']},o:['100% |10⟩','100% |00⟩','50% |00⟩, 50% |10⟩','100% |11⟩'],a:0,
+   why:'HZH = X. The Z flips the sign of the |1⟩ part, so the second H makes the |0⟩ parts cancel and the |1⟩ parts add. On the ball: out to |+⟩, round to the far side (|−⟩), then down to |1⟩.'}},
+  {k:'calc',p:'Shot 5: make a Bell pair, then an error flips q₁ (an X on q₁). What fraction of the shots have q₀ and q₁ agreeing (|00⟩ or |11⟩)?',a:0,tol:0.01,u:'',
+   hints:['X on q₁ turns |00⟩ into |01⟩ and |11⟩ into |10⟩.'],e:'0: the state is now (|01⟩ + |10⟩)/√2, so the qubits always disagree.'},
+  {k:'qpu',tag:'SHOT 5',p:'H on q₀, CNOT, then an error: X on q₁. Measure.',shot:{cfg:{g:['H0','CX','X1']},o:['50% |01⟩, 50% |10⟩: they always disagree','50% |00⟩, 50% |11⟩: the error is invisible','25% of each outcome','100% |01⟩'],a:0,
+   why:'X on q₁ turns (|00⟩ + |11⟩)/√2 into (|01⟩ + |10⟩)/√2. Each qubit alone is still 50/50, so the error reveals nothing about the values, but the parity (agree or disagree) has flipped. That\'s how error correction spots a flip without reading the data.'}},
+  {k:'derive',tag:'PROOF',p:'Shot 6 is H, a wait of t µs, then H again. Prove that the chance of q₀ = 0 is then ½(1 + e<sup>−t/T₂</sup>).',
+   lines:[['H|0⟩ = |+⟩: q₀\'s arrow points along x, (x, z) = (1, 0)','start'],['After the wait, the sideways part has shrunk to x = e<sup>−t/T₂</sup>','Dephasing fades the coherences'],['The second H swaps the x and z axes, so now z = e<sup>−t/T₂</sup>','H turns |+⟩ into |0⟩ and |−⟩ into |1⟩'],['P(0) = ½(1 + z) = ½(1 + e<sup>−t/T₂</sup>)','The diagonal of ρ = ½(1 + z, x / x, 1 − z)']],
+   extra:['The wait flips the qubit to |1⟩','H doubles the arrow\'s length','P(0) = z²'],
+   e:'(Any energy loss during the wait only changes z before the second H, and that ends up sideways, where a 0/1 measurement can\'t see it.) This is how labs measure T₂.'},
+  {k:'calc',p:'How long must the qubit wait for its coherence to fall to one half, e<sup>−t/T₂</sup> = ½? Give it in µs.',a:function(V){return T2V(V)*Math.LN2},tol:0.02,u:'µs',
+   hints:['t = T₂ × ln 2.'],e:'t = 20 × 0.693 = 13.9 µs.'},
+  {k:'calc',p:'Shot 6: H on q₀, wait 13.9 µs, then H on q₀. What fraction of the shots give q₀ = 0 (that is, |00⟩)?',a:function(V){return 0.5*(1+Math.exp(-13.9/T2V(V)))},tol:0.02,u:'',
+   hints:['½(1 + e<sup>−t/T₂</sup>) with e<sup>−t/T₂</sup> ≈ ½.'],e:'½(1 + ½) = 0.75.'},
+  {k:'qpu',tag:'SHOT 6',p:'H on q₀, wait 13.9 µs, H on q₀, then measure.',shot:{cfg:{g:['H0','W','H0'],t:13.9},o:['75% |00⟩, 25% |10⟩','100% |00⟩','50% |00⟩, 50% |10⟩','25% |00⟩, 75% |10⟩'],a:0,
+   why:'Half the coherence has gone, so the second H can only bring the arrow half-way back up: P(0) = ½(1 + ½) = 75%. Without the wait it would be 100%; after a very long wait, 50%. Watch the arrow shrink inside the ball during the wait.'}},
+  {k:'draw',tag:'SKETCH',p:'Sketch the two Bloch balls before and after the CNOT in the Bell circuit: before, q₀\'s arrow points along x and q₁\'s points up; after, both arrows have shrunk to the centres, with a link between them.',guide:'grid',
+   look:[['loop',2,'Balls drawn'],['dots',1,'Arrows shrunk to dots'],['strokes',4,'Before and after']],
+   model:svg('<text x="20" y="16" '+TX+'>before CNOT</text><text x="180" y="16" '+TX+'>after CNOT</text>'+ballSvg(60,60,32)+ballSvg(120,140,32)+arr(60,60,92,60,'#7ef9ff')+arr(120,140,120,108,'#ffd76a')+'<text x="40" y="112" '+TX+'>q₀: |+⟩</text><text x="96" y="192" '+TX+'>q₁: |0⟩</text>'+ballSvg(220,60,32)+ballSvg(280,140,32)+dot(220,60,'#7ef9ff','',0,0)+dot(280,140,'#ffd76a','',0,0)+wavy(232,72,268,128,'#ff5fa2')+'<text x="196" y="190" '+TX+' fill="#ff5fa2">entangled: r = 0</text>'),
+   tips:['Before: two pure states, two full-length arrows.','After: (|00⟩ + |11⟩)/√2. Each qubit alone is completely mixed, so its arrow has length 0.','The information hasn\'t vanished: it\'s in the correlations of the pair, which no single arrow can show.']},
+  {k:'explain',tag:'FINAL THEORY',title:'The panel\'s verdict',min:200,rows:14,need:6,
+   p:'Your report to the panel. In at least 200 words, give a verdict on the Frontier Lab proposal, claim by claim, using evidence from every day: the qubit source, the qubits\' memory, the circuits, the RSA promise, the antimatter wing, the vacuum chip, and today\'s live runs.',
+   c:[['A: the source is mixed (r = 0.80, purity 0.82), not a perfect superposition',['mixed','purity','0.82','0.80','coheren']],['B: T₂ = 20 µs and T₁ = 50 µs: decoherence leaves about 400 gates, not 5000',['t₂','t2','20 µs','400','decoheren']],['C: H and CNOT make Bell pairs, but no-cloning rules out copying',['bell','no-cloning','no cloning','copy']],['D: Grover is √N and Shor needs millions of physical qubits: no RSA break',['grover','shor','rsa','million']],['E: the positron (0.511 MeV) and 511 keV photon pairs make PET work',['positron','511','pet','antimatter']],['F: Casimir is real (1/d⁴), but the Standard Model has no gravity or dark matter',['casimir','standard model','dark matter','gravity']],['Live runs: interference (HH, HZH) and entanglement (Bell arrows at the centre)',['interfer','hzh','arrows','centre','center','entangle']],['Live runs: decoherence halved the coherence after 13.9 µs (75%)',['13.9','75%','0.75','wait']]],
+   hints:['Write two or three sentences for each claim, in order, then one for the live runs.'],
+   model:'<p><b>Claim A</b> fails: the source\'s arrow is only 0.80 long, so it makes a <b>mixed</b> state with <b>purity</b> 0.82, not a perfect superposition. <b>Claim B</b> fails: <b>decoherence</b> gives T₁ = 50 µs and T₂ = <b>20 µs</b>, room for about <b>400</b> gates, and under 1% of a superposition survives 100 µs. Decoherence also doesn\'t solve the measurement problem.</p><p><b>Claim C</b> is half true: H then CNOT makes <b>Bell</b> pairs, but the same CNOT can\'t <b>copy</b> a superposition (<b>no-cloning</b>). <b>Claim D</b> fails: <b>Grover</b> is a √N speed-up, not instant, and <b>Shor</b>\'s attack on <b>RSA</b> needs about 4000 logical qubits, roughly 4 <b>million</b> physical ones, because the bit-flip code\'s P<sub>L</sub> ≈ 3p² and surface codes cost about 1000 qubits each.</p><p><b>Claim E</b> is sound: the tracks gave mc² = 0.511 MeV with positive charge, a <b>positron</b>, and annihilation\'s back-to-back <b>511</b> keV photons, plus timing, are exactly how <b>PET</b> works. <b>Claim F</b> is mixed: the <b>Casimir</b> force is real (P ∝ 1/d⁴, 130 kPa at 10 nm), but the <b>Standard Model</b> contains no <b>gravity</b> or <b>dark matter</b>.</p><p>On the live processor every prediction held: <b>interference</b> made HH do nothing and <b>HZH</b> act like X, a Bell pair sent both <b>arrows</b> to the <b>centre</b> while the link showed them <b>entangled</b>, an X on q₁ flipped the parity, and a <b>wait</b> of <b>13.9</b> µs halved the coherence so H, wait, H gave <b>75%</b>. Recommendation: fund the antimatter wing and the vacuum chip; send the quantum computer back for honest numbers.</p>'}
+ ]}
+ ]});
 })();
+/* ===== Case files: a live 3D Bell test, entangled pairs measured at two angles, with the CHSH number (the Level 7 finale) ===== */
+/* Card type 'chsh'. A source in the middle fires pairs of spin-½ particles to two analysers, Alice's on the left
+   and Bob's on the right. Each analyser is turned to an angle (a for Alice, b for Bob) and sends its particle to a
+   + or a − lamp. Entangled pairs (the singlet) come out the same with P(same) = sin²(θ/2) = (1 − cos θ)/2, where θ is
+   the angle between the analysers, so E = P(same) − P(opposite) = −cos θ. A noisy source with visibility V gives
+   E = −V cos θ. The hidden-instruction source gives each pair a direction λ in advance and each analyser just reads
+   it: P(same) = θ/180°. A CHSH run measures the four settings (a,b), (a,b′), (a′,b), (a′,b′) and works out
+   S = E(a,b) − E(a,b′) + E(a′,b) + E(a′,b′). Pairs are drawn from stratified random numbers, so 400 pairs land within
+   a percent or so of the prediction. mode:'lab' is free play; otherwise card.shot = {cfg:{src:'q'|'h', vis, a, b}
+   or {src, vis, chsh:[a, a′, b, b′]}, o:[options], a:right option, why}. */
+(function(){
+ var D2R=Math.PI/180,XA=0.6,XL=0.93,RR=0.24,LO=0.22;
+ function th(a,b){var t=Math.abs(a-b)%360;return t>180?360-t:t}
+ function pSame(src,vis,a,b){var t=th(a,b);return src==='h'?t/180:(1-(vis==null?1:vis)*Math.cos(t*D2R))/2}
+ function Ecorr(src,vis,a,b){return 2*pSame(src,vis,a,b)-1}
+ function Schsh(src,vis,s){return Ecorr(src,vis,s[0],s[2])-Ecorr(src,vis,s[0],s[3])+Ecorr(src,vis,s[1],s[2])+Ecorr(src,vis,s[1],s[3])}
+ function strat(n){var a=[];for(var i=0;i<n;i++)a.push((i+Math.random())/n);return shuffle(a)}
+ /* the outcomes for N pairs at settings a, b: [A, B] each ±1 */
+ function outcomes(cfg,N){var out=[],u1=strat(N),u2=strat(N),i;
+  if(cfg.src==='h'){for(i=0;i<N;i++){var lam=360*u1[i],A=Math.cos((cfg.a-lam)*D2R)>=0?1:-1,B=Math.cos((cfg.b-lam)*D2R)>=0?-1:1;out.push([A,B])}return out}
+  var ps=pSame('q',cfg.vis,cfg.a,cfg.b);for(i=0;i<N;i++){var A2=u1[i]<0.5?1:-1;out.push([A2,u2[i]<ps?A2:-A2])}return out}
+ function sgn(v){return (v<0?'−':'')+Math.abs(v).toFixed(2)}
+ function chsh(box){var cv=document.createElement('canvas'),wrap=el('div','cf3d',null,box);wrap.appendChild(cv);var info=el('div','cf3dinfo',null,box),cnt=el('div','cfsgc',null,box),tab=el('div','cfchw',null,box);
+  var ctx=cv.getContext('2d'),W=0,Hh=380,SC=1,yaw=0.32,pitch=0.3,drag=null,anim={stop:false},cfg={src:'q',vis:1,a:0,b:0},da=0,db=0,pairs=[],lamp={ap:0,am:0,bp:0,bm:0},run=null,res=null,stars=[],lastT=0,seq=null;CF._raf(anim);
+  function size(){var r=wrap.getBoundingClientRect(),dpr=window.devicePixelRatio||1;W=Math.max(280,r.width);Hh=W<520?310:390;cv.width=W*dpr;cv.height=Hh*dpr;cv.style.height=Hh+'px';ctx.setTransform(dpr,0,0,dpr,0,0);SC=Math.min(W/2.45,Hh/1.05);stars=[];for(var i=0;i<80;i++)stars.push([Math.random()*W,Math.random()*Hh,Math.random()*1.2+0.2,Math.random()*6.3])}
+  /* physics (x along the beam, Alice on the left; y away from you; z up) → screen */
+  function P(p){var cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch),x1=p[0]*cy-p[1]*sy,d1=p[0]*sy+p[1]*cy,y2=-p[2]*cp-d1*sp,d2=d1*cp-p[2]*sp,f=3.2/(3.2+d2);return [W/2+x1*SC*f,Hh/2+12+y2*SC*f,d2,f]}
+  function dir(side,ang){return [side*XA,Math.sin(ang*D2R),Math.cos(ang*D2R)]}
+  function lampPos(side,ang,s){return [side*XL,s*LO*Math.sin(ang*D2R),s*LO*Math.cos(ang*D2R)]}
+  function glow(x,y,c,r,b){ctx.save();ctx.shadowColor=c;ctx.shadowBlur=b||12;ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();ctx.restore()}
+  function label(p,t,col,font,al){var q=P(p);ctx.fillStyle=col;ctx.font=font||'12px ui-monospace,monospace';ctx.textAlign=al||'center';ctx.fillText(t,q[0],q[1]);ctx.textAlign='left'}
+  function line(a,b,col,w,dash){var p=P(a),q=P(b);ctx.save();ctx.strokeStyle=col;ctx.lineWidth=w||1;if(dash)ctx.setLineDash(dash);ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(q[0],q[1]);ctx.stroke();ctx.restore()}
+  function arrowHead(a,b,col,sz){var p=P(a),q=P(b),dx=q[0]-p[0],dy=q[1]-p[1],L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,h=(sz||9)*q[3];ctx.save();ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(q[0]+ux*h*0.4,q[1]+uy*h*0.4);ctx.lineTo(q[0]-ux*h-uy*h*0.55,q[1]-uy*h+ux*h*0.55);ctx.lineTo(q[0]-ux*h+uy*h*0.55,q[1]-uy*h-ux*h*0.55);ctx.closePath();ctx.fill();ctx.restore()}
+  /* one analyser: a ring across the beam, its setting arrow, and the + and − lamps behind it */
+  function analyser(side,ang,who,ltr){var x=side*XA,pts=[],i;for(i=0;i<=64;i++){var t=i/64*2*Math.PI;pts.push(P([x,RR*Math.sin(t),RR*Math.cos(t)]))}
+   ctx.save();ctx.beginPath();pts.forEach(function(q,j){if(j)ctx.lineTo(q[0],q[1]);else ctx.moveTo(q[0],q[1])});ctx.closePath();ctx.fillStyle='rgba(95,140,255,.10)';ctx.fill();ctx.strokeStyle='rgba(150,180,255,.85)';ctx.lineWidth=2.2;ctx.stroke();ctx.restore();
+   for(i=0;i<8;i++){var t2=i*45*D2R;line([x,RR*Math.sin(t2),RR*Math.cos(t2)],[x,RR*1.12*Math.sin(t2),RR*1.12*Math.cos(t2)],'rgba(150,180,255,.6)',1.2)}
+   var d=dir(side,ang),tp=[x,RR*0.95*d[1],RR*0.95*d[2]],bt=[x,-RR*0.95*d[1],-RR*0.95*d[2]];line(bt,[x,0,0],'#ff5fa2',3);line([x,0,0],tp,'#7ef9ff',3.2);arrowHead([x,0,0],tp,'#7ef9ff',10);
+   [['p',1,'#7ef9ff','+'],['m',-1,'#ff5fa2','−']].forEach(function(k){var lp=lampPos(side,ang,k[1]),q=P(lp),fl=lamp[(side<0?'a':'b')+k[0]];line([x,RR*0.95*k[1]*d[1],RR*0.95*k[1]*d[2]],lp,k[1]>0?'rgba(126,249,255,.25)':'rgba(255,95,162,.25)',1,[3,4]);
+    ctx.save();ctx.globalAlpha=0.35+0.65*fl;glow(q[0],q[1],k[2],(5+5*fl)*q[3],8+18*fl);ctx.restore();ctx.fillStyle='#04101f';ctx.font='bold '+Math.round(10*q[3])+'px ui-monospace,monospace';ctx.textAlign='center';ctx.fillText(k[3],q[0],q[1]+3.5*q[3]);ctx.textAlign='left'});
+   label([x,0,RR+0.17],who,'#e8f4ff','bold 12px ui-monospace,monospace');label([x,0,-RR-0.2],ltr+' = '+Math.round(ang)+'°','#ffb547','bold 13px ui-monospace,monospace')}
+  function ppos(side,ang,s,u){var ux=Math.min(1,u/0.6);if(u<=0.6)return [side*XA*ux,0,0];var v=(u-0.6)/0.4;return [side*(XA+(XL-XA)*v),s*LO*Math.sin(ang*D2R)*v,s*LO*Math.cos(ang*D2R)*v]}
+  function frame(ts){if(anim.stop)return;if(!W){requestAnimationFrame(frame);return}var dt=lastT?Math.min(0.05,(ts-lastT)/1000):0.016;lastT=ts;ctx.clearRect(0,0,W,Hh);
+   var g=ctx.createRadialGradient(W/2,Hh/2,10,W/2,Hh/2,Math.max(W,Hh)/1.2);g.addColorStop(0,'rgba(60,70,170,.25)');g.addColorStop(1,'rgba(5,12,28,0)');ctx.fillStyle=g;ctx.fillRect(0,0,W,Hh);
+   stars.forEach(function(s){ctx.fillStyle='rgba(200,230,255,'+(0.2+0.2*Math.sin(ts/900+s[3]))+')';ctx.fillRect(s[0],s[1],s[2],s[2])});
+   da+=(cfg.a-da)*Math.min(1,dt*7);db+=(cfg.b-db)*Math.min(1,dt*7);for(var k in lamp)lamp[k]=Math.max(0,lamp[k]-dt*3);
+   line([-XL-0.06,0,0],[XL+0.06,0,0],'rgba(95,212,255,.2)',1,[4,6]);
+   /* the pairs in flight: joined by a faint thread until they reach the analysers */
+   var now=performance.now(),hc=cfg.src==='h'?'#ffd9a8':'#e9dcff';
+   pairs.forEach(function(p){var u=(now-p.t0)/p.dur;if(u<0||u>1)return;var a=ppos(-1,p.a,p.A,u),b=ppos(1,p.b,p.B,u);if(u<0.6){ctx.save();ctx.globalAlpha=0.18;line(a,b,cfg.src==='h'?'#ffb547':'#c9a7ff',1);ctx.restore()}
+    var qa=P(a),qb=P(b);glow(qa[0],qa[1],u<0.6?hc:p.A>0?'#7ef9ff':'#ff5fa2',2.4*qa[3],8);glow(qb[0],qb[1],u<0.6?hc:p.B>0?'#7ef9ff':'#ff5fa2',2.4*qb[3],8)});
+   analyser(-1,da,'ALICE','a');analyser(1,db,'BOB','b');
+   /* the source */
+   var c0=P([0,0,0]),pu=0.5+0.5*Math.sin(ts/260),col=cfg.src==='h'?'#ffb547':'#b48cff',sg=ctx.createRadialGradient(c0[0]-3,c0[1]-3,1,c0[0],c0[1],16*c0[3]);sg.addColorStop(0,'#ffffff');sg.addColorStop(0.35,col);sg.addColorStop(1,'rgba(20,10,40,0)');
+   ctx.fillStyle=sg;ctx.beginPath();ctx.arc(c0[0],c0[1],(14+3*pu)*c0[3],0,7);ctx.fill();label([0,0,-0.17],cfg.src==='h'?'hidden instructions':cfg.vis<1?'noisy pairs · V = '+cfg.vis:'entangled pairs',cfg.src==='h'?'#ffb547':'#d8c4ff','11px ui-monospace,monospace');
+   ctx.fillStyle='rgba(2,8,20,.65)';ctx.fillRect(10,10,212,26);ctx.fillStyle='#e8f4ff';ctx.font='bold 12px ui-monospace,monospace';ctx.fillText('θ = |a − b| = '+Math.round(th(da,db))+'°',18,28);
+   ctx.fillStyle='rgba(143,179,217,.75)';ctx.font='10px ui-monospace,monospace';ctx.textAlign='right';ctx.fillText('not to scale: the labs are 1.3 km apart',W-10,Hh-10);ctx.textAlign='left';
+   requestAnimationFrame(frame)}
+  function tally(){if(!res){cnt.innerHTML='';return}var n=res.pp+res.pm+res.mp+res.mm,sm=res.pp+res.mm,pc=function(v){return n?Math.round(v/n*100)+'%':'–'};
+   cnt.innerHTML='<div><span>Pairs measured</span><b>'+n+'</b></div><div class="u"><span>Same (++ or −−)</span><b>'+sm+' · '+pc(sm)+'</b></div><div class="d"><span>Opposite (+− or −+)</span><b>'+(n-sm)+' · '+pc(n-sm)+'</b></div><div><span>Correlation E</span><b>'+(n?sgn((2*sm-n)/n):'–')+'</b></div>'}
+  function table(){if(!seq){tab.innerHTML='';return}var s=seq.s,L=[['a, b',s[0],s[2]],['a, b′',s[0],s[3]],['a′, b',s[1],s[2]],['a′, b′',s[1],s[3]]],S=seq.E.length===4?seq.E[0]-seq.E[1]+seq.E[2]+seq.E[3]:null,aS=S==null?0:Math.abs(S);
+   tab.innerHTML='<table class="cftab cfcht"><tr><th>Settings</th>'+L.map(function(l){return '<td>'+l[0]+'</td>'}).join('')+'</tr><tr><th>Angles</th>'+L.map(function(l){return '<td>'+l[1]+'°, '+l[2]+'°</td>'}).join('')+'</tr><tr><th>E measured</th>'+L.map(function(l,i){return '<td'+(seq.k===i?' class="cur"':'')+'>'+(seq.E[i]!=null?sgn(seq.E[i]):seq.k===i?'…':'')+'</td>'}).join('')+'</tr></table>'+
+    '<div class="cfchs"><span>S = E(a,b) − E(a,b′) + E(a′,b) + E(a′,b′)</span><b>'+(S==null?'…':'|S| = '+aS.toFixed(2))+'</b><i><em style="width:'+Math.min(100,aS/3*100)+'%;background:'+(aS>2?'#4ade80':'#ffb547')+'"></em><u style="left:'+(2/3*100)+'%"><small>2 · local limit</small></u><u class="t" style="left:'+(2*Math.SQRT2/3*100)+'%"><small>2√2</small></u></i></div>'}
+  function step(){if(!run||anim.stop)return;var now=performance.now(),dt=Math.min(0.5,(now-run.last)/1000);run.last=now;run.el+=dt;
+   var want=Math.min(run.N,Math.floor(run.el/run.spawnT*run.N));while(run.made<want){var o=run.list[run.made];pairs.push({t0:now+Math.random()*30,dur:run.fly,A:o[0],B:o[1],a:cfg.a,b:cfg.b});run.made++}
+   pairs=pairs.filter(function(p){if(now-p.t0<p.dur)return true;var k=(p.A>0?'p':'m')+(p.B>0?'p':'m');res[k]++;lamp[p.A>0?'ap':'am']=1;lamp[p.B>0?'bp':'bm']=1;return false});tally();
+   if(run.made>=run.N&&!pairs.length){var r=run;run=null;if(r.done)r.done(res);return}setTimeout(step,30)}
+  function fire(N,done,fast){if(run)return;pairs=[];N=N||400;res={pp:0,pm:0,mp:0,mm:0};tally();run={N:N,made:0,el:0,spawnT:fast?1.1:1.9,fly:fast?650:900,last:performance.now(),list:outcomes(cfg,N),done:done};step()}
+  function chshRun(s,N,done){if(run||seq&&seq.on)return;seq={s:s.slice(),E:[],k:0,on:true};table();var pr=[[s[0],s[2]],[s[0],s[3]],[s[1],s[2]],[s[1],s[3]]];
+   (function nx(){if(anim.stop)return;if(seq.k>=4){seq.on=false;var S=seq.E[0]-seq.E[1]+seq.E[2]+seq.E[3];table();if(done)done({E:seq.E.slice(),S:S});return}
+    cfg.a=pr[seq.k][0];cfg.b=pr[seq.k][1];table();setTimeout(function(){if(anim.stop)return;fire(N,function(r){var n=r.pp+r.pm+r.mp+r.mm;seq.E.push((r.pp+r.mm-r.pm-r.mp)/n);seq.k++;table();nx()},true)},450)})()}
+  cv.addEventListener('pointerdown',function(e){drag=[e.clientX,e.clientY,yaw,pitch];try{cv.setPointerCapture(e.pointerId)}catch(_){}});
+  cv.addEventListener('pointermove',function(e){if(!drag)return;yaw=Math.max(-1.3,Math.min(1.3,drag[2]+(e.clientX-drag[0])*0.008));pitch=Math.max(-0.9,Math.min(1.25,drag[3]+(e.clientY-drag[1])*0.008))});
+  function up(){drag=null}cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);cv.style.touchAction='none';
+  setTimeout(function(){size();requestAnimationFrame(frame)},0);try{new ResizeObserver(size).observe(wrap)}catch(e){}
+  info.innerHTML='<b>Drag to rotate.</b> The source in the middle fires pairs to Alice (left) and Bob (right). Each analyser measures spin along its arrow and lights its <b style="color:#7ef9ff">+</b> or <b style="color:#ff5fa2">−</b> lamp. The faint thread joins the two halves of a pair until they are measured.';
+  return {set:function(c){if(run||seq&&seq.on)return;cfg=Object.assign({},cfg,c);if(cfg.chsh){cfg.a=cfg.chsh[0];cfg.b=cfg.chsh[2]}pairs=[];res=null;seq=null;tally();table()},fire:fire,chsh:chshRun,busy:function(){return !!run||!!(seq&&seq.on)},say:function(h){info.innerHTML=h},cfg:function(){return cfg}}}
+
+ CF.K.chsh=function(card,B,rec){el('div','cfprompt',card.p,B);var M=chsh(B),ctl=el('div','cf3dctl',null,B);
+  if(card.mode==='lab'){var L={src:'q',vis:1,a:0,a2:90,b:45,b2:135},SRC={q:['q',1],n:['q',0.65],h:['h',1]};
+   ctl.innerHTML='<label class="cfsl cfchsrc"><span>Source</span><select><option value="q">Entangled pairs (the singlet)</option><option value="n">Noisy entangled pairs (visibility 0.65)</option><option value="h">Hidden instructions (a local theory)</option></select></label>'+
+    '<div class="cfchsl"></div><div class="cf3dbtns"><button type="button" class="cfbtn pri cfchf">⚡ Fire 400 pairs at a and b</button><button type="button" class="cfbtn cfchc">⚡ Run a CHSH test (a, a′, b, b′)</button></div>';
+   var sb=ctl.querySelector('.cfchsl'),sel=ctl.querySelector('select');
+   [['a','Alice: angle a'],['a2','Alice: second angle a′'],['b','Bob: angle b'],['b2','Bob: second angle b′']].forEach(function(p){var r=el('div','cfsl','<label><span>'+p[1]+'</span><b></b></label><input type="range" min="0" max="180" step="5" value="'+L[p[0]]+'">',sb),inp=r.querySelector('input'),bb=r.querySelector('b');
+    function upd(){L[p[0]]=+inp.value;bb.textContent=L[p[0]]+'°';if(p[0]==='a'||p[0]==='b')M.set({a:L.a,b:L.b})}inp.oninput=upd;upd()});
+   function src(){var s=SRC[sel.value];L.src=s[0];L.vis=s[1];M.set({src:L.src,vis:L.vis,a:L.a,b:L.b})}sel.onchange=src;src();
+   ctl.querySelector('.cfchf').onclick=function(){if(M.busy())return;M.set({src:L.src,vis:L.vis,a:L.a,b:L.b});M.fire(400,function(r){var n=r.pp+r.pm+r.mp+r.mm,E=(r.pp+r.mm-r.pm-r.mp)/n,t=th(L.a,L.b);
+     M.say('<b>Done.</b> '+(r.pp+r.mm)+' of '+n+' pairs came out the same, so E = '+sgn(E)+'. '+(L.src==='h'?'Hidden instructions predict P(same) = θ/180° = '+(t/180).toFixed(2)+', so E = '+sgn(2*t/180-1)+'.':'Quantum mechanics predicts E = −'+(L.vis<1?L.vis+' × ':'')+'cos '+t+'° = '+sgn(-L.vis*Math.cos(t*D2R))+'.'))})};
+   ctl.querySelector('.cfchc').onclick=function(){if(M.busy())return;var s=[L.a,L.a2,L.b,L.b2];M.set({src:L.src,vis:L.vis,chsh:s});M.chsh(s,400,function(r){var p=Math.abs(Schsh(L.src,L.vis,s));M.say('<b>CHSH done.</b> |S| = '+Math.abs(r.S).toFixed(2)+' (the rule predicts '+p.toFixed(2)+'). '+(Math.abs(r.S)>2?'That beats 2: no local theory can do it.':'That is within the local limit of 2, so it proves nothing about locality.'))})};
+   return {}}
+  var s=card.shot,box=el('div','cfopts',null,ctl),sel=-1,fired=!!rec.ok,fb=el('div','cfexp',null,ctl),fb2=el('div','cf3dbtns','<button type="button" class="cfbtn pri cffire" disabled>🔒 Commit your prediction first</button>',ctl),fbtn=fb2.querySelector('button'),go=s.cfg.chsh?'⚡ Run the CHSH test (4 × 400 pairs)':'⚡ Fire 400 pairs';M.set(s.cfg);
+  el('div','cfpt','YOUR PREDICTION',box);s.o.forEach(function(t,i){var b=el('button','cfopt',t,box);b.type='button';b.onclick=function(){if(fired)return;sel=i;[].forEach.call(box.querySelectorAll('.cfopt'),function(x){x.classList.toggle('sel',x===b)});fbtn.disabled=false;fbtn.textContent=go}});
+  if(fired){fbtn.disabled=false;fbtn.textContent='⚡ Run it again';box.querySelectorAll('.cfopt')[s.a].classList.add('good');fb.innerHTML=s.why}
+  var inst={manual:function(go){inst._go=go}};
+  fbtn.onclick=function(){if(M.busy()||(sel<0&&!fired))return;fbtn.disabled=true;M.set(s.cfg);var after=function(r){fbtn.disabled=false;fbtn.textContent='⚡ Run it again';
+    if(r&&r.S!=null)M.say('<b>Done.</b> |S| = '+Math.abs(r.S).toFixed(2)+(Math.abs(r.S)>2?': more than 2, so no local hidden-variable theory can explain these pairs.':': not more than 2, so a local theory could explain these results.'));
+    else if(r){var n=r.pp+r.pm+r.mp+r.mm;M.say('<b>Done.</b> '+(r.pp+r.mm)+' of '+n+' pairs came out the same: E = '+sgn((r.pp+r.mm-r.pm-r.mp)/n)+'.')}
+    if(fired)return;fired=true;var ok=sel===s.a;if(!ok){rec.w=(rec.w||0)+1;save()}
+    [].forEach.call(box.querySelectorAll('.cfopt'),function(x,i){if(i===s.a)x.classList.add('good');else if(i===sel)x.classList.add('meh')});
+    fb.innerHTML=(ok?'<b>Your prediction was spot on.</b> ':'<b>Not what you predicted, and that\'s exactly why physicists run experiments.</b> ')+s.why+'<p class="cfsmall">With 400 pairs per setting the counts wobble by a percent or so from run to run, like a real Bell test.</p>';if(inst._go)inst._go(ok?'<b>Prediction confirmed.</b>':'<b>Experiment done.</b> Now you know.')};
+   if(s.cfg.chsh)M.chsh(s.cfg.chsh,400,after);else M.fire(400,after)};
+  return inst};
+ /* the briefing's sneak peek: a loop of demo runs, ending each lap with a full CHSH test */
+ CF.K.chsh.demo=function(box,c,alive){var M=chsh(box),runs=[{cfg:{src:'q',vis:1,a:0,b:0},t:'Alice and Bob both at 0°. Watch the lamps: every pair comes out opposite.'},{cfg:{src:'q',vis:1,a:0,b:60},t:'Bob turns to 60°. Now a quarter of the pairs come out the same.'},{cfg:{src:'q',vis:1,a:0,b:90},t:'At 90° apart the two sides look completely unrelated.'},{cfg:{src:'q',vis:1,chsh:[0,90,45,135]},t:'A full CHSH test on entangled pairs: four settings, one number. Local theories can never beat 2.'},{cfg:{src:'h',vis:1,chsh:[0,90,45,135]},t:'The same test with pairs that carry hidden instructions. Watch |S|.'}],k=0;
+  (function nx(){if(!alive())return;var r=runs[k%runs.length];k++;M.set(r.cfg);M.say('<b>Demo run '+k+':</b> '+r.t+' On Day '+c.days.length+' you\'ll predict every result first.');
+   var after=function(res){if(res&&res.S!=null)M.say('<b>Demo run '+k+':</b> |S| = '+Math.abs(res.S).toFixed(2)+(Math.abs(res.S)>2?', beyond anything a local theory allows.':', right at the local limit.')+' On Day '+c.days.length+' you\'ll predict it first.');setTimeout(nx,1800)};
+   if(r.cfg.chsh)M.chsh(r.cfg.chsh,200,after);else M.fire(200,after)})()};
+ CF.chsh=chsh;CF.chshS=Schsh;CF.chshE=Ecorr;
+ var css=document.createElement('style');css.textContent='.cfchw:empty{display:none}.cfcht td.cur{color:#ffb547}.cfchs{border:1px solid rgba(95,212,255,.25);border-radius:12px;padding:10px 12px;margin:8px 0;display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center}.cfchs span{font-size:12px;color:#9fc3e6}.cfchs b{font:800 18px ui-monospace,monospace;color:#e8f4ff}'+
+  '.cfchs i{grid-column:1/-1;position:relative;height:10px;border-radius:10px;background:rgba(95,212,255,.12);margin:4px 0 18px}.cfchs em{display:block;height:100%;border-radius:10px;transition:width .4s}.cfchs u{position:absolute;top:-4px;bottom:-4px;width:2px;background:#ff5f7a;text-decoration:none}.cfchs u.t{background:#7ef9ff}.cfchs u small{position:absolute;top:100%;left:50%;transform:translateX(-50%);white-space:nowrap;font:10px ui-monospace,monospace;color:#9fc3e6;margin-top:3px}'+
+  '.cfchsl{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px;margin:10px 0}.cfchsrc select{width:100%;background:#06101f;color:#e8f4ff;border:1px solid rgba(95,212,255,.35);border-radius:8px;padding:7px;margin-top:4px}.cfchsrc{display:block}.cfpeek .cfpk3d .cfchw{display:none}@media (max-width:560px){.cfchsl{grid-template-columns:1fr}.cfcht{font-size:12px}.cfcht th,.cfcht td{padding:5px 6px;white-space:normal}}';document.head.appendChild(css);
+})();
+/* ===== Case file QM-07: Not Locally Real (the Quantum Level 7 project, the last case) ===== */
+/* Built from Quantum Level 7: first-order amplitudes c_f = (1/iħ)∫V_fi e^(iωt′)dt′, the sin²(ωt/2)/ω² peak (height ∝ t²,
+   width ∝ 1/t, area ∝ t) and Fermi's golden rule Γ = (2π/ħ)|V_fi|²ρ; cross sections in barns (1 b = 10⁻²⁸ m², U-235
+   fission 585 b), dσ/dΩ = |f(θ)|², the Born approximation with q = 2k sin(θ/2) and the Yukawa form 1/(μ² + q²)² (μ → 0 is
+   Rutherford, k ≪ μ is s-wave), Breit–Wigner resonances 1/[(E − E₀)² + Γ²/4] and Doppler feedback; the adiabatic theorem
+   (slow compared with ħ/gap), the Berry phase γ = −Ω/2 (π round the equator) and Aharonov–Bohm; the path integral
+   K = Σe^(iS/ħ) with S = ∫(KE − PE)dt, stationary phase, δS = 0, Euler–Lagrange → Newton, imaginary time ħ/(k_B T) and
+   lattice QCD; CHSH S = E(a,b) − E(a,b′) + E(a′,b) + E(a′,b′), the local bound |S| ≤ 2, the singlet E = −cos(a − b) and
+   2√2; partial traces, ρ_A = ½I for a Bell state, S = −Tr(ρ ln ρ) = ln 2 = 1 bit; Hawking radiation, unitarity, the Page
+   curve and S = A/(4l_P²) with l_P = 1.6e-35 m; Lagrangian densities, Klein–Gordon, Noether's theorem, ω_k = √(k² + m²),
+   Ĥ = Σħω(â†â + ½), bosons and fermions, gauge invariance with D = ∂ + iqA and the massless photon, SU(3) × SU(2) × U(1).
+   Earlier levels: (1 + cos φ)/2, Tr(ρ²) purity, ½ħω zero-point energy, and Bell's hidden instructions P(same) = θ/180°.
+   Constants: ħ = 6.58e-16 eV s (problem sheet) = 1.05e-34 J s, h = 6.63e-34 J s, e = 1.6e-19 C, mₑ = 9.11e-31 kg.
+   Given in the cards because the lessons don't teach them: survivors fall as N₀e^(−t/τ) with τ = 1/Γ; the fraction of a
+   beam hitting a thin layer is (nuclei per m²) × σ; the U-238 resonance data and its 7000 b peak; a loop at angle θ from
+   z encloses Ω = 2π(1 − cos θ); k_B = 1.38e-23 J/K; a Sun-mass black hole's horizon radius is 3.0 km, and the radius grows
+   in step with the mass; a|00⟩ + b|11⟩ traces down to ρ_A = diag(|a|², |b|²); nats ÷ ln 2 = bits; a noisy
+   source with visibility V gives E = −V cos θ; the pion's mass is found from data, not quoted. */
+(function(){
+ var TX='fill="#bfe3ff" font-size="12" font-family="ui-monospace,monospace"';
+ function svg(inner){return '<svg viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg">'+inner+'</svg>'}
+ function curve(f,x0,x1,col,dash,w){var d='';for(var i=0;i<=120;i++){var u=i/120,p=f(u);d+=(i?'L':'M')+(x0+(x1-x0)*u).toFixed(1)+' '+p.toFixed(1)}return '<path d="'+d+'" stroke="'+(col||'#e8f4ff')+'" stroke-width="'+(w||3)+'" fill="none" stroke-linecap="round"'+(dash?' stroke-dasharray="5 4"':'')+'/>'}
+ function arr(x1,y1,x2,y2,col,lab,lx,ly){var a=Math.atan2(y2-y1,x2-x1),h=9;return '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+col+'" stroke-width="2.5"/><path d="M'+x2+' '+y2+' L'+(x2-h*Math.cos(a-0.4)).toFixed(1)+' '+(y2-h*Math.sin(a-0.4)).toFixed(1)+' L'+(x2-h*Math.cos(a+0.4)).toFixed(1)+' '+(y2-h*Math.sin(a+0.4)).toFixed(1)+'Z" fill="'+col+'"/>'+(lab?'<text x="'+lx+'" y="'+ly+'" '+TX+' fill="'+col+'">'+lab+'</text>':'')}
+ function axes(xl,yl){return '<line x1="30" y1="180" x2="306" y2="180" stroke="#5fd4ff" stroke-width="1.5"/><line x1="30" y1="12" x2="30" y2="180" stroke="#5fd4ff" stroke-width="1.5"/><text x="300" y="196" '+TX+' text-anchor="end">'+xl+'</text><text x="36" y="22" '+TX+'>'+yl+'</text>'}
+ function pk(w,t){return Math.abs(w)<1e-9?t*t:4*Math.pow(Math.sin(w*t/2),2)/(w*w)}
+ function bw(E,E0,G){return (G*G/4)/((E-E0)*(E-E0)+G*G/4)}
+ /* Day 1: atoms still excited after a laser pulse, N = 1000 e^(−t/26.2 ns), with counting noise */
+ var D1=[[0,1021],[10,681],[20,467],[30,324],[40,215],[50,145],[60,101],[70,73],[80,47],[90,34],[100,25]];
+ /* Day 2: U-238 capture cross section (barns) near its lowest resonance, E₀ = 6.67 eV, Γ = 0.15 eV (measured at room temperature), peak 7000 b */
+ var D2=[[6.3,301],[6.45,714],[6.53,1557],[6.58,2847],[6.62,4751],[6.65,6569],[6.67,6959],[6.69,6525],[6.72,4743],[6.76,2906],[6.81,1579],[6.89,730],[7.05,308]];
+ /* Day 6: energy against momentum for particles in a detector (MeV), E = √(p² + m²) with m = 139.6 MeV */
+ var D6=[[0,138],[50,148],[100,171.8],[150,204.7],[200,245.1],[250,286.2],[300,332.2],[350,375.6],[400,423.3],[450,473.7],[500,520]];
+ /* Day 7: the lab's measured correlation against the angle between analysers, E = −0.92 cos(θ − 4°), plus noise */
+ var D7=[[0,-0.912],[30,-0.848],[60,-0.476],[90,-0.083],[120,0.389],[150,0.749],[180,0.883],[210,0.833],[240,0.502],[270,0.039],[300,-0.437],[330,-0.752],[360,-0.91]];
+ function ent(p){return p<=0||p>=1?0:-(p*Math.log(p)+(1-p)*Math.log(1-p))}
+ var gV=function(V){return V.G?V.G.v:3.82},tV=function(V){return V.tau?V.tau.v:26.2},mV=function(V){return V.m?V.m.v:139.6},vV=function(V){return V.V?V.V.v:0.92};
+
+CASE({id:'qm7',track:'qm',level:7,code:'QM-07',title:'Not Locally Real',
+ tagline:'Your PhD thesis claims the universe is not locally real: a Bell test between two labs 1.3 km apart beat the limit that every local theory has to obey. Before the examiners call you Doctor, you must defend every chapter, from the atoms that make the pairs to the fields they\'re made of. Then run the test live in front of them.',
+ teaser:'Your Level 7 goal, and the last case of all: a 7-day PhD defence. Predict how long the source atoms glow with Fermi\'s golden rule, show a reactor steadies itself, flip a spin\'s sign with geometry alone, add up every path a particle can take, count entanglement in bits, weigh a particle from its energies, and finish by running a live 3D Bell test that beats the limit of every local theory.',
+ badge:{name:'Dr. Quantum',icon:'🎓'},
+ clues:['Γ = (2π/ħ)|V|²ρ. Day 1: predict how long the source atoms glow, then check it against the data.',
+  'Cross sections are target areas in barns. Day 2: show why the reactor next door steadies itself.',
+  'A slow loop leaves a phase of −Ω/2. Day 3: turn a spin upside down using geometry alone.',
+  'Every path counts, as an arrow e^(iS/ħ). Day 4: add up the paths a particle could take.',
+  'δS = 0 gives Newton\'s second law. Day 4: show why a tennis ball takes only one path.',
+  'Imaginary time turns quantum mechanics into heat. Day 4: find the lab\'s thermal time.',
+  'Local theories obey |S| ≤ 2. Day 7: beat it live with entangled pairs.',
+  'S = −Tr(ρ ln ρ). Day 5: count the entanglement in the experiment\'s pairs, in bits.',
+  'Black hole entropy grows with area, not volume. Day 5: count a black hole\'s information.',
+  'Every symmetry gives a conservation law. Day 6: defend why energy and charge are conserved.',
+  'Each field mode is an oscillator, and E = √(p² + m²). Day 6: weigh a particle from its energies.',
+  'Local phase symmetry forces the photon into existence. Day 6: prove it has to be massless.'],
+ promise:['Predict how long the source atoms glow from Fermi\'s golden rule, and confirm it from data','Show why a reactor steadies itself, and why a spin carried round a loop comes back with its sign flipped','Derive Newton\'s second law from Feynman\'s sum over every path','Count the entanglement in a pair in bits, count a black hole\'s information and prove the photon must be massless','Run a live Bell test and beat the local limit of 2 with |S| = 2√2'],
+ intro:'<p>Your thesis is bound and on the examiners\' desk. Its headline result: two labs, 1.3 km apart, each holding one atom, made entangled pairs and measured them with randomly chosen settings. The correlations beat the limit that <b>every local theory</b> must obey. The universe, the thesis says, is not locally real.</p><p>The examiners aren\'t going to take that on trust. Over seven days they\'ll go through it chapter by chapter: the atoms that make the pairs, the reactor next door, the phases that steer the qubits, the paths the particles take, how much entanglement there really is, and the fields everything is made of. On the final day they want to see the Bell test run live.</p><p class="cfsmall">About 6 to 8 hours in total. Day 7, on a weekend, is the longest. This is the last case file in the course.</p>',
+ video:{yt:'qJZ1Ez28C-A',title:'The Strangest Implication of Quantum Mechanics',by:'Veritasium',
+  intro:'Before the defence, watch Veritasium ask whether light really takes every possible path at once. It\'s Feynman\'s sum over histories from this level, starting from Planck\'s quantum of action. On Day 4 you\'ll add up the arrows for every path yourself and show why a thrown ball still follows just one.',
+  watch:['What is the "quantum of action", and what does Planck\'s constant have to do with it?','In Feynman\'s way of doing quantum mechanics, which paths does light take, and what does each one contribute?','Why do most of the paths cancel out, and which ones are left?','What experiment shows that light really does use the paths that seem "wrong"?'],
+  reflect:['In your own words, how can "every path at once" still give the single straight line you see a beam of light take?','Why does the size of the action compared with ħ decide whether something behaves classically or quantum mechanically?']},
+ days:[
+ /* ---------------- DAY 1 ---------------- */
+ {t:'The atom that keeps time',sub:'Derive Fermi\'s golden rule, predict how long the source atoms stay excited, then measure it',mins:45,cards:[
+  {k:'T',h:`<h2>Exhibit A: the source</h2><p>Chapter 1 of your thesis. Each lab holds a single atom. A laser pulse kicks it into an excited state; when it decays it sends out a photon whose polarisation is entangled with the atom's spin. Those photons are how the two labs get linked.</p><p>The thesis says the excited state lasts <b>26 ns</b> on average. The first examiner circles it: "Where does that number come from?" Your theory chapter uses Fermi's golden rule:</p><div class="eq">Γ = (2π/ħ) |V<sub>fi</sub>|² ρ(E<sub>f</sub>), &nbsp; ħ = 6.58 × 10<sup>−16</sup> eV s</div><p>A constant rate Γ means the atoms still excited fall away as <b>N = N₀e<sup>−t/τ</sup></b>, with lifetime <b>τ = 1/Γ</b>. The lab excited 1000 atoms and counted how many were still excited at later times:</p><table class="cftab"><tr><th>Time after the pulse (ns)</th><td>0</td><td>10</td><td>20</td><td>30</td><td>40</td><td>50</td><td>60</td><td>70</td><td>80</td><td>90</td><td>100</td></tr><tr><th>Still excited</th><td>1021</td><td>681</td><td>467</td><td>324</td><td>215</td><td>145</td><td>101</td><td>73</td><td>47</td><td>34</td><td>25</td></tr></table>`},
+  {k:'think',p:'To first order, the chance of having decayed grows in proportion to the time t. Why does that give a constant decay rate?',o:[
+   ['A rate is the probability per second, d(probability)/dt, and a straight line has a constant slope. So each excited atom has the same chance of decaying in every nanosecond.',1,'Exactly the step at the end of the golden rule derivation: P ∝ t means a fixed number of transitions per second.'],
+   ['Because the push from the light is small.',0,'A small push is why first order works. It doesn\'t by itself make the rate constant.'],
+   ['Because energy is conserved.',0,'Energy conservation picks out which final states count (the delta function). The constant rate comes from P growing linearly with t.'],
+   ['Because all the atoms are identical.',0,'Identical atoms share the same rate, but that rate is constant because each atom\'s probability grows linearly.']]},
+  {k:'calc',p:'For the atom\'s decay, the matrix element is |V<sub>fi</sub>| = 1.0 × 10<sup>−6</sup> eV and the density of final photon states is ρ = 4.0 × 10<sup>3</sup> per eV. What is the decay rate Γ? Give it × 10<sup>7</sup> s<sup>−1</sup>.',a:3.82,tol:0.02,u:'× 10⁷ s⁻¹',save:['G','Decay rate from the golden rule','× 10⁷ s⁻¹'],
+   hints:['|V<sub>fi</sub>|² = 1.0 × 10⁻¹² eV².','2π × 1.0 × 10⁻¹² × 4.0 × 10³ = 2.51 × 10⁻⁸ eV. Now divide by ħ in eV s.'],e:'Γ = 2.51 × 10⁻⁸ ÷ 6.58 × 10⁻¹⁶ = 3.82 × 10⁷ s⁻¹. Each excited atom has about a 3.8% chance of decaying in every nanosecond.'},
+  {k:'calc',p:'What lifetime τ = 1/Γ does the golden rule predict? Give it in nanoseconds.',a:function(V){return 100/gV(V)},tol:0.02,u:'ns',save:['tauGR','Lifetime from the golden rule','ns'],hints:['τ = 1 ÷ (3.82 × 10⁷) seconds.'],e:'τ = 1 ÷ 3.82 × 10⁷ = 2.62 × 10⁻⁸ s = 26.2 ns. That\'s the number in the thesis.'},
+  {k:'fit',tag:'DATA',p:'Now the measurement. Fit N = N₀e<sup>−t/τ</sup> to the lab\'s counts. Find the starting count N₀ and the lifetime τ.',
+   par:[['N0','starting count N₀',500,1500,10,800,0],['tau','lifetime τ',5,60,0.1,15,1,'ns']],
+   f:function(x,P){return P.N0*Math.exp(-x/P.tau)},data:D1,x0:0,x1:100,y0:0,y1:1100,xl:'time after the pulse (ns)',yl:'atoms still excited',tol:0.02,
+   save:[['tau','Measured lifetime τ','ns']],
+   hints:['At t = 0 the count is about 1000.','After one lifetime the count falls to 1/e ≈ 37% of the start, about 370. Where does the data reach 370?'],
+   e:'N₀ ≈ 1000 and τ ≈ 26 ns, matching the 26.2 ns from the golden rule. Your theory chapter and the lab agree.'},
+  {k:'derive',tag:'PROOF',p:'The examiner wants the golden rule der
