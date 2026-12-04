@@ -1,4 +1,159 @@
-k[r[0]]||0,d=dn[r[0]]||0;if(!live)return '<div><b>'+t+'</b><span>'+r[1]+'</span></div>';return '<div class="'+(t&&d>=t?'full':'')+'"><b>'+d+'<small>/'+t+'</small></b><span>'+r[1]+'</span><s><u style="width:'+(t?d/t*100:0)+'%"></u></s></div>'}
+},data:D6,x0:0,x1:500,y0:0,y1:600,xl:'momentum p (MeV)',yl:'energy E (MeV)',tol:0.008,
+   save:[['m','Mass of the unknown particle','MeV']],
+   hints:['At p = 0 the energy is just m.','At large p, E is close to p: the mass matters most at low momentum.'],
+   e:'m ≈ 140 MeV: a pion, about 270 times the electron\'s mass. One curve, one number: every quantum of the pion field has the same mass.'},
+  {k:'calc',p:'Using your fitted mass, what energy does that particle have at p = 300 MeV?',a:function(V){return Math.sqrt(90000+mV(V)*mV(V))},tol:0.02,u:'MeV',hints:['E = √(300² + m²).'],e:'√(90000 + 140²) ≈ 331 MeV, right on the data point at 300 MeV.'},
+  {k:'plot',tag:'EXPLORE',p:'Each mode of a field oscillates at ω = √(k² + m²) (natural units). The orange curve is a field with mass m; the dashed lines are a massless field like the photon. Change m. What is ω at k = 0? What happens at large k?',
+   par:[['m','mass m',0,4,0.1,1.5,1]],f:function(x,P){return Math.sqrt(x*x+P.m*P.m)},f2:function(x){return Math.abs(x)},
+   read:function(P){return '<div class="cfreadg"><span>Rest energy (k = 0) <b>'+P.m.toFixed(1)+'</b></span><span>ω at k = 4 <b>'+Math.sqrt(16+P.m*P.m).toFixed(2)+'</b></span></div>'},x0:-5,x1:5,y0:0,y1:6.5,xl:'wavenumber k',yl:'ω (natural units)'},
+  {k:'calc',p:'Even with no photons, each mode of the field keeps ½ħω. What is that zero-point energy for a mode of visible light with f = 5.0 × 10<sup>14</sup> Hz, in eV? (½ħω = ½hf, h = 6.63 × 10<sup>−34</sup> J s)',a:1.0359,tol:0.02,u:'eV',hints:['½hf = 0.5 × 6.63 × 10⁻³⁴ × 5.0 × 10¹⁴ J, then divide by 1.6 × 10⁻¹⁹.'],e:'½hf = 1.66 × 10⁻¹⁹ J = 1.04 eV, for every mode. There are infinitely many modes, so the vacuum energy is infinite: normally it\'s simply subtracted, since only differences matter.'},
+  {k:'calc',p:'A field has two modes: mode 1 at ω₁ holds 2 quanta, and mode 2 at ω₂ = 2ω₁ holds 1 quantum. How much energy is there above the vacuum, in units of ħω₁?',a:4,tol:0.01,u:'ħω₁',hints:['Ĥ = Σ ħω(n + ½); the vacuum has n = 0 in every mode.'],e:'2 × ħω₁ + 1 × 2ħω₁ = 4ħω₁. The ½s cancel when you subtract the vacuum (normal ordering).'},
+  {k:'think',p:'Photon operators commute, but electron operators anticommute: {b̂, b̂†} = 1, which makes (b̂†)² = 0. What does that mean?',o:[
+   ['You can\'t create two electrons in the same mode: Pauli exclusion is built in. Photons, with commuting operators, can pile into one mode in any number.',1,'Commutators give bosons; anticommutators give fermions. That\'s why lasers (many photons in one mode) exist and why atoms have shells.'],
+   ['Electrons can\'t be created at all.',0,'b̂† creates one electron perfectly well. It just can\'t create a second in the same mode.'],
+   ['Photons obey Pauli exclusion.',0,'Photons are bosons: any number can share a mode.'],
+   ['It makes no physical difference.',0,'It\'s the difference between a laser beam and the periodic table.']]},
+  {k:'derive',tag:'PROOF',p:'Now the big one. Show that demanding a local phase symmetry forces a new field, the photon, into the theory.',
+   lines:[['Demand that ψ → e<sup>iα(x)</sup>ψ changes nothing, with α different at every point','start'],['∂ψ → e<sup>iα</sup>(∂ψ + i(∂α)ψ)','Product rule: α depends on position'],['Use D = ∂ + iqA, with A → A − (1/q)∂α','Introduce the covariant derivative and let A shift'],['Dψ → e<sup>iα</sup>(∂ψ + i∂α ψ + iqAψ − i∂α ψ) = e<sup>iα</sup>Dψ','The extra ∂α terms cancel'],['The Lagrangian is unchanged, and A is the photon field','The phase e^(iα) cancels against its conjugate']],
+   extra:['α is the same everywhere, so ∂α = 0','Give A a mass term to fix it','The derivative ignores α'],
+   e:'Electromagnetism isn\'t added by hand: it\'s what you are forced to include once you insist on local phase symmetry. SU(3) does the same for the 8 gluons, and SU(2) × U(1) for the W, Z and photon.'},
+  {k:'choice',p:'Why must the photon be massless?',o:['A mass term m²A² would change when A → A − (1/q)∂α, breaking gauge invariance','Because light is fast','Because photons have no charge','It isn\'t: it\'s very heavy'],a:0,
+   why:{1:'Speed comes from having no mass, not the other way round.',2:'Gluons carry no electric charge but are still massless for the same gauge reason; it\'s about the symmetry.',3:'Experiments put the photon mass at essentially zero.'},
+   e:'The kinetic term −¼F² is gauge invariant, but a mass term isn\'t. The W and Z are heavy because the Higgs mechanism hides the symmetry, not because a mass term was added.'},
+  {k:'draw',tag:'SKETCH',p:'Sketch ω against k for a massive field and for a massless field (the photon), on the same axes. Mark where the massive one crosses k = 0.',guide:'axes',ax:['k','ω'],
+   look:[['curve',1,'A curved line for the massive field'],['up',1,'A rising line'],['strokes',2,'Both fields drawn']],
+   model:svg(axes('k','ω')+'<line x1="30" y1="180" x2="196" y2="14" stroke="#5fd4ff" stroke-width="2" stroke-dasharray="5 4"/>'+curve(function(u){var k=u*5;return 180-33*Math.sqrt(k*k+2.25)},30,306,'#ffb547')+'<text x="36" y="124" '+TX+' fill="#ffb547">ω = m at k = 0</text><text x="200" y="26" '+TX+' fill="#5fd4ff">photon: ω = k</text><text x="230" y="80" '+TX+' fill="#ffb547">massive</text>'),
+   tips:['The massive curve starts at ω = m: even a particle at rest has energy.','At large k it runs alongside the massless line, ω ≈ k.','The massless line starts at zero: there\'s no photon at rest.']},
+  {k:'explain',tag:'THEORY',title:'Why the photon had to exist',p:'Answer the sixth examiner. Explain how symmetries give conservation laws, how fields turn into particles, and why demanding local phase symmetry forces a massless photon.',min:90,
+   c:[['Noether: each symmetry gives a conservation law (time → energy, phase → charge)',['noether','symmetr','conserv'],{all:['symmetr|unchanged|same|invariant','conserv|conserved|conservation|stays constant|never changes|constant']}],['A field is a set of oscillators with ω = √(k² + m²)',['oscillator','mode','√(k²','klein'],{all:['field|fields','oscillator|oscillators|springs|spring|modes|vibration|vibrations|waves']}],['One quantum is a particle: E = √(p² + m²), so the data gave m ≈ 140 MeV',['140','quantum','particle','pion'],{all:['particle|particles|pion','quantum|quanta|ripple|excitation|lump|packet|one unit']}],['Commutators give bosons; anticommutators give fermions (Pauli)',['boson','fermion','anticommut','pauli'],{all:['boson|bosons|fermion|fermions|pauli|anticommut|commut','share|pile|same state|cannot|swap|sign|order']}],['Local phase symmetry needs D = ∂ + iqA: the photon field',['local','covariant','d = ∂','gauge'],{all:['local|each point|everywhere|point by point|gauge','photon|field|potential|electromagnet|light']}],['A mass term breaks gauge invariance, so the photon is massless',['massless','mass term','no mass'],{all:['photon|light','massless|no mass|zero mass|mass zero|weightless']}]],
+   model:'<p>By <b>Noether</b>\'s theorem every continuous <b>symmetry</b> gives a <b>conserved</b> quantity: laws that don\'t change with time conserve energy, and a global phase symmetry conserves charge.</p><p>A free field is a set of <b>oscillators</b>, one per <b>mode</b>, each at ω = √(k² + m²) (the Klein–Gordon equation). Quantising each oscillator gives ladder operators, and one <b>quantum</b> is a <b>particle</b> with E = √(p² + m²). Fitting that to the detector\'s data weighed an unknown particle at about <b>140</b> MeV, a <b>pion</b>. Commuting operators give <b>bosons</b>; <b>anticommuting</b> ones give <b>fermions</b>, with <b>Pauli</b> exclusion built in.</p><p>Demand that the phase of the electron field can change from point to point, a <b>local</b> or <b>gauge</b> symmetry, and the derivative spoils it. The fix is the <b>covariant</b> derivative D = ∂ + iqA, with a new field A that shifts to cancel the extra terms. A is the photon field. A <b>mass term</b> would break the symmetry, so the photon is <b>massless</b>. The same idea with bigger groups gives the gluons and the W and Z: the Standard Model, SU(3) × SU(2) × U(1).</p>'}
+ ]},
+ /* ---------------- DAY 7 ---------------- */
+ {t:'The Bell test, live',sub:'Entangled pairs at two analysers: predict every count, then beat the limit of every local theory',mins:90,cards:[
+  {k:'T',h:`<h2>Final day: run the Bell test</h2><p>The examiners want to see it, live in 3D: a source fires pairs of spin-½ particles to Alice (left) and Bob (right), whose analysers each light a <b>+</b> or <b>−</b> lamp. θ is the angle between the analysers. For every shot: <b>work it out</b> on paper, <b>commit</b>, then fire 400 pairs per setting.</p><ul class="cfdata"><li><b>Entangled pairs (the singlet)</b> P(same) = sin²(θ/2) = (1 − cos θ)/2, so E = P(same) − P(opposite) = −cos θ</li><li><b>Hidden instructions (local, Level 2)</b> answers fixed from the start: P(same) = θ/180°</li><li><b>Noisy source, visibility V</b> E = −V cos θ</li><li><b>CHSH number</b> S = E(a,b) − E(a,b′) + E(a′,b) + E(a′,b′)</li><li><b>Any local theory</b> |S| ≤ 2</li></ul>`},
+  {k:'chsh',mode:'lab',tag:'LAB',p:'Free play. Choose the source and the four angles, fire pairs at a and b, or run a whole CHSH test. Drag the scene to rotate it. Try: both analysers at 0°, then Bob at 90°, then 180°. Then run the CHSH test with a = 0°, a′ = 90°, b = 45°, b′ = 135° for each source.'},
+  {k:'think',p:'How do you predict a shot?',o:[
+   ['Find the angle θ between the analysers, use the source\'s rule for P(same), and then E = P(same) − P(opposite). For a CHSH run, do that for all four settings and combine them with the CHSH signs.',1,'Angle, rule, correlation. The source decides the rule: −cos θ for entangled pairs, a straight line for hidden instructions.'],
+   ['Every pair is random, so it\'s always 50/50.',0,'Each side alone is 50/50, but the pairs are strongly correlated.'],
+   ['Use cos² of the angle of Alice\'s analyser alone.',0,'Only the angle between the two analysers matters.'],
+   ['Add the two angles together.',0,'It\'s the difference between the angles that counts.']]},
+  {k:'calc',p:'Shot 1: entangled pairs, both analysers at 0°. What fraction of pairs come out <b>opposite</b>?',a:1,tol:0.01,u:'',hints:['θ = 0, so P(same) = sin²(0) = 0.'],e:'1: every pair is opposite, E = −1. The singlet\'s spins always disagree along the same axis.'},
+  {k:'chsh',tag:'SHOT 1',p:'Entangled pairs, a = 0°, b = 0°.',shot:{cfg:{src:'q',vis:1,a:0,b:0},o:['Every pair opposite: E = −1','Half the same, half opposite: E = 0','Every pair the same: E = +1','Three quarters opposite: E = −0.5'],a:0,
+   why:'Along the same axis, the singlet\'s two spins always disagree. Each lamp on its own still flickers 50/50: you only see the pattern by comparing.'}},
+  {k:'calc',p:'Shot 2: entangled pairs, a = 0° and b = 60°. What fraction come out the <b>same</b>?',a:0.25,tol:0.02,u:'',hints:['P(same) = sin²(θ/2) with θ = 60°.'],e:'sin²(30°) = 0.25, so E = 0.25 − 0.75 = −0.5 = −cos 60°.'},
+  {k:'chsh',tag:'SHOT 2',p:'Entangled pairs, a = 0°, b = 60°.',shot:{cfg:{src:'q',vis:1,a:0,b:60},o:['25% same, 75% opposite','33% same (60° out of 180°)','50% same','75% same'],a:0,
+   why:'sin²(30°) = 25%. Hidden instructions would give 60/180 = 33%: the quantum pairs agree less often than any set of instructions allows at this angle. That gap is what Bell\'s theorem turns into a proof.'}},
+  {k:'derive',tag:'PROOF',p:'Before the big test, the examiners want the local limit derived. Suppose hidden variables λ fix every result in advance.',
+   lines:[['For each λ: A(a), A(a′), B(b), B(b′) are each +1 or −1','start'],['The CHSH combination is A(a)[B(b) − B(b′)] + A(a′)[B(b) + B(b′)]','Group the four products by Alice\'s setting'],['One bracket is 0 and the other is ±2','B(b) and B(b′) are each ±1, so they are either equal or opposite'],['So the combination is ±2 for every λ','A(a) and A(a′) are each ±1'],['Averaging over λ: |S| ≤ 2','An average of numbers that are each ±2 lies between −2 and 2']],
+   extra:['Quantum mechanics forbids |S| > 2','Both brackets are always 2','The detectors are imperfect'],
+   e:'The CHSH inequality. It needs only two assumptions: results are fixed in advance (realism), and Alice\'s choice can\'t affect Bob\'s result (locality). Break it, and one of them has to go.'},
+  {k:'calc',p:'For entangled pairs, what is E(0°, 45°) = −cos 45°?',a:-0.7071,tol:0.02,u:'',e:'−cos 45° = −1/√2 = −0.707.'},
+  {k:'calc',p:'Now the CHSH settings a = 0°, a′ = 90°, b = 45°, b′ = 135°. Every angle between Alice and Bob is 45° or 135°. What is |S| for entangled pairs?',a:2.8284,tol:0.01,u:'',save:['Sq','Quantum CHSH value','' ],hints:['E(0°,45°) = −0.707, E(0°,135°) = +0.707, E(90°,45°) = −0.707, E(90°,135°) = −0.707.','S = E(a,b) − E(a,b′) + E(a′,b) + E(a′,b′).'],e:'S = −0.707 − 0.707 − 0.707 − 0.707 = −2.83, so |S| = 2√2 ≈ 2.83. That\'s Tsirelson\'s bound, the most quantum mechanics ever allows.'},
+  {k:'chsh',tag:'SHOT 3',p:'The CHSH test on entangled pairs: a = 0°, a′ = 90°, b = 45°, b′ = 135°.',shot:{cfg:{src:'q',vis:1,chsh:[0,90,45,135]},o:['|S| ≈ 2.83, beating the local limit','|S| ≈ 2.00, exactly at the limit','|S| ≈ 4, the biggest the formula allows','|S| ≈ 0, the four terms cancel'],a:0,
+   why:'Each of the four correlations has size 0.707 and the signs all line up: |S| = 4 × 0.707 = 2√2. No theory with answers fixed in advance and no faster-than-light influence can get past 2.'}},
+  {k:'calc',p:'Same four angles, but with the hidden-instruction source, where P(same) = θ/180°. What is |S|?',a:2,tol:0.01,u:'',hints:['At 45°: P(same) = 0.25, so E = −0.5. At 135°: P(same) = 0.75, so E = +0.5.'],e:'S = −0.5 − 0.5 − 0.5 − 0.5 = −2, so |S| = 2: right at the local limit, and never beyond it, whatever angles you choose.'},
+  {k:'chsh',tag:'SHOT 4',p:'The same CHSH test with pairs that carry hidden instructions.',shot:{cfg:{src:'h',vis:1,chsh:[0,90,45,135]},o:['|S| ≈ 2.00: right at the local limit, never above it','|S| ≈ 2.83, the same as the entangled pairs','|S| ≈ 1.41','|S| ≈ 3.0'],a:0,
+   why:'Every pair carries a direction λ, and each analyser just reads it. That\'s a local theory, so the proof you just ordered says |S| ≤ 2. These instructions are about as good as a local theory gets: exactly 2.'}},
+  {k:'fit',tag:'DATA',p:'The real experiment isn\'t perfect. The thesis\'s data: the measured correlation E at different angles between the analysers. Fit E = −V cos(θ − δ) to find the visibility V and any misalignment δ.',
+   par:[['V','visibility V',0,1,0.01,0.6,2],['d','misalignment δ',-20,20,1,0,0,'°']],f:function(x,P){return -P.V*Math.cos((x-P.d)*Math.PI/180)},data:D7,x0:0,x1:360,y0:-1.1,y1:1.1,xl:'angle between the analysers θ (°)',yl:'correlation E',tol:0.02,
+   save:[['V','Visibility of the real source','']],
+   hints:['At θ near 0, E is close to −V.','The curve reaches its lowest point a few degrees after 0°: that\'s δ.'],
+   e:'V ≈ 0.92 and δ ≈ 4°. The pairs are good but not perfect: some are spoilt by noise, and the analysers are a few degrees out.'},
+  {k:'calc',p:'With visibility V, every correlation shrinks by V, so the best |S| becomes 2√2 × V. What |S| can the real experiment reach?',a:function(V){return 2*Math.SQRT2*vV(V)},tol:0.02,u:'',save:['Sreal','Best |S| for the real source',''],hints:['2√2 = 2.83.'],e:'2.83 × 0.92 = 2.60: comfortably above 2. The thesis\'s result stands.'},
+  {k:'calc',p:'What is the smallest visibility that can still beat the local limit of 2?',a:0.7071,tol:0.02,u:'',hints:['Solve 2√2 × V = 2.'],e:'V = 2 ÷ 2√2 = 1/√2 ≈ 0.71. Below that, even perfect angles give |S| ≤ 2 and the experiment proves nothing.'},
+  {k:'chsh',tag:'SHOT 5',p:'A rival lab\'s noisy source, with visibility 0.65, on the same CHSH settings.',shot:{cfg:{src:'q',vis:0.65,chsh:[0,90,45,135]},o:['|S| ≈ 1.84: below 2, so it proves nothing','|S| ≈ 2.83, because the pairs are still entangled','|S| ≈ 2.00','|S| ≈ 2.4, still beating the limit'],a:0,
+   why:'2√2 × 0.65 = 1.84. A local theory could fake these results, so this run can\'t rule one out. The visibility has to beat 0.71: the reason real Bell tests took decades to get right.'}},
+  {k:'draw',tag:'SKETCH',p:'Sketch the correlation E against the angle θ from 0° to 180°: the quantum curve −cos θ, and the hidden-instruction straight line from −1 to +1. Mark where they differ most.',guide:'axes',ax:['θ','E'],
+   look:[['curve',1,'The quantum curve'],['up',1,'Rising from −1 to +1'],['strokes',2,'Both lines drawn']],
+   model:svg(axes('θ: 0° → 180°','E')+'<line x1="30" y1="96" x2="306" y2="96" stroke="#5fd4ff" stroke-width="1" stroke-dasharray="3 4"/>'+curve(function(u){return 96+80*Math.cos(Math.PI*u)},30,306,'#7ef9ff')+'<line x1="30" y1="176" x2="306" y2="16" stroke="#ffb547" stroke-width="2.5" stroke-dasharray="6 4"/><line x1="99" y1="136.6" x2="99" y2="152.6" stroke="#ff5fa2" stroke-width="3"/><text x="106" y="166" '+TX+' fill="#ff5fa2">gap at 45°</text><text x="190" y="24" '+TX+' fill="#7ef9ff">quantum: −cos θ</text><text x="200" y="110" '+TX+' fill="#ffb547">hidden: straight</text>'),
+   tips:['Both start at −1 (always opposite) and end at +1 (always the same).','They cross at 90°, where E = 0 for both.','The biggest gaps are near 45° and 135°: that\'s exactly why the CHSH angles are 45° apart.']},
+  {k:'choice',p:'An examiner asks: "So can Alice use her analyser to send Bob a message faster than light?"',o:['No: Bob\'s lamps flicker 50/50 whatever Alice does; the pattern only shows when they compare results by ordinary means','Yes, instantly, by choosing her angle','Yes, but only if the source is perfect','Only over distances shorter than 1.3 km'],a:0,
+   why:{1:'Her angle changes the correlations, but Bob\'s results on their own are random either way.',2:'Even a perfect source leaves each side 50/50.',3:'Distance makes no difference: Bob\'s side looks random at any distance.'},
+   e:'Each half of a Bell pair is completely mixed, so Bob alone sees noise. The correlations only appear when the two lists are compared, which needs a slower-than-light signal. Not locally real, but relativity is safe.'},
+  {k:'explain',tag:'FINAL THEORY',title:'Defending the thesis',min:200,rows:14,need:6,
+   p:'Your closing statement to the examiners. In at least 200 words, defend the claim that the universe is not locally real, using evidence from every chapter: the source\'s lifetime, the reactor next door, the Berry phase, the path integral, the entanglement entropy, the fields, and today\'s live Bell test.',
+   c:[['Fermi\'s golden rule predicted the 26 ns lifetime, confirmed by data',['golden rule','26','lifetime','decay'],{all:['golden rule|theory|predict|predicted|predicts|calculated','26|lifetime|decay|agree|agrees|match|matched|confirmed']}],['Cross sections and Doppler-broadened resonances keep the reactor steady',['cross section','barn','resonance','doppler','reactor'],{all:['reactor|chain reaction|cross section|resonan','steady|stable|stabil|safe|control|controlled|feedback|doppler']}],['A Berry phase of −Ω/2 flips the sign round the equator',['berry','geometric','sign','equator'],{all:['berry|geometric|loop|equator','sign|flip|flips|minus|phase|−1|-1']}],['The path integral and stationary action give Newton\'s laws',['path','action','newton','feynman'],{all:['path|paths|action|feynman|path integral','newton|classical|f = ma|f=ma|ordinary']}],['Entanglement entropy: ln 2 = 1 bit for a Bell pair',['entropy','ln 2','bit','partial trace']],['Fields, Noether and gauge symmetry: the massless photon',['field','noether','gauge','photon','symmetr']],['Local theories obey |S| ≤ 2, quantum reaches 2√2 ≈ 2.83',['2.83','2√2','≤ 2','local','chsh'],{all:['local|hidden|classical','2|two|at most|limit|bound|2.83|2√2|exceed|beyond|beat']}],['The real source (V = 0.92) reaches 2.6, above 2; noisy ones below 0.71 prove nothing',['visibility','0.92','2.6','0.71','noise'],{all:['real|actual|our|source|entangled','2.6|above 2|more than 2|bigger than 2|exceeds|beats|violat','noisy|noise|weak|poor|below|nothing|proves nothing|can t prove|cannot prove'],near:0}]],
+   hints:['Write two or three sentences for each day, in order, then finish with the live test.'],
+   model:'<p>Every part of the experiment rests on the quantum theory of this level. The source atoms decay at a rate set by Fermi\'s <b>golden rule</b>, Γ = (2π/ħ)|V|²ρ, which predicted a <b>lifetime</b> of <b>26</b> ns; the measured <b>decay</b> curve agreed. The <b>reactor</b> next door is described by <b>cross sections</b> in barns: fast neutrons scatter forwards, slow ones every way, and Doppler-broadened <b>resonances</b> in U-238 give negative feedback that keeps it steady.</p><p>The qubits are steered with slowly turning fields; a loop round the equator adds a <b>Berry</b> phase of π, a <b>geometric</b> <b>sign</b> flip that explained the dark signal. The photons travel straight because, in Feynman\'s <b>path</b> integral, only paths near stationary <b>action</b> add up, and δS = 0 gives <b>Newton</b>\'s laws.</p><p>The pairs\' entanglement was measured with the partial trace: a Bell pair has <b>entropy</b> <b>ln 2</b>, one <b>bit</b>, and the real source about 0.94 bits. Every particle involved is a quantum of a <b>field</b>; <b>Noether</b>\'s theorem gives the conservation laws, and local <b>gauge</b> symmetry forces a massless <b>photon</b>.</p><p>Finally, the live test. Any <b>local</b> theory with answers fixed in advance obeys the CHSH limit |S| ≤ 2: the hidden-instruction source hit exactly 2. Entangled pairs reached <b>2.83</b>, which is <b>2√2</b>. The real source has a <b>visibility</b> of <b>0.92</b>, so it reaches about <b>2.6</b>, still above 2, while a rival\'s <b>noise</b> below <b>0.71</b> can\'t prove anything. Each side alone sees random results, so nothing travels faster than light; but no local, realistic theory can explain the correlations. The universe is not locally real.</p>'}
+ ]}
+ ]});
+})();
+/* ===== Case files look: a dense lab-instrument skin over every level's project ===== */
+/* Purely visual. Behind the case file a slow field of the level's own equations drifts upwards, with a turning
+   atom schematic and a wave packet crossing the bottom. Under the header runs a telemetry strip: live status, the
+   case's session code, a ticker of physical constants and your lab-notebook results, a clock and an oscilloscope
+   trace. Panels get instrument corner brackets, 3D models and graphs get a viewport bar with the real frame rate
+   and canvas size, every card gets a reference code, and the case file's hero gets a breakdown of what's inside.
+   Nothing here changes how a card works: it watches the overlay and decorates what's there, and it all ignores
+   clicks (pointer-events: none) and stays out of the text the cards and tests read. Reduced motion: still frames. */
+(function(){
+ var EQ={
+  1:['E = hf','λ = h/p','hf = φ + KE<sub>max</sub>','Eₙ = −13.6/n² eV','1/λ = R(1/n₁² − 1/n₂²)','λ(nm) = 1240/E(eV)','p = E/c','E = mc²'],
+  2:['−(ħ²/2m)ψ″ + Vψ = Eψ','Eₙ = n²h²/8mL²','ψₙ = √(2/L) sin(nπx/L)','T ≈ e^(−2κa)','κ = √(2m(V − E))/ħ','∫|ψ|² dx = 1','P = |ψ|² dx','⟨x⟩ = ∫x|ψ|² dx'],
+  3:['[x̂, p̂] = iħ','p̂ = −iħ d/dx','Eₙ = (n + ½)ħω','â†|n⟩ = √(n+1) |n+1⟩','ΔA ΔB ≥ ½|⟨[Â, B̂]⟩|','⟨A⟩ = ⟨ψ|Â|ψ⟩','e^(iθ) = cos θ + i sin θ','f = ΔE/h'],
+  4:['L² = l(l+1)ħ²','L_z = mħ','j = l ± ½','ψ(1,2) = −ψ(2,1)','E⁽¹⁾ = ⟨ψ₀|V̂|ψ₀⟩','Δl = ±1, Δm = 0, ±1','⟨r⟩ = (a₀/2)[3n² − l(l+1)]','2n² electrons per shell'],
+  5:['ρ = Σ pᵢ|ψᵢ⟩⟨ψᵢ|','Tr ρ² ≤ 1','|Φ⁺⟩ = (|00⟩ + |11⟩)/√2','H = (X + Z)/√2','E² = (pc)² + (mc²)²','(iγ^μ∂_μ − m)ψ = 0','α ≈ 1/137','2ⁿ amplitudes'],
+  6:['φ(p) = (2πħ)^(−½) ∫ψ(x) e^(−ipx/ħ) dx','R + T = 1','κ = k tan ka','j = (ħ/m) Im(ψ*ψ′)','T ≈ e^(−2∫κ dx)','∫e^(−ax²) dx = √(π/a)','ΔxΔp = ħ/2','u″ = [l(l+1)/r² − 2/r − E] u'],
+  7:['K = ∫𝒟x e^(iS/ħ)','δS = 0','|S| ≤ 2√2','S = −Tr ρ ln ρ','∂_μ j^μ = 0','Γ = (2π/ħ)|V_fi|² ρ(E)','γ = i∮⟨n|∇n⟩·dR','E(a, b) = −cos θ']};
+ var GEN=['iħ ∂ψ/∂t = Ĥψ','⟨ψ|ψ⟩ = 1','|ψ⟩ = Σ cₙ|n⟩','ΔxΔp ≥ ħ/2','P = |⟨a|ψ⟩|²','ħ = 1.0546 × 10⁻³⁴ J s'];
+ var CONST=[['ħ','1.0546 × 10⁻³⁴ J s'],['h','6.626 × 10⁻³⁴ J s'],['c','2.998 × 10⁸ m/s'],['e','1.602 × 10⁻¹⁹ C'],['mₑ','9.109 × 10⁻³¹ kg'],['mₚ','1.673 × 10⁻²⁷ kg'],['a₀','0.0529 nm'],['α','1/137.04'],['k_B','1.381 × 10⁻²³ J/K'],['hc','1240 eV nm']];
+ var KIND={derive:'PROOF',fit:'DATA FIT',calc:'CALCULATION',draw:'SKETCH',explain:'WRITE-UP',plot:'EXPLORER',shoot:'SOLVER',think:'APPROACH',choice:'DECISION',T:'EXHIBIT'};
+ var X=null,bg=null,bx=null,tel=null,wv=null,wx=null,cur=null,items=[],orbs=0,loop=false,lastBg=0,lastTxt=0,fr=[],t0=Date.now(),pend=false,reduce=false;
+ try{reduce=matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}
+ function E(s){return CF.esc(s)}
+ function hash(s){var h=2166136261;s=String(s);for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return ('0000'+(h>>>0).toString(16).toUpperCase()).slice(-4)}
+ function caseNow(){var t=X&&X.querySelector('.cfcode'),m=t&&t.textContent.match(/CASE FILE (\S+)/);if(!m)return null;for(var i=0;i<CASES.length;i++)if(CASES[i].code===m[1])return CASES[i];return null}
+ function isOpen(){return !!X&&X.classList.contains('open')&&!document.hidden}
+
+ /* ---------- the background: equations, an atom schematic and a wave packet ---------- */
+ function seed(c){var L=(c&&EQ[c.level])||EQ[3],all=L.concat(L,GEN);items=all.map(function(t,i){return {t:t.replace(/<\/?sub>/g,''),x:Math.random(),y:Math.random(),v:6+Math.random()*12,s:12+Math.round(Math.random()*9),it:i%3===0,w:0}})}
+ function sizeBg(){if(!bg)return false;var W=X.clientWidth,H=X.clientHeight,d=Math.min(1.25,window.devicePixelRatio||1);if(bg._w===W&&bg._h===H)return true;bg._w=W;bg._h=H;bg.width=Math.round(W*d);bg.height=Math.round(H*d);bx.setTransform(d,0,0,d,0,0);items.forEach(function(q){q.w=0});return true}
+ function drawBg(ts,dt){if(!sizeBg())return;var W=bg._w,H=bg._h,ph=W<600,col=Math.min(W,860),c0=(W-col)/2,c1=c0+col;bx.clearRect(0,0,W,H);
+  items.forEach(function(q){q.y-=q.v*dt/H;if(q.y<-0.06){q.y=1.04;q.x=Math.random()}bx.font=(q.it?'italic ':'')+q.s+'px "Cambria Math",Cambria,Georgia,serif';if(!q.w)q.w=bx.measureText(q.t).width;
+   var x=q.x*(W-q.w),y=q.y*H,mid=x+q.w>c0&&x<c1;bx.fillStyle='rgba(126,200,255,'+(ph?0.045:mid?0.04:0.085)+')';bx.fillText(q.t,x,y)});
+  /* atom schematic, half off the top-right corner */
+  var R=Math.min(W,H)*(ph?0.32:0.24),ax=W-R*0.55,ay=R*0.75;orbs+=dt*0.25;bx.save();bx.translate(ax,ay);bx.lineWidth=1;
+  for(var k=0;k<3;k++){var a=orbs*(0.6+k*0.25)+k*2.1;bx.save();bx.rotate(k*Math.PI/3);bx.strokeStyle='rgba(95,212,255,0.09)';bx.beginPath();bx.ellipse(0,0,R,R*0.32,0,0,Math.PI*2);bx.stroke();
+   bx.fillStyle='rgba(126,249,255,0.28)';bx.beginPath();bx.arc(R*Math.cos(a),R*0.32*Math.sin(a),2.2,0,7);bx.fill();bx.restore()}
+  bx.fillStyle='rgba(255,181,71,0.22)';bx.beginPath();bx.arc(0,0,4,0,7);bx.fill();bx.restore();
+  /* a wave packet drifting along the bottom, with its envelope dashed */
+  var by=H-(ph?70:46),sp=W+300,cx=((ts/1000)*40)%sp-150,amp=ph?10:16,sg=ph?55:90;bx.strokeStyle='rgba(255,181,71,0.13)';bx.lineWidth=1.3;bx.beginPath();
+  for(var px=0;px<=W;px+=3){var u=(px-cx)/sg,e=Math.exp(-u*u),yy=by-amp*e*Math.cos(px*0.12-ts/260);if(px)bx.lineTo(px,yy);else bx.moveTo(px,yy)}bx.stroke();
+  bx.setLineDash([3,5]);bx.strokeStyle='rgba(255,181,71,0.07)';bx.beginPath();for(var p2=0;p2<=W;p2+=4){var u2=(p2-cx)/sg,y2=by-amp*Math.exp(-u2*u2);if(p2)bx.lineTo(p2,y2);else bx.moveTo(p2,y2)}bx.stroke();bx.setLineDash([]);
+  bx.strokeStyle='rgba(95,212,255,0.08)';bx.beginPath();bx.moveTo(0,by);bx.lineTo(W,by);bx.stroke();
+  /* a slow scan line */
+  if(!reduce){var sy=((ts/1000)*28)%(H+120)-60,g=bx.createLinearGradient(0,sy-40,0,sy+40);g.addColorStop(0,'rgba(95,212,255,0)');g.addColorStop(0.5,'rgba(95,212,255,0.035)');g.addColorStop(1,'rgba(95,212,255,0)');bx.fillStyle=g;bx.fillRect(0,sy-40,W,80)}}
+
+ /* ---------- the telemetry strip ---------- */
+ function ticker(c){var o=c?CF._st(c):null,a=CONST.map(function(k){return '<span><i>'+k[0]+'</i> '+k[1]+'</span>'});
+  if(o)Object.keys(o.V).forEach(function(k){var v=o.V[k];a.push('<span class="nb"><i>NB</i> '+v.l+' = '+CF.fmtH(v.v)+(v.u?' '+E(v.u):'')+'</span>')});
+  if(c){var n=0,d=0;c.days.forEach(function(dd,i){n+=dd.cards.length;if(o&&o.d[i])d++});a.splice(3,0,'<span class="st"><i>CASE</i> '+E(c.code)+' · '+d+'/'+c.days.length+' days solved · '+n+' cards · rigour '+CF.rigour(c)+'%</span>')}
+  var h=a.join('<b>◆</b>');return h+'<b>◆</b>'+h}
+ function telUpdate(){if(!tel)return;var c=caseNow(),R=CF._R(),loc='';
+  if(R&&R.c===c&&c){loc='D'+(R.di+1)+' · S'+String(R.i+1).padStart(2,'0')+'/'+c.days[R.di].cards.length}else{var b=X.querySelector('.cfsub');loc=b?b.textContent.replace(/[^\w\s:·-]/g,'').trim().toUpperCase().slice(0,22):'HUB'}
+  var key=(c?c.id:'')+'|'+Object.keys(c?CF._st(c).V:{}).length+'|'+(c?Object.keys(CF._st(c).d).length:0);
+  if(tel._k!==key){tel._k=key;tel.querySelector('.tk').innerHTML='<div>'+ticker(c)+'</div>';tel.querySelector('.ss').textContent='SESSION '+(c?c.code.replace('-','')+'-':'')+hash((c?c.id:'')+today())}
+  tel.querySelector('.lc').textContent=loc;var n=new Date(),el=Math.floor((Date.now()-t0)/1000);
+  tel.querySelector('.ck').textContent=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0')+':'+String(n.getSeconds()).padStart(2,'0')+' · T+'+String(Math.floor(el/60)).padStart(2,'0')+':'+String(el%60).padStart(2,'0')}
+ function drawWave(ts){if(!wv)return;var W=wv.clientWidth||90,H=wv.clientHeight||16,d=Math.min(2,window.devicePixelRatio||1);if(wv.width!==Math.round(W*d)){wv.width=Math.round(W*d);wv.height=Math.round(H*d)}wx.setTransform(d,0,0,d,0,0);wx.clearRect(0,0,W,H);
+  wx.strokeStyle='rgba(95,212,255,0.25)';wx.beginPath();wx.moveTo(0,H/2);wx.lineTo(W,H/2);wx.stroke();wx.strokeStyle='#7ef9ff';wx.lineWidth=1.2;wx.shadowColor='#7ef9ff';wx.shadowBlur=4;wx.beginPath();
+  for(var x=0;x<=W;x++){var t=x/W*12+ts/300,y=H/2-H*0.36*(0.6*Math.sin(t)+0.3*Math.sin(2.7*t+1)+0.1*Math.sin(7.3*t))*Math.exp(-Math.pow((x/W-0.5)*1.6,2));if(x)wx.lineTo(x,y);else wx.moveTo(x,y)}wx.stroke();wx.shadowBlur=0}
+
+ /* ---------- one loop for all of it, about 15 frames a second for the background ---------- */
+ function tick(ts){if(!isOpen()){loop=false;return}fr.push(ts);while(fr.length&&ts-fr[0]>1000)fr.shift();
+  if(ts-lastBg>66){var dt=lastBg?Math.min(0.2,(ts-lastBg)/1000):0.066;lastBg=ts;drawBg(ts,dt);drawWave(ts)}
+  if(ts-lastTxt>500){lastTxt=ts;telUpdate();var fps=fr.length;[].forEach.call(X.querySelectorAll('.cfvbar .fp'),function(s){s.textContent=fps+' FPS'})}
+  requestAnimationFrame(tick)}
+ function start(){if(!isOpen())return;var c=caseNow();if(c!==cur||!items.length){cur=c;seed(c);tel&&(tel._k=null)}
+  if(reduce){sizeBg();drawBg(0,0);drawWave(0);telUpdate();return}if(!loop){loop=true;lastBg=0;requestAnimationFrame(tick)}}
+
+ /* ---------- decorating what's on screen ---------- */
+ function vbar(lab,extra){var d=document.createElement('div');d.className='cfvbar';d.setAttribute('aria-hidden','true');d.innerHTML='<span class="lv">● LIVE</span><span>'+lab+'</span><em></em>'+(extra||'')+'<span class="fp">-- FPS</span>';return d}
+ function hud(){var d=document.createElement('div');d.className='cfhud';d.setAttribute('aria-hidden','true');d.innerHTML='<i class="a"></i><i class="b"></i><i class="c"></i><i class="d"></i><s class="rx"></s><s class="ry"></s>';return d}
+ function stats(c,live){var k={},dn={},n=0,shots=0,mins=0,o=live?CF._st(c):null;function add(t,ok){k[t]=(k[t]||0)+1;if(ok)dn[t]=(dn[t]||0)+1}
+  c.days.forEach(function(d,di){mins+=d.mins||0;d.cards.forEach(function(cd,i){var r=o&&o.s['d'+di+'c'+i],ok=!!(r&&r.ok);n++;add(cd.k,ok);add('*',ok);if(cd.shot){shots++;add('shot',ok)}})});
+  var spec=[['*',live?'STEPS LOGGED':'STEPS'],['derive','PROOFS'],['calc','CALCULATIONS'],['fit','DATA FITS'],['draw','SKETCHES'],['explain','WRITE-UPS'],['shot','LIVE EXPERIMENTS']];
+  function cell(r){var t=k[r[0]]||0,d=dn[r[0]]||0;if(!live)return '<div><b>'+t+'</b><span>'+r[1]+'</span></div>';return '<div class="'+(t&&d>=t?'full':'')+'"><b>'+d+'<small>/'+t+'</small></b><span>'+r[1]+'</span><s><u style="width:'+(t?d/t*100:0)+'%"></u></s></div>'}
   var tm=live?CF.timeOn(c):0,m=Math.round(tm/60),tl=m<60?m+'<small>m</small>':Math.floor(m/60)+'<small>h</small>'+String(m%60).padStart(2,'0');
   var cells=spec.map(cell).join('')+(live?'<div><b>'+tl+'</b><span>TIME LOGGED</span></div>':'<div><b>'+(mins/60).toFixed(1)+'</b><span>HOURS</span></div>');
   var bars=c.days.map(function(d,i){var on=o&&o.d[i];return '<i'+(on?' class="dn"':'')+' style="height:'+Math.round(30+70*d.cards.length/Math.max.apply(null,c.days.map(function(x){return x.cards.length})))+'%" title="Day '+(i+1)+'"></i>'}).join('');
@@ -185,10 +340,10 @@ CASEARC('qm1',{
   {t:'The electron spirals into the proton',day:5,why:'Squeezing it raises its kinetic energy faster than potential energy falls.'}
  ],
  vk:[
- ['Light comes in photons, E = hf',['photon','e = hf','e=hf','packets of energy','packet of energy','quanta of light','quantum of light','particles of light','particle of light'],0],
- ['Matter is wavy too',['matter wave','de broglie','h/p','h/mv','electrons are waves','electron is a wave','electrons behave like waves','electron behaves like a wave','wavelength of the electron','electron wavelength'],2],
- ['Atoms have fixed energy levels',['energy level','discrete energ','quantised energ','quantized energ','fixed energ','only certain energ','allowed energ'],3],
- ['Uncertainty keeps the atom its size',['uncertainty','heisenberg','δx δp','δxδp','stops the electron spiral','doesn\'t spiral','does not spiral','stops it collapsing','stops the atom collapsing'],5]],
+ ['Light comes in photons, E = hf',[],0,[{all:['photon|photons|quanta|quantum of light|quantised light|quantized light|packet|packets|bundle|bundles|chunk|chunks|lump|lumps|particle of light|particles of light|light particle|light particles|bits of light|bullets of light']},{all:['e = hf|e=hf|hf|planck']}]],
+ ['Matter is wavy too',[],2,[{all:['electron|electrons|matter|atom|atoms|proton|neutron|objects|everything','wave|waves|wavy|wavelength|wavelike|wave-like|diffract|interfer|ripple|ring|rings']},{all:['de broglie|broglie|h/p|h/mv|λ = h/p|λ=h/p|matter wave']}]],
+ ['Atoms have fixed energy levels',[],3,[{all:['energy level|energy levels|levels|shells|rungs|energy ladder|energy steps|orbits']},{all:['energ|state|states|orbit|orbits|amount','discrete|fixed|certain|allowed|specific|particular|quantis|quantiz|distinct|separate|special|exact']},{all:['level|levels|shell|shells|steps','energ|electron|atom|hydrogen','fixed|certain|allowed|specific|particular|quantis|quantiz|distinct|discrete|special|exact']}]],
+ ['Uncertainty keeps the atom its size',[],5,[{all:['uncertain|heisenberg|δx|Δx|δp|Δp|ħ/2']},{all:['stop|stops|stopping|prevent|keep|keeps|hold|holds|stabil|saves','spiral|collaps|crash|fall in|falling in|plunge|shrink|size|smaller|squash']},{all:['electron|atom','spiral|collaps|crash|fall in|falls in|fall into|falls into|plunge'],neg:true},{all:['squeez|confin|squash|cramp|small space|tiny space','kinetic|energy|momentum|faster|jiggle|speed']}]]],
  vneed:3,vmin:25,
  verdict:'<b>Only quantum mechanics fits all the evidence</b>: light comes in photons, matter is wavy, and atoms have fixed energy levels and a size kept by uncertainty.'
 });
@@ -211,10 +366,10 @@ CASEARC('qm2',{
   {t:'Hidden instructions fix each answer',day:5,why:'Bell tests rule out answers fixed in advance.'}
  ],
  vk:[
- ['|ψ|² gives the odds',['|ψ|²','ψ²','probability of finding','probability density','born rule','wavefunction gives the probabilit','wave function gives the probabilit'],0],
- ['Only special energies are allowed',['only certain energ','only special energ','allowed energ','quantised energ','quantized energ','discrete energ','energy level'],1],
- ['It tunnels through barriers',['tunnel'],4],
- ['Measuring changes the state',['measurement changes','measuring changes','measuring it changes','collapses','collapse of','resets the state','forgets its earlier','last result'],5]],
+ ['|ψ|² gives the odds',[],0,[{all:['ψ|psi|wavefunction|wave function|wave','probabilit|odds|chance|chances|likelihood|likely|where it']},{all:['ψ²|ψ2|psi squared|psi^2|square of psi|psi square|born rule|probability density|squared amplitude|square of the wave']}]],
+ ['Only special energies are allowed',[],1,[{all:['energ|state|states|amount','discrete|fixed|certain|allowed|specific|particular|quantis|quantiz|distinct|special|exact|set of']},{all:['energy level|energy levels|levels|rungs|energy ladder|energy steps']}]],
+ ['It tunnels through barriers',[],4,[{all:['tunnel|tunnels|tunnelled|tunneled|tunneling|tunnelling|leak through|leaks through|seep through|pass through|passes through|go through|goes through|get through|gets through|walk through|walks through|slip through|slips through|cross the barrier|crosses the barrier|through the wall|through walls|through a wall|through the barrier|through barriers|through a barrier|penetrat|other side']}]],
+ ['Measuring changes the state',[],5,[{all:['measur|observ|look|looking|detect|watch|check|checking','chang|collaps|disturb|affect|reset|alter|destroy|wipe|wipes|forget|snap|jolt|kick|scrambl|ruin|update']},{all:['definite|decided|determined|fixed|certain|set','until|before|till'],neg:true}]]],
  vneed:3,vmin:25,
  verdict:'The ghost obeys a wavefunction: |ψ|² gives the odds, only special energies are allowed, it tunnels through barriers, and measuring changes it. Nothing is definite until you look.'
 });
@@ -237,11 +392,11 @@ CASEARC('qm3',{
   {t:'Any radio frequency would work',day:4,why:'Only 64 MHz photons match the proton spin gap.'}
  ],
  vk:[
- ['Amplitudes add, then square',['amplitudes add','add the amplitudes','adding amplitudes','amplitudes interfere','then square','square the total'],0],
- ['Measurements give eigenvalues',['eigenvalue','eigenstate'],2],
- ['Radio photons match the spin gap',['64 mhz','matches the gap','match the gap','matches the energy gap','resonan','photon energy equals','radio photons'],4],
- ['Tipped spins precess and broadcast',['precess','larmor'],6],
- ['Every part runs on quantum mechanics',['every part','all parts','each part','sign off','signed off','sign it off','is safe to','works as quantum mechanics','obeys quantum mechanics','follows quantum mechanics'],6]],
+ ['Amplitudes add, then square',[],0,[{all:['amplitude|amplitudes|arrow|arrows|ψ|psi|wave|waves','add|adds|added|adding|sum|summed|combin|together|interfer|superpos']},{all:['add|adds|added|adding|sum|summed|combin','square|squared|squaring']}]],
+ ['Measurements give eigenvalues',[],2,[{all:['eigenvalue|eigenvalues|eigenstate|eigenstates|eigen']},{all:['measur|reading|readings|result|results|outcome','only|certain|allowed|definite|specific|fixed|particular|quantis|quantiz','value|values|result|results|answer|answers|outcome|outcomes|number|numbers']}]],
+ ['Radio photons match the spin gap',[],4,[{all:['resonan|resonate|resonance|64 mhz|sixty-four megahertz']},{all:['photon|photons|radio|rf|64|pulse|wave|waves|frequency','match|matches|matching|equal|equals|same|fit|fits|tuned|right size|exactly','gap|difference|split|splitting|spacing|spin|levels']}]],
+ ['Tipped spins precess and broadcast',[],6,[{all:['precess|larmor|wobble|wobbles|wobbling|spinning top|gyrat|swirl|spin around|spins around|rotate|rotates|rotating|circle|circling']},{all:['tip|tipped|tilt|tilted|flip|flipped|knock|knocked','broadcast|signal|emit|emits|radio|transmit|send|sends|give off|gives off']}]],
+ ['Every part runs on quantum mechanics',[],6,[{main:1,all:['quantum|quantum mechanics|schrodinger|schrödinger','every|all|each|whole|entire|everything|works|work|obey|obeys|follow|follows|runs|run|correct|right|confirm|explain|explains|predict|predicts|says|agree|agrees']},{main:1,all:['sign|signed|signing|approve|approved|certif|pass|passes|passed','off|it|scanner|mri|machine']},{main:1,all:['scanner|mri|machine|every part|each part|all parts','safe|sound|fine|works|approved|correct']}]]],
  vneed:3,vmin:25,
  verdict:'Signed off: every part runs on quantum mechanics, and protons tipped by a 90° pulse precess at 64 MHz, broadcasting the radio signal that becomes the image.'
 });
@@ -263,11 +418,11 @@ CASEARC('qm4',{
   {t:'Forbidden lines can never shine',day:5,why:'In thin gas the ion waits out its 37 s and glows.'}
  ],
  vk:[
- ['Nebulium is not a new element',['not an element','not a new element','no new element','isn\'t an element','isn\'t a new element','no gap in the periodic','no room in the periodic','every z from 1 to 30','already taken'],3],
- ['It is oxygen',['oxygen','o iii','oiii','o2+','o²⁺'],5],
- ['Doubly ionised',['doubly ionis','doubly ioniz','lost two electrons','missing two electrons','two electrons missing','two electrons removed'],5],
- ['A forbidden transition',['forbidden','breaks the selection rule','breaks a selection rule','metastable'],5],
- ['Only a near-empty nebula allows it',['thin gas','near-empty','nearly empty','almost empty','low density','rarely bumped','rarely collide','few collisions','no collisions','collisions are rare','knocked out of','bumped out of'],5]],
+ ['Nebulium is not a new element',[],3,[{main:1,neg:true,all:['nebulium|green line|line|it|its|this|glow|light|there|mystery|colour|source','element|elements|atom|substance']},{neg:true,all:['gap|gaps|room|slot|slots|space|place|hole|spot','periodic|table|z']},{all:['every|all|each','slot|slots|z|number|numbers|place|places|element|elements|spot|spots','taken|filled|occupied|known|accounted|full']},{near:5,all:['known|ordinary|familiar|existing|common|already|regular|everyday','element|elements']},{opp:1,all:['new|unknown|undiscovered|extra|mystery','element|atom|substance'],not:['oxygen']}]],
+ ['It is oxygen',[],5,[{all:['oxygen']}]],
+ ['Doubly ionised',[],5,[{all:['doubl|twice|two|2|second','ionis|ioniz|ion|ions|charged|charge|electron|electrons|stripp|lost|missing|removed']}]],
+ ['A forbidden transition',[],5,[{all:['forbidden|banned|disallowed|not allowed|metastable|selection rule|selection rules|breaks the rule|breaks a rule|break the rules|breaks the rules|against the rules|illegal']},{all:['transition|jump|line|drop|fall|decay','unlikely|improbable|slow|hardly ever|almost never|very rare|so rare|extremely rare|ages|long time|very long']}]],
+ ['Only a near-empty nebula allows it',[],5,[{all:['thin|empty|emptiness|low density|low-density|sparse|diffuse|vacuum|near empty|nearly empty|almost empty|tenuous|few atoms|spread out|rarefied|so little gas|very little gas|not dense|wispy']},{any:true,all:['collision|collisions|collide|collides|colliding|bump|bumped|bumps|knock|knocked|hit|hits|disturb|disturbed','rare|rarely|few|seldom|hardly|no|never|not|before|out of|long enough|time to|undisturbed|alone']}]]],
  vneed:3,vmin:25,
  verdict:'Nebulium is not an element: it is doubly ionised oxygen, glowing on a forbidden transition that only a near-empty nebula allows.'
 });
@@ -290,10 +445,10 @@ CASEARC('qm5',{
   {t:'A simulator that explains gravity',day:5,why:'Gravity and dark matter aren\'t in the Standard Model at all.'}
  ],
  vk:[
- ['Fund the antimatter wing',['fund the antimatter','antimatter wing is sound','antimatter claim stands','antimatter claim holds','positron claim','positrons are real','fund the positron'],4],
- ['Fund the vacuum chip: Casimir is real',['casimir force is real','casimir is real','fund the vacuum chip','vacuum chip is sound','casimir effect is real','casimir claim'],5],
- ['The quantum computer doesn\'t hold up',['send the quantum computer back','quantum computer back','quantum computer fails','quantum computer doesn\'t','quantum computer does not','quantum computer is overclaimed','don\'t fund the quantum','do not fund the quantum','decoherence','too few gates','t2','t₂'],3],
- ['The claims need honest numbers',['honest numbers','honest data','overclaim','exaggerat','not all the claims','not every claim','some claims fail','claims fail','claim fails'],6]],
+ ['Fund the antimatter wing',[],4,[{all:['antimatter|anti matter|positron|positrons|anti electron|anti electrons','fund|funded|funding|real|sound|stand|stands|hold|holds|true|valid|works|support|back|keep|pass|passes|genuine|approve|confirm|exist|exists|right|correct|good|checks out|yes|green light']}]],
+ ['Fund the vacuum chip: Casimir is real',[],5,[{all:['casimir|vacuum chip|vacuum|chip|plates|empty space','real|fund|funded|funding|sound|works|true|valid|stand|stands|hold|holds|genuine|confirm|exist|exists|support|measured|right|correct|pass|passes|checks out|green light']}]],
+ ['The quantum computer doesn\'t hold up',[],3,[{main:1,neg:true,all:['quantum computer|qc|computer|qubit|qubits','work|works|working|deliver|delivers|hold up|holds up|stand|stands|fund|funded|funding|promise|promised|claim|claims|true|valid|real|advertised|perform|performs|good|survive|survives|pass|passes|last|lasts']},{main:1,all:['quantum computer|qc|computer|qubit|qubits','fail|fails|failed|back|reject|overclaim|exaggerat|decoher|too few|short|shorter|false|wrong|bogus|hype|hyped|return|refus|inflat|flop|broken|lose|loses|losing|noise|noisy|oversold|overstat|t2|t₂|collapse|collapses|fall apart|falls apart']}]],
+ ['The claims need honest numbers',[],6,[{all:['honest|real|proper|better|true|reliable|accurate|believable|realistic|realer|actual|fair','number|numbers|data|figure|figures|result|results|evidence|measurement|measurements|stats']},{all:['overclaim|exaggerat|overstat|oversold|oversell|hype|hyped|inflat|cherry|spin']},{any:true,all:['not|some|only|few|three|two|four|five|most|half','claim|claims','fail|fails|hold|holds|stand|stands|true|survive|survives|pass|passes|check|checks|work']}]]],
  vneed:3,vmin:25,
  verdict:'Fund the antimatter wing and the vacuum chip, whose Casimir force is real; send the quantum computer back for honest numbers.'
 });
@@ -316,10 +471,10 @@ CASEARC('qm6',{
   {t:'The levels were just guessed',day:5,why:'Commutators alone give (n + ½)ħω, with no guessing.'}
  ],
  vk:[
- ['It all follows from the Schrödinger equation',['schrödinger equation','schrodinger equation','schroedinger equation'],0],
- ['Each result was derived again',['derived again','re-derived','rederived','derived every','derived each','each result can be derived','every result can be derived','can all be derived','all be derived','follows from the schrödinger','follow from the schrödinger','follows from the schrodinger','follow from the schrodinger','honest steps','step by step'],0],
- ['The results matched the lab data',['matched the lab data','match the lab data','matches the lab data','agree with the lab','agreed with the lab','agrees with the lab','matched the data','match the data','agree with the data','agreed with the data','within a percent','fit the data','matched the professor','match the professor','matched his lab data','each one matched','all matched'],6],
- ['Levels, tunnelling and uncertainty',['tunnel','energy level','uncertainty','gamow','bound state'],4]],
+ ['It all follows from the Schrödinger equation',[],0,[{all:['schrodinger|schroedinger|schrödinger|wave equation|hψ|hψ = eψ|hamiltonian']}]],
+ ['Each result was derived again',[],0,[{all:['deriv|rederiv|re derive|re derived|work out|worked out|working out|reproduc|recreat|redo|redid|redone|follow|follows|followed|calculat|prove|proved|proven|recover|recovered|come out|comes out|came out|obtain|obtained|got them again|get them again|rebuilt|rebuild']},{opp:1,all:['deriv|work out|worked out|reproduc|calculat|prove|follow','fail|fails|failed|impossible|wrong|fake|faked|break|breaks|broke|error|errors|mistake|mistakes|flaw|flawed|made up|invented']}]],
+ ['The results matched the lab data',[],6,[{main:1,all:['match|matches|matched|matching|agree|agrees|agreed|fit|fits|fitted|consistent|same as|line up|lines up|lined up|confirm|confirms|confirmed|close to|within|tally|tallies|correspond|spot on|bang on|equal|equals|identical|reproduce|reproduced','data|lab|labs|measur|experiment|experiments|experimental|professor|readings|values|numbers|notebook|observations|observed']},{main:1,opp:1,all:['data|lab|measur|experiment|professor|readings|values|numbers','disagree|disagrees|disagreed|wrong|off|mismatch|different|differ|differs|contradict|contradicts|fail|fails|failed|faked|fake']}]],
+ ['Levels, tunnelling and uncertainty',[],4,[{all:['tunnel|tunnelling|tunneling|energy level|energy levels|levels|uncertain|gamow|bound state|bound states|quantis|quantiz|box|oscillator|hydrogen|alpha decay|harmonic|zero point|zero-point|half life|half-life|ground state']}]]],
  vneed:3,vmin:25,
  verdict:'Every circled result follows from the Schrödinger equation and a few honest steps, and each one matched the professor\'s lab data.'
 });
@@ -342,11 +497,11 @@ CASEARC('qm7',{
   {t:'Faster-than-light messages',day:6,why:'Bob sees 50/50 whatever Alice does.'}
  ],
  vk:[
- ['Not locally real',['not locally real','isn\'t locally real','is not locally real','no local hidden','local realism fails','local realism is wrong','local hidden variables fail','rules out local','no local theory','nonlocal','non-local'],6],
- ['The CHSH limit is beaten',['above 2','bigger than 2','greater than 2','more than 2','beats the limit','beat the limit','beats 2','2√2','2.8','violat','exceeds 2','breaks the bell','breaks bell'],6],
- ['Entangled pairs',['entangl'],4],
- ['Each side alone is random',['each side alone is random','each side is random','on its own is random','alone looks random','50/50','50 50','locally random','completely random'],4],
- ['Relativity is safe',['no faster than light','no faster-than-light','can\'t send a message','cannot send a message','can\'t signal','cannot signal','no signalling','no signaling','relativity is safe','doesn\'t break relativity','does not break relativity'],6]],
+ ['Not locally real',[],6,[{main:1,neg:true,all:['local|locally|locality','real|realism|realistic|reality|hidden variable|hidden variables|hidden instruction|hidden instructions|hidden']},{main:1,all:['local|locally|locality','real|realism|realistic|reality|hidden','fail|fails|failed|wrong|false|ruled out|rule out|rules out|disprov|violat|broken|break|breaks|dead|impossible|refut|excluded|dies|untenable|collapses|falls|fell|loses|lost']},{main:1,neg:true,all:['local|locally|hidden|instruction|instructions|pre-set|preset|predetermined|pre determined','explain|explains|account|reproduce|match|matches|predict|predicts|cope|work|works']},{main:1,all:['nonlocal|non local|non locality|nonlocality|spooky']}]],
+ ['The CHSH limit is beaten',[],6,[{all:['s =|s is|s was|s reached|s came|s comes|s value|value of s|s of|chsh|bell|bells|limit|value|result|score|correlation|correlations|inequality|bound|number','2.6|2.7|2.8|2.5|2.4|2.83|2√2|above 2|bigger than 2|greater than 2|more than 2|over 2|higher than 2|larger than 2|exceed|exceeds|exceeded|beat|beats|beaten|violat|break|breaks|broke|broken|surpass|surpasses|smash|smashes|blow past|blows past|goes past|went past|past the limit|beyond']}]],
+ ['Entangled pairs',[],4,[{all:['entangl|entagl|entangeld']}]],
+ ['Each side alone is random',[],4,[{all:['each|one|either|single|own|alone|individual|individually|separately|by itself|locally|side|sides|lab|labs|alice|bob|detector','random|randomly|randomness|50/50|50 50|50-50|coin|coins|coin toss|unpredictable|chance|no pattern|noise|meaningless|fifty fifty']}]],
+ ['Relativity is safe',[],6,[{all:['relativity|einstein','safe|fine|intact|ok|okay|survives|survive|holds|respected|preserved|unharmed|unbroken|consistent|obeyed|not violated|untouched|unscathed']},{neg:true,all:['signal|signals|signalling|signaling|message|messages|information|info|communicat|faster than light|ftl|send|instant|instantly|news|text']},{neg:true,all:['relativity|einstein|speed of light|light speed','break|breaks|broke|broken|violat|contradict|threat|threaten|danger|harm|harmed|beaten|beat|exceed|exceeded']}]]],
  vneed:3,vmin:25,
  verdict:'The universe is not locally real: entangled pairs beat the CHSH limit of |S| ≤ 2, reaching about 2.6, yet each side alone sees random results, so relativity is safe.'
 });
@@ -515,13 +670,16 @@ CASEARC('qm7',{
    st(c).vd = {t, res, found, at}: the student's verdict. Once submitted it is THE case verdict, then it is judged
    right / partly / wrong against vk and the official verdict is shown for comparison. 1595 calls these helpers
    for the board, the briefing, the debrief and the report; cases without an arc show nothing new. */
+/* Claude as examiner: the verdict goes to the marker page by copy and paste, and its sealed CFV1: code comes back the same way */
+var CASEV_MARKER='https://claude.ai/artifact/KvNnYq3gxSCWwYGkU4jmfv';
 var CASEV=(function(){
  function E(s){return CF.esc(s)}
  function arc(c){var a=c&&CASE_ARCS[c.id];return a&&a.findings&&a.findings.length?a:null}
  function strip(h){var d=document.createElement('div');d.innerHTML=h||'';return d.textContent}
  function words(t){return (String(t||'').trim().match(/\S+/g)||[]).length}
- var RES={right:['r','✓ RIGHT','Right'],partly:['p','◐ PARTLY RIGHT','Partly right'],wrong:['w','✗ WRONG','Wrong']},XP={right:50,partly:30,wrong:10};
- function badge(res){var r=RES[res]||RES.wrong;return '<span class="cfvbadge '+r[0]+'">'+r[1]+'</span>'}
+ var RES={right:['r','✓ RIGHT','Right'],partly:['p','≈ PARTLY RIGHT','Partly right'],wrong:['w','✗ WRONG','Wrong']},XP={right:50,partly:30,wrong:10};
+ function badge(res,vd){if(vd&&vd.wait)return '<span class="cfvbadge a">⏳ AWAITING THE EXAMINER</span>';var r=RES[res]||RES.wrong;return '<span class="cfvbadge '+r[0]+'">'+r[1]+'</span>'}
+ function byTag(vd){return vd&&vd.by==='claude'?' <span class="cfvby">✦ Marked by Claude</span>':''}
 
  /* your first guess */
  function gutT(c){var g=CF._st(c).gut;return g&&g.t?g.t:''}
@@ -538,45 +696,86 @@ var CASEV=(function(){
   return '<div class="cfsus"><span class="cfsul">SUSPECTS · '+n+' OF '+S.length+' RULED OUT</span><ul>'+S.map(function(s){return out(c,s)?'<li class="out"><b><s>✗ '+E(s.t)+'</s></b><span> · ruled out Day '+(s.day+1)+': '+E(s.why)+'</span></li>':'<li class="op"><b>? '+E(s.t)+'</b></li>'}).join('')+'</ul></div>'}
 
  /* marking */
- function judge(c,t){var a=arc(c),vk=a.vk||[],f=CF.keyFound(t,vk),k=f.filter(Boolean).length,need=a.vneed||Math.ceil(vk.length*0.6);
-  return {res:k>=need?'right':k>=Math.max(1,Math.ceil(need/2))?'partly':'wrong',found:vk.filter(function(_,i){return f[i]}).map(function(v){return v[0]}),f:f,k:k,need:need}}
+ /* an idea counts if the text makes the point (CF.keyFound reads meaning, not keywords) or the student showed which sentence does
+    (cov: {idea: sentence}); a verdict that states the opposite of a main idea is wrong whatever else it gets */
+ function isMain(v){var sp=v[3];return !!sp&&(sp.length!=null?sp:[sp]).some(function(p){return p.main})}
+ function judge(c,t,cov){var a=arc(c),vk=a.vk||[],f0=CF.keyFound(t,vk),need=a.vneed||Math.ceil(vk.length*0.6);cov=cov||{};
+  var f=vk.map(function(_,i){return !!f0[i]||cov[i]!=null}),k=f.filter(Boolean).length,bad=vk.some(function(v,i){return !f[i]&&f0.x&&f0.x[i]&&isMain(v)});
+  return {res:bad?'wrong':k>=need?'right':k>=Math.max(1,Math.ceil(need/2))?'partly':'wrong',found:vk.filter(function(_,i){return f[i]}).map(function(v){return v[0]}),f:f,k:k,need:need,bad:bad}}
+ /* XP tops up to the grade's amount and is never given twice */
+ function topUp(vd){if(vd.xp==null)vd.xp=vd.wait?XP.wrong:XP[vd.res]||0;var add=(XP[vd.res]||0)-vd.xp;if(add>0){vd.xp+=add;try{addXP(add)}catch(e){}return add}return 0}
+ function hash(s){s=String(s).trim().replace(/\s+/g,' ');var h=5381;for(var i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))>>>0;return h.toString(36)}
+ function payload(c){var a=arc(c),vd=CF._st(c).vd;return 'CRITICAL-VERDICT v1\n'+JSON.stringify({id:c.id,code:c.code,title:c.title,q:a.q,official:strip(a.verdict),ideas:(a.vk||[]).map(function(v){return v[0]}),need:a.vneed,findings:a.findings.map(function(f){return f.s}),v:vd.t})}
+ function decode(code){var m=/^CFV1:([A-Za-z0-9_\-]+)=*$/.exec(String(code||'').replace(/\s+/g,''));if(!m)return null;var b=m[1].replace(/-/g,'+').replace(/_/g,'/');while(b.length%4)b+='=';
+  try{var d=JSON.parse(decodeURIComponent(escape(atob(b))));return d&&typeof d==='object'?d:null}catch(e){return null}}
+ /* returns '' when Claude's marking was applied, else why not */
+ function applyCode(c,code){var o=CF._st(c),vd=o.vd,a=arc(c),d=decode(code);if(!vd)return 'Deliver your verdict first.';
+  if(!d||!RES[d.r]||!Array.isArray(d.k))return 'That isn\'t a complete marking code: copy the whole line, starting CFV1:';
+  if(d.id!==c.id)return 'That code is for a different case.';if(d.h!==hash(vd.t))return 'That code was made for a different verdict, not the one you delivered.';
+  vd.res=d.r;vd.k=(a.vk||[]).map(function(_,i){return !!d.k[i]});vd.found=(a.vk||[]).filter(function(_,i){return vd.k[i]}).map(function(v){return v[0]});vd.ai={r:d.r,f:String(d.f||''),at:today()};vd.by='claude';
+  var add=topUp(vd);delete vd.wait;save();if(add)try{toast('✦','Marked by Claude: +'+add+' XP',RES[d.r][2])}catch(e){}return ''}
+ /* copy the verdict and open the marker, inside the tap */
+ function send(c,box){var txt=payload(c),st=box.querySelector('.cfvst'),line='Paste it into the marker, then paste the code it gives you back here.';
+  function fall(){st.innerHTML='Copy this, then open the marker. '+line+'<textarea class="cfvpay" readonly rows="3"></textarea><button type="button" class="cfbtn cfvcopy">Copy</button>';var ta=st.querySelector('.cfvpay');ta.value=txt;
+   st.querySelector('.cfvcopy').onclick=function(){ta.focus();ta.select();try{document.execCommand('copy')}catch(e){}try{navigator.clipboard.writeText(txt).catch(function(){})}catch(e){}}}
+  st.innerHTML='Copying your verdict… '+line;
+  try{navigator.clipboard.writeText(txt).then(function(){st.innerHTML='<b>Copied.</b> '+line},fall)}catch(e){fall()}
+  try{window.open(CASEV_MARKER,'_blank')}catch(e){}}
+ function aiBox(sendLabel){return '<div class="cfpanel cfvai"><div class="cfpt">✦ CLAUDE AS EXAMINER</div><div class="cfvsend"><button type="button" class="cfbtn cfvask">'+sendLabel+'</button><a class="cfvlink" href="'+CASEV_MARKER+'" target="_blank" rel="noopener">Open the marker ↗</a></div><div class="cfvst cfsmall" role="status"></div>'+
+  '<label class="cfvpl"><span>Paste Claude\'s marking code</span><span class="cfvprow"><input type="text" class="cfvcode" placeholder="CFV1:…" autocomplete="off" spellcheck="false"><button type="button" class="cfbtn cfvapply">Apply</button></span></label><div class="cfvperr" role="status"></div></div>'}
+ function bindAi(B,c){var box=B.querySelector('.cfvai');if(!box)return;box.querySelector('.cfvask').onclick=function(){send(c,box)};
+  box.querySelector('.cfvapply').onclick=function(){var why=applyCode(c,box.querySelector('.cfvcode').value);if(why){box.querySelector('.cfvperr').textContent=why;return}open(c,{reveal:1})}}
 
  /* the verdict card on the board (only once the case is done) */
  function vcard(c){var a=arc(c),vd=CF._st(c).vd;
   return '<button type="button" class="cfvd dn cfvgo'+(vd?' has':'')+'"><span class="cffh"><span class="cffn">V</span><span class="cffs">⚖ VERDICT</span></span>'+
-   (vd?'<b>“'+E(vd.t.length>140?vd.t.slice(0,137)+'…':vd.t)+'”</b>'+badge(vd.res)+'<span class="cfafx">Your verdict · tap to compare</span>':'<b>✍ Write your verdict</b><span class="cfafx">All 7 findings are in. Answer the question in your own words.</span>')+'</button>'}
+   (vd?'<b>“'+E(vd.t.length>140?vd.t.slice(0,137)+'…':vd.t)+'”</b>'+badge(vd.res,vd)+'<span class="cfafx">Your verdict · tap to compare</span>':'<b>✍ Write your verdict</b><span class="cfafx">All 7 findings are in. Answer the question in your own words.</span>')+'</button>'}
 
  /* the report's conclusion */
  function repHTML(c){var a=arc(c),o=CF._st(c),vd=o.vd,g=gutT(c);
-  return (vd?'<p class="cfpans cfpyou"><b>Your verdict.</b> '+badge(vd.res)+' “'+E(vd.t)+'”</p><p class="cfpans cfpoff"><b>What the evidence shows.</b> '+a.verdict+'</p>':
+  return (vd?'<p class="cfpans cfpyou"><b>Your verdict.</b> '+badge(vd.res)+byTag(vd)+' “'+E(vd.t)+'”</p><p class="cfpans cfpoff"><b>What the evidence shows.</b> '+a.verdict+'</p>':
    '<p class="cfpans cfpyou"><b>Your verdict</b> hasn\'t been delivered yet. <button type="button" class="cfbtn cfpvgo">✍ Deliver your verdict</button></p>')+
    (g?'<p class="cfpgut"><b>Your first guess</b>, before any evidence: “'+E(g)+'”</p>':'')}
 
  /* the verdict screen */
- function open(c){var a=arc(c);if(!a)return;var x=CF._open(),o=CF._st(c);CF._stop();CF._head(c,'⚖ Verdict');var B=x.querySelector('.cfbody'),vd=o.vd,g=gutT(c),S=sus(c)||[];
+ function open(c,opt){var a=arc(c);if(!a)return;var x=CF._open(),o=CF._st(c);CF._stop();CF._head(c,'⚖ Verdict');var B=x.querySelector('.cfbody'),vd=o.vd,g=gutT(c),S=sus(c)||[];
   var ref='<div class="cfvref"><div><div class="cfpt">YOUR FIRST GUESS</div><p>'+(g?'“'+E(g)+'”':'<i>none recorded</i>')+'</p></div>'+
    '<div><div class="cfpt">PINNED FINDINGS</div><ol>'+a.findings.map(function(f,i){return '<li'+(CF.dayDone(c,i)?'':' class="op"')+'>'+(CF.dayDone(c,i)?'✓ ':'? ')+E(f.t)+'</li>'}).join('')+'</ol></div>'+
    (S.length?'<div><div class="cfpt">RULED OUT</div><ul>'+S.map(function(s){return out(c,s)?'<li>✗ <s>'+E(s.t)+'</s></li>':'<li class="op">? '+E(s.t)+'</li>'}).join('')+'</ul></div>':'')+'</div>';
   var q='<div class="cfvq"><span>THE QUESTION</span>'+E(a.q)+'</div>';
-  if(vd){var j=judge(c,vd.t),vk=a.vk||[],r=RES[vd.res]||RES.wrong;
-   B.innerHTML='<div class="cfwrap cfvdw"><div class="cfkick">VERDICT · CASE FILE '+E(c.code)+'</div><h1>The case verdict</h1>'+q+
-    '<div class="cfvcase '+r[0]+'"><div class="cfpt">⚖ CASE VERDICT · DELIVERED BY YOU</div><blockquote>“'+E(vd.t)+'”</blockquote><div class="cfvstamp '+r[0]+'">'+r[1]+'</div></div>'+
-    '<div class="cfpanel cfvjudge"><div class="cfpt">HOW IT WAS JUDGED · '+j.k+' OF '+vk.length+' KEY IDEAS ('+j.need+' NEEDED)</div><ul class="cfcon">'+vk.map(function(v,i){return j.f[i]?'<li class="y">✓ '+E(v[0])+'</li>':'<li class="n">○ Missed: '+E(v[0])+(v[2]!=null?' <small>· see Finding '+(v[2]+1)+'</small>':'')+'</li>'}).join('')+'</ul></div>'+
+  var vh='<div class="cfkick">VERDICT · CASE FILE '+E(c.code)+'</div><h1>The case verdict</h1>'+q,back='<div class="cfbtnrow"><button type="button" class="cfbtn cfvback">Back to the case file</button><button type="button" class="cfbtn pri cfvrep">📄 Read your case report</button></div>';
+  if(vd&&vd.wait){
+   B.innerHTML='<div class="cfwrap cfvdw">'+vh+'<div class="cfvcase a"><div class="cfpt">⚖ CASE VERDICT · DELIVERED BY YOU</div><blockquote>“'+E(vd.t)+'”</blockquote><div class="cfvawait">⏳ Awaiting the examiner</div></div>'+
+    aiBox('✦ Copy it and open the marker again')+'<p class="cfsmall cfvor">Or <button type="button" class="cfvinst">mark it here instead (instant)</button></p>'+back+'</div>';
+   bindAi(B,c);B.querySelector('.cfvinst').onclick=function(){delete vd.wait;var add=topUp(vd);save();try{toast('⚖','Verdict marked'+(add?': +'+add+' XP':''),RES[vd.res][2])}catch(e){}open(c)};
+   B.querySelector('.cfvrep').onclick=function(){CF.report(c)};
+   if(opt&&opt.send)send(c,B.querySelector('.cfvai'))}
+  else if(vd){var ai=vd.by==='claude',vk=a.vk||[],j=ai?{f:vk.map(function(_,i){return !!(vd.k&&vd.k[i])}),need:a.vneed||Math.ceil(vk.length*0.6)}:judge(c,vd.t,vd.cov),r=RES[vd.res]||RES.wrong,cov=vd.cov||{},rv=opt&&opt.reveal;j.k=j.f.filter(Boolean).length;
+   B.innerHTML='<div class="cfwrap cfvdw">'+vh+
+    '<div class="cfvcase '+r[0]+'"><div class="cfpt">⚖ CASE VERDICT · DELIVERED BY YOU</div><blockquote>“'+E(vd.t)+'”</blockquote>'+(rv?'<div class="cfvawait cfvpause">The examiner\'s verdict…</div>':'')+'<div class="cfvstamp '+r[0]+(ai?' big':'')+(rv?' hid':'')+'">'+r[1]+(ai?'<small>✦ Marked by Claude</small>':'')+'</div></div>'+
+    '<div class="cfvrest"'+(rv?' style="display:none"':'')+'>'+(ai?'<div class="cfpanel cfvfb"><div class="cfpt">✦ CLAUDE\'S FEEDBACK</div><p></p></div>':'')+
+    '<div class="cfpanel cfvjudge"><div class="cfpt">HOW IT WAS JUDGED · '+j.k+' OF '+vk.length+' KEY IDEAS ('+j.need+' NEEDED)</div><ul class="cfcon">'+vk.map(function(v,i){return j.f[i]?'<li class="y">✓ '+E(v[0])+(!ai&&cov[i]!=null?' <small>(you showed where)</small>':'')+'</li>':'<li class="n">○ Missed: '+E(v[0])+(v[2]!=null?' <small>· see Finding '+(v[2]+1)+'</small>':'')+(ai?'':' <button type="button" class="cfvcov" data-i="'+i+'">I covered this</button>')+'</li>'}).join('')+'</ul><div class="cfvpick"></div></div>'+
     '<div class="cfpanel cfvoff"><div class="cfpt">WHAT THE EVIDENCE ACTUALLY SHOWS</div><p>'+a.verdict+'</p></div>'+
     '<div class="cfpanel cfvchg"><div class="cfpt">HOW YOUR THINKING CHANGED</div><div class="cfvtwo"><div><span>YOUR FIRST GUESS</span>'+(g?'“'+E(g)+'”':'<i>none recorded</i>')+'</div><div class="now"><span>YOUR VERDICT</span>“'+E(vd.t)+'”</div></div></div>'+
-    '<div class="cfbtnrow"><button type="button" class="cfbtn cfvback">Back to the case file</button><button type="button" class="cfbtn pri cfvrep">📄 Read your case report</button></div></div>';
+    (ai?'':aiBox('✦ Get Claude to mark it'))+back+'</div></div>';
+   if(ai)B.querySelector('.cfvfb p').textContent=vd.ai&&vd.ai.f||'';
+   bindAi(B,c);
+   /* "I covered this": tap the idea, then the sentence of your verdict that makes the point */
+   [].forEach.call(B.querySelectorAll('.cfvcov'),function(bt){bt.onclick=function(){var i=+bt.dataset.i,pk=B.querySelector('.cfvpick');pk.innerHTML='<p class="cfsmall">Tap the sentence where you made the point: <b>'+E(vk[i][0])+'</b></p>'+CF.sents(vd.t).map(function(t,n){return '<button type="button" class="cfvsen" data-n="'+n+'">'+E(t)+'</button>'}).join('');
+    [].forEach.call(pk.querySelectorAll('.cfvsen'),function(sb){sb.onclick=function(){vd.cov=vd.cov||{};vd.cov[i]=+sb.dataset.n;var jj=judge(c,vd.t,vd.cov);vd.res=jj.res;vd.found=jj.found;vd.k=jj.f;topUp(vd);save();open(c)}})}});
+   if(rv){var go=function(){var st=B.querySelector('.cfvstamp'),ps=B.querySelector('.cfvpause'),re=B.querySelector('.cfvrest');if(ps)ps.remove();if(st)st.classList.remove('hid');if(re)re.style.display=''},rm=false;try{rm=matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}if(rm)go();else setTimeout(go,1000)}
    B.querySelector('.cfvrep').onclick=function(){CF.report(c)}}
   else{var min=a.vmin||25;
    B.innerHTML='<div class="cfwrap cfvdw"><div class="cfkick">VERDICT · CASE FILE '+E(c.code)+'</div><h1>Deliver your verdict</h1>'+q+ref+
     '<label class="cfvl" for="cfvta">Answer the question in your own words, using your findings</label><textarea id="cfvta" class="cfvta" rows="5" placeholder="My verdict is…"></textarea><p class="cfsmall cfvwc"></p><div class="cfvmsg" role="status"></div>'+
-    '<p class="cfsmall">Once delivered, it\'s locked in as the case verdict. Then you\'ll see how it compares with the evidence.</p>'+
+    '<p class="cfsmall">Once delivered, it\'s locked in as the case verdict and copied for Claude to mark. <a class="cfvlink" href="'+CASEV_MARKER+'" target="_blank" rel="noopener">Open the marker ↗</a></p>'+
     '<div class="cfbtnrow"><button type="button" class="cfbtn cfvback">Back to the case file</button><button type="button" class="cfbtn pri cfvsub">⚖ Deliver verdict</button></div></div>';
    var ta=B.querySelector('.cfvta'),wc=B.querySelector('.cfvwc'),msg=B.querySelector('.cfvmsg');ta.value=o.vdraft||'';
    function cnt(){wc.textContent=words(ta.value)+' words (at least '+min+')'}cnt();
    ta.oninput=function(){cnt();o.vdraft=ta.value;clearTimeout(ta._t);ta._t=setTimeout(save,600)};
    B.querySelector('.cfvsub').onclick=function(){var t=ta.value.trim(),n=words(t);if(n<min){msg.innerHTML='Keep writing: '+n+' of '+min+' words. Say what the answer is and which findings show it.';return}
-    if(o.vd)return open(c);var j=judge(c,t);o.vd={t:t,res:j.res,found:j.found,at:today()};delete o.vdraft;save();var xp=XP[j.res];try{addXP(xp)}catch(e){}
-    try{toast('⚖','Verdict delivered: +'+xp+' XP',RES[j.res][2])}catch(e){}open(c)}}
+    if(o.vd)return open(c);var j=judge(c,t);o.vd={t:t,res:j.res,found:j.found,k:j.f,at:today(),wait:1,xp:XP.wrong};delete o.vdraft;save();try{addXP(XP.wrong)}catch(e){}
+    try{toast('⚖','Verdict delivered: +'+XP.wrong+' XP','Locked in')}catch(e){}open(c,{send:1})}}
   B.querySelector('.cfvback').onclick=function(){CF.hub(c)};B.scrollTop=0}
 
  var css=document.createElement('style');css.textContent=`
@@ -613,10 +812,24 @@ var CASEV=(function(){
 .cfvtwo{display:grid;grid-template-columns:1fr 1fr;gap:10px}.cfvtwo>div{padding:10px;border-radius:10px;border:1px dashed rgba(138,160,192,.5);color:#b8cce6;font-size:14px;line-height:1.4}.cfvtwo>div.now{border:1px solid rgba(126,249,255,.5);color:#fff}
 .cfvtwo span{display:block;font-size:10px;color:#8aa0c0;margin-bottom:4px}.cfvtwo .now span{color:#7ef9ff}
 .cfpyou .cfvbadge{margin:0 4px}.cfpaper .cfvbadge.r{color:#11632f;background:#dff3e5;border-color:#11632f}.cfpaper .cfvbadge.p{color:#7a4a00;background:#fbecd2;border-color:#7a4a00}.cfpaper .cfvbadge.w{color:#8a1c1c;background:#f8dede;border-color:#8a1c1c}.cfpgut{font-style:italic;opacity:.85}
+.cfvbadge.a{background:rgba(126,249,255,.1);color:#7ef9ff;border:1px solid rgba(126,249,255,.45)}
+.cfvby{display:inline-block;padding:1px 7px;border-radius:6px;font:700 10.5px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#d8b4fe;border:1px solid rgba(216,180,254,.5);vertical-align:middle}
+.cfvcase.a{border-color:#7ef9ff;border-style:dashed}.cfvawait{margin-top:10px;font:700 13px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.1em;color:#7ef9ff;animation:cfvpulse 1.4s ease-in-out infinite}
+@keyframes cfvpulse{50%{opacity:.45}}
+.cfvstamp.hid{visibility:hidden;animation:none}.cfvstamp.big{font-size:22px;padding:8px 14px;animation:cfvdrop .55s cubic-bezier(.2,1.6,.4,1) both}.cfvstamp small{display:block;font-size:10px;letter-spacing:.06em;color:#d8b4fe;margin-top:2px}
+@keyframes cfvdrop{0%{opacity:0;transform:translateY(-60px) rotate(-14deg) scale(1.8)}100%{opacity:1;transform:rotate(-6deg)}}
+.cfvai,.cfvfb{margin:0 0 12px}.cfvai .cfpt,.cfvfb .cfpt{color:#d8b4fe}.cfvfb p{margin:0;font-size:15px;line-height:1.45;color:#f3e8ff;white-space:pre-wrap}
+.cfvsend{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 6px}.cfvlink{font-size:13px;color:#9fdcff;text-decoration:underline;text-underline-offset:3px}.cfvlink:hover{color:#fff}
+.cfvst{margin:0 0 8px}.cfvpay{display:block;width:100%;box-sizing:border-box;margin:6px 0;background:rgba(2,8,20,.75);color:#cfe6ff;border:1px solid rgba(216,180,254,.4);border-radius:8px;padding:6px;font:12px ui-monospace,Menlo,monospace}
+.cfvpl span:first-child{display:block;font-size:13px;color:#cfe6ff;margin:4px 0}.cfvprow{display:flex;gap:8px}.cfvcode{flex:1;min-width:0;background:rgba(2,8,20,.75);color:#e6f1ff;border:1px solid rgba(216,180,254,.45);border-radius:8px;padding:8px;font:13px ui-monospace,Menlo,monospace}
+.cfvperr{color:#ff9d9d;font-size:13px;min-height:1px;margin-top:4px}.cfvor{margin:-4px 0 12px}.cfvinst{background:none;border:0;padding:0;color:#9fdcff;text-decoration:underline;font:inherit;cursor:pointer}
+.cfvcov{margin-left:6px;padding:1px 8px;border-radius:999px;border:1px solid rgba(126,249,255,.5);background:rgba(126,249,255,.08);color:#7ef9ff;font:12px system-ui,sans-serif;cursor:pointer}
+.cfvpick{display:flex;flex-direction:column;gap:5px;margin-top:8px}.cfvpick p{margin:0}.cfvsen{text-align:left;padding:7px 10px;border-radius:8px;border:1px solid rgba(126,249,255,.35);background:rgba(4,14,32,.7);color:#e8f4ff;font:14px/1.4 system-ui,sans-serif;cursor:pointer}.cfvsen:hover{border-color:#7ef9ff}
+@media (prefers-reduced-motion:reduce){.cfvstamp.big,.cfvawait{animation:none}}
 @media (max-width:640px){.cfvref{grid-template-columns:1fr}.cfvtwo{grid-template-columns:1fr}.cfvcase blockquote{padding-right:0;font-size:16px}.cfvstamp{position:static;display:inline-block;margin-top:10px}.cfvq{font-size:15px}}
 @media print{.cfpvgo{display:none}.cfvbadge{border:1px solid #000;color:#000;background:none}}
 `;document.head.appendChild(css);
- return {arc:arc,gutBox:gutBox,gutShow:gutShow,gutT:gutT,bindGut:bindGut,susHTML:susHTML,vcard:vcard,repHTML:repHTML,open:open,judge:judge,strip:strip};
+ return {hash:hash,decode:decode,applyCode:applyCode,payload:payload,MARKER:CASEV_MARKER,arc:arc,gutBox:gutBox,gutShow:gutShow,gutT:gutT,bindGut:bindGut,susHTML:susHTML,vcard:vcard,repHTML:repHTML,open:open,judge:judge,strip:strip};
 })();
 try{window.CASEV=CASEV}catch(_){}
 /* the finale gets a way straight to the verdict */

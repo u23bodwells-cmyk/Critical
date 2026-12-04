@@ -18,10 +18,10 @@ CASEARC('qm1',{
   {t:'The electron spirals into the proton',day:5,why:'Squeezing it raises its kinetic energy faster than potential energy falls.'}
  ],
  vk:[
- ['Light comes in photons, E = hf',['photon','e = hf','e=hf','packets of energy','packet of energy','quanta of light','quantum of light','particles of light','particle of light'],0],
- ['Matter is wavy too',['matter wave','de broglie','h/p','h/mv','electrons are waves','electron is a wave','electrons behave like waves','electron behaves like a wave','wavelength of the electron','electron wavelength'],2],
- ['Atoms have fixed energy levels',['energy level','discrete energ','quantised energ','quantized energ','fixed energ','only certain energ','allowed energ'],3],
- ['Uncertainty keeps the atom its size',['uncertainty','heisenberg','δx δp','δxδp','stops the electron spiral','doesn\'t spiral','does not spiral','stops it collapsing','stops the atom collapsing'],5]],
+ ['Light comes in photons, E = hf',[],0,[{all:['photon|photons|quanta|quantum of light|quantised light|quantized light|packet|packets|bundle|bundles|chunk|chunks|lump|lumps|particle of light|particles of light|light particle|light particles|bits of light|bullets of light']},{all:['e = hf|e=hf|hf|planck']}]],
+ ['Matter is wavy too',[],2,[{all:['electron|electrons|matter|atom|atoms|proton|neutron|objects|everything','wave|waves|wavy|wavelength|wavelike|wave-like|diffract|interfer|ripple|ring|rings']},{all:['de broglie|broglie|h/p|h/mv|λ = h/p|λ=h/p|matter wave']}]],
+ ['Atoms have fixed energy levels',[],3,[{all:['energy level|energy levels|levels|shells|rungs|energy ladder|energy steps|orbits']},{all:['energ|state|states|orbit|orbits|amount','discrete|fixed|certain|allowed|specific|particular|quantis|quantiz|distinct|separate|special|exact']},{all:['level|levels|shell|shells|steps','energ|electron|atom|hydrogen','fixed|certain|allowed|specific|particular|quantis|quantiz|distinct|discrete|special|exact']}]],
+ ['Uncertainty keeps the atom its size',[],5,[{all:['uncertain|heisenberg|δx|Δx|δp|Δp|ħ/2']},{all:['stop|stops|stopping|prevent|keep|keeps|hold|holds|stabil|saves','spiral|collaps|crash|fall in|falling in|plunge|shrink|size|smaller|squash']},{all:['electron|atom','spiral|collaps|crash|fall in|falls in|fall into|falls into|plunge'],neg:true},{all:['squeez|confin|squash|cramp|small space|tiny space','kinetic|energy|momentum|faster|jiggle|speed']}]]],
  vneed:3,vmin:25,
  verdict:'<b>Only quantum mechanics fits all the evidence</b>: light comes in photons, matter is wavy, and atoms have fixed energy levels and a size kept by uncertainty.'
 });
@@ -44,10 +44,10 @@ CASEARC('qm2',{
   {t:'Hidden instructions fix each answer',day:5,why:'Bell tests rule out answers fixed in advance.'}
  ],
  vk:[
- ['|ψ|² gives the odds',['|ψ|²','ψ²','probability of finding','probability density','born rule','wavefunction gives the probabilit','wave function gives the probabilit'],0],
- ['Only special energies are allowed',['only certain energ','only special energ','allowed energ','quantised energ','quantized energ','discrete energ','energy level'],1],
- ['It tunnels through barriers',['tunnel'],4],
- ['Measuring changes the state',['measurement changes','measuring changes','measuring it changes','collapses','collapse of','resets the state','forgets its earlier','last result'],5]],
+ ['|ψ|² gives the odds',[],0,[{all:['ψ|psi|wavefunction|wave function|wave','probabilit|odds|chance|chances|likelihood|likely|where it']},{all:['ψ²|ψ2|psi squared|psi^2|square of psi|psi square|born rule|probability density|squared amplitude|square of the wave']}]],
+ ['Only special energies are allowed',[],1,[{all:['energ|state|states|amount','discrete|fixed|certain|allowed|specific|particular|quantis|quantiz|distinct|special|exact|set of']},{all:['energy level|energy levels|levels|rungs|energy ladder|energy steps']}]],
+ ['It tunnels through barriers',[],4,[{all:['tunnel|tunnels|tunnelled|tunneled|tunneling|tunnelling|leak through|leaks through|seep through|pass through|passes through|go through|goes through|get through|gets through|walk through|walks through|slip through|slips through|cross the barrier|crosses the barrier|through the wall|through walls|through a wall|through the barrier|through barriers|through a barrier|penetrat|other side']}]],
+ ['Measuring changes the state',[],5,[{all:['measur|observ|look|looking|detect|watch|check|checking','chang|collaps|disturb|affect|reset|alter|destroy|wipe|wipes|forget|snap|jolt|kick|scrambl|ruin|update']},{all:['definite|decided|determined|fixed|certain|set','until|before|till'],neg:true}]]],
  vneed:3,vmin:25,
  verdict:'The ghost obeys a wavefunction: |ψ|² gives the odds, only special energies are allowed, it tunnels through barriers, and measuring changes it. Nothing is definite until you look.'
 });
@@ -70,11 +70,11 @@ CASEARC('qm3',{
   {t:'Any radio frequency would work',day:4,why:'Only 64 MHz photons match the proton spin gap.'}
  ],
  vk:[
- ['Amplitudes add, then square',['amplitudes add','add the amplitudes','adding amplitudes','amplitudes interfere','then square','square the total'],0],
- ['Measurements give eigenvalues',['eigenvalue','eigenstate'],2],
- ['Radio photons match the spin gap',['64 mhz','matches the gap','match the gap','matches the energy gap','resonan','photon energy equals','radio photons'],4],
- ['Tipped spins precess and broadcast',['precess','larmor'],6],
- ['Every part runs on quantum mechanics',['every part','all parts','each part','sign off','signed off','sign it off','is safe to','works as quantum mechanics','obeys quantum mechanics','follows quantum mechanics'],6]],
+ ['Amplitudes add, then square',[],0,[{all:['amplitude|amplitudes|arrow|arrows|ψ|psi|wave|waves','add|adds|added|adding|sum|summed|combin|together|interfer|superpos']},{all:['add|adds|added|adding|sum|summed|combin','square|squared|squaring']}]],
+ ['Measurements give eigenvalues',[],2,[{all:['eigenvalue|eigenvalues|eigenstate|eigenstates|eigen']},{all:['measur|reading|readings|result|results|outcome','only|certain|allowed|definite|specific|fixed|particular|quantis|quantiz','value|values|result|results|answer|answers|outcome|outcomes|number|numbers']}]],
+ ['Radio photons match the spin gap',[],4,[{all:['resonan|resonate|resonance|64 mhz|sixty-four megahertz']},{all:['photon|photons|radio|rf|64|pulse|wave|waves|frequency','match|matches|matching|equal|equals|same|fit|fits|tuned|right size|exactly','gap|difference|split|splitting|spacing|spin|levels']}]],
+ ['Tipped spins precess and broadcast',[],6,[{all:['precess|larmor|wobble|wobbles|wobbling|spinning top|gyrat|swirl|spin around|spins around|rotate|rotates|rotating|circle|circling']},{all:['tip|tipped|tilt|tilted|flip|flipped|knock|knocked','broadcast|signal|emit|emits|radio|transmit|send|sends|give off|gives off']}]],
+ ['Every part runs on quantum mechanics',[],6,[{main:1,all:['quantum|quantum mechanics|schrodinger|schrödinger','every|all|each|whole|entire|everything|works|work|obey|obeys|follow|follows|runs|run|correct|right|confirm|explain|explains|predict|predicts|says|agree|agrees']},{main:1,all:['sign|signed|signing|approve|approved|certif|pass|passes|passed','off|it|scanner|mri|machine']},{main:1,all:['scanner|mri|machine|every part|each part|all parts','safe|sound|fine|works|approved|correct']}]]],
  vneed:3,vmin:25,
  verdict:'Signed off: every part runs on quantum mechanics, and protons tipped by a 90° pulse precess at 64 MHz, broadcasting the radio signal that becomes the image.'
 });
@@ -96,11 +96,11 @@ CASEARC('qm4',{
   {t:'Forbidden lines can never shine',day:5,why:'In thin gas the ion waits out its 37 s and glows.'}
  ],
  vk:[
- ['Nebulium is not a new element',['not an element','not a new element','no new element','isn\'t an element','isn\'t a new element','no gap in the periodic','no room in the periodic','every z from 1 to 30','already taken'],3],
- ['It is oxygen',['oxygen','o iii','oiii','o2+','o²⁺'],5],
- ['Doubly ionised',['doubly ionis','doubly ioniz','lost two electrons','missing two electrons','two electrons missing','two electrons removed'],5],
- ['A forbidden transition',['forbidden','breaks the selection rule','breaks a selection rule','metastable'],5],
- ['Only a near-empty nebula allows it',['thin gas','near-empty','nearly empty','almost empty','low density','rarely bumped','rarely collide','few collisions','no collisions','collisions are rare','knocked out of','bumped out of'],5]],
+ ['Nebulium is not a new element',[],3,[{main:1,neg:true,all:['nebulium|green line|line|it|its|this|glow|light|there|mystery|colour|source','element|elements|atom|substance']},{neg:true,all:['gap|gaps|room|slot|slots|space|place|hole|spot','periodic|table|z']},{all:['every|all|each','slot|slots|z|number|numbers|place|places|element|elements|spot|spots','taken|filled|occupied|known|accounted|full']},{near:5,all:['known|ordinary|familiar|existing|common|already|regular|everyday','element|elements']},{opp:1,all:['new|unknown|undiscovered|extra|mystery','element|atom|substance'],not:['oxygen']}]],
+ ['It is oxygen',[],5,[{all:['oxygen']}]],
+ ['Doubly ionised',[],5,[{all:['doubl|twice|two|2|second','ionis|ioniz|ion|ions|charged|charge|electron|electrons|stripp|lost|missing|removed']}]],
+ ['A forbidden transition',[],5,[{all:['forbidden|banned|disallowed|not allowed|metastable|selection rule|selection rules|breaks the rule|breaks a rule|break the rules|breaks the rules|against the rules|illegal']},{all:['transition|jump|line|drop|fall|decay','unlikely|improbable|slow|hardly ever|almost never|very rare|so rare|extremely rare|ages|long time|very long']}]],
+ ['Only a near-empty nebula allows it',[],5,[{all:['thin|empty|emptiness|low density|low-density|sparse|diffuse|vacuum|near empty|nearly empty|almost empty|tenuous|few atoms|spread out|rarefied|so little gas|very little gas|not dense|wispy']},{any:true,all:['collision|collisions|collide|collides|colliding|bump|bumped|bumps|knock|knocked|hit|hits|disturb|disturbed','rare|rarely|few|seldom|hardly|no|never|not|before|out of|long enough|time to|undisturbed|alone']}]]],
  vneed:3,vmin:25,
  verdict:'Nebulium is not an element: it is doubly ionised oxygen, glowing on a forbidden transition that only a near-empty nebula allows.'
 });
@@ -123,10 +123,10 @@ CASEARC('qm5',{
   {t:'A simulator that explains gravity',day:5,why:'Gravity and dark matter aren\'t in the Standard Model at all.'}
  ],
  vk:[
- ['Fund the antimatter wing',['fund the antimatter','antimatter wing is sound','antimatter claim stands','antimatter claim holds','positron claim','positrons are real','fund the positron'],4],
- ['Fund the vacuum chip: Casimir is real',['casimir force is real','casimir is real','fund the vacuum chip','vacuum chip is sound','casimir effect is real','casimir claim'],5],
- ['The quantum computer doesn\'t hold up',['send the quantum computer back','quantum computer back','quantum computer fails','quantum computer doesn\'t','quantum computer does not','quantum computer is overclaimed','don\'t fund the quantum','do not fund the quantum','decoherence','too few gates','t2','t₂'],3],
- ['The claims need honest numbers',['honest numbers','honest data','overclaim','exaggerat','not all the claims','not every claim','some claims fail','claims fail','claim fails'],6]],
+ ['Fund the antimatter wing',[],4,[{all:['antimatter|anti matter|positron|positrons|anti electron|anti electrons','fund|funded|funding|real|sound|stand|stands|hold|holds|true|valid|works|support|back|keep|pass|passes|genuine|approve|confirm|exist|exists|right|correct|good|checks out|yes|green light']}]],
+ ['Fund the vacuum chip: Casimir is real',[],5,[{all:['casimir|vacuum chip|vacuum|chip|plates|empty space','real|fund|funded|funding|sound|works|true|valid|stand|stands|hold|holds|genuine|confirm|exist|exists|support|measured|right|correct|pass|passes|checks out|green light']}]],
+ ['The quantum computer doesn\'t hold up',[],3,[{main:1,neg:true,all:['quantum computer|qc|computer|qubit|qubits','work|works|working|deliver|delivers|hold up|holds up|stand|stands|fund|funded|funding|promise|promised|claim|claims|true|valid|real|advertised|perform|performs|good|survive|survives|pass|passes|last|lasts']},{main:1,all:['quantum computer|qc|computer|qubit|qubits','fail|fails|failed|back|reject|overclaim|exaggerat|decoher|too few|short|shorter|false|wrong|bogus|hype|hyped|return|refus|inflat|flop|broken|lose|loses|losing|noise|noisy|oversold|overstat|t2|t₂|collapse|collapses|fall apart|falls apart']}]],
+ ['The claims need honest numbers',[],6,[{all:['honest|real|proper|better|true|reliable|accurate|believable|realistic|realer|actual|fair','number|numbers|data|figure|figures|result|results|evidence|measurement|measurements|stats']},{all:['overclaim|exaggerat|overstat|oversold|oversell|hype|hyped|inflat|cherry|spin']},{any:true,all:['not|some|only|few|three|two|four|five|most|half','claim|claims','fail|fails|hold|holds|stand|stands|true|survive|survives|pass|passes|check|checks|work']}]]],
  vneed:3,vmin:25,
  verdict:'Fund the antimatter wing and the vacuum chip, whose Casimir force is real; send the quantum computer back for honest numbers.'
 });
@@ -149,10 +149,10 @@ CASEARC('qm6',{
   {t:'The levels were just guessed',day:5,why:'Commutators alone give (n + ½)ħω, with no guessing.'}
  ],
  vk:[
- ['It all follows from the Schrödinger equation',['schrödinger equation','schrodinger equation','schroedinger equation'],0],
- ['Each result was derived again',['derived again','re-derived','rederived','derived every','derived each','each result can be derived','every result can be derived','can all be derived','all be derived','follows from the schrödinger','follow from the schrödinger','follows from the schrodinger','follow from the schrodinger','honest steps','step by step'],0],
- ['The results matched the lab data',['matched the lab data','match the lab data','matches the lab data','agree with the lab','agreed with the lab','agrees with the lab','matched the data','match the data','agree with the data','agreed with the data','within a percent','fit the data','matched the professor','match the professor','matched his lab data','each one matched','all matched'],6],
- ['Levels, tunnelling and uncertainty',['tunnel','energy level','uncertainty','gamow','bound state'],4]],
+ ['It all follows from the Schrödinger equation',[],0,[{all:['schrodinger|schroedinger|schrödinger|wave equation|hψ|hψ = eψ|hamiltonian']}]],
+ ['Each result was derived again',[],0,[{all:['deriv|rederiv|re derive|re derived|work out|worked out|working out|reproduc|recreat|redo|redid|redone|follow|follows|followed|calculat|prove|proved|proven|recover|recovered|come out|comes out|came out|obtain|obtained|got them again|get them again|rebuilt|rebuild']},{opp:1,all:['deriv|work out|worked out|reproduc|calculat|prove|follow','fail|fails|failed|impossible|wrong|fake|faked|break|breaks|broke|error|errors|mistake|mistakes|flaw|flawed|made up|invented']}]],
+ ['The results matched the lab data',[],6,[{main:1,all:['match|matches|matched|matching|agree|agrees|agreed|fit|fits|fitted|consistent|same as|line up|lines up|lined up|confirm|confirms|confirmed|close to|within|tally|tallies|correspond|spot on|bang on|equal|equals|identical|reproduce|reproduced','data|lab|labs|measur|experiment|experiments|experimental|professor|readings|values|numbers|notebook|observations|observed']},{main:1,opp:1,all:['data|lab|measur|experiment|professor|readings|values|numbers','disagree|disagrees|disagreed|wrong|off|mismatch|different|differ|differs|contradict|contradicts|fail|fails|failed|faked|fake']}]],
+ ['Levels, tunnelling and uncertainty',[],4,[{all:['tunnel|tunnelling|tunneling|energy level|energy levels|levels|uncertain|gamow|bound state|bound states|quantis|quantiz|box|oscillator|hydrogen|alpha decay|harmonic|zero point|zero-point|half life|half-life|ground state']}]]],
  vneed:3,vmin:25,
  verdict:'Every circled result follows from the Schrödinger equation and a few honest steps, and each one matched the professor\'s lab data.'
 });
@@ -175,11 +175,11 @@ CASEARC('qm7',{
   {t:'Faster-than-light messages',day:6,why:'Bob sees 50/50 whatever Alice does.'}
  ],
  vk:[
- ['Not locally real',['not locally real','isn\'t locally real','is not locally real','no local hidden','local realism fails','local realism is wrong','local hidden variables fail','rules out local','no local theory','nonlocal','non-local'],6],
- ['The CHSH limit is beaten',['above 2','bigger than 2','greater than 2','more than 2','beats the limit','beat the limit','beats 2','2√2','2.8','violat','exceeds 2','breaks the bell','breaks bell'],6],
- ['Entangled pairs',['entangl'],4],
- ['Each side alone is random',['each side alone is random','each side is random','on its own is random','alone looks random','50/50','50 50','locally random','completely random'],4],
- ['Relativity is safe',['no faster than light','no faster-than-light','can\'t send a message','cannot send a message','can\'t signal','cannot signal','no signalling','no signaling','relativity is safe','doesn\'t break relativity','does not break relativity'],6]],
+ ['Not locally real',[],6,[{main:1,neg:true,all:['local|locally|locality','real|realism|realistic|reality|hidden variable|hidden variables|hidden instruction|hidden instructions|hidden']},{main:1,all:['local|locally|locality','real|realism|realistic|reality|hidden','fail|fails|failed|wrong|false|ruled out|rule out|rules out|disprov|violat|broken|break|breaks|dead|impossible|refut|excluded|dies|untenable|collapses|falls|fell|loses|lost']},{main:1,neg:true,all:['local|locally|hidden|instruction|instructions|pre-set|preset|predetermined|pre determined','explain|explains|account|reproduce|match|matches|predict|predicts|cope|work|works']},{main:1,all:['nonlocal|non local|non locality|nonlocality|spooky']}]],
+ ['The CHSH limit is beaten',[],6,[{all:['s =|s is|s was|s reached|s came|s comes|s value|value of s|s of|chsh|bell|bells|limit|value|result|score|correlation|correlations|inequality|bound|number','2.6|2.7|2.8|2.5|2.4|2.83|2√2|above 2|bigger than 2|greater than 2|more than 2|over 2|higher than 2|larger than 2|exceed|exceeds|exceeded|beat|beats|beaten|violat|break|breaks|broke|broken|surpass|surpasses|smash|smashes|blow past|blows past|goes past|went past|past the limit|beyond']}]],
+ ['Entangled pairs',[],4,[{all:['entangl|entagl|entangeld']}]],
+ ['Each side alone is random',[],4,[{all:['each|one|either|single|own|alone|individual|individually|separately|by itself|locally|side|sides|lab|labs|alice|bob|detector','random|randomly|randomness|50/50|50 50|50-50|coin|coins|coin toss|unpredictable|chance|no pattern|noise|meaningless|fifty fifty']}]],
+ ['Relativity is safe',[],6,[{all:['relativity|einstein','safe|fine|intact|ok|okay|survives|survive|holds|respected|preserved|unharmed|unbroken|consistent|obeyed|not violated|untouched|unscathed']},{neg:true,all:['signal|signals|signalling|signaling|message|messages|information|info|communicat|faster than light|ftl|send|instant|instantly|news|text']},{neg:true,all:['relativity|einstein|speed of light|light speed','break|breaks|broke|broken|violat|contradict|threat|threaten|danger|harm|harmed|beaten|beat|exceed|exceeded']}]]],
  vneed:3,vmin:25,
  verdict:'The universe is not locally real: entangled pairs beat the CHSH limit of |S| ≤ 2, reaching about 2.6, yet each side alone sees random results, so relativity is safe.'
 });

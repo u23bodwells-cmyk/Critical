@@ -214,17 +214,63 @@ var CF=(function(){
  function plainR(t){return String(t).replace(/<sup>([^<]*)<\/sup>/g,function(_,x){return x.length>1?'^('+x+')':'^'+x}).replace(/<sub>([^<]*)<\/sub>/g,'_$1').replace(/<[^>]+>/g,'')}
  /* explain it in your own words */
  function norm(t){return ' '+String(t).toLowerCase().replace(/[−–]/g,'-').replace(/[^a-z0-9.\/²³⁴⁻₀₁ψλφħδ√()=\-]+/g,' ')+' '}
- function keyFound(txt,cs){var t=norm(txt);return cs.map(function(cc){return cc[1].some(function(k){var kk=norm(k).replace(/^ | $/g,'');return kk.length>1&&t.indexOf(kk)>=0})})}
+ /* key-idea marking that forgives typos, US spellings, word endings and a word or two in between:
+    a keyword word of 4+ letters also matches as a word stem ("tunnel" ~ "tunnelling"), words of 5+ letters may
+    have one slip (8+ letters: two), and the words of a phrase may have up to 2 other words between them. */
+ function uk(t){return String(t).toLowerCase().replace(/([a-z])iz(e|ed|es|ing|ation|ations)\b/g,'$1is$2').replace(/([a-z])yz(e|ed|es|ing)\b/g,'$1ys$2').replace(/\bcolor/g,'colour').replace(/\bbehavior/g,'behaviour')}
+ function lev(a,b,mx){if(Math.abs(a.length-b.length)>mx)return mx+1;var pp=null,p=[],i,j;for(j=0;j<=b.length;j++)p[j]=j;
+  for(i=1;i<=a.length;i++){var c=[i],lo=i;for(j=1;j<=b.length;j++){var v=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));if(pp&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])v=Math.min(v,pp[j-2]+1);c[j]=v;if(v<lo)lo=v}if(lo>mx)return mx+1;pp=p;p=c}return p[b.length]}
+ /* real words that look alike are never taken as slips for each other (proton is not a typo of photon) */
+ var DISTW={};'proton photon phonon neutron neutrino positron electron element oxygen nitrogen hydrogen helium muon gluon boson fermion nucleus'.split(' ').forEach(function(w){DISTW[w]=1});
+ function wordOk(k,w){if(k===w)return true;if(!/^[a-z]+$/.test(k))return false;if(k.length>=4&&w.indexOf(k)===0)return true;if(w.length>=4&&k.indexOf(w)===0&&k.length-w.length<=2)return true;if(k.length<5||DISTW[w])return false;var mx=k.length>=8?2:1;return lev(k,w,mx)<=mx||(k.length>=6&&w.length>k.length&&lev(k,w.slice(0,k.length),mx)<=mx)}
+ function phraseIn(kt,tt){for(var s=0;s<tt.length;s++){if(!wordOk(kt[0],tt[s]))continue;var at=s,ok=true;for(var q=1;q<kt.length&&ok;q++){ok=false;for(var g=at+1;g<=at+3&&g<tt.length;g++)if(wordOk(kt[q],tt[g])){at=g;ok=true;break}}if(ok)return true}return false}
+ /* marking: begin */
+ /* meaning, not keywords: an idea may carry a concept spec after its phrase list ({…} or a list of them):
+    {all:[group,…], neg, any, opp, not, near}. A group is a list of alternatives or one 'a|b|c' string; the spec matches when
+    ONE sentence has an alternative from every group, in any order, within `near` words (default 16; 0 = anywhere).
+    Words are fuzzy (stems, slips, US/UK). A negator (not, no, never, n't, …) shortly before a matched word in the same clause
+    flips the claim: by default the claim must be positive, neg:true needs it negative, any:true takes either.
+    opp:true marks a wording that states the opposite: it never counts, and it flags the idea as contradicted.
+    not:[…] blocks the spec in a sentence that has any of those. keyFound(...).x[i] is true when idea i was contradicted. */
+ var NEGW={not:1,no:1,never:1,nothing:1,none:1,cannot:1,neither:1,nor:1,nobody:1,nowhere:1},
+  CLB={qqc:1,but:1,and:1,because:1,so:1,although:1,though:1,while:1,whereas:1,yet:1,since:1,until:1,unless:1,when:1,if:1,then:1,which:1,who:1,where:1,than:1,however:1,instead:1},
+  CSYN=[[/\[?\bo\s*(?:\^?\{?2\+\}?|\+\+|²⁺|iii)(?![a-z0-9])\]?/gi,' doubly ionised oxygen '],[/\boiii\b/gi,' doubly ionised oxygen '],[/>\s*2(?![.\d])/g,' above 2 '],[/(?:≤|<=)/g,' at most '],[/(?:≥|>=)/g,' at least '],[/\bqm\b/gi,' quantum mechanics ']];
+ function ctok(s){s=String(s).replace(/[’‘`´]/g,"'").replace(/\bcan'?t\b/gi,'cannot').replace(/\bwon'?t\b/gi,'will not').replace(/n't\b/gi,' not').replace(/\b(is|was|are|were|do|does|did|has|have|had|could|would|should|need|must)nt\b/gi,'$1 not');
+  CSYN.forEach(function(r){s=s.replace(r[0],r[1])});s=s.replace(/[,:;—–]+|\s-\s/g,' qqc ').replace(/[()\[\]{}"]/g,' ').replace(/([a-z])-(?=[a-z])/gi,'$1 ');
+  try{s=s.normalize('NFD').replace(/[̀-ͯ]/g,'')}catch(e){}return norm(uk(s)).replace(/(\S)\.(?=\s)/g,'$1').trim().split(/\s+/)}
+ function sents(t){return String(t||'').replace(/([.!?])(?=\s|$)/g,'$1\n').split(/\n+/).map(function(s){return s.trim()}).filter(Boolean)}
+ var ALTC={};function alts(g){return (typeof g==='string'?g.split('|'):g).map(function(a){return ALTC[a]||(ALTC[a]=ctok(a))}).filter(function(a){return a.length&&a[0]})}
+ function occ(kt,tt){var r=[];for(var s=0;s<tt.length;s++){if(!wordOk(kt[0],tt[s]))continue;var at=s,ok=true;for(var q=1;q<kt.length&&ok;q++){ok=false;for(var g=at+1;g<=at+3&&g<tt.length;g++)if(wordOk(kt[q],tt[g])){at=g;ok=true;break}}if(ok)r.push([s,at])}return r}
+ function negAt(tt,s){for(var i=s-1;i>=0&&i>=s-8;i--){if(CLB[tt[i]])return -1;if(NEGW[tt[i]])return i}return -1}
+ /* 1: matched with the wanted polarity, -1: only the other way round, 0: not there */
+ function cspec(sp,tt){if(sp.not&&alts(sp.not).some(function(a){return occ(a,tt).length}))return 0;
+  var G=[],i;for(i=0;i<sp.all.length;i++){var r=[];alts(sp.all[i]).forEach(function(a){occ(a,tt).forEach(function(o){r.push([o[0],o[1],negAt(tt,o[0])])})});if(!r.length)return 0;G.push(r.slice(0,12))}
+  var want=sp.any?null:!!sp.neg,near=sp.near==null?16:sp.near,hit=0,opp=0,n=0;
+  (function rec(i,lo,hi,neg){if(hit||n>3000)return;if(i===G.length){n++;if(near&&hi-lo>near)return;var k=Object.keys(neg).length%2===1;if(want===null||k===want)hit=1;else opp=1;return}
+   G[i].forEach(function(o){var nn=neg;if(o[2]>=0&&!neg[o[2]]){nn={};for(var z in neg)nn[z]=1;nn[o[2]]=1}rec(i+1,Math.min(lo,o[0]),Math.max(hi,o[1]),nn)})})(0,1e9,-1,{});
+  return hit?1:opp?-1:0}
+ function concept(cc){var sp=cc[3]||(cc[2]&&typeof cc[2]==='object'?cc[2]:null);return sp?(sp.length!=null?sp:[sp]):null}
+ function keyFound(txt,cs){var t=norm(uk(txt)),tt=t.trim().split(/\s+/),S=null,X=[];
+  var f=cs.map(function(cc,i){if((cc[1]||[]).some(function(k){var kk=norm(uk(k)).replace(/^ | $/g,'');if(kk.length<2)return false;if(t.indexOf(kk)>=0)return true;return phraseIn(kk.split(/\s+/),tt)}))return true;
+   var sp=concept(cc);if(!sp)return false;S=S||sents(txt).map(ctok);var got=false;
+   S.forEach(function(st){var pos=false,bad=false;sp.forEach(function(p){var r=cspec(p,st);if(p.opp){if(r>0)bad=true}else if(r>0)pos=true;else if(r<0)bad=true});if(bad&&!pos)X[i]=true;if(pos&&!sp.some(function(p){return p.opp&&cspec(p,st)>0}))got=true});
+   if(got)X[i]=false;return got});f.x=X;return f}
+ /* marking: end */
  K.explain=function(card,B,rec){el('div','cfprompt',card.p,B);var ta=el('textarea','cfta',null,B);ta.rows=card.rows||8;ta.placeholder='Write this section of your report for a colleague who wasn\'t in the lab. Use the numbers and equations from your notebook.';ta.value=rec.txt||'';
   var wc=el('p','cfsmall','',B),res=el('div','cfexp',null,B),min=card.min||60;function cnt(){wc.textContent=resWords(ta.value)+' words (aim for at least '+min+')'}cnt();ta.oninput=function(){rec.txt=ta.value;cnt();clearTimeout(ta._t);ta._t=setTimeout(save,600)};
-  function found(){return keyFound(ta.value,card.c)}
-  function list(f,showMissing){return '<ul class="cfcon">'+card.c.map(function(cc,i){return f[i]?'<li class="y">✓ '+cc[0]+'</li>':showMissing?'<li class="n">○ '+cc[0]+'</li>':''}).join('')+'</ul>'}
+  /* rec.cov: ideas the student says they made in their own words ({idea: sentence}), counted as covered */
+  function found(){var f=keyFound(ta.value,card.c),cv=rec.cov||{};return f.map(function(v,i){return v||cv[i]!=null})}
+  function list(f,showMissing,canCover){var cv=rec.cov||{};return '<ul class="cfcon">'+card.c.map(function(cc,i){return f[i]?'<li class="y">✓ '+cc[0]+(cv[i]!=null?' <small>(you showed where)</small>':'')+'</li>':showMissing||canCover?'<li class="n">○ '+cc[0]+(canCover?' <button type="button" class="cfvcov" data-i="'+i+'">I covered this</button>':'')+'</li>':''}).join('')+'</ul>'+(canCover?'<div class="cfvpick"></div>':'')}
+  function coverable(){[].forEach.call(res.querySelectorAll('.cfvcov'),function(bt){bt.onclick=function(){var i=+bt.dataset.i,pk=res.querySelector('.cfvpick');
+   pk.innerHTML='<p class="cfsmall">Tap the sentence where you explained: <b>'+card.c[i][0]+'</b></p>'+sents(ta.value).map(function(t,n){return '<button type="button" class="cfvsen" data-n="'+n+'">'+esc(t)+'</button>'}).join('');
+   [].forEach.call(pk.querySelectorAll('.cfvsen'),function(sb){sb.onclick=function(){rec.cov=rec.cov||{};rec.cov[i]=+sb.dataset.n;save();var r=api.check();if(r.ok&&api._solve)api._solve(r.msg);else if(r.msg)res.insertAdjacentHTML('afterbegin','<p class="cfsmall">'+r.msg+'</p>')}})}})}
   if(rec.ok){ta.readOnly=true;res.innerHTML=list(found(),true)+'<div class="cfmodel"><div class="cfpt">THEORY FILE</div>'+card.model+'</div>'}
-  return {label:'Submit this report section',autoHints:function(h){var a=h.slice();a.splice(Math.min(1,a.length),0,function(){var f=found(),miss=card.c.filter(function(_,i){return !f[i]}).map(function(cc){return cc[0]});return miss.length?'Ideas you haven\'t mentioned yet: '+miss.join('; ')+'.':'You\'ve covered every idea: check the length.'});return a},
+  var api={label:'Submit this report section',autoHints:function(h){var a=h.slice();a.splice(Math.min(1,a.length),0,function(){var f=found(),miss=card.c.filter(function(_,i){return !f[i]}).map(function(cc){return cc[0]});return miss.length?'Ideas you haven\'t mentioned yet: '+miss.join('; ')+'.':'You\'ve covered every idea: check the length.'});return a},
    check:function(){var n=resWords(ta.value),f=found(),k=f.filter(Boolean).length,need=card.need||Math.ceil(card.c.length*0.6);
     if(n<min)return {soft:1,msg:'Keep writing: '+n+' of '+min+' words so far. '+(k?'You\'ve already got '+k+' key idea'+(k===1?'':'s')+' in there.':'')};
     if(k>=need){ta.readOnly=true;res.innerHTML=list(f,true)+'<div class="cfmodel"><div class="cfpt">THEORY FILE</div>'+card.model+'</div>';return {ok:1,msg:'<b>Strong explanation: '+k+' of '+card.c.length+' key ideas.</b> Compare it with the theory file below.'}}
-    res.innerHTML=list(f,false);return {msg:'<b>Good start: '+k+' of the '+need+' key ideas needed.</b> The ticks show what you\'ve nailed. What else explains it? A hint can name what\'s missing.'}}}};
+    res.innerHTML=list(f,false,true);coverable();return {msg:'<b>Good start: '+k+' of the '+need+' key ideas needed.</b> The ticks show what you\'ve nailed. Said one of the others in your own words? Tap “I covered this” and show where.'}}};
+  return api};
  /* ---------- graphs ---------- */
  function ticks(a,b,log){var t=[];if(log){for(var e=Math.ceil(Math.log10(a)-1e-9);e<=Math.floor(Math.log10(b)+1e-9);e++)t.push(Math.pow(10,e));return t}var s=Math.pow(10,Math.floor(Math.log10((b-a)/5))),m=(b-a)/s/5;s*=m>5?10:m>2?5:m>1?2:1;for(var v=Math.ceil(a/s)*s;v<=b+1e-9;v+=s)t.push(+v.toPrecision(6));return t}
  function plot(o){var W=640,Hh=300,l=58,r=16,tp=14,bt=44,X=function(x){var u=o.logx?(Math.log10(x)-Math.log10(o.x0))/(Math.log10(o.x1)-Math.log10(o.x0)):(x-o.x0)/(o.x1-o.x0);return l+u*(W-l-r)},Y=function(y){var u=o.logy?(Math.log10(y)-Math.log10(o.y0))/(Math.log10(o.y1)-Math.log10(o.y0)):(y-o.y0)/(o.y1-o.y0);return Hh-bt-u*(Hh-tp-bt)};
@@ -605,5 +651,5 @@ select.cfjust{width:100%;background:#06101f;color:#e8f4ff;border:1px solid rgba(
 @media (max-width:760px){.cfcols{grid-template-columns:1fr}.cfnb{position:static}.cfrstats{grid-template-columns:repeat(2,1fr)}.cfstamp{font-size:13px;right:10px;top:10px}.cfhero{padding:16px}.cfder li{grid-template-columns:22px 1fr auto}.cfdl{font-size:15px}.cfsub{display:none}}
 @media print{body>*:not(#cfx){display:none !important}.cfx{position:static;display:block;background:#fff;color:#000}.cfh,.cfbtnrow,.cfgrid{display:none}.cfbody{overflow:visible}.cfwrap h1{color:#000;background:none}.cfpanel,.cfhero{background:#fff;border-color:#999}.cfx *{color:#000 !important}}
 `;document.head.appendChild(css);
- return {memos:function(id){return CASE_MEMOS[id]||null},kindOf:kindOf,stepTitle:stepTitle,fmtT:fmtT,timeOn:timeOn,brief:brief,debrief:debrief,CASES:CASES,forLevel:forLevel,byId:byId,video:video,hub:hub,play:play,report:report,open:openStage,close:close,schedule:schedule,dayOpen:dayOpen,lockWhy:lockWhy,testDone:testDone,rigour:rigour,feats:feats,_st:st,_R:function(){return R},_now:function(f){NOWF=f||function(){return new Date()}},_open:open,_head:head,K:K,_raf:function(a){RAF.push(a)},_stop:stopAnims,done:done,grade:grade,videoDone:videoDone,dayDone:dayDone,atom:atom,sg:sg,esc:esc,fmtH:fmtH,nice:nice,parseD:parseD,_show:function(){show()},keyFound:keyFound,_next:function(){next()}}})();
+ return {memos:function(id){return CASE_MEMOS[id]||null},kindOf:kindOf,stepTitle:stepTitle,fmtT:fmtT,timeOn:timeOn,brief:brief,debrief:debrief,CASES:CASES,forLevel:forLevel,byId:byId,video:video,hub:hub,play:play,report:report,open:openStage,close:close,schedule:schedule,dayOpen:dayOpen,lockWhy:lockWhy,testDone:testDone,rigour:rigour,feats:feats,_st:st,_R:function(){return R},_now:function(f){NOWF=f||function(){return new Date()}},_open:open,_head:head,K:K,_raf:function(a){RAF.push(a)},_stop:stopAnims,done:done,grade:grade,videoDone:videoDone,dayDone:dayDone,atom:atom,sg:sg,esc:esc,fmtH:fmtH,nice:nice,parseD:parseD,_show:function(){show()},keyFound:keyFound,sents:sents,_next:function(){next()}}})();
 try{window.CF=CF}catch(_){}
