@@ -188,6 +188,43 @@ function fxWorked(an,V){if(!an.f)return null;var y=an.f(V);if(!isFinite(y))retur
  (function walk(items){items.forEach(function(x){if(x.k==='g'){walk(x.ch);if(!x.bare&&x.ch.some(function(z){return z.k==='op'||z.k==='f'})){var f=fxCompile(x.ch,S);if(f)steps.push([fxR(x.ch,{leaf:num}),f(V),'bracket'])}}
   else if(x.k==='f'){walk(x.n);walk(x.d);var fn=fxCompile(x.n,S),fd=fxCompile(x.d,S);if(fn&&fd){var nv=fn(V),dv=fd(V);steps.push(['<span class="fxf"><span class="fxn">'+fxR(x.n,{leaf:num})+'</span><span class="fxd">'+fxR(x.d,{leaf:num})+'</span></span>',nv/dv,'frac',nv,dv])}}})})(an.rhs);
  return {sub:fxR(an.lhsItems)+'<span class="fxo">=</span>'+fxR(an.rhs,{leaf:num}),steps:steps.slice(-4),y:y}}
+/* rearranging, shown step by step. Works when the formula is a product: y = C × a^p × b^q / c^r … (most
+   physics formulas). Returns the working as HTML, or null so the caller can fall back. */
+function fxMono(items,S){var c=1,f={},inv=false,seen=false,ok=true;
+ function addKey(k,p){f[k]=(f[k]||0)+(inv?-p:p)}
+ function pw(x){return x==null?1:(isFinite(+x)?+x:NaN)}
+ items.forEach(function(x){if(!ok||x.k==='sp')return;
+  if(x.k==='op'){if(x.c==='/'||x.c==='÷'){inv=true;return}if(x.c==='×'||x.c==='·')return;if((x.c==='−'||x.c==='-')&&!seen){c=-c;return}ok=false;return}
+  seen=true;var m=null;
+  if(x.k==='a'){var kd=x.kd||fxKind(x,S),sp=String(x.h).match(/<sup>([^<]*)<\/sup>\s*$/),p=kd.pow!=null?pw(kd.pow):sp?pw(sp[1].replace(/[−–]/g,'-').trim()):1;if(isNaN(p)){ok=false;return}
+   if(kd.t==='n'){c*=inv?Math.pow(kd.v,-p):Math.pow(kd.v,p)}else if(kd.t==='v')addKey(kd.key,p);
+   else if(kd.t==='sqrtof'&&kd.in.t==='v')addKey(kd.in.key,0.5*p);else if(kd.t==='sqrtof'&&kd.in.t==='n')c*=Math.pow(kd.in.v,(inv?-0.5:0.5)*p);else ok=false}
+  else if(x.k==='g'){m=fxMono(x.ch,S);var gp=pw(x.sup==null?null:fxStrip(x.sup));if(!m||isNaN(gp)){ok=false;return}c*=Math.pow(m.c,inv?-gp:gp);for(var k in m.f)addKey(k,m.f[k]*gp)}
+  else if(x.k==='f'){var a=fxMono(x.n,S),b=fxMono(x.d,S);if(!a||!b){ok=false;return}c*=inv?b.c/a.c:a.c/b.c;for(var k1 in a.f)addKey(k1,a.f[k1]);inv=!inv;for(var k2 in b.f)addKey(k2,b.f[k2]);inv=!inv}
+  else ok=false;
+  inv=false});
+ if(!ok||!seen)return null;for(var k3 in f)if(Math.abs(f[k3])<1e-12)delete f[k3];return {c:c,f:f}}
+function fxRearr(an,t,V,yv){try{var m=fxMono(an.rhs,an.S);if(!m||!m.f[t])return null;var p=m.f[t],q=Math.abs(p),L=an.lhs,others=Object.keys(m.f).filter(function(k){return k!==t});
+ if(!isFinite(m.c)||m.c===0)return null;
+ var P=function(n){n=Math.round(n*1000)/1000;return n===1?'':'<sup>'+(n===0.5?'½':n)+'</sup>'},sym=function(k,n){return fxSym(an,k)+P(n)},val=function(k,n){var v=k===L?yv:V[k];return (v<0?'('+fxN(v)+')':fxN(v))+P(n)};
+ var cS=function(){return fxN(Math.abs(m.c))},sign=m.c<0?'−':'';
+ /* t^q = TOP / BOT, built from y and the other factors */
+ function build(f){var top=[],bot=[],cTop=p<0;/* p>0: t^q = y/(C·others) ; p<0: t^q = (C·others)/y */
+  if(p>0){top.push(f(L,1));others.forEach(function(k){if(m.f[k]<0)top.push(f(k,-m.f[k]));else bot.push(f(k,m.f[k]))})}
+  else{bot.push(f(L,1));others.forEach(function(k){if(m.f[k]>0)top.push(f(k,m.f[k]));else bot.push(f(k,-m.f[k]))})}
+  var cAbs=Math.abs(m.c),cStr=fxN(cAbs);if(Math.abs(cAbs-1)>1e-12){if(cTop)top.unshift(cStr);else bot.unshift(cStr)}
+  var sg=m.c<0?'−':'';if(!bot.length)return sg+top.join(' × ');return sg+'<span class="fxf"><span class="fxn">'+(top.join(' × ')||'1')+'</span><span class="fxd">'+bot.join(' × ')+'</span></span>'}
+ var rhsT=build(sym),rhsV=build(val),T=sym(t,q),Ls=fxSym(an,L);
+ var inner=p>0?yv/m.c:m.c/yv;others.forEach(function(k){inner*=Math.pow(V[k],p>0?-m.f[k]:m.f[k])});
+ var ans=Math.pow(inner,1/q);if(!isFinite(ans))return null;
+ var root=function(x){return q===1?x:q===2?'√('+x+')':q===3?'∛('+x+')':'('+x+')<sup>1/'+(Math.round(q*1000)/1000)+'</sup>'};
+ var st=[];
+ st.push('Start from the formula: <div class="eq">'+an.h+'</div>You know '+Ls+' and want '+fxSym(an,t)+'. The trick: <b>undo</b> whatever is being done to '+fxSym(an,t)+', one step at a time, and always do the <b>same thing to both sides</b> so the equation stays balanced.');
+ if(p<0&&others.every(function(k){return m.f[k]>0})){var tp=others.map(function(k){return sym(k,m.f[k])});if(Math.abs(Math.abs(m.c)-1)>1e-12||!tp.length)tp.unshift(cS());st.push(T+' is on the bottom of the fraction, so it is <b>dividing</b>. The opposite of dividing is multiplying, so <b>multiply both sides by '+T+'</b>. On the right, dividing by '+T+' and multiplying by '+T+' cancel out:<div class="eq">'+Ls+' × '+T+' = '+sign+tp.join(' × ')+'</div>')}
+ st.push((p<0?'Now '+T+' is being <b>multiplied</b> by '+Ls+'. The opposite of multiplying is dividing, so <b>divide both sides by '+Ls+'</b>':T+' is being <b>multiplied</b> by the other things on the right. The opposite of multiplying is dividing, so <b>divide both sides by them</b>')+'. That leaves '+T+' on its own:<div class="eq">'+T+' = '+rhsT+'</div>');
+ if(q!==1)st.push((q===2?T+' means '+fxSym(an,t)+' × '+fxSym(an,t)+'. To undo a square, <b>square-root both sides</b>: the square root is the number that, times itself, gives what\'s inside':q===3?T+' means '+fxSym(an,t)+' × '+fxSym(an,t)+' × '+fxSym(an,t)+'. To undo a cube, <b>cube-root both sides</b>':'To undo the power, <b>take the root of both sides</b>')+':<div class="eq">'+fxSym(an,t)+' = '+root(rhsT)+'</div>');
+ var negs=(m.c<0?1:0)+(yv<0?1:0)+others.filter(function(k){return V[k]<0}).length;st.push('<b>Put the numbers in</b>'+(negs>=2&&negs%2===0?' (a minus divided by a minus makes a plus, so the signs cancel)':'')+':<div class="eq">'+fxSym(an,t)+' = '+root(rhsV)+(q!==1?' = '+root(fxN(inner)):'')+' = <b>'+fxN(ans)+fxUnit(an,t)+'</b></div>');
+ return '<ol class="fxwk">'+st.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ol>'}catch(e){return null}}
 /* a practice question from the formula: work out the answer, or rearrange to find one of the inputs */
 function fxQ(an,rev,hide){for(var g=0;g<25;g++){var V=fxVals(an),y;try{y=an.f(V)}catch(e){continue}if(!isFinite(y)||Math.abs(y)<1e-4||Math.abs(y)>1e9)continue;
   var lhs=an.lhs,nmL=an.S[lhs]&&an.S[lhs].m?an.S[lhs].m:fxStrip(fxSym(an,lhs)),eq=hide?'the formula for <b>'+nmL+'</b>. Write it down first, from memory. <details class="fxpeek"><summary>Stuck? Show the formula</summary><div class="eq">'+an.h+'</div></details>':'<div class="eq">'+an.h+'</div>',give=function(ks){return ks.map(function(k){return fxSym(an,k)+' = '+fxN(k===lhs?y:V[k])+fxUnit(an,k)}).join(', ')};
@@ -195,7 +232,7 @@ function fxQ(an,rev,hide){for(var g=0;g<25;g++){var V=fxVals(an),y;try{y=an.f(V)
   if(rev&&free.length){var t=free[Math.floor(Math.random()*free.length)],others=an.vars.filter(function(k){return k!==t});
    var yv=Number(y.toPrecision(4));var V3=Object.assign({},V);var chk=an.f(V3);
    return {p:'Use '+eq+'<b>Rearrange</b> to find '+fxSym(an,t)+'. '+give(others).replace(fxN(y),fxN(yv))+'. (3 s.f.)',b:[cB(nSF(V[t],3),fxSym(an,t)+' = ',(an.S[t].u||''),fxStrip(fxSym(an,t)),false,0.02)],
-    e:'Get '+fxSym(an,t)+' on its own, then put the numbers in: '+fxSym(an,t)+' = '+fxN(V[t])+fxUnit(an,t)+'. Check: put it back in and '+fxSym(an,lhs)+' comes out as '+fxN(chk)+fxUnit(an,lhs)+'.'}}
+    e:(fxRearr(an,t,V,yv)||('<ol class="fxwk"><li><b>Put in what you know</b>, leaving '+fxSym(an,t)+' as a letter:<div class="eq">'+fxN(yv)+fxUnit(an,lhs)+' = '+fxR(an.rhs,{leaf:function(x){if(!x.kd||x.kd.t!=='v'||x.kd.key===t||V[x.kd.key]==null)return '<span class="fxa">'+x.h+'</span>';var v=V[x.kd.key];return '<span class="fxv">'+(v<0?'('+fxN(v)+')':fxN(v))+'</span>'+(x.kd.pow?(x.h.match(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺]+$/)||[''])[0]:'')+(x.h.match(/<sup>[\\s\\S]*$/)||[''])[0]}})+'</div></li><li><b>Undo each step in reverse order</b>: whatever was done to '+fxSym(an,t)+' last, undo first (adding becomes taking away, multiplying becomes dividing, a square becomes a square root).</li><li>That gives <b>'+fxSym(an,t)+' = '+fxN(V[t])+fxUnit(an,t)+'</b>.</li></ol>'))+'<p class="fxchk">Check: put it back in and '+fxSym(an,lhs)+' comes out as '+fxN(chk)+fxUnit(an,lhs)+'. ✓</p>'}}
   var w=fxWorked(an,V),e='Put the numbers in: <div class="eq">'+(w?w.sub:'')+'</div>'+(w&&w.steps.length?w.steps.map(function(s){return '<div class="fxstep">'+s[0]+' <span class="fxo">=</span> <b>'+fxN(s[1])+'</b></div>'}).join(''):'')+'So '+fxSym(an,lhs)+' = <b>'+fxN(y)+fxUnit(an,lhs)+'</b>.';
   return {p:'Use '+eq+give(an.vars.filter(function(k){return k!==lhs}))+'. Work out '+fxSym(an,lhs)+'. (3 s.f.)',b:[cB(nSF(y,3),fxSym(an,lhs)+' = ',(an.S[lhs].u||''),fxStrip(fxSym(an,lhs)),false,0.01)],e:e}}
  return null}

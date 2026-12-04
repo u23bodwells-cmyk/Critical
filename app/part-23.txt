@@ -1,4 +1,38 @@
-return r};
+sor:pointer;z-index:2}.cmnode.on{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent)}.cmnode.pulse{animation:cmp .5s 3}@keyframes cmp{50%{transform:translate(-50%,-50%) scale(1.12)}}.cmclues{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px}.cmc{padding:3px 8px;border-radius:999px;border:1px dashed var(--line)}.cmc.done{text-decoration:line-through;opacity:.5}'+
+ '.tow{display:flex;flex-direction:column;gap:8px}.tow p{margin:0;line-height:1.5}.toh{font-size:12px;font-weight:800;color:var(--muted)}.tores{font-size:16px;font-weight:700}'+
+ '.lqw{display:flex;flex-direction:column;gap:8px}.lqm{font-size:13px;color:var(--muted);font-weight:800}.lqres{display:flex;flex-direction:column;gap:8px;font-size:14px;line-height:1.5}.lqpts{display:flex;flex-direction:column;gap:6px}.lqpts label{display:flex;gap:8px;align-items:flex-start}.lqhit{font-size:11px;font-weight:800;color:var(--good);border:1px solid var(--good);border-radius:6px;padding:0 5px}.lqsc{font-size:16px;margin:0}'+
+ '#pTTS.on{color:var(--accent)}.ttsbar{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom));display:flex;gap:6px;padding:6px;border-radius:999px;background:var(--panel);border:1px solid var(--line);box-shadow:0 6px 22px rgba(0,0,0,.18);z-index:30;max-width:calc(100% - 24px);flex-wrap:wrap;justify-content:center}.ttsbar[hidden]{display:none}.ttsbar button{font:inherit;font-size:12.5px;font-weight:700;padding:7px 11px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--text);cursor:pointer}';
+ document.head.appendChild(st)})();
+
+/* ===== On the go: no-maths lessons you can pick and do anywhere (optional, doesn't affect the plan) ===== */
+var GO_SUBS=[['theory','⚛️','Nuclear theory'],['qm','🌊','Quantum physics'],['gp','🔭','GCSE Physics'],['gc','🧪','GCSE Chemistry'],['gcs','💻','GCSE Computer Science'],['ap','🚀','A-level Physics',1],['ac','⚗️','A-level Chemistry',1]];
+var GO_W={matchPairs:1,sortIt:1,flipCards:1,tapLabels:1,journey:1};
+var GO_MATHQ=/calculat|work out|how (much|many|far|long)|what is the (value|energy|speed|wavelength|frequency|mass|power|current|resistance)|\d\s*[×x]\s*10|=\s*\?|to \d+ (s\.f|d\.p)|significant figures|rearrange/i;
+function goMathy(arr){var n=arr.filter(function(o){return /\d/.test(symTxt(String(o)))}).length;return n*2>arr.length}
+function goStrip(h){var d=document.createElement('div');d.innerHTML=h;[].forEach.call(d.querySelectorAll('.eq,.key,.fx,.krow,table.calc,.worked'),function(x){x.remove()});
+ [].forEach.call(d.querySelectorAll('p,li'),function(x){var t=x.textContent;if(!/=/.test(t))return;if((t.match(/[=×÷√²³⁻]/g)||[]).length>=3&&t.length<80){x.remove();return}
+  var ss=t.split(/(?<=[.;:!?])\s+/),keep=ss.filter(function(z){return !(/=/.test(z)&&(/\d/.test(z)||(z.match(/[×÷\/√²³⁻^−₀₁₂₃₄₅₆₇₈₉]/g)||[]).length>=2))});
+  if(keep.length===ss.length)return;if(!keep.length||keep.join(' ').trim().length<15){x.remove();return}x.textContent=keep.join(' ')});return d.innerHTML}
+function goCards(l,ui){var out=[],nT=0;l.cards.forEach(function(c){
+  if(c.t==='T'&&c.h){var h=goStrip(c.h);if(symTxt(h).length<40)return;out.push({t:'T',h:h,_auto:1,_key:null});nT++}
+  else if(c.t==='Q'&&c.o&&typeof c.a==='number'){if(GO_MATHQ.test(symTxt(c.p))||goMathy(c.o))return;out.push(Object.assign({},c,{_auto:1,_key:null,_mcFix:1}))}
+  else if(c.t==='O'&&c.items){if(goMathy(c.items))return;out.push(Object.assign({},c,{_auto:1,_key:null}))}
+  else if(c.t==='W'&&GO_W[c.w])out.push(Object.assign({},c,{_auto:1,_key:null}))});
+ if(nT<2)return null;
+ var mz=MIS[l.id];if(mz)out.unshift({t:'Q',p:'<span class="gymk">🤔 True or false?</span><br><b>'+mz[0]+'</b>',o:mz[1]?['True','False']:['False','True'],a:0,e:(mz[1]?'':'Many people think this, but it\'s false. ')+mz[2],_auto:1,_key:null,_mcFix:1,_mis:1});
+ if(LABEL[l.id]&&DIAS[LABEL[l.id]])out.push(Object.assign(W('labelDia',{d:LABEL[l.id]},'🏷 Label the diagram',''),{_auto:1,_key:null}));
+ var u=UNITS[ui];if(u.lessons[u.lessons.length-1]===l&&CMAP[u.id])out.push(Object.assign(W('cmap',CMAP[u.id],'🗺 Concept map: '+u.title,''),{_auto:1,_key:null}));
+ return out}
+function goSubOpen(s){return !s[3]||alOpen()}
+function goUnits(tr){var o=[];UNITS.forEach(function(u,ui){if(trk(ui)===tr&&!(tr==='qm'&&(u.level||1)>=6))o.push(ui)});o.sort(function(a,b){return ((UNITS[a].level||1)-(UNITS[b].level||1))||a-b});return o}
+var GO_CACHE={};function goList(tr){if(GO_CACHE[tr])return GO_CACHE[tr];var L=[];goUnits(tr).forEach(function(ui){UNITS[ui].lessons.forEach(function(l,li){var cs=null;try{cs=goCards(l,ui)}catch(e){}if(cs)L.push({ui:ui,li:li,id:l.id,t:l.title,n:cs.length,min:Math.max(2,Math.round(cs.length*0.6))})})});GO_CACHE[tr]=L;return L}
+function goStart(ui,li){var l=UNITS[ui].lessons[li],cs=goCards(l,ui);if(!cs)return;S.goLast={ui:ui,li:li,tr:trk(ui)};save();
+ sessGo({title:l.title,icon:'🚗',doneTitle:'Lesson done',color:UNITS[ui].color,cards:cs,go:1,onDone:function(){var G=S.go||(S.go={});G[l.id]={d:today(),n:((G[l.id]&&G[l.id].n)||0)+1};save();var nx=goNext(ui,li);
+   setTimeout(function(){var b=document.querySelector('.gonext');if(b&&nx)b.onclick=function(){closePlayer();goStart(nx.ui,nx.li)}},50);
+   return 'Nice one. '+(nx?'<br><br><button type="button" class="wbtn pri gonext">Next: '+tlEsc(nx.t)+' →</button>':'')}});
+ try{if(S.goBig)document.body.classList.add('gobig')}catch(e){}}
+function goNext(ui,li){var L=goList(trk(ui));for(var i=0;i<L.length;i++)if(L[i].ui===ui&&L[i].li===li)return L[i+1]||null;return null}
+var closePlayer_go=closePlayer;closePlayer=function(){document.body.classList.remove('gobig');var r=closePlayer_go.apply(this,arguments);try{if(typeof PAGE!=='undefined'&&PAGE==='go')goRender()}catch(e){}return r};
 function goRender(){var pg=$('page-go');if(!pg)return;var cur=S.goSub||'theory',subs=GO_SUBS.filter(function(s){return s[0]!=='gcs'||UNITS.some(function(u,ui){return trk(ui)==='gcs'})}),G=S.go||{};
  var sub=subs.filter(function(s){return s[0]===cur})[0]||subs[0];if(!goSubOpen(sub))sub=subs[0];cur=sub[0];var L=goList(cur),last=S.goLast,lastL=last&&UNITS[last.ui]?UNITS[last.ui].lessons[last.li]:null,nx=last?goNext(last.ui,last.li):null;
  var h='<div class="gohead"><h1>🚗 On the go</h1><p>No maths, no pressure. Pick any lesson and it teaches you, on your phone, wherever you are. It doesn\'t count towards your plan, so do it whenever you like.</p></div>'+
@@ -1091,27 +1125,4 @@ CASE({id:'qm1',track:'qm',level:1,code:'QM-01',title:'The Impossible Light',
   {k:'derive',tag:'PROOF',p:'Show that the Balmer formula follows from the energy levels E<sub>n</sub> = −13.6 eV / n².',
    lines:[['E<sub>n</sub> = −13.6 eV / n²','start'],['E<sub>photon</sub> = E<sub>n</sub> − E<sub>2</sub>','A Balmer photon carries the energy lost dropping to level 2'],['E<sub>photon</sub> = −13.6/n² + 13.6/4','Substitute the level formula for both levels'],['E<sub>photon</sub> = 13.6 (1/4 − 1/n²)','Factor out 13.6'],['1/λ = (13.6 eV ÷ hc)(1/4 − 1/n²)','Use E = hc/λ and divide both sides by hc']],
    extra:['Multiply both sides by n²','Brighter lines have more energy','Add 13.6 to both sides'],
-   e:'Johann Balmer found this pattern in 1885 just by staring at the numbers. Nobody knew why it worked for 28 years, until Bohr\'s model (your Day 5).'},
-  {k:'calc',p:'As n gets huge, the Balmer lines crowd together towards a limit. What wavelength is the series limit? Give it in nm.',a:364.7,tol:0.01,u:'nm',save:['lim2','Balmer series limit','nm'],
-   hints:['As n → ∞, 1/n² → 0.','E = 13.6 × ¼ = 3.4 eV.'],e:'E = 13.6 ÷ 4 = 3.40 eV, so λ = 1240 ÷ 3.40 = 364.7 nm, just into the ultraviolet. Keep this number: it comes back on Day 7.'},
-  {k:'draw',tag:'SKETCH',p:'Sketch an energy-level diagram for hydrogen: horizontal lines for levels n = 1 to 5 (with the gaps getting smaller as you go up), and <b>arrows</b> for the four visible Balmer drops.',guide:'grid',
-   look:[['h',3,'Energy levels drawn as horizontal lines'],['h',5,'Five or more levels'],['down',2,'Downward arrows for the drops that give out light'],['down',4,'All four Balmer drops']],
-   model:svg(levels([1,2,3,4,5],[185,80,45,31,24],'')+arrow(110,45,80,'#ff4040')+arrow(140,31,80,'#00d0ff')+arrow(170,24,80,'#4a5cff')+arrow(200,18,80,'#8a3cff')+'<line x1="60" x2="290" y1="18" y2="18" stroke="#5fd4ff" stroke-width="1" stroke-dasharray="3 3"/><text x="70" y="140" '+TX+'>big gap to n=1 (UV)</text>'),
-   tips:['The levels bunch up towards the top: E ∝ −1/n².','Every Balmer arrow ends on n = 2. Arrows ending on n = 1 are ultraviolet.','Longer arrow = more energy = shorter wavelength, so the violet line is the longest arrow.']},
-  {k:'choice',p:'Which drop produces the violet 410.2 nm line?',o:['n = 6 → 2','n = 3 → 2','n = 6 → 1','n = 5 → 3'],a:0,
-   why:{1:'3 → 2 is the smallest Balmer drop, so it gives the lowest energy: the red line.',2:'Drops to n = 1 are much bigger: those photons are ultraviolet.',3:'Drops to n = 3 are infrared.'},
-   e:'13.6 × (1/4 − 1/36) = 3.02 eV, and 1240 ÷ 3.02 = 410 nm. ✓'},
-  {k:'calc',p:'Astronomers see a faint fifth Balmer line in hot stars. Predict its wavelength: the drop from n = 7 to n = 2. Give it in nm.',a:397.1,tol:0.01,u:'nm',hints:['E = 13.6 × (1/4 − 1/49).'],e:'E = 13.6 × (0.25 − 0.0204) = 3.122 eV, so λ = 1240 ÷ 3.122 = 397.1 nm. It\'s at the edge of human vision, and it\'s really there: H-epsilon, at 397.0 nm.'},
-  {k:'explain',tag:'THEORY',title:'Why lines, not a rainbow',p:'Explain why hydrogen gives out a few sharp colours instead of a continuous rainbow, and how you predicted invisible lines. Use the numbers you\'ve worked out.',min:70,
-   c:[['Electrons can only have certain energy levels',['energy level','levels','certain energies','only certain','discrete','quantised','quantized'],{all:['energy level|energy levels|levels|rungs|shells|steps|certain energies|specific energies|fixed energies|allowed energies']}],['A photon is given out when an electron drops between levels',['drop','fall','transition','emit','gives out'],{all:['electron|electrons','drop|drops|falls|fall|jump|jumps|moves down|goes down|lower','photon|photons|light|emit|emits|gives off|releases|colour|color']}],['Photon energy equals the gap between levels, so its colour is exact',['gap','difference','exact','hf','1240'],{all:['photon|light|colour|color|energy','equal|equals|same|match|matches|difference|gap|between']}],['Levels follow E = −13.6/n²',['13.6','n²','n2','1/n']],['Visible lines all end on n = 2 (Balmer)',['n = 2','n=2','level 2','balmer'],{all:['visible|balmer|seen|colours|colors','second|2|two','level|shell|orbit|n']}],['Differences of known lines predict new ones (like the 1873 nm infrared line)',['1873','infrared','predict','paschen','difference']]],
-   model:'<p>The electron in a hydrogen atom can only have certain <b>energy levels</b>, E<sub>n</sub> = −13.6/n² eV. When it drops from a higher level to a lower one, it gives out <b>one photon</b> carrying exactly the energy difference, so E = hf = E<sub>upper</sub> − E<sub>lower</sub>. Only a few differences are possible, so only a few exact colours appear: a line spectrum, not a rainbow.</p><p>The four visible lines are all drops to n = 2 (red 3→2 at 1.89 eV, cyan 4→2 at 2.55 eV, and so on). Because each line is a difference between fixed levels, subtracting two lines gives another gap: 2.551 − 1.889 = 0.662 eV, the 4→3 drop at 1873 nm in the infrared. The pattern E = 13.6(1/4 − 1/n²) also predicts the limit at 364.7 nm and fainter lines like 397.1 nm.</p>'}
- ]},
- /* ---------------- DAY 5 ---------------- */
- {t:'Building the atom from waves',sub:'Derive the size, energy and speed of hydrogen from a standing wave',mins:50,cards:[
-  {k:'T',h:`<h2>Exhibit E: the missing why</h2><p>Yesterday's levels went as <b>−13.6 eV / n²</b>. But why 13.6, and why n²? Derive it from two ideas you already know:</p><ul><li>The electron is a <b>wave</b>: λ = h/(mv).</li><li>The proton's <b>electric attraction</b> holds it in orbit: F = ke²/r².</li></ul><p>Out come the size of an atom and the 13.6. It's the hardest maths so far: use hints freely.</p>`},
-  {k:'think',p:'Picture the electron as a wave running around a circle of radius r. For it to be stable (not cancel itself out), what has to be true?',o:[
-   ['A whole number of wavelengths must fit around the circumference: nλ = 2πr.',1,'Like a guitar string, which only vibrates in patterns that fit, a wave on a loop must join up with itself smoothly. That means n complete wavelengths around 2πr.'],
-   ['The wavelength must equal the radius.',0,'Then the wave wouldn\'t join up smoothly when it came back round.'],
-   ['Any wavelength works, as long as the electron moves fast enough.',0,'Most wavelengths would come back out of step and cancel themselves out.'],
-   ['Half a wavelength must fit across the diameter.',0,'The wave travels around the circle, so it\'s the circumference that matters.']]},
-  {k:'derive',tag:'PROOF',p:'Turn th
+   e:'Johann Balmer found this pa
