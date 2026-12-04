@@ -27,7 +27,7 @@ var GOAL=(function(){
  function status(c,w){var lv=c.level,k=closed(c);
   if(k)return '🏆 <b>Case closed</b> on '+CF.nice(CF.parseD(k.d))+' with grade <b>'+E(k.g)+'</b>. The '+E(badgeOf(c).name)+' badge is yours.';
   if(w.v){var s=w.sc[w.nx],l7=w.sc[w.sc.length-1];return '🗂 <b>Day '+(w.nx+1)+' of '+c.days.length+'</b> '+(s&&s.open?'is open now.':'opens '+(s&&s.on?CF.nice(s.on):'soon')+'.')+(l7&&l7.on?' The finale, Day '+c.days.length+', lands on <b>'+CF.nice(l7.on)+'</b>.':'')}
-  if(w.t)return '🔓 <b>Case unlocked.</b> One Veritasium video and the project begins.';
+  if(w.t)return '🔓 <b>Case unlocked.</b> One '+E((c.video&&c.video.by)||'short')+' video and the project begins.';
   if(!w.left.length)return 'All '+w.L.length+' clues decrypted. <b>Pass the Level '+lv+' test</b> (or beat the boss) and the case file opens.';
   return '<b>'+w.left.length+' lesson'+(w.left.length===1?'':'s')+'</b> (about '+w.mins+' min) and the Level '+lv+' test stand between you and this case.'}
  function path(c,w){var h='<div class="cfgpath" aria-hidden="true"><span class="cfgseg">'+w.L.map(function(x){return '<i class="'+(S.done[lessonOf(x).id]?'d':'')+'"></i>'}).join('')+'</span>'+
