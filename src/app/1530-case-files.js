@@ -138,7 +138,7 @@ var CF=(function(){
   if(lock){ord=L.map(function(_,i){return i});L.forEach(function(l,i){pick[i]=l[1]})}
   function draw(){ol.innerHTML='';ord.forEach(function(k,p){var li=el('li',k===0?'fixed':'','<span class="cfdl">'+L[k][0]+'</span>',ol);
     if(k===0){el('span','cfjust fixed','Starting point',li);return}
-    var sel=document.createElement('select');sel.className='cfjust';sel.innerHTML='<option value="">Why? Pick a reason…</option>'+J.map(function(j){return '<option'+(pick[k]===j?' selected':'')+'>'+esc(j)+'</option>'}).join('');sel.disabled=lock;sel.onchange=function(){pick[k]=sel.value};li.appendChild(sel);
+    var sel=document.createElement('select');sel.className='cfjust';sel.innerHTML='<option value="">Why? Pick a reason…</option>'+J.map(function(j){return '<option value="'+esc(j)+'"'+(pick[k]===j?' selected':'')+'>'+esc(plainR(j))+'</option>'}).join('');sel.disabled=lock;sel.onchange=function(){pick[k]=sel.value};li.appendChild(sel);
     if(!lock){var mv=el('span','cfmv','<button type="button" aria-label="Move up">▲</button><button type="button" aria-label="Move down">▼</button>',li),bs=mv.querySelectorAll('button');bs[0].onclick=function(){if(p<=1)return;var t=ord[p-1];ord[p-1]=k;ord[p]=t;draw()};bs[1].onclick=function(){if(p>=ord.length-1)return;var t=ord[p+1];ord[p+1]=k;ord[p]=t;draw()}}})}
   draw();if(lock&&card.e)ex.innerHTML=card.e;
   return {autoHints:function(h){return h.concat([function(){var p=1;while(p<ord.length&&ord[p]===p)p++;return p<ord.length?'This line comes next: <span class="cfdl">'+L[p][0]+'</span>':'Your order is right: it\'s the reasons that need another look.'},function(){var bad=[];ord.forEach(function(k){if(k&&pick[k]!==L[k][1])bad.push(k)});[].forEach.call(ol.children,function(li,p){li.classList.toggle('badj',bad.indexOf(ord[p])>=0)});return bad.length?'The lines outlined in amber have the wrong reason (or none yet).':'Every reason is right: check the order.'}])},
@@ -146,6 +146,8 @@ var CF=(function(){
     [].forEach.call(ol.children,function(li,p){li.classList.toggle('okl',ord[p]===p);li.classList.remove('badj')});
     if(oo&&jj){lock=true;draw();[].forEach.call(ol.children,function(li){li.classList.add('okl')});ex.innerHTML=card.e||'';return {ok:1,msg:'<b>Proof complete.</b> Every line follows from the one before.'}}
     var no=ord.filter(function(k,i){return k===i}).length,nj=L.filter(function(l,i){return i>0&&pick[i]===l[1]}).length;return {msg:'<b>'+no+' of '+L.length+'</b> lines are in the right place (green) and <b>'+nj+' of '+(L.length-1)+'</b> reasons are right. Keep going.'}}}};
+ /* a dropdown can't show HTML, so a reason's superscripts and subscripts are written out as ^(…) and _… */
+ function plainR(t){return String(t).replace(/<sup>([^<]*)<\/sup>/g,function(_,x){return x.length>1?'^('+x+')':'^'+x}).replace(/<sub>([^<]*)<\/sub>/g,'_$1').replace(/<[^>]+>/g,'')}
  /* explain it in your own words */
  function norm(t){return ' '+String(t).toLowerCase().replace(/[−–]/g,'-').replace(/[^a-z0-9.\/²³⁴⁻₀₁ψλφħδ√()=\-]+/g,' ')+' '}
  K.explain=function(card,B,rec){el('div','cfprompt',card.p,B);var ta=el('textarea','cfta',null,B);ta.rows=card.rows||8;ta.placeholder='Write it as if you\'re explaining to a friend who missed the lesson. Use the numbers and equations from your notebook.';ta.value=rec.txt||'';
