@@ -1,4 +1,21 @@
-ter}.cfc button.on{border-color:var(--accent);background:var(--accent-bg,var(--soft))}.cfc em{flex-basis:100%;font-size:13px;color:var(--muted)}'+
+],tk1:['n_rodw'],tk2:['n_boron'],tk3:['n_mtc'],ts2:['n_eff'],tr1:['n_dose'],tr2:['n_dose','n_hvl'],ic2:['n_relia'],
+ 't2-1-2':['n_nucl'],'t2-1-3':['g_halflife'],'t2-2-2':['n_mfp'],'t2-3-1':['n_gen'],'t2-3-2':['n_six'],'t2-3-3':['n_buck'],'t2-4-1':['n_boil'],'t2-4-2':['n_calor'],'t2-4-3':['n_qmct'],'t3-1-1':['n_mtc'],'t3-3-2':['n_dnbr','n_pellet'],
+ 't4-1-3':['n_delayed'],'t4-5-2':['n_hvl','n_atten'],'t4-5-3':['n_dose'],'t5-1-1':['n_burn'],'t5-3-1':['n_relia'],'t5-3-2':['n_relia']};
+UNITS.forEach(function(u){var tr=u.track||'maths';if({maths:1,calc:1,gm:1,am:1}[tr])return;u.lessons.forEach(function(l){if(l.cards.some(isDrill))return;
+ var sk=(DRILL_SCI[l.id]||[]).filter(function(k){return typeof CGEN[k]==='function'}),d=null;
+ if(sk.length)d=W('calcDrill',{skill:sk,need:4,title:l.title},'Practice time. Get 4 right to master this lesson. Stuck? Press <b>Help</b> for a hint or a full walk-through.');
+ else{var bk=[];try{bk=conceptBank(l)}catch(e){}if(bk.length<4)return;d=W('calcDrill',{bank:bk,need:4,title:l.title},'Concept check. Answer these to lock in the lesson: get 4 right to master it.')}
+ var cs=l.cards.slice(),last=cs[cs.length-1],at=(last&&last.t==='T'&&/Key points|Summary|In short|Recap|Remember/i.test(last.h||''))?cs.length-1:cs.length;cs.splice(at,0,d);l.cards=cs})});
+/* ---- styles ---- */
+(function(){var st=document.createElement('style');st.textContent=
+ '.lsx{display:flex;flex-direction:column;gap:10px}.lsk{font:800 12px var(--mono,monospace);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}.lst{font-size:28px;line-height:1.2;margin:0}.lsh{font-size:17px;color:var(--muted);margin:0;line-height:1.5}'+
+ '.lsbox{margin-top:8px;padding:14px 16px;border-radius:16px;border:1.5px solid color-mix(in srgb,var(--accent) 35%,var(--line));background:linear-gradient(120deg,color-mix(in srgb,var(--accent) 10%,var(--panel)),var(--panel))}.lsbox .small{margin:4px 0 8px}'+
+ '.lsx textarea{width:100%;box-sizing:border-box;font:inherit;font-size:17px;line-height:1.5;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--text);resize:vertical}.lsx textarea:focus{outline:none;border-color:var(--accent)}'+
+ '.lsqq{margin:4px 0;padding:14px 16px;border-left:5px solid var(--accent);border-radius:12px;background:var(--soft);font-size:19px;font-weight:600}.lsz{font-size:18px;font-weight:700;margin:6px 0 0}.lsact{display:flex;gap:8px}'+
+ '.xq{font-size:18px;margin:0}.xres{display:flex;flex-direction:column;gap:10px}.xm{padding:12px 14px;border-radius:12px;background:var(--good-bg,var(--soft));border:1.5px solid var(--good-line,var(--line))}.xm>b{display:block;margin-bottom:4px}.xk{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:2px 9px;margin:2px;font-size:13px}.xk.on{border-color:var(--good-line);background:var(--good-bg);color:var(--good)}'+
+ '.xagain summary{cursor:pointer;color:var(--accent);font-weight:700}.xagain .prose{margin-top:8px}.xrate{font-weight:700;margin:4px 0 0}.xrb{display:flex;gap:8px;flex-wrap:wrap}'+
+ '.prenote{margin:10px 0;padding:8px 12px;border-radius:10px;background:var(--accent-bg,var(--soft));color:var(--accent-text,var(--text));font-size:15px}'+
+ '.cfc{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px;font-size:13.5px}.cfc span{color:var(--muted);font-weight:700}.cfc button{font:inherit;font-size:13px;font-weight:700;border:1.5px solid var(--line);background:var(--panel);color:var(--text);border-radius:999px;padding:4px 11px;cursor:pointer}.cfc button.on{border-color:var(--accent);background:var(--accent-bg,var(--soft))}.cfc em{flex-basis:100%;font-size:13px;color:var(--muted)}'+
  '.lmed{margin-left:auto;font-size:20px;line-height:1;align-self:center;flex:none}.umix{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0 4px}.umm{font:800 13px var(--mono,monospace);color:var(--muted);margin-right:auto}.umix .wbtn{font-size:14px}'+
  '.lxc .lxq{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}.lxq li{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:4px}.lxq li span{font-size:13px;color:var(--muted)}.lxq li div{display:flex;gap:6px;flex-wrap:wrap}.lxw{display:flex;align-items:baseline;gap:8px;margin:6px 0 10px}.lxw b{font:800 34px var(--mono,monospace)}.lxw span{color:var(--muted)}'+
  '.mdtime{border:0;cursor:pointer;font:800 13px var(--mono,monospace)}.mdtime.on{background:var(--amber,#ef9f27);color:#2a1800}.mdtbar{position:relative;height:22px;border-radius:999px;background:var(--soft2,var(--line));overflow:hidden;margin:-4px 0 12px}.mdtbar i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,var(--glow,#0a9fd0),var(--glow2,#6a5af0));transition:width .25s linear}.mdtbar.low i{background:var(--bad-line,#d64545)}.mdtbar span{position:relative;display:block;text-align:center;font:800 12px/22px var(--mono,monospace);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.4)}.mdtbar[hidden]{display:none}'+
@@ -1001,28 +1018,4 @@ function paceOn(){return typeof P!=='undefined'&&P&&P.mode==='lesson'&&UNITS[P.u
 function paceSents(t){return (t.replace(/\s+/g,' ').trim().match(/[^.!?]+[.!?]*/g)||[]).map(function(s){return s.trim()}).filter(Boolean)}
 /* key words: the first sentence in the course that defines each bold term */
 function glossBuild(){if(GLOSS)return GLOSS;GLOSS={};
- UNITS.forEach(function(u,ui){u.lessons.forEach(function(l,li){l.cards.forEach(function(c,ci){if(c.t!=='T'||!c.h)return;var d=document.createElement('div');d.innerHTML=c.h;var h3=d.querySelector('h3');if(h3&&/key points|recap|summary/i.test(h3.textContent))return;
-  [].forEach.call(d.querySelectorAll('p,li'),function(blk){[].forEach.call(blk.querySelectorAll('b,strong'),function(bn){var term=bn.textContent.replace(/\s+/g,' ').trim(),k=term.toLowerCase();
-   if(term.length<4||term.length>40||/^\d|[→=<>]/.test(term)||term.split(' ').length>4||PACE_STOP.test(term)||GLOSS[k])return;
-   var ss=paceSents(blk.textContent),s=null;for(var i=0;i<ss.length;i++)if(ss[i].toLowerCase().indexOf(k)>=0){s=ss[i];break}
-   if(!s)return;var wc=s.split(' ').length;if(wc<4||wc>45)return;if(!/\b(is|are|means|mean|called|known as|stands for|measures?|does|do)\b|[:=(]/i.test(s))return;
-   GLOSS[k]={t:term,d:s,ui:ui,li:li,ci:ci,lt:l.title,ord:ui*1000+li}})})})})});return GLOSS}
-function paceCi(c){var m=String(c&&c._key||'').match(/#(\d+)$/);return m?+m[1]:999}
-/* words met earlier get a dotted underline: tap to see what they mean */
-function paceLinks(prose,c){var G=glossBuild(),ord=P.ui*1000+P.li,ci=paceCi(c),low=prose.textContent.toLowerCase(),cand=[];
- for(var k in G){var g=G[k];if(!(g.ord<ord||(g.ord===ord&&g.ci<ci)))continue;if(low.indexOf(k)<0)continue;cand.push(k)}
- cand.sort(function(a,b){return b.length-a.length});var used=0;
- cand.forEach(function(k){if(used>=4)return;var w=document.createTreeWalker(prose,NodeFilter.SHOW_TEXT,null,false),n,re=new RegExp('(^|[^a-z0-9])('+k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')(?=[^a-z0-9]|$)','i');
-  while((n=w.nextNode())){var pa=n.parentNode;if(pa.closest&&pa.closest('b,strong,h3,a,button,.pcterm,code'))continue;var m=re.exec(n.nodeValue);if(!m)continue;
-   var st=m.index+m[1].length,mid=n.splitText(st);mid.splitText(m[2].length);var sp=document.createElement('span');sp.className='pcterm';sp.tabIndex=0;sp.setAttribute('role','button');sp.dataset.k=k;sp.textContent=mid.nodeValue;mid.parentNode.replaceChild(sp,mid);used++;return}});
- prose.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('.pcterm');if(t)paceTip(t)});
- prose.addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('pcterm')){e.preventDefault();e.stopPropagation();paceTip(e.target)}})}
-function paceTip(t){var g=glossBuild()[t.dataset.k],blk=t.closest('p,li,div')||t.parentNode,old=blk.nextElementSibling&&blk.nextElementSibling.classList.contains('pcpop')?blk.nextElementSibling:null;
- if(old&&old.dataset.k===t.dataset.k){old.remove();return}if(old)old.remove();if(!g)return;
- var d=document.createElement('div');d.className='pcpop pcin';d.dataset.k=t.dataset.k;d.innerHTML='<div class="pcpk">You learnt this in “'+qcEsc(g.lt)+'”</div><p>'+qcEsc(g.d)+'</p>';blk.parentNode.insertBefore(d,blk.nextSibling)}
-/* the steps of a teach card: everything after the heading and first paragraph, list points one at a time */
-function paceSteps(prose){var kids=[].slice.call(prose.children).filter(function(x){return x.tagName!=='H3'}),steps=[];
- kids.forEach(function(x,i){if(i===0){if(/^(UL|OL)$/.test(x.tagName)){var li=[].slice.call(x.children);li.slice(1).forEach(function(y){steps.push(y)})}return}
-  if(/^(UL|OL)$/.test(x.tagName)&&x.children.length>=3){steps.push(x.children[0]);[].slice.call(x.children).forEach(function(y,j){if(j)steps.push(y)});x.dataset.pcl=1}else steps.push(x)});
- return steps}
-var rT_pc=rT;rT=func
+ UNITS.forEach(fu

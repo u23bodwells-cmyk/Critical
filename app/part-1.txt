@@ -1,4 +1,7 @@
-,f=Math.pow((A-1)/(A+1),2);st.k.textContent=(f*100).toFixed(1)+'%';st.l.textContent=((1-f)*100).toFixed(1)+'%'}upd();
+ 1630 MWe.'}},lock:function(){th.input.disabled=true;ef.input.disabled=true}}};
+
+WIDGETS.collision=function(box){var NUC=[['Hydrogen-1 (in water)',1],['Deuterium (heavy water)',2],['Beryllium-9',9],['Carbon-12 (graphite)',12],['Oxygen-16',16],['Uranium-238',238]],k=5,t=0,cv=canvas(box,150);var s=select(box,'Target nucleus',NUC.map(function(n){return n[0]}),function(i){k=i;t=0;upd()});s.value=5;var st=stats(box,[['k','Energy the neutron keeps'],['l','Energy lost in one collision']]);
+ function upd(){var A=NUC[k][1],f=Math.pow((A-1)/(A+1),2);st.k.textContent=(f*100).toFixed(1)+'%';st.l.textContent=((1-f)*100).toFixed(1)+'%'}upd();
  anim(cv,function(dt){t+=dt;if(t>3.2)t=0;var g=prep(cv),c=g.c,A=NUC[k][1],vn=(1-A)/(1+A),vA=2/(1+A),cx=g.W*0.55,cy=g.H/2,rn=8,rA=Math.max(9,Math.min(36,9*Math.cbrt(A))),xn,xA=cx;
   if(t<1.2){xn=30+(cx-rA-rn-30)*(t/1.2)}else{var u=t-1.2;xn=cx-rA-rn+vn*(cx-rA-rn-30)/1.2*u;xA=cx+vA*(cx-rA-rn-30)/1.2*u}
   c.fillStyle=cssv('--coral');c.beginPath();c.arc(xA,cy,rA,0,7);c.fill();c.fillStyle=cssv('--accent');c.beginPath();c.arc(xn,cy,rn,0,7);c.fill();c.fillStyle=cssv('--muted');c.font='12px system-ui';c.fillText('neutron',Math.max(4,xn-22),cy-16);c.fillText('A = '+A,xA-18,cy+rA+16)});
@@ -1252,9 +1255,4 @@ var CALC=(function(){
   [KF,'FRAC','fn'],['√'+BX,'SQRT','fn','ⁿ√'+BX,'ROOT'],['x²','SQ','fn','x³','CUBE'],['x<sup>'+BX+'</sup>','POW','fn'],['(','(','fn'],[')',')','fn'],
   ['sin','sin(','fn','sin⁻¹','asin('],['cos','cos(','fn','cos⁻¹','acos('],['tan','tan(','fn','tan⁻¹','atan('],['ln','ln(','fn','eˣ','EXP'],['log','log(','fn','10ˣ','TENX'],['x⁻¹','INV','fn']];
  var KN=[['π','π','fn'],['e','e','fn'],['n!','!','fn'],['(−)','NEG','fn'],['Ans','Ans','fn'],
-  ['7','7'],['8','8'],['9','9'],['DEL','DEL','clr'],['AC','AC','clr'],
-  ['4','4'],['5','5'],['6','6'],['×','×','op'],['÷','÷','op'],
-  ['1','1'],['2','2'],['3','3'],['+','+','op'],['−','−','op'],
-  ['0','0'],['.','.'],['×10<sup>'+BX+'</sup>','X10','fn'],['=','=','eq']];
- var AR={FRAC:'Fraction',SQRT:'Square root',POW:'Power',X10:'Times ten to the power',SD:'Switch fraction and decimal',L:'Left',R:'Right',U:'Up',D:'Down',NEG:'Negative'};
- function kb(k){return '<button type="button" class="'+(k[2]||'')+(k[3]?' hs':'
+  

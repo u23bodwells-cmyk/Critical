@@ -1,6 +1,23 @@
-classList.add('wrong')})}
+ional.',true);moreB.style.display='';onB.style.display='';skTB.style.display='none';dots();try{moreB.focus({preventScroll:true})}catch(e){}}})}
+ function more(){forceK=gdKind(q);next()}
+ function goOn(){if(done){next();return}moveOn();[moreB,onB,skTB,guideB].forEach(function(x){x.style.display='none'});if(inL())T(function(){var b=$('pBtn');if(b&&!b.disabled)P.onMain&&P.onMain()})}
+ function skipType(){var kk=gdKind(q);skipK[kk]=1;T(function(){if(q._k&&CGEN[q._k])lxWeak(q._k,false)});T(function(){if(typeof nbDrill==='function')nbDrill(q,null)});
+  var left=gens.length?gens.some(function(g){return !skipK[g]}):bank.some(function(b){return !skipK[gdKind(b)]});
+  if(left){next();m.set('Skipped for now, no points lost. That type will come back in your review in a day or so.',null);return}
+  goOn();m.set('Skipped for now, no points lost. It\'ll come back in your review in a day or so. You can carry on with the lesson.',true)}
+ function mastered(fast){card.classList.add('good');medal=(wrongs===0&&!hadHelp)?3:wrongs<=2?2:1;T(function(){var id=lxLid();if(id&&!par.mix&&!weakMode)lxMedal(id,medal)});
+  var st=el('div','cdstamp',fast?'⚡ Fast-tracked':MED[medal],card);T(function(){var b=top.getBoundingClientRect();if(window.NEO&&NEO.burst)NEO.burst(b.left+46,b.top+46,{n:30})});setTimeout(function(){T(function(){st.remove()})},2600);
+  var bonus=fast?30:[0,15,20,30][medal];give(bonus,top);T(function(){confetti()});T(function(){sfx('done')});return bonus}
+ function check(){if(answered)return;var ok,vals=null;
+  if(timeUp){ok=false;if(q.o)[].forEach.call(inRow.children,function(b){b.disabled=true;if(+b.dataset.k===0)b.classList.add('right')});else [].forEach.call(inRow.querySelectorAll('input'),function(inp){inp.disabled=true;inp.style.borderColor=cssv('--bad-line')})}
+  else if(q.o){if(q.pick==null){m.set('Pick an answer first.',false);return}ok=q.pick===0;[].forEach.call(inRow.children,function(b){var k=+b.dataset.k;b.disabled=true;if(k===0)b.classList.add('right');else if(k===q.pick)b.classList.add('wrong')})}
   else{var ins=inRow.querySelectorAll('input');vals=[].map.call(ins,function(i){return parseNum(i.value)});if(vals.some(function(v){return isNaN(v)})){m.set('Type a number in every box. Decimals like 0.5 and negatives like −3 are fine.',false);return}
-   ok=q.b.every(function(bb,i){return close(bb,vals[i])});[].forEach.call(ins,function(inp,i){inp.disabled=true;inp.style.borderColor=close(q.b[i],vals[i])?cssv('--good-line'):cssv('--bad-line')})}
+   var js=q.b.map(function(bb,i){return numJudge(ins[i].value,bb.a,bb.tol==null?0.005:bb.tol,{prompt:q.p,nearUsed:q.nearUsed})});
+   var nj=js.filter(function(j){return j.near})[0];if(nj&&!timeUp&&js.every(function(j){return j.ok||j.near})){q.nearUsed=true;[].forEach.call(ins,function(inp,i){if(js[i].near)inp.style.borderColor=cssv('--amber')});m.set('<b>Nearly!</b> '+nj.near+' <span class="cdsm">This one doesn\'t count against you.</span>',null);var f0=[].filter.call(ins,function(_,i){return js[i].near})[0];if(f0)try{f0.focus({preventScroll:true});f0.select()}catch(e){}return}
+   ok=js.every(function(j){return j.ok});q.tip=js.map(function(j){return j.tip}).filter(Boolean)[0]||'';[].forEach.call(ins,function(inp,i){inp.disabled=true;inp.style.borderColor=js[i].ok?cssv('--good-line'):cssv('--amber')})}
+  if(!q.wait&&!timeUp&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)){q.wait=true;answered=true;card.classList.add('cdwait');setTimeout(function(){card.classList.remove('cdwait');answered=false;verdict(ok,vals)},320);return}
+  verdict(ok,vals)}
+ function verdict(ok,vals){
   stopT();answered=true;var was=done,note='',lost=false,xp=0,bonus=0,fast=false;
   T(function(){if(q._k)lxWeak(q._k,ok,weakMode)});if(!ok)T(function(){if(typeof nbDrill==='function')nbDrill(q,typeof vals!=='undefined'?vals:null)});
   if(ok){score++;run++;if(score>=need||(FT&&clean&&run>=3&&count===3)){done=true;fast=score<need}
@@ -9,15 +26,17 @@ classList.add('wrong')})}
    T(function(){sfx(run>=3?'combo':'right')});
    if(done&&!was){score=need;bonus=mastered(fast)}
    var pr=(inL()&&typeof comboPraise==='function'&&comboPraise())||cP(PRAISE);
-   note='<b>'+pr+'</b> <span class="cdxp">+'+xp+' XP</span>'+(bonus?' <span class="cdxp gold">+'+bonus+' mastery bonus</span>':'')+' '+(done&&!was?(fast?'Three right first go: you\'re through. ':'You\'ve mastered this. '):(!done?(need-score===1?'One more to master it. ':(need-score)+' more to go. '):''))}
-  else{wrongs++;run=0;clean=false;var kk=gdKind(q);if(!miss[kk])cbSave[kk]=inL()?(P.combo||0):0;miss[kk]=(miss[kk]||0)+1;var stuck=miss[kk]>=2&&!done&&!timeUp;
-   lost=!stuck&&score>0&&!done;if(lost)score--;if(!stuck){card.classList.remove('shake');void card.offsetWidth;card.classList.add('shake')}
+   var sur=run>=3&&Math.random()<0.25?5:0;if(sur){give(sur,chkB);T(function(){sfx('combo')})}
+   note='<b>'+pr+'</b> <span class="cdxp">+'+xp+' XP</span>'+(sur?' <span class="cdxp gold cdsur">✨ +'+sur+' streak surprise</span>':'')+(q.tip?'<div class="fmtip">✓ Right! '+q.tip+'</div>':'')+(bonus?' <span class="cdxp gold">+'+bonus+' mastery bonus</span>':'')+' '+(done&&!was?(fast?'Three right first go: you\'re through. ':'You\'ve mastered this. '):(!done?(need-score===1?'One more to master it. ':(need-score)+' more to go. '):''))}
+  else{wrongs++;run=0;clean=false;lastMiss=true;var kk=gdKind(q);if(!miss[kk])cbSave[kk]=inL()?(P.combo||0):0;miss[kk]=(miss[kk]||0)+1;var stuck=miss[kk]>=2&&!done&&!timeUp;
+   lost=false;if(!stuck){card.classList.remove('shake');void card.offsetWidth;card.classList.add('shake')}
    T(function(){if(inL()){P.combo=stuck?cbSave[kk]:0;showCombo(false)}});T(function(){sfx(stuck?'tap':'wrong')});
    if(stuck){[].forEach.call(inRow.querySelectorAll('.opt.right'),function(b){b.classList.remove('right')});[].forEach.call(inRow.querySelectorAll('input'),function(inp){inp.style.borderColor=cssv('--amber')});m.set('',null);chkB.style.display='none';helpB.style.display='none';skipB.style.display='none';moveB.style.display='none';stuckOffer(kk,false);dots();return}
    var sl='';if(vals&&q.b.length===1)T(function(){sl=numSlip(vals[0],q.b[0].a)});
    note=(timeUp?'<b>Time\'s up.</b> ':'<b>Not quite.</b> ')+(q.o?(timeUp?'The answer was <b>'+q.o[0]+'</b>. ':''):'It\'s '+ansTxt()+'. ')+(lost?'You lose one dot, not all of them. ':'')+(sl?'<div class="cdslip">🔎 '+sl+'</div>':'')}
-  m.set(note+(q.e?'<div class="cdexp">'+q.e+'</div>':'')+(!ok&&wrongs>=2&&!done?'<div class="cdsm">Tip: press <b>Help</b> on the next one for a hint or a full walk-through.</div>':''),ok);
-  chkB.style.display='none';helpB.style.display='none';skipB.style.display='none';nxt.style.display='';moveB.style.display=(!done&&!passed&&count>=need+3)?'':'none';dots(ok,lost);try{nxt.focus({preventScroll:true})}catch(e){}}
+  m.set(note+(q.e?(ok?'<details class="gdx fmwhy"><summary>Why?</summary><div class="cdexp">'+q.e+'</div></details>':'<div class="cdexp">'+q.e+'</div>'):'')+(!ok&&wrongs>=2&&!done?'<div class="cdsm">Tip: press <b>Help</b> on the next one for a hint or a full walk-through.</div>':''),ok);
+  chkB.style.display='none';helpB.style.display='none';skipB.style.display='none';nxt.style.display='';moveB.style.display=(!done&&!passed&&count>=need+3)?'':'none';dots(ok,lost);try{nxt.focus({preventScroll:true})}catch(e){}
+  if(ok&&!done&&autoN){var qq=q;setTimeout(function(){var w=box.querySelector('details.fmwhy');if(q===qq&&answered&&!gdOn&&document.body.contains(box)&&!(w&&w.open))next()},1500)}}
  next();
  return {check:function(){return done||passed?{ok:true}:{ok:false,soft:true,head:'Keep going',msg:'Get '+need+' right to master it first ('+score+' so far). Use <b>Help</b> if you\'re stuck'+(count>need+3?', or <b>Move on for now</b>':'')+'.'}},lock:function(){stopT()}}};
 
@@ -34,10 +53,10 @@ WIDGETS.examSet=function(box,par){var gens=[].concat(par.skill||[]).filter(funct
   else{var line=el('div','cdline',null,inRow);q.b.forEach(function(bb){var g=el('span','cdgrp'+(bb.sup?' cdsupg':''),null,line);if(bb.pre)el('span','',bb.pre,g);var inp=el('input','numin cdbox'+(bb.sup?' cdsup':''),null,g);inp.type='text';inp.setAttribute('inputmode','decimal');inp.setAttribute('autocomplete','off');inp.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();e.stopPropagation();answered?next():check()}};if(bb.post)el('span','',bb.post,g)})}
   chk.style.display='';hint.style.display=q.e?'':'none';nx.style.display='none';nx.textContent=i>=N?'See my score':'Next part';head();var f=inRow.querySelector('input');if(f)try{f.focus({preventScroll:true})}catch(e){}}
  function hintF(){if(answered||hinted)return;hinted=true;var st=String(q.e||'').split(/\.\s+(?=[A-Z(<])/);hb.innerHTML='<b>📐 Method hint</b> '+st[0]+(st.length>1?'.':'')+'<div class="cdsm">This part is now worth 1 mark at most.</div>';hint.style.display='none'}
- function close(bb,v){var tol=bb.tol==null?0.005:bb.tol;return bb.a===0?Math.abs(v)<1e-9:Math.abs(v-bb.a)<=Math.abs(bb.a)*(tol+1e-9)}
+ function close(bb,v,raw){var tol=bb.tol==null?0.005:bb.tol;if(bb.a===0?Math.abs(v)<1e-9:Math.abs(v-bb.a)<=Math.abs(bb.a)*(tol+1e-9))return true;return raw!=null&&numJudge(raw,bb.a,tol,{prompt:q&&q.p,nearUsed:1}).ok}
  function check(){if(answered)return;var ok,vals=null;
   if(q.o){if(q.pick==null){m.set('Pick an answer first.',false);return}ok=q.pick===0;[].forEach.call(inRow.children,function(b){var k=+b.dataset.k;b.disabled=true;if(k===0)b.classList.add('right');else if(k===q.pick)b.classList.add('wrong')})}
-  else{var ins=inRow.querySelectorAll('input');vals=[].map.call(ins,function(x){return parseNum(x.value)});if(vals.some(function(v){return isNaN(v)})){m.set('Type a number in every box.',false);return}ok=q.b.every(function(bb,k){return close(bb,vals[k])});[].forEach.call(ins,function(x,k){x.disabled=true;x.style.borderColor=close(q.b[k],vals[k])?cssv('--good-line'):cssv('--bad-line')})}
+  else{var ins=inRow.querySelectorAll('input');vals=[].map.call(ins,function(x){return parseNum(x.value)});if(vals.some(function(v){return isNaN(v)})){m.set('Type a number in every box.',false);return}ok=q.b.every(function(bb,k){return close(bb,vals[k],ins[k].value)});[].forEach.call(ins,function(x,k){x.disabled=true;x.style.borderColor=close(q.b[k],vals[k],ins[k].value)?cssv('--good-line'):cssv('--bad-line')})}
   answered=true;var got=ok?(hinted?1:2):0;marks+=got;res.push(got);try{sfx(ok?'right':'wrong')}catch(e){}
   var ans=q.o?q.o[0]:q.b.map(function(bb){return cNum(bb.a)}).join(' and '),sl='';if(!ok&&vals&&q.b.length===1){try{sl=numSlip(vals[0],q.b[0].a)}catch(e){}}
   m.set('<b>'+(got===2?'2 marks.':got===1?'1 mark (method hint used).':'0 marks.')+'</b>'+(sl?'<div class="cdslip">🔎 '+sl+'</div>':'')+'<div class="exms"><b>Mark scheme</b><div>'+(q.o?'B2: '+ans:'M1: correct method · A1: '+ans)+'</div>'+(q.e?'<div class="cdexp">'+q.e+'</div>':'')+'</div>',ok);
@@ -989,24 +1008,4 @@ F('c7-3-3',[GN('linapprox'),GN('linapprox'),Q(`Newton's method: x<sub>n+1</sub> 
 GOALS.calc7={icon:'🧭',title:'Finish university Calculus 1',story:'Each unit adds the last differentiation tools: equations that aren\'t y = …, rates linked through time, and inverses and approximations.',final:'Calculus 1 complete',steps:['Implicit differentiation','Related rates','Inverses and approximation']};
 /* ========== CALCULUS · LEVEL 8 · Integration techniques (Calculus 2) ========== */
 CGEN.pfrac=function(){var a=cR(-4,4),b;do{b=cR(-4,4)}while(b===a);var A=cNZ(-5,5),B=cNZ(-5,5),p=A+B,q=-(A*b+B*a),xa=cPoly([[1,1],[-a,0]]),xb=cPoly([[1,1],[-b,0]]);
- return {p:'Write ('+cPoly([[p,1],[q,0]])+') ÷ [('+xa+')('+xb+')] as A/('+xa+') + B/('+xb+').',b:[cB(A,'A = '),cB(B,'B = ')],e:'Cover-up: for A, cover ('+xa+') and put x = '+cNum(a)+' into the rest: ('+cNum(p*a+q)+') ÷ ('+cNum(a-b)+') = '+cNum(A)+'. For B, cover ('+xb+') and put x = '+cNum(b)+': ('+cNum(p*b+q)+') ÷ ('+cNum(b-a)+') = '+cNum(B)+'.'}};
-CGEN.pfint=function(){var n=cR(2,9),v=Math.round(Math.log(2*n/(n+1))*1000)/1000;
- return {p:'Find ∫<sub>1</sub><sup>'+n+'</sup> 1/(x(x + 1)) dx. (3 decimal places)',b:[cB(v,'','','value',false,0.003)],e:'1/(x(x + 1)) = 1/x − 1/(x + 1). Integrate: [ln x − ln(x + 1)] = [ln(x/(x + 1))] from 1 to '+n+' = ln('+n+'/'+(n+1)+') − ln(1/2) = ln('+(2*n)+'/'+(n+1)+') = '+cNum(v)+'.'}};
-CGEN.improper=function(){var k=cR(1,9),p=cP([2,3,5,1.5,1.25]),v=k/(p-1);
- return {p:'Find ∫<sub>1</sub><sup>∞</sup> '+k+'/x'+cSup(cNum(p))+' dx.',b:[cB(v,'','','value')],e:'∫ '+k+'x'+cSup('−'+cNum(p))+' dx = '+k+'x'+cSup(cNum(1-p))+' ÷ ('+cNum(1-p)+'). From 1 to b: as b → ∞ the b term goes to 0 (because p > 1), leaving '+k+' ÷ '+cNum(p-1)+' = '+cNum(v)+'.'}};
-CGEN.expimp=function(){var k=cR(1,10),a=cP([0.5,1,2,4,5,0.1,0.25]),v=k/a;
- return {p:'Find ∫<sub>0</sub><sup>∞</sup> '+k+'e'+cSup('−'+cNum(a)+'x')+' dx.',b:[cB(v,'','','value')],e:'Antiderivative: −('+k+'/'+cNum(a)+')e'+cSup('−'+cNum(a)+'x')+'. At ∞ it\'s 0; at 0 it\'s −'+cNum(v)+'. So the integral is 0 − (−'+cNum(v)+') = '+cNum(v)+'. In general ∫<sub>0</sub><sup>∞</sup> ke<sup>−ax</sup> dx = k/a.'}};
-CGEN.arctanint=function(){var a=cP([1,2,3,4,5]),v=Math.round(Math.PI/(4*a)*10000)/10000;
- return {p:'Find ∫<sub>0</sub><sup>'+a+'</sup> 1/('+(a*a)+' + x²) dx. (4 decimal places)',b:[cB(v,'','','value',false,0.001)],e:'∫ 1/(a² + x²) dx = (1/a) arctan(x/a). With a = '+a+': (1/'+a+')[arctan(1) − arctan(0)] = (1/'+a+')(π/4) = '+cNum(v)+'.'}};
-
-U({id:'c8-1',track:'calc',level:8,title:'Trig integrals',icon:'∫sin²',color:'#7F77DD',desc:'Integrating powers of sin and cos with identities, and trig substitution for square roots.',lessons:[
-LH('c8-1-1','Integrals that need an identity',10,'∫ sin²x dx looks simple, but no rule you know does it. An identity turns it into something easy.',[
-RM(`<p>∫ cos(ax) dx = (1/a) sin(ax) + C. Double angle: cos 2x = 1 − 2sin²x = 2cos²x − 1, and sin 2x = 2 sin x cos x.</p>`),
-T(`<h3>Rearrange the double-angle formula</h3><p>From cos 2x = 1 − 2sin²x and cos 2x = 2cos²x − 1:</p><div class="eq">sin²x = ½(1 − cos 2x)&nbsp;&nbsp;&nbsp;cos²x = ½(1 + cos 2x)</div><p>These swap a <b>square</b> (hard to integrate) for a <b>cos 2x</b> (easy).</p>`),
-Q(`sin²x = …`,[`½(1 − cos 2x)`,`½(1 + cos 2x)`,`2 sin x`,`1 − cos x`],0,`From cos 2x = 1 − 2sin²x.`),
-W('stepCalc',{steps:[`∫ sin²x dx`,`Use the identity: ∫ ½(1 − cos 2x) dx`,`Integrate each term: ½x − ½ × ½ sin 2x`,`<b>= x/2 − (sin 2x)/4 + C</b>`,`So ∫<sub>0</sub><sup>π</sup> sin²x dx = π/2 − 0 = π/2.`]},`Integrate sin²x.`,`Over a whole number of half-cycles, sin² averages exactly ½.`),
-N(`Find ∫<sub>0</sub><sup>π</sup> cos²x dx. (3 decimal places)`,1.571,0.002,'',`½(1 + cos 2x) integrates to x/2 + (sin 2x)/4. From 0 to π: π/2 ≈ 1.571.`),
-T(`<h3>Two more you'll meet</h3><ul><li>sin x cos x = ½ sin 2x, so ∫ sin x cos x dx = −¼ cos 2x + C.</li><li>∫ tan x dx = ∫ sin x / cos x dx = <b>−ln|cos x| + C</b> (the top is minus the derivative of the bottom).</li></ul>`),
-Q(`Why does ∫ tan x dx give a ln?`,[`sin x is minus the derivative of cos x, so it's −f′/f`,`Because tan x is a power of x`,`Because tan x equals 1/x`,`It doesn't: it gives sec²x`],0,`∫ f′/f dx = ln|f|.`),
-T(`<h3>Key points</h3><ul><li><b>sin²x = ½(1 − cos 2x)</b>, <b>cos²x = ½(1 + cos 2x)</b>.</li><li>Identities turn squares into cos 2x.</li><li>∫ tan x dx = −ln|cos x| + C.</li></ul>`)]),
-LH('c8-1-2','Odd powers of sin and cos',10,'Save one factor, co
+ return {p:'Write ('+cPoly([[p,1],[q,0]])+') ÷ [('+xa+')('+xb+')] as A/('+xa+') + B/('+xb+').',b:[cB(A,'A = '),cB(B,'B = ')],e:'Cover-up: for A, cover ('+xa+') and put x = '+cNum(a)+' into the rest: ('+cNum(p*a+q)+') ÷ ('+cNum(a-b)+') = '+cNum(A)+'. For B, cover ('+xb+') and put x 

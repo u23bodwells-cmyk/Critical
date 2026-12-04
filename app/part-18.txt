@@ -1,4 +1,20 @@
-,.6)';c.beginPath();c.arc(cx2+rw+30+(p2%3)*9,yy2,1.6,0,6.283);c.fill()}
+illStyle='rgba(255,255,255,.1)';c.fillRect(gx,H-14,gw,4);c.fillStyle=done?'#8dff9a':'#3ad4ff';c.fillRect(gx,H-14,gw*Math.min(1,done?1:hold/8),4)}st.p.textContent=fx(P,1)+' bar';st.l.textContent=fx(lvl,0)+'%';st.t.textContent=fx(T,0)+' °C';return}
+   if(mode==='pin'){band(c,W,'INSIDE A FUEL PIN','linear heat rate '+ql+' kW/m');var q1=ql*1000,h=35000*Math.pow(flow/100,.8),Tc=300,rp=.0041,rc=.00475,dF=q1/(2*Math.PI*rc*h),dC=q1*Math.log(rc/.00418)/(2*Math.PI*16),dG=q1/(2*Math.PI*rp*5000),dP=q1/(4*Math.PI*3),Ts2=Tc+dF,Tci=Ts2+dC,Tps=Tci+dG,Tcen=Tps+dP;
+    var cx=wide?W*.26:W/2,cy=wide?H*.55:H*.28,R=Math.min(wide?H*.36:H*.19,W*.2),sc=R/rc;
+    var ang=tt/1000*.6;for(var s2=0;s2<26;s2++){var a=s2/26*6.283+ang*(flow/100),rr=R+12+((s2*37)%14);c.fillStyle='rgba(90,170,255,.45)';c.beginPath();c.arc(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr,1.6,0,6.283);c.fill()}
+    c.fillStyle=rgba(hot((Tci-200)/2600),1);c.beginPath();c.arc(cx,cy,R,0,6.283);c.fill();c.fillStyle='#0a0f1c';c.beginPath();c.arc(cx,cy,.00418*sc,0,6.283);c.fill();
+    for(var k2=20;k2>=0;k2--){var rk=rp*sc*k2/20,Tk=Tps+dP*(1-Math.pow(k2/20,2));c.fillStyle=rgba(hot((Tk-200)/2600),1);c.beginPath();c.arc(cx,cy,rk,0,6.283);c.fill()}
+    for(var a2=0;a2<8;a2++){var aa=a2/8*6.283+.2,u=((tt/900)+a2*.13)%1;arrow(c,cx+Math.cos(aa)*R*.2,cy+Math.sin(aa)*R*.2,cx+Math.cos(aa)*R*(.25+u*.6),cy+Math.sin(aa)*R*(.25+u*.6),'rgba(255,255,255,'+(.45*(1-u)).toFixed(2)+')',1.4)}
+    hud(c,cx,cy+R+22,'pellet · gap · cladding · water','rgba(200,225,255,.8)',8.5,'center');
+    var gx2=wide?W*.52:46,gy2=wide?40:H*.64,Cr=chart(c,gx2,gy2,W-gx2-12,wide?H-80:H-gy2-30,{x:[0,5.5],y:[250,Math.max(1200,Tcen*1.1)],ny:4,title:'TEMPERATURE ACROSS THE PIN (°C)',xl:'mm from the centre'});
+    Cr.fn(function(rm){var r=rm/1000;return r<=rp?Tps+dP*(1-r*r/(rp*rp)):r<=.00418?Tps-(Tps-Tci)*(r-rp)/(.00418-rp):r<=rc?Tci-(Tci-Ts2)*(r-.00418)/(rc-.00418):Ts2-(Ts2-Tc)*Math.min(1,(r-rc)/.0007)},rgba(OR,1),2.4,8);if(Cr.y1>2800){c.setLineDash([4,4]);poly(c,[[Cr.x,Cr.Y(2800)],[Cr.x+Cr.w,Cr.Y(2800)]],'rgba(255,90,80,.7)',1.2);c.setLineDash([])}if(Cr.y1>2800)hud(c,Cr.x+Cr.w-4,Cr.Y(2800)-4,'UO₂ melts 2,800 °C','#ff6a5a',8,'right',true);
+    st.c.textContent=fmtInt(Tcen)+' °C';st.s.textContent=fmtInt(Ts2)+' °C';st.m.textContent=Tcen<2800?fmtInt(2800-Tcen)+' °C':'MELTING';par._T=Tcen;return}
+   if(mode==='channel'){band(c,W,'A HOT CHANNEL · coolant flowing up past a fuel rod','');var Ts3=tsat(P),Tin=292,Nz=40,cx2=wide?W*.22:24,rw=12,top=34,bot=H-16,hz=bot-top,qmax=pow/100*1.3,dnbr=99,boil=0,Tout=Tin,qs=[];
+    for(var z=0;z<Nz;z++){var u2=(z+.5)/Nz,q2=qmax*Math.sin(Math.PI*u2);qs.push(q2)}var acc=0,cum=[];qs.forEach(function(q3){acc+=q3;cum.push(acc)});
+    for(var z2=0;z2<Nz;z2++){var y=bot-(z2+1)/Nz*hz,Tz=Tin+(36*pow/100)/(flow/100)*cum[z2]/cum[Nz-1]*Math.PI/2,chf=2.6*Math.pow(flow/100,.5)*(1+Math.max(0,Ts3-Tz)/60)*(P/155),q4=qs[z2]*1.5,ratio=chf/Math.max(.01,q4);dnbr=Math.min(dnbr,ratio);var Tw=Tz+q4*25,dnb=ratio<1;if(Tw>Ts3)boil++;
+     c.fillStyle=rgba(hot((Tz-280)/80*.5),.55);c.fillRect(cx2+rw,y,60,hz/Nz+1);c.fillStyle=rgba(dnb?[255,80,50]:hot(.45+q4*.25),1);c.fillRect(cx2,y,rw,hz/Nz+1);if(dnb){c.fillStyle='rgba(240,240,255,.5)';c.fillRect(cx2+rw,y,6,hz/Nz+1)}
+     else if(Tw>Ts3&&Math.random()<.5){c.strokeStyle='rgba(235,245,255,.7)';c.beginPath();c.arc(cx2+rw+3+Math.random()*12,y+Math.random()*hz/Nz,1+Math.random()*2,0,6.283);c.stroke()}if(z2===Nz-1)Tout=Tz}
+    for(var p2=0;p2<14;p2++){var yy2=bot-((tt/1000*flow/100*.25+p2/14)%1)*hz;c.fillStyle='rgba(120,200,255,.6)';c.beginPath();c.arc(cx2+rw+30+(p2%3)*9,yy2,1.6,0,6.283);c.fill()}
     hud(c,cx2+rw/2,bot+12,'rod','rgba(200,225,255,.7)',8,'center');hud(c,cx2+rw+30,top+10,'↑ flow','rgba(200,225,255,.8)',9,'center');
     var gx3=wide?W*.45:cx2+rw+100,Cq=chart(c,gx3,40,W-gx3-12,H-80,{x:[0,2.5],y:[0,1],xt:[0,1,2],ny:2,yf:function(v){return v===0?'bottom':v===1?'top':''},title:wide?'HEAT FLUX vs THE DNB LIMIT':'HEAT FLUX vs DNB LIMIT',xl:'MW/m²'});Cq.fn&&0;c.strokeStyle=rgba(OR,1);c.lineWidth=2;c.beginPath();qs.forEach(function(q5,i){var x=Cq.X(q5*1.5),yv=Cq.Y((i+.5)/Nz);if(i)c.lineTo(x,yv);else c.moveTo(x,yv)});c.stroke();c.strokeStyle=rgba(CY,1);c.setLineDash([4,3]);c.beginPath();for(var i2=0;i2<Nz;i2++){var Tz2=Tin+(36*pow/100)/(flow/100)*cum[i2]/cum[Nz-1]*Math.PI/2,chf2=2.6*Math.pow(flow/100,.5)*(1+Math.max(0,Ts3-Tz2)/60)*(P/155);var x2=Cq.X(Math.min(2.5,chf2)),y2=Cq.Y((i2+.5)/Nz);if(i2)c.lineTo(x2,y2);else c.moveTo(x2,y2)}c.stroke();c.setLineDash([]);hud(c,Cq.x+Cq.w-4,Cq.y+14,'DNB limit','#3ad4ff',8.5,'right',true);hud(c,Cq.x+Cq.w-4,Cq.y+28,'heat flux','#ffaa50',8.5,'right',true);
     if(dnbr<1)hud(c,W/2,H/2,'DNB! A STEAM BLANKET: THE CLADDING OVERHEATS','#ff6a5a',nb?10:13,'center',true);st.d.textContent=fx(dnbr,2);st.o.textContent=fx(Tout,0)+' °C';st.b.textContent=boil?'yes, near the rod':'no';par._d=dnbr;return}
@@ -811,23 +827,4 @@
  var DEF={maths:['kin'],theory:['flux'],calc:['tangent'],gp:['ke'],gc:['mol',{m:'water'}],gm:['mult'],gcs:['mult'],am:['tangent'],ap:['ke'],ac:['mol',{m:'water'}]};
  function skySpec(){var cards=P.cards||[],lg=P.log3||{},n=cards.length,cb=0,best=0,fr=0,qs=0;
   var info=cards.map(function(c,i){var e=lg[i]||{},q='QNO'.indexOf(c.t)>=0,w=c.t==='W',kind,h;
-   if(q){qs++;if(e.ok&&!e.w){kind='first';cb++;fr++}else if(e.ok){kind='retry';cb=0}else{kind='miss';cb=0}}else if(w){kind=e.ok?'lab':'labskip'}else kind='read';
-   best=Math.max(best,cb);h=kind==='first'?1+.07*Math.min(cb,10):kind==='retry'?.55:kind==='miss'?.25:kind==='lab'?1.05:kind==='labskip'?.4:.32;return {k:kind,h:h,cb:cb}});
-  var CC={first:[80,230,150],retry:[255,190,80],miss:[255,110,90],lab:[160,130,255],labskip:[120,110,170],read:[90,170,255]};
-  return {k:'bars',t:'YOUR LESSON, STEP BY STEP',ax:['step','','score'],xr:[1,Math.max(2,n)],yr:null,zr:[0,1.8],base:0,rows:1,cols:Math.max(1,n),bw:.7,pitch:.45,yaw:-.55,xf:function(v){return fv(Math.round(v))},zf:function(){return ''},
-   v:function(r,c){return info[c]?info[c].h:null},col:function(r,c){return CC[info[c].k]},lab:function(r,c){return String(c+1)},
-   extra:function(prims,pr,t,st){var pts=[];info.forEach(function(q,i){if(q.cb>0){var x=-1+2*(i+.5)/n;pts.push([x,0,S3.cl(S3.nr(q.h,[0,1.8]),-1,1)*S3.ZS+.08])}else if(pts.length){if(pts.length>1)prims.push({k:'l',p:pts.map(function(p){return pr(p[0],p[1],p[2])}),s:'rgba(255,214,90,.95)',w:2.5,d:-5});pts=[]}});if(pts.length>1)prims.push({k:'l',p:pts.map(function(p){return pr(p[0],p[1],p[2])}),s:'rgba(255,214,90,.95)',w:2.5,d:-5})},
-   read:function(){return n+' steps · '+fr+' of '+qs+' questions right first time · best combo '+best},
-   cap:'Your lesson as a 3D chart: one tower per step. <b style="color:#3ad48a">Green</b> is right first time (taller the longer your combo, traced by the yellow line), <b style="color:#e0a526">amber</b> needed another go, <b style="color:#ff7a66">red</b> was shown the answer, <b style="color:#6b9dff">blue</b> is reading and <b style="color:#9b84ff">violet</b> is a lab.'}}
- function fv(v){return S3.fv(v)}
- function show(){var ds=document.querySelector('#pBody .done-screen');if(!ds||ds.querySelector('.sum3d'))return;var L=UNITS[P.ui].lessons[P.li],id=L.id,m=S3MAP[id]||DEF[trk(P.ui)]||['flux'],mk=S3SC.SC[m[0]]||S3SC.SC.flux,par=m[1]||{},cap=m[2];
-  var box=el('div','sum3d'),xb=ds.querySelector('.xpbreak');ds.insertBefore(box,xb?xb.nextSibling:ds.children[4]||null);
-  var hold=el('div','s3hold',null,box),cp=el('p','s3cap',null,box),tabs=el('div','s3tabs',null,box),b1=el('button','wbtn on','This topic in 3D',tabs),b2=el('button','wbtn','Your lesson in 3D',tabs);el('span','s3hint',narrow()?'Swipe sideways to turn it':'Drag to turn it',tabs);b1.type=b2.type='button';
-  function load(w){hold.innerHTML='';var sp;try{sp=w==='you'?skySpec():mk(par)}catch(e){sp=S3SC.SC.flux({})}if(cap&&w!=='you')sp.cap=cap;S3.mount(hold,sp,{h:340,hn:300});cp.innerHTML=sp.cap;b1.classList.toggle('on',w!=='you');b2.classList.toggle('on',w==='you')}
-  b1.onclick=function(){load('topic')};b2.onclick=function(){load('you')};load('topic')}
- var _g3r=gotRight;gotRight=function(c){var first=P&&P.st&&!P.st.tries,i=P&&P.i;var r=_g3r.apply(this,arguments);try{if(P&&P.mode==='lesson'){P.log3=P.log3||{};var e=P.log3[i]||(P.log3[i]={});e.ok=1;if(!first)e.w=e.w||1}}catch(_){}return r};
- var _g3w=gotWrong;gotWrong=function(c){var i=P&&P.i;var r=_g3w.apply(this,arguments);try{if(P&&P.mode==='lesson'){P.log3=P.log3||{};var e=P.log3[i]||(P.log3[i]={});e.w=(e.w||0)+1}}catch(_){}return r};
- var _fin3=finish;finish=function(){var r=_fin3.apply(this,arguments);try{if(P&&P.mode==='lesson'&&P.finished)show()}catch(e){try{console.error(e)}catch(_){}}return r};
- window.__s3={show:show,sc:S3SC.SC,map:S3MAP};
- })();
- /* ===== "What if?": a motivation button at the top right (works offline, needs nothing online) ===== 
+   if(q){qs++;if(e.ok&&!e.w){kind='first';cb

@@ -1,4 +1,21 @@
-Num(b)+'.',b:[cB(v,'','','value')],e:'Replace each letter, with brackets around negatives: '+(t===0?'3 × '+cBr(a)+' + 2 × '+cBr(b):t===1?cBr(a)+'² − '+cBr(b):'2 × '+cBr(a)+' × ('+cBr(b)+' − 1)')+' = '+cNum(v)+'.'}};
+g=function(){var n=cP([1,2,3]),x=cP([3.14159,0.04567,25.83,1234.5,0.0062841,98.76,567.89,7.0352,0.3049]),r=Number(x.toPrecision(n)),rs=String(r);
+ return {p:'Round '+x+' to '+n+' significant figure'+(n>1?'s':'')+'.',b:[cB(r,'','','rounded',false,0.0001)],e:'Start counting at the first digit that isn\'t zero. Keep '+n+' digit'+(n>1?'s':'')+', and look at the next one: 5 or more rounds up. Fill in place-value zeros if needed. Answer: '+rs+'.'}};
+CGEN.g_meanrep=function(){var base=cP([12,8.5,24,3.2,45]),d=base<10?0.1:base<30?0.2:1,v=[base,base+d,base-d,base+2*d].map(function(x){return Math.round(x*10)/10}),an=Math.round(base*1.3*10)/10,pos=cR(0,3);v.splice(pos,0,an);var good=v.filter(function(_,i){return i!==pos}),m=g2(good.reduce(function(a,b){return a+b},0)/good.length);
+ return {p:'Five repeat readings of a time, in seconds: '+v.join(', ')+'. One reading is anomalous. Find the mean of the others. (2 decimal places)',b:[cB(m,'mean = ','s','mean',false,0.003)],e:'The anomaly is '+an+': it doesn\'t fit the pattern, so leave it out. Mean = ('+good.join(' + ')+') ÷ '+good.length+' = '+cNum(m)+' s.'}};
+CGEN.g_count=function(){var c=cP(GCMP),els=Object.keys(c[1]);
+ if(cR(0,1)===0){var t=els.reduce(function(a,e){return a+c[1][e]},0);return {pos:1,p:'How many atoms are there altogether in one '+c[0]+'?',b:[cB(t,'','atoms','atoms')],e:els.map(function(e){return c[1][e]+' '+e}).join(' + ')+' = '+t+' atoms. A small number after a symbol counts only that atom; a number after a bracket multiplies everything inside it.'}}
+ var e=cP(els);return {pos:1,p:'How many '+GNAME[e]+' atoms are in one '+c[0]+'?',b:[cB(c[1][e],'','','atoms')],e:'The small number after '+e+(c[0].indexOf('(')>=0?' (and any number after a bracket around it)':'')+' tells you: '+c[1][e]+'. No number means 1.'}};
+CGEN.g_bidmas=function(){var a=cR(2,9),b=cR(2,9),c=cR(2,6),t=cR(0,4),E,v;
+ if(t===0){E=a+' + '+b+' × '+c;v=a+b*c}else if(t===1){E='('+a+' + '+b+') × '+c;v=(a+b)*c}else if(t===2){E=a+' − '+b+' × '+c;v=a-b*c}else if(t===3){E=c+' × '+a+'² − '+b;v=c*a*a-b}else{E='−'+a+' × −'+b+' + '+c;v=a*b+c}
+ return {p:'Work out '+E+'.',b:[cB(v,'','','value')],e:'Brackets, then powers, then × and ÷, then + and −. '+E+' = '+cNum(v)+'.'+(t===4?' Negative × negative = positive.':'')}};
+CGEN.g_hcf=function(){var g=cP([2,3,4,5,6,8,12]),a=g*cP([2,3,5,7]),b=g*cP([3,4,5,7,9]);if(a===b)b+=g;function gcd(x,y){while(y){var t=y;y=x%y;x=t}return x}var H=gcd(a,b),Lc=a*b/H;
+ if(cR(0,1)===0)return {p:'Find the highest common factor (HCF) of '+a+' and '+b+'.',b:[cB(H,'HCF = ','','HCF')],e:a+' = '+gPF(a)+' and '+b+' = '+gPF(b)+'. Multiply the prime factors they share: HCF = '+H+'.'};
+ return {p:'Find the lowest common multiple (LCM) of '+a+' and '+b+'.',b:[cB(Lc,'LCM = ','','LCM')],e:a+' = '+gPF(a)+' and '+b+' = '+gPF(b)+'. The LCM uses every prime the highest number of times it appears: '+Lc+'. (Or '+a+' × '+b+' ÷ HCF.)'}};
+CGEN.g_collect=function(){var a=cR(3,8),b=cR(1,6),c=cR(1,a-1),d=cP([-4,-3,-2,2,3,4,5]),X=a-c,Y=b+d;
+ return {p:'Simplify '+a+'x + '+b+'y − '+c+'x'+gTm(d,'y')+'. Write it as ?x + ?y.',b:[cB(X,'','x +','x number'),cB(Y,'','y','y number')],e:'Collect the x terms: '+a+'x − '+c+'x = '+cNum(X)+'x. Collect the y terms: '+b+'y'+gTm(d,'y')+' = '+cNum(Y)+'y. Like terms have exactly the same letters.'}};
+CGEN.g_subst=function(){var a=cR(-5,6),b=cR(-4,7),t=cR(0,2),E,v;
+ if(t===0){E='3a + 2b';v=3*a+2*b}else if(t===1){E='a² − b';v=a*a-b}else{E='2a(b − 1)';v=2*a*(b-1)}
+ return {p:'Work out '+E+' when a = '+cNum(a)+' and b = '+cNum(b)+'.',b:[cB(v,'','','value')],e:'Replace each letter, with brackets around negatives: '+(t===0?'3 × '+cBr(a)+' + 2 × '+cBr(b):t===1?cBr(a)+'² − '+cBr(b):'2 × '+cBr(a)+' × ('+cBr(b)+' − 1)')+' = '+cNum(v)+'.'}};
 CGEN.g_expand1=function(){var a=cP([-4,-3,-2,2,3,4,5,6]),b=cR(1,6),c=cP([-8,-5,-3,-1,2,4,7,9]);
  return {p:'Expand '+cNum(a)+'('+b+'x'+gTm(c,'')+'). Write it as ?x + ?.',b:[cB(a*b,'','x +','x number'),cB(a*c,'','','number')],e:'Multiply both terms inside by '+cNum(a)+': '+cNum(a)+' × '+b+'x = '+cNum(a*b)+'x, and '+cNum(a)+' × '+cBr(c)+' = '+cNum(a*c)+'.'}};
 CGEN.g_frac=function(){var t=cR(0,3),b=cR(2,9),d=cR(2,9),a=cR(1,b-1),c=cR(1,d-1);
@@ -799,23 +816,4 @@ O(`Explain why electricity is transmitted at high p.d. on the National Grid. Put
 O(`Describe how the alpha scattering experiment changed the model of the atom. Put the points in order.`,[`Alpha particles were fired at thin gold foil`,`Most went straight through, so the atom is mostly empty space`,`Some were deflected, so the centre must be charged`,`A very few bounced back, so the mass is concentrated in a tiny positive nucleus`,`This replaced the plum pudding model with the nuclear model`],`Observation, then conclusion, every time.`),
 O(`Explain how a nuclear reactor controls its chain reaction (Physics only). Put the points in order.`,[`Uranium-235 nuclei absorb neutrons and split, releasing energy and 2 or 3 more neutrons`,`Those neutrons can cause more fissions: a chain reaction`,`Control rods absorb some of the neutrons`,`Lowering the rods absorbs more neutrons, so fewer fissions happen`,`Adjusting the rods keeps exactly one neutron per fission causing another, so the power stays steady`],`This is exactly what reactor operators do.`),
 Q(`Which phrase best links two steps in a level 3 answer?`,[`"…which means that…"`,`"Also…"`,`"Another thing is…"`,`"Firstly… secondly…"`],0,`Causal links beat lists.`),
-T(`<h3>Key points</h3><ul><li>Observation → conclusion; cause → effect.</li><li>Use equations as evidence (P = VI, P = I²R).</li><li>Finish by answering the question directly.</li></ul>`)])
-]});
-U({id:'gp4-4',track:'gp',level:4,title:'Mixed exam questions',icon:'📝',color:'#BA7517',desc:'Mixed calculation practice across Paper 1 and Paper 2, the way the exam throws topics at you.',lessons:[
-LH('gp4-4-1','Paper 1 mix',12,'Energy, electricity, particles and atoms, all mixed up.',[
-T(`<h3>Exam conditions</h3><p>In the exam, topics come in any order. This drill mixes every Paper 1 calculation. For each one: identify the topic, write the equation, convert, substitute, calculate, add the unit.</p>`),
-W('calcDrill',{skill:GP1MIX,need:10},`Paper 1 mixed calculations. Get 10 right to master it.`,`Equation first, every time.`),
-Q(`From summer 2028 every physics paper comes with an equation sheet. What does that mean for you?`,[`You still have to pick the right equation and use it; knowing them by heart saves time`,'You don\'t need to learn the equations, because the sheet works them out for you','Questions will mostly ask you to copy the right equation from the sheet','There will be fewer calculations, because the equations are all given'],0,`From 2028, exam boards can't set questions that are answered just by copying from the sheet. Choosing and using the equation is the skill.`),
-T(`<h3>Key points</h3><ul><li>Spot the topic, then the equation.</li><li>Know the equations well enough that you rarely need the sheet.</li></ul>`)]),
-LH('gp4-4-2','Paper 2 mix',12,'Forces, waves and magnetism, all mixed up.',[
-RM(`<p>Paper 2: forces, waves, magnetism and (Physics only) space.</p>`),
-W('calcDrill',{skill:GP2MIX,need:10},`Paper 2 mixed calculations. Get 10 right to master it.`,`They're all on the equation sheet, but recalling them saves time.`),
-Q(`A car's velocity–time graph is a straight line sloping down to zero. What does the area under it give?`,[`The braking distance`,'The rate of deceleration',`The braking force`,'The braking time'],0,`Area under a v–t graph = distance.`),
-Q(`Which equation would you use to find a car's speed after accelerating over a known distance, without knowing the time?`,[`v² − u² = 2as`,'a = Δv ÷ t','s = ut + ½at²','v = u + at'],0,`It doesn't need time.`),
-T(`<h3>Key points</h3><ul><li>No time given? Use v² − u² = 2as.</li><li>v–t graph: gradient = acceleration, area = distance.</li></ul>`)])
-]});
-
-U({id:'gc4-1',track:'gc',level:4,title:'Required practicals',icon:'🧪',color:'#1D9E75',desc:'Every AQA chemistry required practical: method, variables, safety and evaluation.',lessons:[
-LH('gc4-1-1','Paper 1 practicals',11,'Making salts, titration, electrolysis and temperature changes.',[
-W('flipCards',{cards:[['Making a soluble salt','Add excess insoluble base to warm acid; filter off the excess; evaporate some water; leave to crystallise.'],['Neutralisation / titration (Chemistry only)','Pipette 25.0 cm³ alkali with indicator; add acid from a burette until it just changes colour; repeat for concordant titres (within 0.10 cm³).'],['Electrolysis','Inert electrodes in a solution; collect gases in tubes; test them. Observe what forms at each electrode.'],['Temperature changes','Polystyrene cup with lid; measure the maximum temperature change; vary one quantity such as volume of acid.']]},`Flip the four Paper 1 chemistry practicals.`,`Know each step and why it's done.`),
-O(`Put the titration method in order (Chemistry only).`,[`Use a pipette to put 25.0 cm³ of alkali in a conical flask`,`Add a few d
+T(`<h3>Key points</h3><ul><li>Observation → c

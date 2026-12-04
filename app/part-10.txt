@@ -1,4 +1,24 @@
-nvert the rest, and substitute: odd powers fall apart.',[
+= '+cNum(b)+': ('+cNum(p*b+q)+') ÷ ('+cNum(b-a)+') = '+cNum(B)+'.'}};
+CGEN.pfint=function(){var n=cR(2,9),v=Math.round(Math.log(2*n/(n+1))*1000)/1000;
+ return {p:'Find ∫<sub>1</sub><sup>'+n+'</sup> 1/(x(x + 1)) dx. (3 decimal places)',b:[cB(v,'','','value',false,0.003)],e:'1/(x(x + 1)) = 1/x − 1/(x + 1). Integrate: [ln x − ln(x + 1)] = [ln(x/(x + 1))] from 1 to '+n+' = ln('+n+'/'+(n+1)+') − ln(1/2) = ln('+(2*n)+'/'+(n+1)+') = '+cNum(v)+'.'}};
+CGEN.improper=function(){var k=cR(1,9),p=cP([2,3,5,1.5,1.25]),v=k/(p-1);
+ return {p:'Find ∫<sub>1</sub><sup>∞</sup> '+k+'/x'+cSup(cNum(p))+' dx.',b:[cB(v,'','','value')],e:'∫ '+k+'x'+cSup('−'+cNum(p))+' dx = '+k+'x'+cSup(cNum(1-p))+' ÷ ('+cNum(1-p)+'). From 1 to b: as b → ∞ the b term goes to 0 (because p > 1), leaving '+k+' ÷ '+cNum(p-1)+' = '+cNum(v)+'.'}};
+CGEN.expimp=function(){var k=cR(1,10),a=cP([0.5,1,2,4,5,0.1,0.25]),v=k/a;
+ return {p:'Find ∫<sub>0</sub><sup>∞</sup> '+k+'e'+cSup('−'+cNum(a)+'x')+' dx.',b:[cB(v,'','','value')],e:'Antiderivative: −('+k+'/'+cNum(a)+')e'+cSup('−'+cNum(a)+'x')+'. At ∞ it\'s 0; at 0 it\'s −'+cNum(v)+'. So the integral is 0 − (−'+cNum(v)+') = '+cNum(v)+'. In general ∫<sub>0</sub><sup>∞</sup> ke<sup>−ax</sup> dx = k/a.'}};
+CGEN.arctanint=function(){var a=cP([1,2,3,4,5]),v=Math.round(Math.PI/(4*a)*10000)/10000;
+ return {p:'Find ∫<sub>0</sub><sup>'+a+'</sup> 1/('+(a*a)+' + x²) dx. (4 decimal places)',b:[cB(v,'','','value',false,0.001)],e:'∫ 1/(a² + x²) dx = (1/a) arctan(x/a). With a = '+a+': (1/'+a+')[arctan(1) − arctan(0)] = (1/'+a+')(π/4) = '+cNum(v)+'.'}};
+
+U({id:'c8-1',track:'calc',level:8,title:'Trig integrals',icon:'∫sin²',color:'#7F77DD',desc:'Integrating powers of sin and cos with identities, and trig substitution for square roots.',lessons:[
+LH('c8-1-1','Integrals that need an identity',10,'∫ sin²x dx looks simple, but no rule you know does it. An identity turns it into something easy.',[
+RM(`<p>∫ cos(ax) dx = (1/a) sin(ax) + C. Double angle: cos 2x = 1 − 2sin²x = 2cos²x − 1, and sin 2x = 2 sin x cos x.</p>`),
+T(`<h3>Rearrange the double-angle formula</h3><p>From cos 2x = 1 − 2sin²x and cos 2x = 2cos²x − 1:</p><div class="eq">sin²x = ½(1 − cos 2x)&nbsp;&nbsp;&nbsp;cos²x = ½(1 + cos 2x)</div><p>These swap a <b>square</b> (hard to integrate) for a <b>cos 2x</b> (easy).</p>`),
+Q(`sin²x = …`,[`½(1 − cos 2x)`,`½(1 + cos 2x)`,`2 sin x`,`1 − cos x`],0,`From cos 2x = 1 − 2sin²x.`),
+W('stepCalc',{steps:[`∫ sin²x dx`,`Use the identity: ∫ ½(1 − cos 2x) dx`,`Integrate each term: ½x − ½ × ½ sin 2x`,`<b>= x/2 − (sin 2x)/4 + C</b>`,`So ∫<sub>0</sub><sup>π</sup> sin²x dx = π/2 − 0 = π/2.`]},`Integrate sin²x.`,`Over a whole number of half-cycles, sin² averages exactly ½.`),
+N(`Find ∫<sub>0</sub><sup>π</sup> cos²x dx. (3 decimal places)`,1.571,0.002,'',`½(1 + cos 2x) integrates to x/2 + (sin 2x)/4. From 0 to π: π/2 ≈ 1.571.`),
+T(`<h3>Two more you'll meet</h3><ul><li>sin x cos x = ½ sin 2x, so ∫ sin x cos x dx = −¼ cos 2x + C.</li><li>∫ tan x dx = ∫ sin x / cos x dx = <b>−ln|cos x| + C</b> (the top is minus the derivative of the bottom).</li></ul>`),
+Q(`Why does ∫ tan x dx give a ln?`,[`sin x is minus the derivative of cos x, so it's −f′/f`,`Because tan x is a power of x`,`Because tan x equals 1/x`,`It doesn't: it gives sec²x`],0,`∫ f′/f dx = ln|f|.`),
+T(`<h3>Key points</h3><ul><li><b>sin²x = ½(1 − cos 2x)</b>, <b>cos²x = ½(1 + cos 2x)</b>.</li><li>Identities turn squares into cos 2x.</li><li>∫ tan x dx = −ln|cos x| + C.</li></ul>`)]),
+LH('c8-1-2','Odd powers of sin and cos',10,'Save one factor, convert the rest, and substitute: odd powers fall apart.',[
 RM(`<p>Substitution: if u = cos x then du = −sin x dx. sin²x = 1 − cos²x.</p>`),
 T(`<h3>The trick for an odd power</h3><p>For ∫ sin³x dx:</p><ol><li><b>Save one</b> sin x to go with dx.</li><li><b>Convert</b> the rest using sin²x = 1 − cos²x.</li><li><b>Substitute</b> u = cos x.</li></ol>`),
 W('stepCalc',{steps:[`∫ sin³x dx = ∫ sin²x × sin x dx`,`Convert: ∫ (1 − cos²x) sin x dx`,`Let u = cos x, so du = −sin x dx: −∫ (1 − u²) du`,`= −u + u³/3 + C`,`<b>= −cos x + (cos³x)/3 + C</b>`]},`Integrate sin³x.`,`Differentiate the answer to check: you get sin x − cos²x sin x = sin³x.`),
@@ -947,20 +967,4 @@ CGEN.g_ratio=function(){var a=cR(1,5),b=cR(1,7),c=Math.random()<0.4?cR(1,4):0,un
  if(!c&&a!==b&&Math.random()<0.5){var d=b-a;return {p:'Ali and Ben share money in the ratio '+a+' : '+b+'. Ben gets £'+Math.abs(d*unit)+' '+(d>0?'more':'less')+' than Ali. How much does Ali get?',b:[cB(a*unit,'£','','Ali\'s share')],e:'The difference is '+Math.abs(d)+' part'+(Math.abs(d)===1?'':'s')+' = £'+Math.abs(d*unit)+', so 1 part = £'+unit+'. Ali gets '+a+' × £'+unit+' = £'+(a*unit)+'.'}}
  var sh=c?Math.min(a,b,c):a;return {p:'Share £'+T+' in the ratio '+a+' : '+b+(c?' : '+c:'')+'. How much is the '+(c?'smallest':'first')+' share?',b:[cB(sh*unit,'£','','share')],e:'Total parts = '+parts+'. 1 part = £'+T+' ÷ '+parts+' = £'+unit+'. The '+(c?'smallest':'first')+' share is '+sh+' × £'+unit+' = £'+(sh*unit)+'.'}};
 CGEN.g_stdform=function(){var k=cR(0,2);
- if(k===0){var a=cP([3.2,4.5,6.07,1.8,7.25,2.04]),n=cR(3,7),big=Math.random()<0.5,val=big?a*Math.pow(10,n):a*Math.pow(10,-n),s=big?String(Math.round(val)):val.toFixed(n+2).replace(/0+$/,'');
-  return {p:'Write '+s+' in standard form, A × 10<sup>n</sup>.',b:[cB(a,'','× 10','A'),cB(big?n:-n,'','','power',true)],e:'Move the decimal point until there is one non-zero digit in front of it: '+cNum(a)+'. It moved '+n+' places, and the number is '+(big?'big, so the power is +'+n:'small (less than 1), so the power is −'+n)+'. Answer: '+cNum(a)+' × 10'+cSup(big?n:-n)+'.'}}
- var a1=cR(2,9),n1=cR(2,6),a2=cR(2,9),n2=cR(2,6);
- if(k===1){var pr=a1*a2,e=n1+n2,A=pr>=10?pr/10:pr,E=pr>=10?e+1:e;return {p:'Work out ('+a1+' × 10'+cSup(n1)+') × ('+a2+' × 10'+cSup(n2)+'). Give your answer in standard form.',b:[cB(A,'','× 10','A'),cB(E,'','','power',true)],e:'Multiply the numbers: '+a1+' × '+a2+' = '+pr+'. Add the powers: 10'+cSup(n1)+' × 10'+cSup(n2)+' = 10'+cSup(e)+'. '+(pr>=10?'Then '+pr+' × 10'+cSup(e)+' = '+cNum(A)+' × 10'+cSup(E)+', so the number is between 1 and 10.':'Answer: '+pr+' × 10'+cSup(e)+'.')}}
- var q=a1*a2;return {p:'Work out ('+q+' × 10'+cSup(n1+n2+2)+') ÷ ('+a2+' × 10'+cSup(n2)+'). Give your answer in standard form.',b:[cB(a1,'','× 10','A'),cB(n1+2,'','','power',true)],e:'Divide the numbers: '+q+' ÷ '+a2+' = '+a1+'. Subtract the powers: '+(n1+n2+2)+' − '+n2+' = '+(n1+2)+'. Answer: '+a1+' × 10'+cSup(n1+2)+'.'}};
-var GIDX=[[16,1,2,4],[25,1,2,5],[8,1,3,2],[27,1,3,3],[64,1,3,4],[8,2,3,4],[27,2,3,9],[16,3,4,8],[4,3,2,8],[9,3,2,27],[100,3,2,1000],[32,1,5,2],[32,2,5,4],[125,2,3,25],[81,3,4,27]];
-CGEN.g_indices=function(){var t=cP(GIDX),r=Math.round(Math.pow(t[0],1/t[2])),pw=t[1]===1?'':'<sup>'+t[1]+'</sup>',ex=t[1]+'/'+t[2],neg=Math.random()<0.4,root=t[2]===2?'square':t[2]===3?'cube':t[2]+'th';
- var how='The bottom of the fraction is the root, the top is the power. '+root+' root of '+t[0]+' = '+r+(t[1]>1?', then '+r+pw+' = '+t[3]:'')+'.';
- if(!neg)return {p:'Work out '+t[0]+'<sup>'+ex+'</sup>.',b:[cB(t[3],'','','value')],e:how};
- return {p:'Work out '+t[0]+'<sup>−'+ex+'</sup>.',o:['1/'+t[3],'−'+t[3],String(t[3]),'−1/'+t[3]],e:'A negative power means "1 over". '+how+' So the answer is 1/'+t[3]+'.'}};
-CGEN.g_surd=function(){var b=cP([2,3,5,6,7]),a=cR(2,6),n=a*a*b;
- if(cR(0,2)<2)return {p:'Write √'+n+' in the form a√b, where b is as small as possible.',b:[cB(a,'','√','a'),cB(b,'','','b')],e:'Find the biggest square number that goes into '+n+': '+(a*a)+'. √'+n+' = √('+(a*a)+' × '+b+') = √'+(a*a)+' × √'+b+' = '+a+'√'+b+'.'};
- var c=cR(1,4),d=cR(1,4),n1=c*c*b,n2=d*d*b;return {p:'Simplify √'+n1+' + √'+n2+'. Give your answer as a√'+b+'.',b:[cB(c+d,'','√'+b,'a')],e:(c===1?'√'+n1+' is already simplest':'√'+n1+' = '+c+'√'+b)+' and '+(d===1?'√'+n2+' is already simplest':'√'+n2+' = '+d+'√'+b)+'. Add them like terms: '+(c+d)+'√'+b+'.'}};
-CGEN.g_bounds=function(){var k=cR(0,2),v=cP([12,15,24,36,48,7,50]);
- if(k===0){var u=cP([1,10,0.1]);return {p:'A length is '+v+' cm, correct to the nearest '+(u===1?'cm':u===10?'10 cm':'mm, given as '+cNum(v/10)+' cm')+'. What is its upper bound in cm?',b:[cB(u===0.1?v/10+0.05:v+u/2,'','cm','upper bound')],e:'Add half the accuracy: half of '+(u===0.1?'0.1':u)+' is '+cNum(u/2)+'. Upper bound = '+cNum(u===0.1?v/10:v)+' + '+cNum(u/2)+' = '+cNum(u===0.1?v/10+0.05:v+u/2)+' cm. (The real length is less than this.)'}}
- if(k===1)return {p:'A mass is '+v+' kg, correct to the nearest kg. What is its lower bound?',b:[cB(v-0.5,'','kg','lower bound')],e:'Subtract half the accuracy: '+v+' − 0.5 = '+cNum(v-0.5)+' kg.'};
- var w=cP([6,8,10,12]),h=cP([4,5,9,15]),A=(
+ if(k===0){var a=cP([3.2,4.5,6.07,1.8,7.25,2.04]),n=cR(3,7),big=Math.random()<0.5,val=big?a*Math.po

@@ -1,4 +1,10 @@
-tance of 0.25 Ω. Pick a voltage.',box);
+1)+'%';st.o.textContent=Math.abs(L-SP).toFixed(1)+'%';st.v.textContent=Math.round(ua)+'%'}}
+ reset();upd();draw();
+ return {check:function(){return passed?{ok:true}:{ok:false,msg:'Get the level to settle within 3% of the setpoint using automatic control. Try Proportional with a high gain, or P + integral.'}}}};
+
+/* ---- why grids use high voltage ---- */
+WIDGETS.lineLoss=function(box){var Vs=[33,132,275,400],P=1600,R=0.25,vi=-1,seen={};
+ el('p','small','A simplified model: sending 1,600 MW down a line with a resistance of 0.25 Ω. Pick a voltage.',box);
  var r=row(box),bs=Vs.map(function(v,i){return btn(r,v+' kV',function(){vi=i;seen[i]=1;upd()})}),st=stats(box,[['i','Current'],['l','Power lost as heat'],['p','Share lost']]),barw=el('div','',null,box),m=msg(box);
  barw.style.cssText='height:16px;border-radius:8px;background:'+cssv('--soft2')+';overflow:hidden;margin-top:8px';var bar=el('div','',null,barw);bar.style.cssText='height:100%;width:0;transition:width .3s';
  function upd(){bs.forEach(function(b,i){b.classList.toggle('on',i===vi)});if(vi<0)return;var V=Vs[vi]*1000,I=P*1e6/V,loss=I*I*R/1e6,pc=loss/P*100;
@@ -635,6 +641,4 @@ RM(`<ul><li>A <b>reactivity balance</b> adds up every effect (Unit 1).</li><li>T
 T(`<h3>The estimated critical position (ECP)</h3><p>Before a startup, a reactivity balance is used to calculate where criticality <b>should</b> occur: a rod position at a planned boron concentration and time (accounting for xenon decay).</p><p>Procedures set an <b>acceptance band</b>, often ±500 to ±1000 pcm. If the reactor goes critical outside the band, operators stop and investigate: something in the core isn't as expected.</p>`),
 W('stepCalc',{steps:['ECP says critical at bank D 150 steps. Acceptance: ±750 pcm.','Rod worth around that position: 5 pcm per step.','So ±750 pcm is ±150 steps of travel.','Actual criticality at bank D 120 steps: 30 steps early.','30 × 5 = 150 pcm early: well <b>inside</b> the band. Carry on with the procedure.']},`Check a criticality against its estimate.`),
 N(`The band is ±600 pcm. Rod worth is 6 pcm/step. Criticality happens 90 steps before the ECP. How many pcm early is that?`,540,0.001,'pcm',`90 × 6 = 540 pcm: just inside the band.`),
-T(`<h3>Early criticality: stop and think</h3><p>Criticality much earlier than predicted means the core has <b>more reactivity than expected</b>. Possible causes: a boron sample error, a dilution nobody intended, the wrong xenon assumption, or a fuel loading error.</p><p>The response: <b>insert rods</b> to return to subcritical, stop, and find out why before carrying on. This is "conservative decision-making".</p>`),
-Q(`The reactor goes critical far earlier than the ECP band. What should operators do?`,[`Insert rods to go subcritical and investigate`,'Carry on to full power and check it later','Withdraw rods faster to reach the ECP band','Ignore it, because the ECP is often wrong'],0,`Unexpected reactivity must be understood first.`),
-QE(`Boron worth −8 pcm/ppm. A boron sample was 50 ppm too high (the real b
+T(`<h3>Early criticality: stop and think</h3><p>Criticality much earlier than predicted means the core has <b>more reactivity than expected</b>. Possible causes: a boron sample error, a dilution nobody intended, the wrong xenon assumption, or a fuel loading error.</p><p>The response: <b>insert rods

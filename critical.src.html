@@ -1273,7 +1273,7 @@ function rTy(c,b,ty){P.asked++;var p=document.createElement('div');p.className='
  sm.querySelector('.tymc').onclick=function(){toMC(false)};
  function toMC(wrong){while(b.children.length>1)b.removeChild(b.lastChild);P.asked--;c._mcNow=true;P.hintFn=P.hintCan=null;foot('','','');rQ(c,b);if(wrong)foot('no',EASE.gentle(),'<div>Not quite. Here are some options: pick the right one.</div>')}
  function check(){if(inp.disabled)return;var v=inp.value.trim(),ok;
-  if(ty.k==='num'){var x=parseNum(v.replace(/[a-zA-Zμ°Ω\/²³()\s]+$/,''));if(isNaN(x)){foot('no','That isn\'t a number','<div>Type just the number, like 13 or 0.25.</div>');return}ok=Math.abs(x-ty.v)<=Math.abs(ty.v)*(ty.tol+1e-9)}
+  if(ty.k==='num'){var x=parseNum(v.replace(/[a-zA-Zμ°Ω\/²³()\s]+$/,''));if(isNaN(x)){foot('no','That isn\'t a number','<div>Type just the number, like 13 or 0.25.</div>');return}var jj=numJudge(v.replace(/[a-zA-Zμ°Ω\/²³()\s]+$/,''),ty.v,ty.tol,{prompt:c.p,nearUsed:P.st.near||P.st.tries});if(jj.near){P.st.near=1;foot('no','Nearly!','<div>'+jj.near+' This one doesn\'t count against you.</div>');return}ok=jj.ok||Math.abs(x-ty.v)<=Math.abs(ty.v)*(ty.tol+1e-9)}
   else ok=tyMatch(ty,v);
   if(!ok&&ty.k==='word'&&!tyWrongHit(ty,v)){ask(v);return}
   if(ok){inp.disabled=true;inp.style.borderColor='var(--good-line)';gotRight(c);var bon=!P.st.tries?5:0;if(bon)award(bon);foot('ok',praise()+(bon?' +5 XP for typing it':''),(tyNorm(v)!==tyNorm(ty.show)?'<div>The answer: <b>'+ty.show+'</b></div>':'')+(c.e?'<div>'+c.e+'</div>':''));mainBtn('Continue',nextCard)}
@@ -1290,8 +1290,9 @@ function rN(c,b){P.asked++;var p=document.createElement('div');p.className='qpro
  var sm=document.createElement('p');sm.className='small';sm.textContent='Type a number. You can write powers of ten like 3e-5 or 3×10^-5.';b.appendChild(sm);
  inp.oninput=function(){mainBtn('Check',check,inp.value.trim()==='');if(!$('pFoot').classList.contains('ok'))foot('','','')};mainBtn('Check',check,true);setTimeout(function(){try{inp.focus({preventScroll:true})}catch(e){}},50);P.hintCan=function(){return !inp.disabled&&!!c.e};P.hintFn=function(){return P.hintCan()?'Here\'s the method: '+EASE.maskAns(c.e,c.a):''};
  function check(){var v=parseNum(inp.value);if(isNaN(v)){foot('no','That isn\'t a number','<div>Try something like 0.25, 420 or 3e-5.</div>');return}
-  var tol=c.tol==null?0.02:c.tol,ok=c.a===0?Math.abs(v)<=(tol||1e-9):Math.abs(v-c.a)<=Math.abs(c.a)*(tol+1e-9);
-  if(ok){inp.disabled=true;inp.style.borderColor='var(--good-line)';var was=P.st.tries;gotRight(c);if(was>=2&&P.mode!=='test'){P.combo=Math.max(P.combo||0,P.st.cb||0);showCombo(true);skipBtn(null);foot('ok','🎉 You got there!','<div>It\'ll come back in Review so it sticks.</div>'+(c.e?'<details class="gdx"><summary>Why?</summary>'+c.e+'</details>':''))}else foot('ok',praise(),c.e?'<div>'+c.e+'</div>':'');mainBtn('Continue',nextCard)}
+  var tol=c.tol==null?0.02:c.tol,jj=numJudge(inp.value,c.a,tol,{prompt:c.p,nearUsed:P.st.near||P.st.tries}),ok=jj.ok;
+  if(jj.near){P.st.near=1;inp.style.borderColor='var(--amber)';foot('no','Nearly!','<div>'+jj.near+' This one doesn\'t count against you.</div>');mainBtn('Check',check,false);return}
+  if(ok){inp.disabled=true;inp.style.borderColor='var(--good-line)';var was=P.st.tries;gotRight(c);if(was>=2&&P.mode!=='test'){P.combo=Math.max(P.combo||0,P.st.cb||0);showCombo(true);skipBtn(null);foot('ok','🎉 You got there!','<div>It\'ll come back in Review so it sticks.</div>'+(c.e?'<details class="gdx"><summary>Why?</summary>'+c.e+'</details>':''))}else foot('ok',praise(),c.e?'<div>'+c.e+'</div>':'');if(jj.tip)$('pFb').insertAdjacentHTML('beforeend','<div class="fmtip">✓ Right! '+jj.tip+'</div>');mainBtn('Continue',nextCard)}
   else{P.st.tries++;if(P.st.tries===1){P.st.cb=P.combo||0;gotWrong(c)}inp.style.borderColor='var(--amber)';if(P.st.tries>=2){P.combo=Math.max(P.combo||0,P.st.cb||0);showCombo(false);inp.disabled=true;foot('no','The answer is '+fmtAns(c.a)+(c.u?' '+c.u:''),(c.e?'<div>'+c.e+'</div>':'')+EASE.revNote(c));mainBtn('Continue',nextCard);if(typeof rescueOffer==='function')rescueOffer(c)}else{var hint=numSlip(v,c.a)||(Math.abs(v)>0&&Math.abs(c.a)>0&&Math.abs(Math.log10(Math.abs(v/c.a))-Math.round(Math.log10(Math.abs(v/c.a))))<0.02&&Math.round(Math.log10(Math.abs(v/c.a)))!==0?'Check your powers of ten.':(c.hint||'Check your working and try again.'));foot('no',EASE.gentle(),'<div>'+hint+'</div>');mainBtn('Check',check,false)}}}}
 function rW(c,b){if(c.p){var p=document.createElement('div');p.className='qprompt';p.style.fontSize='18px';p.innerHTML=c.p;b.appendChild(p)}var box=document.createElement('div');box.className='w';b.appendChild(box);
  var inst=null;try{inst=WIDGETS[c.w](box,c.par,{color:P.color})||{}}catch(e){box.innerHTML='<p class="small">This interactive couldn\'t load ('+e.message+').</p>';inst={};if(window.console)console.error(e)}
@@ -10437,7 +10438,7 @@ WIDGETS.calcDrill=function(box,par){var mth=false;try{if(typeof P!=='undefined'&
  try{timed=localStorage.getItem('critical_timed')==='1'}catch(e){}
  var PRAISE=['Nice.','Spot on.','That\'s it.','Nailed it.','Exactly right.','Lovely.','Yes!','Clean.','Textbook.','Sharp.'];
  var top=el('div','cdtop md',null,box),tbar=el('div','mdtbar',null,box),card=el('div','cdcard mdc',null,box),qb=el('div','cdq',null,card),inRow=el('div','cdin',null,card),hb=el('div','cdhelp',null,box),r=row(box),chkB=btn(r,'Submit answer',check,'pri'),helpB=btn(r,'Help',helpMe),nxt=btn(r,'Next question',next),skipB=btn(r,'Different question',skip),moveB=btn(r,'Move on for now',moveOn),guideB=btn(r,'🪜 Guide me through it',guide,'pri'),moreB=btn(r,'Try one more like it',more,'pri'),onB=btn(r,'Move on',goOn),skTB=btn(r,'Skip this type for now',skipType),m=msg(box);r.classList.add('mdrow');tbar.hidden=true;
- var miss={},cbSave={},skipK={},stuckK={},forceK=null,gdOn=false;[guideB,moreB,onB,skTB].forEach(function(x){x.style.display='none'});
+ var miss={},cbSave={},skipK={},stuckK={},forceK=null,gdOn=false,autoN=true,lastMiss=false;try{autoN=localStorage.getItem('critical_autonext')!=='0'}catch(e){}[guideB,moreB,onB,skTB].forEach(function(x){x.style.display='none'});
  function inL(){return typeof P!=='undefined'&&P&&P.mode==='lesson'}
  function T(f){try{f()}catch(e){}}
  function give(n,from){if(n<=0)return;xpGot+=n;T(function(){if(inL())award(n);else addXP(n,from||nxt)})}
@@ -10446,25 +10447,27 @@ WIDGETS.calcDrill=function(box,par){var mth=false;try{if(typeof P!=='undefined'&
  /* the header: a ring that fills as you go, what stage you're at, your streak and XP, a timer switch, and a segment for every answer you need */
  function dots(pop,drop){var fin=!done&&!passed&&score===need-1,pct=done?1:Math.min(1,score/need),C=188.5,fr=score/need,
   stage=done?'Mastered!':passed?'Paused for now':fin?'Final question!':score===0?'Warming up':fr<0.4?'Getting going':fr<0.7?'On a roll':'Nearly there',
-  sub=done?(medal?MED[medal]+' mastery. ':'')+(xpGot?'You earned +'+xpGot+' XP.':'Lovely work.'):passed?'Come back with the Practice button any time.':fin?'Get this one right to master it.':(need-score)+' more right to master it'+(FT&&count<=3&&clean?' · or 3 right first go to fast-track':'')+'.',
+  sub=done?(medal?MED[medal]+' mastery. ':'')+(xpGot?'You earned +'+xpGot+' XP.':'Lovely work.'):passed?'Come back with the Practice button any time.':fin?'Get this one right to master it.':(need-score)+' more right to master it'+(FT&&count<=3&&clean?' · or 3 right first go to fast-track':'')+'.'+(run===2?' 🔥 1 more for a combo bonus!':run>=3?' 🔥 Combo bonus on!':''),
   h='<div class="mdhd'+(fin?' fin':'')+(done?' won':'')+'"><div class="mdring" aria-hidden="true"><svg viewBox="0 0 72 72"><circle class="bg" cx="36" cy="36" r="30"/><circle class="fg" cx="36" cy="36" r="30" stroke-dasharray="'+C+'" stroke-dashoffset="'+(C*(1-lastPct)).toFixed(1)+'"/></svg><span>'+(done?(medal?['','🥉','🥈','🥇'][medal]:'★'):score+'<small>/'+need+'</small>')+'</span></div>'+
-  '<div class="mdtt"><span class="mdk">'+(par.label?par.label:par.mix?'Mixed practice':weakMode?'Weak skills':bank&&!gens.length?'Concept check':'Mastery')+(par.title?' · '+par.title:'')+'</span><b'+(fin?' class="cdfin"':'')+'>'+stage+'</b><span class="mdsub">'+sub+'</span></div><div class="mdchips">'+(run>=2&&!done?'<span class="cdflame mdchip'+(pop?' pop':'')+'">'+FLAME+'<b>'+run+'</b></span>':'')+(xpGot?'<span class="mdchip mdxp">+'+xpGot+' XP</span>':'')+(!done&&!passed?'<button type="button" class="mdchip mdtime'+(timed?' on':'')+'" aria-pressed="'+timed+'" title="Answer against the clock">⏱ '+(timed?'Timed':'Timer off')+'</button>':'')+'</div></div><div class="cddots mdseg" role="img" aria-label="'+score+' of '+need+' right">';
+  '<div class="mdtt"><span class="mdk">'+(par.label?par.label:par.mix?'Mixed practice':weakMode?'Weak skills':bank&&!gens.length?'Concept check':'Mastery')+(par.title?' · '+par.title:'')+'</span><b'+(fin?' class="cdfin"':'')+'>'+stage+'</b><span class="mdsub">'+sub+'</span></div><div class="mdchips">'+(run>=2&&!done?'<span class="cdflame mdchip'+(pop?' pop':'')+'">'+FLAME+'<b>'+run+'</b></span>':'')+(xpGot?'<span class="mdchip mdxp">+'+xpGot+' XP</span>':'')+(!done&&!passed?'<button type="button" class="mdchip mdauto'+(autoN?' on':'')+'" aria-pressed="'+autoN+'" title="Go to the next question by itself after a right answer">⏩ '+(autoN?'Auto-next':'Auto-next off')+'</button>':'')+(!done&&!passed?'<button type="button" class="mdchip mdtime'+(timed?' on':'')+'" aria-pressed="'+timed+'" title="Answer against the clock">⏱ '+(timed?'Timed':'Timer off')+'</button>':'')+'</div></div><div class="cddots mdseg" role="img" aria-label="'+score+' of '+need+' right">';
   for(var i=0;i<need;i++)h+='<i class="'+(i<Math.min(score,need)?'on':'')+(pop&&i===score-1?' pop':'')+(drop&&i===score?' drop':'')+(done?' gold':'')+(i===need-1?' last':'')+'"></i>';
   top.innerHTML=h+'</div>';card.classList.toggle('fin',fin);
   var fg=top.querySelector('.fg');lastPct=pct;requestAnimationFrame(function(){requestAnimationFrame(function(){if(fg)fg.setAttribute('stroke-dashoffset',(C*(1-pct)).toFixed(1))})});
   if(pop)T(function(){var d=top.querySelector('.cddots i.pop');if(d&&window.NEO&&NEO.burst){var b=d.getBoundingClientRect();NEO.burst(b.left+b.width/2,b.top+b.height/2,{n:14})}})}
- top.addEventListener('click',function(e){if(!e.target.closest('.mdtime'))return;timed=!timed;try{localStorage.setItem('critical_timed',timed?'1':'0')}catch(_){}if(timed&&!answered)startT();else stopT();dots()});
+ top.addEventListener('click',function(e){if(e.target.closest('.mdauto')){autoN=!autoN;try{localStorage.setItem('critical_autonext',autoN?'1':'0')}catch(_){}dots();return}if(!e.target.closest('.mdtime'))return;timed=!timed;try{localStorage.setItem('critical_timed',timed?'1':'0')}catch(_){}if(timed&&!answered)startT();else stopT();dots()});
  /* timed mode: a bar that runs down; when it empties the question counts as a miss */
  function stopT(){if(tmr){clearInterval(tmr);tmr=null}tbar.hidden=true}
  function startT(){stopT();if(!timed||answered||!q)return;var lim=q.o?45:q.b.length>1?120:75,t0=Date.now();tbar.hidden=false;
   function draw(){var left=Math.max(0,lim-(Date.now()-t0)/1000);tbar.className='mdtbar'+(left<10?' low':'');tbar.innerHTML='<i style="width:'+(left/lim*100).toFixed(1)+'%"></i><span>⏱ '+Math.ceil(left)+' s</span>';return left}
   draw();tmr=setInterval(function(){if(!document.body.contains(box)){stopT();return}if(draw()<=0){stopT();if(!answered){timeUp=true;check()}}},250)}
- function key(e){if(e.key==='Enter'){e.preventDefault();e.stopPropagation();answered?next():check()}}
- function pick(){if(bank&&!gens.length){var i,tries=0;do{i=Math.floor(Math.random()*bank.length);tries++}while(tries<60&&((forceK!=null?gdKind(bank[i])!==forceK&&tries<50:skipK[gdKind(bank[i])]&&tries<50)||(recent.indexOf(i)>=0&&tries<30)));forceK=null;recent.push(i);if(recent.length>Math.min(3,bank.length-1))recent.shift();var b0=bank[i],qq={p:b0.p,e:b0.e||'',kind:b0.kind,gd:b0.gd};if(b0.o)qq.o=b0.o.slice();if(b0.b)qq.b=b0.b;return qq}
+ function key(e){if(card.classList.contains('cdwait')){e.preventDefault();return}if(e.key==='Enter'){e.preventDefault();e.stopPropagation();answered?next():check()}}
+ function pick(){var easy=function(b){return b&&/\|=$/.test(b.kind||'')&&String(b.p).indexOf('fxpeek')<0};var want=forceK==null&&bank&&bank.some(function(b){return b.kind})?(count===0||lastMiss?1:run>=3?-1:0):0;
+  if(want&&bank&&!gens.length){var cand=bank.map(function(_,i){return i}).filter(function(i){return !skipK[gdKind(bank[i])]&&(want>0?easy(bank[i]):!easy(bank[i]))&&recent.indexOf(i)<0});if(cand.length){var ci=cand[Math.floor(Math.random()*cand.length)];forceK=null;recent.push(ci);if(recent.length>Math.min(3,bank.length-1))recent.shift();var c0=bank[ci],cq={p:c0.p,e:c0.e||'',kind:c0.kind,gd:c0.gd};if(c0.o)cq.o=c0.o.slice();if(c0.b)cq.b=c0.b;return cq}}
+  if(bank&&!gens.length){var i,tries=0;do{i=Math.floor(Math.random()*bank.length);tries++}while(tries<60&&((forceK!=null?gdKind(bank[i])!==forceK&&tries<50:skipK[gdKind(bank[i])]&&tries<50)||(recent.indexOf(i)>=0&&tries<30)));forceK=null;recent.push(i);if(recent.length>Math.min(3,bank.length-1))recent.shift();var b0=bank[i],qq={p:b0.p,e:b0.e||'',kind:b0.kind,gd:b0.gd};if(b0.o)qq.o=b0.o.slice();if(b0.b)qq.b=b0.b;return qq}
   var gl=gens.filter(function(g){return !skipK[g]});if(!gl.length)gl=gens;var k=cP(gl);if(gl.length>2&&k===last)k=cP(gl);if(forceK!=null&&CGEN[forceK])k=forceK;forceK=null;last=k;var q2=CGEN[k]();q2._k=k;return q2}
  function li(x){return '<li>'+x+'</li>'}
  function ansTxt(){return q.o?q.o[0]:q.b.map(function(bb){return cNum(bb.a)}).join(' and ')}
- function next(){stopT();q=pick();count++;answered=false;help=0;timeUp=false;q.pick=null;hb.innerHTML='';qb.innerHTML='<div class="qprompt">'+q.p+'</div>';inRow.innerHTML='';inRow.classList.toggle('opts',!!q.o);card.classList.remove('shake','good','wex');void card.offsetWidth;card.classList.add('enter');
+ function next(){if(card.classList.contains('cdwait'))return;stopT();q=pick();count++;var wasMiss=lastMiss;lastMiss=false;answered=false;help=0;timeUp=false;q.pick=null;hb.innerHTML='';qb.innerHTML='<div class="qprompt">'+q.p+'</div>';inRow.innerHTML='';inRow.classList.toggle('opts',!!q.o);card.classList.remove('shake','good','wex');void card.offsetWidth;card.classList.add('enter');
   if(q.o){shuffle(q.o.map(function(_,i){return i})).forEach(function(k){var b=el('button','opt',q.o[k],inRow);b.dataset.k=k;b.onclick=function(){if(answered)return;[].forEach.call(inRow.children,function(x){x.classList.remove('sel')});b.classList.add('sel');q.pick=k};b.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();e.stopPropagation();if(answered)nxt.click();else{if(q.pick==null)b.click();check()}}}})}
   else{var line=el('div','cdline',null,inRow);q.b.forEach(function(bb,i){var g=el('span','cdgrp'+(bb.sup?' cdsupg':''),null,line);if(bb.pre)el('span','',bb.pre,g);var inp=el('input','numin cdbox'+(bb.sup?' cdsup':''),null,g);inp.type='text';if(q.pos)inp.__sgn=1;inp.setAttribute('inputmode','decimal');inp.setAttribute('autocomplete','off');inp.setAttribute('aria-label',bb.label||('Answer '+(i+1)));inp.onkeydown=key;if(bb.post)el('span','',bb.post,g)})}
   gdOn=false;[guideB,moreB,onB].forEach(function(x){x.style.display='none'});skTB.style.display=stuckK[gdKind(q)]&&!done?'':'none';chkB.style.display='';helpB.style.display='';helpB.textContent='Help';skipB.style.display=done||stuckK[gdKind(q)]?'none':'';nxt.style.display='none';nxt.textContent='Next question';moveB.style.display=(!done&&!passed&&count>need+3)?'':'none';m.set('');
@@ -10472,7 +10475,7 @@ WIDGETS.calcDrill=function(box,par){var mth=false;try{if(typeof P!=='undefined'&
   var st=q.b?steps():[];
   if(exOK&&count===1&&q.b&&q.e){worked(st);return}
   if(exOK&&count===2&&q.b&&st.length>=3){q.scaf=true;hb.innerHTML='<b>🪜 Start like this</b><ol class="cdsteps">'+st.slice(0,Math.floor(st.length/2)).map(li).join('')+'</ol><div class="cdsm">Now finish it off yourself. This one counts.</div>'}
-  dots();startT();var f=inRow.querySelector('input');if(f)try{f.focus({preventScroll:true})}catch(e){}}
+  if(wasMiss)T(function(){var pk=qb.querySelector('details.fxpeek');if(pk)pk.open=true});dots();startT();var f=inRow.querySelector('input');if(f)try{f.focus({preventScroll:true})}catch(e){}}
  function worked(st){answered=true;card.classList.add('wex');hb.innerHTML='<b>📘 Worked example</b> Watch how this one is done first. It doesn\'t count, so take your time.<ol class="cdsteps">'+st.map(li).join('')+'</ol><div class="cdsm">Answer: <b>'+ansTxt()+'</b></div>';
   [].forEach.call(inRow.querySelectorAll('input'),function(inp,i){inp.value=String(cNum(q.b[i].a)).replace('−','-');inp.disabled=true});
   chkB.style.display='none';helpB.style.display='none';skipB.style.display='none';nxt.style.display='';nxt.textContent='My turn →';dots();try{nxt.focus({preventScroll:true})}catch(e){}}
@@ -10483,7 +10486,7 @@ WIDGETS.calcDrill=function(box,par){var mth=false;try{if(typeof P!=='undefined'&
   answered=true;q.shown=true;chkB.style.display='none';helpB.style.display='none';skipB.style.display='none';nxt.style.display='';nxt.textContent='Try a similar one';m.set('');var hk=gdKind(q);miss[hk]=(miss[hk]||0)+1;if(miss[hk]>=2&&!done)stuckOffer(hk,true);dots();try{nxt.focus({preventScroll:true})}catch(e){}}
  function skip(){if(answered)return;clean=false;next()}
  function moveOn(){passed=true;stopT();moveB.style.display='none';m.set('No problem. You can carry on now. Come back with the <b>Practice</b> button on this lesson whenever you like: it uses the same questions.',true);dots()}
- function close(bb,v){var tol=bb.tol==null?0.005:bb.tol;return bb.a===0?Math.abs(v)<1e-9:Math.abs(v-bb.a)<=Math.abs(bb.a)*(tol+1e-9)}
+ function close(bb,v,raw){var tol=bb.tol==null?0.005:bb.tol;if(bb.a===0?Math.abs(v)<1e-9:Math.abs(v-bb.a)<=Math.abs(bb.a)*(tol+1e-9))return true;return raw!=null&&numJudge(raw,bb.a,tol,{prompt:q&&q.p,nearUsed:1}).ok}
  /* ---- the stuck helper ---- */
  function stuckOffer(kk,shown){stuckK[kk]=1;stopT();nxt.style.display='none';guideB.textContent=shown?'🪜 Guide me through a similar one':'🪜 Guide me through it';guideB.style.display='';skTB.style.display='';
   hb.insertAdjacentHTML('beforeend','<div class="gdoffer"><b>This one\'s being stubborn.</b> That happens to everyone, and it\'s not a fail. Let\'s break it into small steps together'+(inL()&&P.combo>=2?' (your 🔥 '+P.combo+' combo is safe)':'')+'. Or skip this type for now: it\'ll come back later in your review, with no points lost.'+(q.e&&!shown?'<details class="gdx"><summary>Show the full working instead</summary>'+q.e+'</details>':'')+'</div>');try{guideB.focus({preventScroll:true})}catch(e){}}
@@ -10505,7 +10508,12 @@ WIDGETS.calcDrill=function(box,par){var mth=false;try{if(typeof P!=='undefined'&
   if(timeUp){ok=false;if(q.o)[].forEach.call(inRow.children,function(b){b.disabled=true;if(+b.dataset.k===0)b.classList.add('right')});else [].forEach.call(inRow.querySelectorAll('input'),function(inp){inp.disabled=true;inp.style.borderColor=cssv('--bad-line')})}
   else if(q.o){if(q.pick==null){m.set('Pick an answer first.',false);return}ok=q.pick===0;[].forEach.call(inRow.children,function(b){var k=+b.dataset.k;b.disabled=true;if(k===0)b.classList.add('right');else if(k===q.pick)b.classList.add('wrong')})}
   else{var ins=inRow.querySelectorAll('input');vals=[].map.call(ins,function(i){return parseNum(i.value)});if(vals.some(function(v){return isNaN(v)})){m.set('Type a number in every box. Decimals like 0.5 and negatives like −3 are fine.',false);return}
-   ok=q.b.every(function(bb,i){return close(bb,vals[i])});[].forEach.call(ins,function(inp,i){inp.disabled=true;inp.style.borderColor=close(q.b[i],vals[i])?cssv('--good-line'):cssv('--bad-line')})}
+   var js=q.b.map(function(bb,i){return numJudge(ins[i].value,bb.a,bb.tol==null?0.005:bb.tol,{prompt:q.p,nearUsed:q.nearUsed})});
+   var nj=js.filter(function(j){return j.near})[0];if(nj&&!timeUp&&js.every(function(j){return j.ok||j.near})){q.nearUsed=true;[].forEach.call(ins,function(inp,i){if(js[i].near)inp.style.borderColor=cssv('--amber')});m.set('<b>Nearly!</b> '+nj.near+' <span class="cdsm">This one doesn\'t count against you.</span>',null);var f0=[].filter.call(ins,function(_,i){return js[i].near})[0];if(f0)try{f0.focus({preventScroll:true});f0.select()}catch(e){}return}
+   ok=js.every(function(j){return j.ok});q.tip=js.map(function(j){return j.tip}).filter(Boolean)[0]||'';[].forEach.call(ins,function(inp,i){inp.disabled=true;inp.style.borderColor=js[i].ok?cssv('--good-line'):cssv('--amber')})}
+  if(!q.wait&&!timeUp&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)){q.wait=true;answered=true;card.classList.add('cdwait');setTimeout(function(){card.classList.remove('cdwait');answered=false;verdict(ok,vals)},320);return}
+  verdict(ok,vals)}
+ function verdict(ok,vals){
   stopT();answered=true;var was=done,note='',lost=false,xp=0,bonus=0,fast=false;
   T(function(){if(q._k)lxWeak(q._k,ok,weakMode)});if(!ok)T(function(){if(typeof nbDrill==='function')nbDrill(q,typeof vals!=='undefined'?vals:null)});
   if(ok){score++;run++;if(score>=need||(FT&&clean&&run>=3&&count===3)){done=true;fast=score<need}
@@ -10514,15 +10522,17 @@ WIDGETS.calcDrill=function(box,par){var mth=false;try{if(typeof P!=='undefined'&
    T(function(){sfx(run>=3?'combo':'right')});
    if(done&&!was){score=need;bonus=mastered(fast)}
    var pr=(inL()&&typeof comboPraise==='function'&&comboPraise())||cP(PRAISE);
-   note='<b>'+pr+'</b> <span class="cdxp">+'+xp+' XP</span>'+(bonus?' <span class="cdxp gold">+'+bonus+' mastery bonus</span>':'')+' '+(done&&!was?(fast?'Three right first go: you\'re through. ':'You\'ve mastered this. '):(!done?(need-score===1?'One more to master it. ':(need-score)+' more to go. '):''))}
-  else{wrongs++;run=0;clean=false;var kk=gdKind(q);if(!miss[kk])cbSave[kk]=inL()?(P.combo||0):0;miss[kk]=(miss[kk]||0)+1;var stuck=miss[kk]>=2&&!done&&!timeUp;
-   lost=!stuck&&score>0&&!done;if(lost)score--;if(!stuck){card.classList.remove('shake');void card.offsetWidth;card.classList.add('shake')}
+   var sur=run>=3&&Math.random()<0.25?5:0;if(sur){give(sur,chkB);T(function(){sfx('combo')})}
+   note='<b>'+pr+'</b> <span class="cdxp">+'+xp+' XP</span>'+(sur?' <span class="cdxp gold cdsur">✨ +'+sur+' streak surprise</span>':'')+(q.tip?'<div class="fmtip">✓ Right! '+q.tip+'</div>':'')+(bonus?' <span class="cdxp gold">+'+bonus+' mastery bonus</span>':'')+' '+(done&&!was?(fast?'Three right first go: you\'re through. ':'You\'ve mastered this. '):(!done?(need-score===1?'One more to master it. ':(need-score)+' more to go. '):''))}
+  else{wrongs++;run=0;clean=false;lastMiss=true;var kk=gdKind(q);if(!miss[kk])cbSave[kk]=inL()?(P.combo||0):0;miss[kk]=(miss[kk]||0)+1;var stuck=miss[kk]>=2&&!done&&!timeUp;
+   lost=false;if(!stuck){card.classList.remove('shake');void card.offsetWidth;card.classList.add('shake')}
    T(function(){if(inL()){P.combo=stuck?cbSave[kk]:0;showCombo(false)}});T(function(){sfx(stuck?'tap':'wrong')});
    if(stuck){[].forEach.call(inRow.querySelectorAll('.opt.right'),function(b){b.classList.remove('right')});[].forEach.call(inRow.querySelectorAll('input'),function(inp){inp.style.borderColor=cssv('--amber')});m.set('',null);chkB.style.display='none';helpB.style.display='none';skipB.style.display='none';moveB.style.display='none';stuckOffer(kk,false);dots();return}
    var sl='';if(vals&&q.b.length===1)T(function(){sl=numSlip(vals[0],q.b[0].a)});
    note=(timeUp?'<b>Time\'s up.</b> ':'<b>Not quite.</b> ')+(q.o?(timeUp?'The answer was <b>'+q.o[0]+'</b>. ':''):'It\'s '+ansTxt()+'. ')+(lost?'You lose one dot, not all of them. ':'')+(sl?'<div class="cdslip">🔎 '+sl+'</div>':'')}
-  m.set(note+(q.e?'<div class="cdexp">'+q.e+'</div>':'')+(!ok&&wrongs>=2&&!done?'<div class="cdsm">Tip: press <b>Help</b> on the next one for a hint or a full walk-through.</div>':''),ok);
-  chkB.style.display='none';helpB.style.display='none';skipB.style.display='none';nxt.style.display='';moveB.style.display=(!done&&!passed&&count>=need+3)?'':'none';dots(ok,lost);try{nxt.focus({preventScroll:true})}catch(e){}}
+  m.set(note+(q.e?(ok?'<details class="gdx fmwhy"><summary>Why?</summary><div class="cdexp">'+q.e+'</div></details>':'<div class="cdexp">'+q.e+'</div>'):'')+(!ok&&wrongs>=2&&!done?'<div class="cdsm">Tip: press <b>Help</b> on the next one for a hint or a full walk-through.</div>':''),ok);
+  chkB.style.display='none';helpB.style.display='none';skipB.style.display='none';nxt.style.display='';moveB.style.display=(!done&&!passed&&count>=need+3)?'':'none';dots(ok,lost);try{nxt.focus({preventScroll:true})}catch(e){}
+  if(ok&&!done&&autoN){var qq=q;setTimeout(function(){var w=box.querySelector('details.fmwhy');if(q===qq&&answered&&!gdOn&&document.body.contains(box)&&!(w&&w.open))next()},1500)}}
  next();
  return {check:function(){return done||passed?{ok:true}:{ok:false,soft:true,head:'Keep going',msg:'Get '+need+' right to master it first ('+score+' so far). Use <b>Help</b> if you\'re stuck'+(count>need+3?', or <b>Move on for now</b>':'')+'.'}},lock:function(){stopT()}}};
 
@@ -10539,10 +10549,10 @@ WIDGETS.examSet=function(box,par){var gens=[].concat(par.skill||[]).filter(funct
   else{var line=el('div','cdline',null,inRow);q.b.forEach(function(bb){var g=el('span','cdgrp'+(bb.sup?' cdsupg':''),null,line);if(bb.pre)el('span','',bb.pre,g);var inp=el('input','numin cdbox'+(bb.sup?' cdsup':''),null,g);inp.type='text';inp.setAttribute('inputmode','decimal');inp.setAttribute('autocomplete','off');inp.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();e.stopPropagation();answered?next():check()}};if(bb.post)el('span','',bb.post,g)})}
   chk.style.display='';hint.style.display=q.e?'':'none';nx.style.display='none';nx.textContent=i>=N?'See my score':'Next part';head();var f=inRow.querySelector('input');if(f)try{f.focus({preventScroll:true})}catch(e){}}
  function hintF(){if(answered||hinted)return;hinted=true;var st=String(q.e||'').split(/\.\s+(?=[A-Z(<])/);hb.innerHTML='<b>📐 Method hint</b> '+st[0]+(st.length>1?'.':'')+'<div class="cdsm">This part is now worth 1 mark at most.</div>';hint.style.display='none'}
- function close(bb,v){var tol=bb.tol==null?0.005:bb.tol;return bb.a===0?Math.abs(v)<1e-9:Math.abs(v-bb.a)<=Math.abs(bb.a)*(tol+1e-9)}
+ function close(bb,v,raw){var tol=bb.tol==null?0.005:bb.tol;if(bb.a===0?Math.abs(v)<1e-9:Math.abs(v-bb.a)<=Math.abs(bb.a)*(tol+1e-9))return true;return raw!=null&&numJudge(raw,bb.a,tol,{prompt:q&&q.p,nearUsed:1}).ok}
  function check(){if(answered)return;var ok,vals=null;
   if(q.o){if(q.pick==null){m.set('Pick an answer first.',false);return}ok=q.pick===0;[].forEach.call(inRow.children,function(b){var k=+b.dataset.k;b.disabled=true;if(k===0)b.classList.add('right');else if(k===q.pick)b.classList.add('wrong')})}
-  else{var ins=inRow.querySelectorAll('input');vals=[].map.call(ins,function(x){return parseNum(x.value)});if(vals.some(function(v){return isNaN(v)})){m.set('Type a number in every box.',false);return}ok=q.b.every(function(bb,k){return close(bb,vals[k])});[].forEach.call(ins,function(x,k){x.disabled=true;x.style.borderColor=close(q.b[k],vals[k])?cssv('--good-line'):cssv('--bad-line')})}
+  else{var ins=inRow.querySelectorAll('input');vals=[].map.call(ins,function(x){return parseNum(x.value)});if(vals.some(function(v){return isNaN(v)})){m.set('Type a number in every box.',false);return}ok=q.b.every(function(bb,k){return close(bb,vals[k],ins[k].value)});[].forEach.call(ins,function(x,k){x.disabled=true;x.style.borderColor=close(q.b[k],vals[k],ins[k].value)?cssv('--good-line'):cssv('--bad-line')})}
   answered=true;var got=ok?(hinted?1:2):0;marks+=got;res.push(got);try{sfx(ok?'right':'wrong')}catch(e){}
   var ans=q.o?q.o[0]:q.b.map(function(bb){return cNum(bb.a)}).join(' and '),sl='';if(!ok&&vals&&q.b.length===1){try{sl=numSlip(vals[0],q.b[0].a)}catch(e){}}
   m.set('<b>'+(got===2?'2 marks.':got===1?'1 mark (method hint used).':'0 marks.')+'</b>'+(sl?'<div class="cdslip">🔎 '+sl+'</div>':'')+'<div class="exms"><b>Mark scheme</b><div>'+(q.o?'B2: '+ans:'M1: correct method · A1: '+ans)+'</div>'+(q.e?'<div class="cdexp">'+q.e+'</div>':'')+'</div>',ok);
@@ -28347,6 +28357,64 @@ function gdRun(host,q,o){o=o||{};var plan=gdPlan(q),i=0,tries=0,total=plan.lengt
  function win(){head();stp.innerHTML='<div class="gdwin"><div class="gdbig">🎉</div><b>You did it!</b><span>'+(o.winMsg||'Every step, done by you. That\'s exactly how it works.')+'</span></div>';T(function(){sfx('done')});T(function(){stp.scrollIntoView({block:'center',behavior:'smooth'})});
   T(function(){var r=box.getBoundingClientRect();if(window.NEO&&NEO.burst)NEO.burst(r.left+r.width/2,r.top+30,{n:24})});if(o.onDone)T(o.onDone)}
  step();return {plan:plan}}
+/* ---------- forgiving marking and flow ----------
+   Number answers: "n = 5", "5.0", "5 eV", "1/4", "3×10⁻⁵", "3e-5", "1,500" all read as numbers. Too many digits is
+   never wrong (with a tip on rounding). A sign slip, a power of ten, or a rounding slip gets "Nearly!" and doesn't
+   count on the first go. Also: tap anywhere to continue after a right answer, long explanations folded behind
+   "Why?" once you've got it right, and "3 quick cards" at the end of a lesson. */
+var NUM_SUP={'⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9','⁻':'-','⁺':'+'};
+/* the number part of what was typed, tidied: no "n =", no unit, plain e-notation */
+function numClean(s){var t=String(s==null?'':s).trim().replace(/[−–]/g,'-').replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺]+/g,function(m){return '^'+m.split('').map(function(c){return NUM_SUP[c]}).join('')});
+ if(/=/.test(t))t=t.replace(/^[^=]{0,15}=\s*/,'');t=t.replace(/^(about|around|roughly|approx\.?|≈|~)\s*/i,'');
+ if(/^[-+]?\d{1,3}(,\d{3})+(\.\d+)?/.test(t))t=t.replace(/,(?=\d{3})/g,'');else if(/^[-+]?\d+,\d+$/.test(t))t=t.replace(',','.');
+ var fr=t.match(/^([-+]?\d*\.?\d+)\s*\/\s*(\d*\.?\d+)\s*$/);if(fr)return {frac:+fr[2]?(+fr[1])/(+fr[2]):NaN,m:''};
+ var m=t.match(/^([-+]?(?:\d+\.?\d*|\.\d+))(?:\s*(?:[x×*·]\s*10\s*(?:\^|\*\*)?\s*\(?([-+]?\d+)\)?|[eE]([-+]?\d+)))?(.*)$/);if(!m)return null;
+ var rest=m[4].trim();if(rest&&/^[-+*\/^.\d]/.test(rest))return null;var ex=m[2]!=null?m[2]:m[3]!=null?m[3]:null;return {m:m[1],ex:ex,v:Number(m[1])*(ex!=null?Math.pow(10,+ex):1)}}
+function numLoose(s){var c=numClean(s);if(!c)return NaN;return c.frac!=null?c.frac:c.v}
+var parseNum_fm=parseNum;parseNum=function(s){var r=parseNum_fm(s);if(!isNaN(r))return r;return numLoose(s)};
+/* how precise the question asks for: "(3 s.f.)", "2 decimal places", "nearest penny" ... */
+function numPrec(p){var t=String(p||'').replace(/<[^>]+>/g,' '),m=t.match(/(\d+)\s*(?:s\.\s?f\.?|sf\b|sig\.?\s*figs?|significant\s+fig)/i);if(m)return {sf:+m[1],stated:1};
+ m=t.match(/(\d+)\s*(?:d\.\s?p\.?|dp\b|decimal\s+places?)/i);if(m)return {dp:+m[1],stated:1};if(/nearest (penny|cent|pence)/i.test(t))return {dp:2,stated:1};if(/nearest (whole number|integer)/i.test(t))return {dp:0,stated:1};return null}
+function numSig(x){if(!x||!isFinite(x))return 0;var s=Math.abs(x).toPrecision(12).replace(/e.*$/,'').replace('.','').replace(/^0+/,'').replace(/0+$/,'');return s.length}
+function numTyped(raw){var c=numClean(raw);if(!c||c.frac!=null)return null;var m=c.m.replace(/^[-+]/,''),parts=m.split('.'),ip=parts[0]||'',fp=parts[1]||'',all=(ip+fp).replace(/^0+/,'');if(!fp)all=all.replace(/0+$/,'');return {sf:all.length||1,dp:fp.length}}
+function numRnd(v,pr){if(pr.sf)return Number(Number(v).toPrecision(pr.sf));var f=Math.pow(10,pr.dp);return Math.round(v*f)/f}
+function numShow(v,pr){var s=pr.sf?Number(v).toPrecision(pr.sf):Number(v).toFixed(pr.dp);if(/e/.test(s))s=String(numRnd(v,pr));return s.replace(/^-/,'−')}
+function numPrecTxt(pr){return pr.sf?pr.sf+' significant figure'+(pr.sf===1?'':'s'):pr.dp===0?'a whole number':pr.dp+' decimal place'+(pr.dp===1?'':'s')}
+function numSfWhat(pr){return pr.sf?'Count '+pr.sf+' digit'+(pr.sf===1?'':'s')+' from the first non-zero digit, then look at the next digit: 5 or more rounds up.':pr.dp===0?'Look at the first digit after the point: 5 or more rounds up.':'Keep '+pr.dp+' digit'+(pr.dp===1?'':'s')+' after the point, then look at the next digit: 5 or more rounds up.'}
+/* judge a typed number. o.prompt: the question (for the precision asked); o.nearUsed: a "Nearly!" was already given.
+   Returns {ok, v, tip} or {ok:false, near:'message'} or {nan:true}. */
+function numJudge(raw,a,tol,o){o=o||{};var v=parseNum(raw);if(isNaN(v)||!isFinite(a))return {nan:isNaN(v),ok:false,v:v};tol=tol==null?0.01:tol;
+ var eq=function(x,y){return Math.abs(x-y)<=Math.max(Math.abs(y)*1e-9,1e-12)},within=a===0?Math.abs(v)<=(tol||1e-9):Math.abs(v-a)<=Math.abs(a)*(tol+1e-9);
+ var st=numPrec(o.prompt),pr=st||(Math.abs(a-Math.round(a))>1e-9&&numSig(a)>=3?{sf:numSig(a)}:null),ty=numTyped(raw);
+ var more=pr&&ty&&(pr.sf?ty.sf>pr.sf:ty.dp>pr.dp),fewer=pr&&ty&&(pr.sf?ty.sf<pr.sf:ty.dp<pr.dp),rOK=pr&&a!==0&&eq(numRnd(v,pr),numRnd(a,pr));
+ var tipMore=pr?'Next time round it to '+(pr.sf?pr.sf+' s.f.':pr.dp===0?'a whole number':pr.dp+' d.p.')+': '+numShow(v,pr):'';
+ if(eq(v,a))return {ok:true,v:v};
+ if(rOK)return {ok:true,v:v,tip:more?tipMore:''};
+ if(within){if(st&&!o.nearUsed&&(fewer||(ty&&!more)))return {ok:false,v:v,near:'Round to '+numPrecTxt(pr)+'. '+numSfWhat(pr)};
+  return {ok:true,v:v,tip:more?tipMore:pr?'The full answer is '+numShow(a,pr)+(pr.sf?' ('+pr.sf+' s.f.)':'')+'.':''}}
+ if(!o.nearUsed&&a!==0&&v!==0){var t2=Math.max(tol,0.005),nr=function(x){return Math.abs(x-a)<=Math.abs(a)*(t2+1e-9)||(pr&&eq(numRnd(x,pr),numRnd(a,pr)))};
+  if(nr(-v))return {ok:false,v:v,near:'Check the sign: should the answer be positive or negative?'};
+  for(var k=1;k<=12;k++)if(nr(v*Math.pow(10,k))||nr(v/Math.pow(10,k)))return {ok:false,v:v,near:'Your digits look right. Check the power of ten'+(/[x×]\s*10|e[-+]?\d/i.test(String(raw))?'':' (or the units)')+'.'};
+  if(st&&Math.abs(v-a)<=Math.max(Math.abs(a)*0.03,1.01*(pr.sf?Math.pow(10,Math.floor(Math.log10(Math.abs(a)))-pr.sf+1):Math.pow(10,-pr.dp))))return {ok:false,v:v,near:'Round to '+numPrecTxt(pr)+'. '+numSfWhat(pr)}}
+ return {ok:false,v:v}}
+/* other checkers that only have the number: accept a value that rounds to the answer */
+var numOK_fm=numOK;numOK=function(c,v){return numOK_fm(c,v)||numJudge(String(v),c.a,c.tol==null?0.02:c.tol,{prompt:c.p,nearUsed:1}).ok};
+/* ---- flow in the lesson player ---- */
+(function(){var css=document.createElement('style');css.textContent='.pfoot.ok{cursor:pointer}.fmtip{margin-top:4px;font-size:14.5px;color:var(--muted)}.fmnear{color:var(--warn,#b26b00)}details.gdx.fmwhy summary{font-size:14px}'+
+ '.cdcard.mdc.cdwait{animation:fmWait .32s ease-in-out}.cdcard.mdc.cdwait .cdbox,.cdcard.mdc.cdwait .opt.sel{box-shadow:0 0 0 4px color-mix(in srgb,var(--glow,#0a9fd0) 35%,transparent)}@keyframes fmWait{30%{transform:scale(1.012)}100%{transform:none}}'+
+ '.mdchip.mdauto{cursor:pointer;border:0;font:inherit}.mdchip.mdauto:not(.on){opacity:.6}.cdsur{animation:cdPop .5s ease-out}'+
+ '.qk3{margin-top:14px;text-align:center}.qk3 .wbtn{font-size:16px;padding:12px 18px}.qk3 p{margin:0 0 8px;color:var(--muted);font-size:14.5px}';document.head.appendChild(css)})();
+/* long explanations after a right answer fold away behind "Why?" (still one tap away) */
+var foot_fm=foot;foot=function(st,head,body){try{if(st==='ok'&&body&&body.indexOf('<details')<0){var d=document.createElement('div');d.innerHTML=body;if(d.textContent.length>170)body='<details class="gdx fmwhy"><summary>Why?</summary>'+body+'</details>'}}catch(e){}return foot_fm.apply(this,arguments.length>2?[st,head,body].concat([].slice.call(arguments,3)):[st,head,body])};
+/* after a right answer, tap anywhere on the feedback bar (or press Enter) to go on */
+(function(){var f=$('pFoot');if(!f)return;f.addEventListener('click',function(e){if(!P||!f.classList.contains('ok'))return;if(e.target.closest('button,a,input,details,summary,select,textarea,label'))return;var b=$('pBtn');if(b&&!b.disabled&&P.onMain)P.onMain()})})();
+/* the end of a lesson: "Keep going? 3 quick cards" from lessons you've already done (easy wins) */
+function qk3Cards(){var cs=[];try{UNITS.forEach(function(u,ui){u.lessons.forEach(function(l){if(!S.done[l.id])return;l.cards.forEach(function(x,ci){if(x.t==='Q'&&x.o&&typeof x.a==='number'&&!S.wrong[l.id+'#'+ci])cs.push(Object.assign({},x,{_key:l.id+'#'+ci,_src:u.title+' · '+l.title}))})})})}catch(e){}return shuffle(cs).slice(0,3)}
+function qk3Start(){var cs=qk3Cards();if(cs.length<3)return false;if(document.querySelector('#player.open'))closePlayer();
+ P={mode:'one',qk3:1,cards:cs,i:0,xp:0,right:0,asked:0,title:'3 quick cards',color:'#534AB7',unit:'3 quick cards',combo:0,best:0,cbonus:0,mistakes:0,fixed:0,newBadges:[],levelUp:null};openPlayer();return true}
+function qk3Offer(more){var b=$('pBody');if(!b||b.querySelector('.qk3')||qk3Cards().length<3)return;var d=el('div','qk3',(more?'<p>Nice run. Another 3? About a minute.</p>':'<p>On a roll? Keep going: 3 quick cards, about 1 min.</p>')+'<button type="button" class="wbtn pri" id="qk3Go">'+(more?'3 more →':'Keep going →')+'</button>',b);d.querySelector('button').onclick=function(){qk3Start()}}
+var finish_fm=finish;finish=function(){var was=typeof P!=='undefined'&&P&&P.mode==='lesson'&&!P.finished,r=finish_fm.apply(this,arguments);if(was)try{if(P&&P.finished&&P.mode==='lesson')qk3Offer(false)}catch(e){}return r};
+(function(){if(typeof ONE==='undefined'||!ONE.finish)return;var f=ONE.finish;ONE.finish=function(){var q=typeof P!=='undefined'&&P&&P.qk3,r=f.apply(this,arguments);if(q)try{var h=document.querySelector('#pBody .done-screen h2');if(h)h.textContent=P.right>=P.cards.length?'3 for 3! 🎉':'3 more done 🎉';var om=$('oneMore');if(om)om.closest('.dblock').remove();qk3Offer(true)}catch(e){}return r}})();
 UNITS.forEach(function(u){u.lessons.forEach(function(l){l.cards.forEach(function(c){if(c.t==='W'&&c.w==='calcDrill'&&c.par&&!c.par.rule&&c.e)c.par.rule=c.e})})});
 /* XP earned in other Critical apps (Chain) waits in critical_xp_inbox as {days:{'YYYY-MM-DD':xp}} until Critical is open, then lands here as normal XP on the day it was earned, so it counts for the streak, daily goal and season pass */
 (function(){var K='critical_xp_inbox';function take(){var o=null;try{o=JSON.parse(localStorage.getItem(K)||'null')}catch(e){}if(!o||!o.days)return;try{localStorage.removeItem(K)}catch(e){}

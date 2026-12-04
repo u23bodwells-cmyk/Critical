@@ -13,8 +13,8 @@ const ans=async v=>p.evaluate(v=>{const i=document.querySelector('#pBody .cdin i
 const next=async()=>p.evaluate(()=>{const s=[...document.querySelectorAll('#pBody button')].find(b=>/Next question/.test(b.textContent)&&b.offsetParent);if(s)s.click()});
 const vis=async re=>p.evaluate(re=>!![...document.querySelectorAll('#pBody button')].find(b=>new RegExp(re).test(b.textContent)&&b.offsetParent),re);
 let q=await setup();if(!q){bad('no rearrange question found');await b.close();return}console.log('question answer',q.a,'first step',q.inner);
-await ans('3');await p.waitForTimeout(200);console.log('after 1 miss: guide offered?',await vis('Guide me'));if(await vis('Guide me'))bad('guide offered after one miss');
-await next();await p.waitForTimeout(200);await ans('2');await p.waitForTimeout(300);
+await ans('3');await p.waitForTimeout(600);console.log('after 1 miss: guide offered?',await vis('Guide me'));if(await vis('Guide me'))bad('guide offered after one miss');
+await next();await p.waitForTimeout(200);await ans('2');await p.waitForTimeout(600);
 const st=await p.evaluate(()=>({g:!![...document.querySelectorAll('#pBody button')].find(b=>/Guide me through it/.test(b.textContent)&&b.offsetParent),sk:!![...document.querySelectorAll('#pBody button')].find(b=>/Skip this type/.test(b.textContent)&&b.offsetParent),combo:__T().P().combo,txt:document.querySelector('#pBody').innerText.replace(/\n+/g,' / ').slice(0,300)}));
 console.log('after 2 misses:',JSON.stringify(st));if(!st.g)bad('guided mode not offered after 2 misses');if(!st.sk)bad('skip this type not offered');if(st.combo!==4)bad('combo lost while stuck: '+st.combo);if(/Not quite/.test(st.txt))bad('stuck looks like a fail');
 await p.evaluate(()=>[...document.querySelectorAll('#pBody button')].find(b=>/Guide me through it/.test(b.textContent)).click());await p.waitForTimeout(300);
@@ -33,7 +33,7 @@ await shot('guided-success.png');
 await p.evaluate(()=>[...document.querySelectorAll('#pBody button')].find(b=>/Try one more like it/.test(b.textContent)).click());await p.waitForTimeout(300);
 const again=await p.evaluate(()=>({q:document.querySelector('#pBody .qprompt').innerText.slice(0,200),skip:!![...document.querySelectorAll('#pBody button')].find(b=>/Skip this type/.test(b.textContent)&&b.offsetParent)}));console.log('one more:',JSON.stringify(again));if(!/Rearrange/.test(again.q))bad('one more is not the same kind');if(!again.skip)bad('skip this type should stay available once stuck');
 /* skip this type for now */
-q=await setup();await ans('3');await p.waitForTimeout(150);await next();await p.waitForTimeout(150);await ans('2');await p.waitForTimeout(250);
+q=await setup();await ans('3');await p.waitForTimeout(600);await next();await p.waitForTimeout(150);await ans('2');await p.waitForTimeout(600);
 const xp0=await p.evaluate(()=>__T().P().xp);await p.evaluate(()=>[...document.querySelectorAll('#pBody button')].find(b=>/Skip this type/.test(b.textContent)).click());await p.waitForTimeout(400);
 const sk=await p.evaluate(()=>({txt:document.querySelector('#pBody').innerText.replace(/\n+/g,' / ').slice(-300),foot:document.getElementById('pFoot').className,btn:document.getElementById('pBtn').textContent,xp:__T().P().xp,combo:__T().P().combo}));
 console.log('skip:',JSON.stringify(sk));if(!/Skipped for now/.test(sk.txt))bad('skip message missing');if(!/ok/.test(sk.foot))bad('lesson cannot carry on after skipping');if(sk.xp<xp0)bad('skipping cost XP');if(sk.combo<4)bad('skipping cost the combo');

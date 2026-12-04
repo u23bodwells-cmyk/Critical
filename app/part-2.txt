@@ -1,4 +1,9 @@
-')+'" data-k="'+k[1]+'"'+(k[4]?' data-sk="'+k[4]+'"':'')+' aria-label="'+(AR[k[1]]||k[0].replace(/<[^>]+>/g,''))+'">'+(k[3]?'<span class="ks">'+k[3]+'</span>':'')+'<span class="km">'+k[0]+'</span></button>'}
+['7','7'],['8','8'],['9','9'],['DEL','DEL','clr'],['AC','AC','clr'],
+  ['4','4'],['5','5'],['6','6'],['×','×','op'],['÷','÷','op'],
+  ['1','1'],['2','2'],['3','3'],['+','+','op'],['−','−','op'],
+  ['0','0'],['.','.'],['×10<sup>'+BX+'</sup>','X10','fn'],['=','=','eq']];
+ var AR={FRAC:'Fraction',SQRT:'Square root',POW:'Power',X10:'Times ten to the power',SD:'Switch fraction and decimal',L:'Left',R:'Right',U:'Up',D:'Down',NEG:'Negative'};
+ function kb(k){return '<button type="button" class="'+(k[2]||'')+(k[3]?' hs':'')+'" data-k="'+k[1]+'"'+(k[4]?' data-sk="'+k[4]+'"':'')+' aria-label="'+(AR[k[1]]||k[0].replace(/<[^>]+>/g,''))+'">'+(k[3]?'<span class="ks">'+k[3]+'</span>':'')+'<span class="km">'+k[0]+'</span></button>'}
  var sh=document.createElement('div');sh.className='calcsheet';
  sh.innerHTML='<div class="calcbox" role="dialog" aria-modal="true" aria-label="Calculator"><div class="calchd"><b>Calculator</b><button class="calcmode" type="button" title="Angle unit">DEG</button><button class="calcx" type="button" aria-label="Close">✕</button></div><div class="calcscr"><div class="calcexp" aria-live="polite"></div><div class="calcres" title="Tap to switch fraction / decimal (S⇔D)">0</div></div><div class="calcuse"><button type="button" data-u="use">Use answer ↵</button></div><div class="calcgrid cfn">'+KFN.map(kb).join('')+'</div><div class="calcgrid cnum">'+KN.map(kb).join('')+'</div><div class="calchist"></div></div>';
  document.body.appendChild(sh);
@@ -1137,7 +1142,4 @@ var PLAN=(function(){
   R.forEach(function(r,i){var e=document.createElement('div');e.className='pldr'+(school&&k>=0&&i<k?' past':'')+(school&&i===k?' now':'');
    e.innerHTML='<span class="dot k-'+esc(r[2]||'free')+'"></span><span class="tm">'+m12(r[0])+'</span><span class="lb">'+esc(r[1])+'</span>'+(school&&i===k?'<span class="nowb">Now</span>':'');
    if(r[2]==='bed'){var bb2=document.createElement('button');bb2.type='button';bb2.className='plgo alt';bb2.textContent='Open →';bb2.onclick=function(){close();try{bedOpen()}catch(_){}};e.appendChild(bb2)}
-   if(r[2]==='plan'&&school){var dn=firstLeft(t)<0,run=!!runGet(),hwm=hwOn(),b=document.createElement('button');b.type='button';b.className='plgo'+(dn||run||hwm?' alt':'');b.textContent=dn?'Done ✓':run?'Running':hwm?'Homework…':'Start →';if(!dn&&!run&&!hwm)b.onclick=function(){startRun()};else b.onclick=function(){setView('plan')};e.appendChild(b)}
-   L.appendChild(e)});
-  if(school&&nowMin()>=HOME_FROM){var ih=document.createElement('button');ih.type='button';ih.className='plgo';ih.textContent='I\'m home now';ih.onclick=function(){homeSet(nowMin(),0);paint()};A.appendChild(ih);
-   if(hm&&!hm.off&&SC.shift){var us=document.creat
+   if(r[2]==='plan'&&school){var dn=firstLeft(t)<0,run=!!runGet(),hwm=hwOn(),b=document.createElement('button');b.typ

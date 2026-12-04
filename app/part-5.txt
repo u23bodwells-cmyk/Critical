@@ -1,4 +1,7 @@
- a <b>quarter</b>.</li><li><b>Shielding</b>: put something dense between you and the source: lead, steel, concrete or water.</li></ul>`),
+mit: <b>20 mSv a year</b>; most get under 1 mSv.</li><li>Any dose is assumed to carry some risk, so doses are kept as low as reasonably practicable.</li></ul>`)]),
+
+L('tr2','Time, distance and shielding',8,[
+T(`<h3>Three ways to cut your dose</h3><p>When you're near a source of radiation, three things reduce your dose:</p><ul><li><b>Time</b>: spend less of it near the source. Half the time, half the dose.</li><li><b>Distance</b>: move further away. Double the distance from a small source and the dose rate falls to a <b>quarter</b>.</li><li><b>Shielding</b>: put something dense between you and the source: lead, steel, concrete or water.</li></ul>`),
 W('sortIt',{bins:['Time','Distance','Shielding'],items:[['Practise the job on a mock-up first, so it\'s quicker for real',0],['Share a long job between several workers',0],['Use long-handled tools',1],['Wait well back from the pipe between tasks',1],['Use a remote camera or robot',1],['Lay a lead blanket over a radioactive pipe',2],['Work behind a concrete wall',2]]},`Which method does each idea use?`,`Less time, more distance, more shielding.`),
 Q(`You double your distance from a small radioactive source. The dose rate falls to…`,[`a quarter`,'a half','an eighth','a third'],0,`It spreads out in all directions, so at twice the distance it's spread over four times the area.`),
 T(`<h3>ALARP</h3><p>UK law requires doses to be kept <b>As Low As Reasonably Practicable</b> (ALARP). Before any job in a radiation area:</p><ul><li>the job is planned to limit time, maximise distance and add shielding</li><li>a <b>dose estimate</b> is set</li><li>workers wear an <b>electronic personal dosimeter</b> that shows their dose and alarms if it rises too fast or too far</li></ul>`),
@@ -1082,10 +1085,4 @@ WIDGETS.levelLoop=function(box){var cv=canvas(box,240),mode='onoff',K=4,man=50,r
   function line(a,col,w){c.strokeStyle=col;c.lineWidth=w;c.beginPath();a.forEach(function(p,i){var x=Pp.X(p[0]),y=Pp.Y(p[1]);if(i)c.lineTo(x,y);else c.moveTo(x,y)});c.stroke();c.lineWidth=1}
   if(uh)line(uh,cssv('--amber'),1.5);if(hist)line(hist,cssv('--accent'),2.5);
   c.fillStyle=cssv('--accent');c.fillText('level',Pp.X(48),Pp.Y(12));c.fillStyle=cssv('--amber');c.fillText('valve',Pp.X(48),Pp.Y(4));
-  if(hist){st.l.textContent=L.toFixed(1)+'%';st.o.textContent=Math.abs(L-SP).toFixed(1)+'%';st.v.textContent=Math.round(ua)+'%'}}
- reset();upd();draw();
- return {check:function(){return passed?{ok:true}:{ok:false,msg:'Get the level to settle within 3% of the setpoint using automatic control. Try Proportional with a high gain, or P + integral.'}}}};
-
-/* ---- why grids use high voltage ---- */
-WIDGETS.lineLoss=function(box){var Vs=[33,132,275,400],P=1600,R=0.25,vi=-1,seen={};
- el('p','small','A simplified model: sending 1,600 MW down a line with a resis
+  if(hist){st.l.textContent=L.toFixed(

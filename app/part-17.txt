@@ -1,4 +1,24 @@
-master it.`),
+s.</li></ul>`)]),
+LH('mq22-2-3','Reading scientific Python',11,'Physicists write their own code, mostly in Python with NumPy. You don\'t need to be a programmer yet, but you should be able to read it.',[
+T(`<h3>The basics</h3><ul><li><code>for i in range(4):</code> repeats with i = 0, 1, 2, 3 (starting from 0, stopping before 4).</li><li><code>x += i</code> means x = x + i.</li><li><code>import numpy as np</code> loads NumPy, the maths library.</li><li><code>np.linspace(0, 1, 11)</code> makes 11 evenly spaced points from 0 to 1.</li><li><code>a * 2</code> on a NumPy array doubles <b>every element</b>.</li></ul>`),
+Q(`How many times does <code>for i in range(5):</code> repeat?`,[`5`,`4`,`6`,`Until i = 5 is reached, then once more`],0,`i = 0, 1, 2, 3, 4.`),
+T(`<h3>Euler in five lines</h3><pre class="pyc">import numpy as np
+h, y = 0.1, 1.0
+for step in range(10):
+    y = y + h * (-2 * y)
+print(y)</pre><p>This solves dy/dt = −2y up to t = 1. It prints 0.107; the exact answer is e⁻² = 0.135. The gap is Euler\'s first-order error.</p>`),
+Q(`In that code, what does <code>y = y + h * (-2 * y)</code> do?`,[`One Euler step of dy/dt = −2y`,`Integrates exactly`,`Finds a root`,`Prints the answer`],0,`New y = old y + step × slope.`),
+T(`<h3>The libraries do the hard parts</h3><ul><li><code>np.linalg.eigh(H)</code>: eigenvalues and eigenvectors of a Hermitian matrix.</li><li><code>scipy.integrate.solve_ivp</code>: solves ODEs with adaptive RK methods.</li><li><code>np.random.rand(N)</code>: N random numbers for Monte Carlo.</li></ul>`),
+W('calcDrill',{skill:['cn_py'],need:4,title:'What does it print?'},`Read each snippet. Get 4 right to master it.`),
+T(`<h3>Key points</h3><ul><li><code>range(n)</code> counts 0 to n − 1.</li><li>NumPy works on whole arrays at once.</li><li>eigh, solve_ivp and random do the heavy lifting.</li></ul>`)])]});
+/* -- Level 23: probability and statistics -- */
+U({id:'mq23-1',track:'calc',level:23,title:'Probability',icon:'🎲',color:'#D4537E',desc:'The rules of probability, Bayes\' theorem, expectation and variance, and the binomial and Poisson distributions.',lessons:[
+LH('mq23-1-1','Rules of probability and Bayes',12,'Quantum mechanics only ever predicts probabilities, and every measurement has uncertainty. The rules of probability are the language for both.',[
+T(`<h3>And, or, given</h3><ul><li><b>Or</b> (can\'t both happen): P(A or B) = P(A) + P(B).</li><li><b>And</b> (independent): P(A and B) = P(A) × P(B).</li><li><b>Given</b>: P(A | B) means "the probability of A, if we know B happened".</li></ul>`),
+Q(`Two independent detectors each fire with probability 0.1. What is the chance both fire?`,[`0.01`,`0.2`,`0.1`,`0.19`],0,`0.1 × 0.1.`),
+T(`<h3>Bayes\' theorem</h3><p>How to turn P(B | A) around into P(A | B):</p><div class="eq">P(A | B) = P(B | A) × P(A) ÷ P(B)</div>${KY([['P(A | B)','the probability of A given B (what you want)',''],['P(B | A)','the probability of B given A',''],['P(A)','how likely A was to begin with',''],['P(B)','the overall probability of B','']])}<p>The overall P(B) = P(B | A)P(A) + P(B | not A)P(not A).</p>`),
+T(`<h3>The false-alarm trap</h3><p>A test catches 99% of faults and only wrongly flags 5% of good parts. If 1% of parts are faulty, and a part is flagged, is it 99% likely to be faulty? No: P = 0.99 × 0.01 ÷ (0.99 × 0.01 + 0.05 × 0.99) ≈ <b>0.17</b>. Good parts are so common that their false alarms swamp the real faults.</p>`),
+W('calcDrill',{skill:['cs_bayes'],need:3,title:'Bayes\' theorem'},`Practice. Get 3 right to master it.`),
 T(`<h3>Key points</h3><ul><li>Or: add (if exclusive). And: multiply (if independent).</li><li><b>Bayes</b>: P(A | B) = P(B | A)P(A)/P(B).</li><li>Rare things + imperfect tests = mostly false alarms.</li></ul>`)]),
 LH('mq23-1-2','Expectation and variance',11,'A random quantity has an average and a spread. In quantum mechanics these are ⟨x⟩ and Δx.',[
 T(`<h3>The expected value</h3><p>Weight each value by its probability:</p><div class="eq">E[X] = Σ x P(x)</div>${KY([['E[X]','the expected value (mean) of X',''],['x','each possible value',''],['P(x)','its probability','']])}<p>For a continuous variable, Σ becomes ∫ x p(x) dx. In quantum mechanics this is ⟨x⟩ = ∫ x |ψ|² dx.</p>`),
@@ -981,20 +1001,4 @@ function NSIM(w,h,rnd){
      st.t.textContent=fx(T,0)+' °C';st.s.textContent=fx(Ts,0)+' °C';st.m.textContent=Ts-T>.5?fx(Ts-T,0)+' °C':'0: boiling';return}
     var Cp=chart(c,gx,40,gw,(H-90)/2,{x:[Math.max(0,tt/1000-60),Math.max(60,tt/1000)],y:[130,175],ny:3,noxl:true,title:'PRESSURE (bar)'}),Cl=chart(c,gx,40+(H-90)/2+18,gw,(H-90)/2,{x:[Math.max(0,tt/1000-60),Math.max(60,tt/1000)],y:[0,100],ny:2,title:'LEVEL (%)',xl:'seconds'});
     c.setLineDash([4,4]);poly(c,[[Cp.x,Cp.Y(155)],[Cp.x+Cp.w,Cp.Y(155)]],'rgba(255,255,255,.35)',1);c.setLineDash([]);Cp.clip();poly(c,prs.map(function(q){return [Cp.X(q[0]),Cp.Y(q[1])]}),rgba(YE,1),2,6);Cp.un();Cl.clip();poly(c,prs.map(function(q){return [Cl.X(q[0]),Cl.Y(q[2])]}),rgba(CY,1),2,6);Cl.un();
-    if(par.goal){c.fillStyle='rgba(255,255,255,.1)';c.fillRect(gx,H-14,gw,4);c.fillStyle=done?'#8dff9a':'#3ad4ff';c.fillRect(gx,H-14,gw*Math.min(1,done?1:hold/8),4)}st.p.textContent=fx(P,1)+' bar';st.l.textContent=fx(lvl,0)+'%';st.t.textContent=fx(T,0)+' °C';return}
-   if(mode==='pin'){band(c,W,'INSIDE A FUEL PIN','linear heat rate '+ql+' kW/m');var q1=ql*1000,h=35000*Math.pow(flow/100,.8),Tc=300,rp=.0041,rc=.00475,dF=q1/(2*Math.PI*rc*h),dC=q1*Math.log(rc/.00418)/(2*Math.PI*16),dG=q1/(2*Math.PI*rp*5000),dP=q1/(4*Math.PI*3),Ts2=Tc+dF,Tci=Ts2+dC,Tps=Tci+dG,Tcen=Tps+dP;
-    var cx=wide?W*.26:W/2,cy=wide?H*.55:H*.28,R=Math.min(wide?H*.36:H*.19,W*.2),sc=R/rc;
-    var ang=tt/1000*.6;for(var s2=0;s2<26;s2++){var a=s2/26*6.283+ang*(flow/100),rr=R+12+((s2*37)%14);c.fillStyle='rgba(90,170,255,.45)';c.beginPath();c.arc(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr,1.6,0,6.283);c.fill()}
-    c.fillStyle=rgba(hot((Tci-200)/2600),1);c.beginPath();c.arc(cx,cy,R,0,6.283);c.fill();c.fillStyle='#0a0f1c';c.beginPath();c.arc(cx,cy,.00418*sc,0,6.283);c.fill();
-    for(var k2=20;k2>=0;k2--){var rk=rp*sc*k2/20,Tk=Tps+dP*(1-Math.pow(k2/20,2));c.fillStyle=rgba(hot((Tk-200)/2600),1);c.beginPath();c.arc(cx,cy,rk,0,6.283);c.fill()}
-    for(var a2=0;a2<8;a2++){var aa=a2/8*6.283+.2,u=((tt/900)+a2*.13)%1;arrow(c,cx+Math.cos(aa)*R*.2,cy+Math.sin(aa)*R*.2,cx+Math.cos(aa)*R*(.25+u*.6),cy+Math.sin(aa)*R*(.25+u*.6),'rgba(255,255,255,'+(.45*(1-u)).toFixed(2)+')',1.4)}
-    hud(c,cx,cy+R+22,'pellet · gap · cladding · water','rgba(200,225,255,.8)',8.5,'center');
-    var gx2=wide?W*.52:46,gy2=wide?40:H*.64,Cr=chart(c,gx2,gy2,W-gx2-12,wide?H-80:H-gy2-30,{x:[0,5.5],y:[250,Math.max(1200,Tcen*1.1)],ny:4,title:'TEMPERATURE ACROSS THE PIN (°C)',xl:'mm from the centre'});
-    Cr.fn(function(rm){var r=rm/1000;return r<=rp?Tps+dP*(1-r*r/(rp*rp)):r<=.00418?Tps-(Tps-Tci)*(r-rp)/(.00418-rp):r<=rc?Tci-(Tci-Ts2)*(r-.00418)/(rc-.00418):Ts2-(Ts2-Tc)*Math.min(1,(r-rc)/.0007)},rgba(OR,1),2.4,8);if(Cr.y1>2800){c.setLineDash([4,4]);poly(c,[[Cr.x,Cr.Y(2800)],[Cr.x+Cr.w,Cr.Y(2800)]],'rgba(255,90,80,.7)',1.2);c.setLineDash([])}if(Cr.y1>2800)hud(c,Cr.x+Cr.w-4,Cr.Y(2800)-4,'UO₂ melts 2,800 °C','#ff6a5a',8,'right',true);
-    st.c.textContent=fmtInt(Tcen)+' °C';st.s.textContent=fmtInt(Ts2)+' °C';st.m.textContent=Tcen<2800?fmtInt(2800-Tcen)+' °C':'MELTING';par._T=Tcen;return}
-   if(mode==='channel'){band(c,W,'A HOT CHANNEL · coolant flowing up past a fuel rod','');var Ts3=tsat(P),Tin=292,Nz=40,cx2=wide?W*.22:24,rw=12,top=34,bot=H-16,hz=bot-top,qmax=pow/100*1.3,dnbr=99,boil=0,Tout=Tin,qs=[];
-    for(var z=0;z<Nz;z++){var u2=(z+.5)/Nz,q2=qmax*Math.sin(Math.PI*u2);qs.push(q2)}var acc=0,cum=[];qs.forEach(function(q3){acc+=q3;cum.push(acc)});
-    for(var z2=0;z2<Nz;z2++){var y=bot-(z2+1)/Nz*hz,Tz=Tin+(36*pow/100)/(flow/100)*cum[z2]/cum[Nz-1]*Math.PI/2,chf=2.6*Math.pow(flow/100,.5)*(1+Math.max(0,Ts3-Tz)/60)*(P/155),q4=qs[z2]*1.5,ratio=chf/Math.max(.01,q4);dnbr=Math.min(dnbr,ratio);var Tw=Tz+q4*25,dnb=ratio<1;if(Tw>Ts3)boil++;
-     c.fillStyle=rgba(hot((Tz-280)/80*.5),.55);c.fillRect(cx2+rw,y,60,hz/Nz+1);c.fillStyle=rgba(dnb?[255,80,50]:hot(.45+q4*.25),1);c.fillRect(cx2,y,rw,hz/Nz+1);if(dnb){c.fillStyle='rgba(240,240,255,.5)';c.fillRect(cx2+rw,y,6,hz/Nz+1)}
-     else if(Tw>Ts3&&Math.random()<.5){c.strokeStyle='rgba(235,245,255,.7)';c.beginPath();c.arc(cx2+rw+3+Math.random()*12,y+Math.random()*hz/Nz,1+Math.random()*2,0,6.283);c.stroke()}if(z2===Nz-1)Tout=Tz}
-    for(var p2=0;p2<14;p2++){var yy2=bot-((tt/1000*flow/100*.25+p2/14)%1)*hz;c.fillStyle='rgba(120,200,255
+    if(par.goal){c.f
