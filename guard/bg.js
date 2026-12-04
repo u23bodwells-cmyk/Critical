@@ -11,6 +11,8 @@ async function sync() {
   if (on && !has) await chrome.declarativeNetRequest.updateDynamicRules({ addRules: [RULE] });
   if (!on && has) await chrome.declarativeNetRequest.updateDynamicRules({ removeRuleIds: [1] });
   if (on) await sweep();
+  // the 6pm unlock after a 2-minute start: tell any closed page
+  if (!on && has) chrome.tabs.query({ url: chrome.runtime.getURL('closed.html') }).then((t) => t.forEach((x) => chrome.tabs.sendMessage(x.id, 'unlocked').catch(() => {})));
   chrome.action.setBadgeBackgroundColor({ color: on ? '#ef4444' : planDone(s) ? '#16a34a' : '#64748b' });
   chrome.action.setBadgeText({ text: on ? 'ON' : s.mode === 'plan' && planDone(s) && s.days.includes(new Date().getDay()) ? '✓' : '' });
   chrome.action.setTitle({ title: 'Critical Guard: ' + why(s) });
@@ -39,7 +41,7 @@ chrome.runtime.onMessageExternal.addListener((m, sender, reply) => {
   if (!m || m.type !== 'status') { reply({ ok: false }); return; }
   getS().then(async (s) => {
     const was = planDone(s);
-    s.plan = { day: today(), done: !!m.done, left: typeof m.left === 'number' ? m.left : null, at: Date.now() };
+    s.plan = { day: today(), done: !!m.done, quick: typeof m.quick === 'number' ? m.quick : null, left: typeof m.left === 'number' ? m.left : null, at: Date.now() };
     await setS(s);
     reply({ ok: true, guard: true, unlocked: planDone(s) });
     if (!was && planDone(s)) chrome.tabs.query({ url: chrome.runtime.getURL('closed.html') }).then((t) => t.forEach((x) => chrome.tabs.sendMessage(x.id, 'unlocked').catch(() => {})));

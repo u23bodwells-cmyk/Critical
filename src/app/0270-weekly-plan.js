@@ -433,7 +433,7 @@ var PLAN=(function(){
  function kept(id){var h=HS(),n=0;for(var d in h.log)if(h.log[d][id]&&(!h.since[id]||d>=h.since[id]))n++;return n}
  function missedLast(id){var h=HS(),prev=sDays(1,false)[0];if(!prev||(h.since[id]&&prev<h.since[id]))return false;return !hv(prev,id)}
  /* ticks you change by hand are never overwritten by the automatic ones */
- function hman(day,id){var h=HS();if(!h.man||typeof h.man!=='object')h.man={};h.man[day+':'+id]=1;var ks=Object.keys(h.man).sort();while(ks.length>300)delete h.man[ks.shift()]}
+ function hman(day,id){var h=HS();if(!h.man||typeof h.man!=='object')h.man={};h.man[day+':'+id]=Date.now();var ks=Object.keys(h.man).sort();while(ks.length>300)delete h.man[ks.shift()]}
  function isMan(day,id){var h=HS();return !!(h.man&&h.man[day+':'+id])}
  /* Today's plan: ½ for the 2-minute start, ✓ for the whole plan (or finished early) */
  function habAuto(){try{slpAuto()}catch(_){}if(todayI()>4)return;var h=HS();if(h.on.indexOf('plan')<0)return;var td=dstr(new Date()),t=todayI();if(isMan(td,'plan'))return;var cur=hv(td,'plan');
@@ -495,7 +495,7 @@ var PLAN=(function(){
   /* choose habits */
   K.innerHTML='<p class="plgt">What to track</p>';
   HAB.forEach(function(x){var lab=document.createElement('label');lab.className='plpk';lab.innerHTML='<input type="checkbox"'+(h.on.indexOf(x[0])>=0?' checked':'')+'> '+esc(x[1]);var cb=lab.querySelector('input');
-   cb.onchange=function(){var hh=HS(),i=hh.on.indexOf(x[0]);if(cb.checked&&i<0){hh.on.push(x[0]);hh.on.sort(function(a,b){return HAB.findIndex(function(y){return y[0]===a})-HAB.findIndex(function(y){return y[0]===b})});if(!hh.since[x[0]])hh.since[x[0]]=dstr(new Date())}else if(!cb.checked&&i>=0)hh.on.splice(i,1);save();paintHab()};K.appendChild(lab)});
+   cb.onchange=function(){var hh=HS(),i=hh.on.indexOf(x[0]);if(cb.checked&&i<0){hh.on.push(x[0]);hh.on.sort(function(a,b){return HAB.findIndex(function(y){return y[0]===a})-HAB.findIndex(function(y){return y[0]===b})});if(!hh.since[x[0]])hh.since[x[0]]=dstr(new Date())}else if(!cb.checked&&i>=0)hh.on.splice(i,1);hh.onAt=Date.now();save();paintHab()};K.appendChild(lab)});
   var young=on.filter(function(x){return kept(x[0])<10}).length;var nt=document.createElement('p');nt.className='plnote';nt.textContent=on.length>2&&young>2?'That\'s a lot of new habits at once. Two at a time is easier: add the next when these feel normal.':'Start with two. Add another once these feel normal, usually after a few weeks.';K.appendChild(nt)}
  function paint(){var p=PS(),t=todayI(),m=0;
   [].forEach.call(sh.querySelectorAll('.plseg button'),function(b){var on=b.dataset.v===view;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});
@@ -561,8 +561,10 @@ var PLAN=(function(){
  /* ----- Critical Focus (Chrome extension): tell it today's plan time and when the plan is done ----- */
  var FOCUS_ID='dofdocaillphcjghjdjodhippjldkibo',focusOk=null,lastFocus=0,GUARD_ID='ophdjhoiolnmepbdhbdjgcgnfpdogfnp';
  function focusStatus(){var t=todayI(),school=t<5,SC=sched(),R=SC.rows,pr=R.filter(function(r){return r[2]==='plan'})[0],rd=R.filter(function(r){return r[2]==='read'})[0],base=new Date();base.setHours(0,0,0,0);
-  var hw=hwGet(),done=firstLeft(t)<0||!!(hw&&hw.done&&!hw.alloc)||!!(hw&&hw.alloc&&Object.keys(hw.alloc).every(function(j){return isDone(t,+j)}))||(school&&!pr)||qsOn(t)||!!OTH(t);
-  return {type:'status',due:school&&pr?base.getTime()+pr[0]*60000:null,end:rd?base.getTime()+rd[0]*60000:null,done:done,hw:hwOn(),running:!!runGet(),lessons:lessonsN(),early:feOn(t)}}
+  var hw=hwGet(),done=firstLeft(t)<0||!!(hw&&hw.done&&!hw.alloc)||!!(hw&&hw.alloc&&Object.keys(hw.alloc).every(function(j){return isDone(t,+j)}))||(school&&!pr)||!!OTH(t),quickAt=null;
+  /* a bad day: the 2-minute start alone still unlocks, but not until 6pm */
+  if(!done&&qsOn(t)){var six=new Date();six.setHours(18,0,0,0);quickAt=six.getTime();done=Date.now()>=quickAt}
+  return {type:'status',quick:quickAt,due:school&&pr?base.getTime()+pr[0]*60000:null,end:rd?base.getTime()+rd[0]*60000:null,done:done,hw:hwOn(),running:!!runGet(),lessons:lessonsN(),early:feOn(t)}}
  function focusSend(force){var now=Date.now();if(!force&&now-lastFocus<30000)return;lastFocus=now;
   /* Critical Browser (the desktop app) gets the same status, plus how much of today's plan is left */
   try{if(window.criticalBrowser&&criticalBrowser.status){var cs=focusStatus(),ct=todayI();cs.left=DAY(ct).filter(function(b,j){return !isDone(ct,j)}).length;cs.mins=restMins(ct);

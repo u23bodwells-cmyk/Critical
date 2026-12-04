@@ -4,7 +4,9 @@ const DEFAULTS = { mode: 'plan', start: '16:45', end: '21:30', days: [1, 2, 3, 4
 const CRITICAL_URL = 'https://u23bodwells-cmyk.github.io/Critical/critical.html';
 function mins(t) { const [h, m] = String(t || '0:0').split(':').map(Number); return (h || 0) * 60 + (m || 0); }
 function today(d) { d = d || new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
-function planDone(s, now) { return !!(s.plan && s.plan.day === today(now) && s.plan.done); }
+// done, or only the 2-minute start (a bad day): that unlocks at 6pm
+function planDone(s, now) { now = now || new Date(); return !!(s.plan && s.plan.day === today(now) && (s.plan.done || (s.plan.quick && now.getTime() >= s.plan.quick))); }
+function quickWait(s, now) { now = now || new Date(); return !!(s.plan && s.plan.day === today(now) && !s.plan.done && s.plan.quick && now.getTime() < s.plan.quick); }
 function isActive(s, now) {
   now = now || new Date();
   if (s.mode === 'always') return true;
@@ -26,6 +28,7 @@ function why(s, now) {
     if (!s.days.includes(now.getDay())) return 'Not a guarded day. TikTok works today.';
     if (planDone(s, now)) return 'Today\'s plan is done: TikTok is unlocked until tomorrow.';
     const n = now.getHours() * 60 + now.getMinutes();
+    if (quickWait(s, now)) return 'You did the 2-minute start: TikTok unlocks at 6pm. Finish the whole plan to unlock it now.';
     if (n < mins(s.start)) return 'TikTok closes at ' + s.start + ' until today\'s plan is done.';
     return 'TikTok is closed until today\'s plan is done' + (s.plan && s.plan.day === today(now) && s.plan.left != null ? ' (' + s.plan.left + ' part' + (s.plan.left === 1 ? '' : 's') + ' left)' : '') + '.';
   }

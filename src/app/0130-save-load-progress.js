@@ -59,7 +59,16 @@ function mergeState(A,B){var o=gmerge(A,B),k,d;
  /* habits: a full tick beats a bad-day tick */
  if(A.habits||B.habits){var ha=A.habits||{},hb=B.habits||{},hl={},on=(ha.on||[]).slice();(hb.on||[]).forEach(function(x){if(on.indexOf(x)<0)on.push(x)});
   [ha.log||{},hb.log||{}].forEach(function(Lg){for(var d2 in Lg)for(var id in Lg[d2]){var v=Lg[d2][id];hl[d2]=hl[d2]||{};var c=hl[d2][id];hl[d2][id]=(c===1||v===1)?1:(c||v)}});
-  var since={},sa=ha.since||{},sb=hb.since||{};for(k in sa)since[k]=sa[k];for(k in sb)if(!since[k]||sb[k]<since[k])since[k]=sb[k];o.habits={on:on,since:since,log:hl}}
+  var since={},sa=ha.since||{},sb=hb.since||{};for(k in sa)since[k]=sa[k];for(k in sb)if(!since[k]||sb[k]<since[k])since[k]=sb[k];
+  /* which habits you track: the side that changed the list last wins, so turning one off stays off (no times on either: combine them) */
+  var oa=ha.onAt||0,ob=hb.onAt||0;if(oa||ob)on=((oa>=ob?ha.on:hb.on)||[]).slice();
+  /* ticks you changed by hand (man holds when): the later change wins, including unticking */
+  var man={},ma=ha.man||{},mb=hb.man||{};for(k in ma)man[k]=+ma[k]||1;for(k in mb)man[k]=Math.max(man[k]||0,+mb[k]||1);
+  for(k in man){var cut=k.lastIndexOf(':'),dk=k.slice(0,cut),ik=k.slice(cut+1),ta=+ma[k]||0,tb=+mb[k]||0;if(!ta&&!tb)continue;var src=ta>=tb?ha:hb,sv=src.log&&src.log[dk]?src.log[dk][ik]||0:0;
+   if(sv){hl[dk]=hl[dk]||{};hl[dk][ik]=sv}else if(hl[dk]){delete hl[dk][ik];if(!Object.keys(hl[dk]).length)delete hl[dk]}}
+  var late={},la2=ha.late||{},lb2=hb.late||{};for(k in la2)late[k]=la2[k];for(k in lb2)late[k]=Math.max(late[k]||0,lb2[k]);
+  var nw=oa>=ob?ha:hb;o.habits={on:on,since:since,log:hl,man:man,late:late};if(oa||ob)o.habits.onAt=Math.max(oa,ob);
+  ['autoSlp','autoFrom','lastLateAt'].forEach(function(f){var v=nw[f]!=null?nw[f]:(ha[f]!=null?ha[f]:hb[f]);if(v!=null)o.habits[f]=v})}
  /* weekly plan: ticks from the same week combine; otherwise keep the newer week */
  if(A.plan&&B.plan&&A.plan.wk!==B.plan.wk)o.plan=ndate(A.plan.wk)>=ndate(B.plan.wk)?A.plan:B.plan;
  /* exams: one entry per paper you sat, keeping the marked score */
