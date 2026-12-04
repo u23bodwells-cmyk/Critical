@@ -204,7 +204,7 @@ function fxMono(items,S){var c=1,f={},inv=false,seen=false,ok=true;
   else ok=false;
   inv=false});
  if(!ok||!seen)return null;for(var k3 in f)if(Math.abs(f[k3])<1e-12)delete f[k3];return {c:c,f:f}}
-function fxRearr(an,t,V,yv){try{var m=fxMono(an.rhs,an.S);if(!m||!m.f[t])return null;var p=m.f[t],q=Math.abs(p),L=an.lhs,others=Object.keys(m.f).filter(function(k){return k!==t});
+function fxRearr(an,t,V,yv,want){try{var m=fxMono(an.rhs,an.S);if(!m||!m.f[t])return null;var p=m.f[t],q=Math.abs(p),L=an.lhs,others=Object.keys(m.f).filter(function(k){return k!==t});
  if(!isFinite(m.c)||m.c===0)return null;
  var P=function(n){n=Math.round(n*1000)/1000;return n===1?'':'<sup>'+(n===0.5?'½':n)+'</sup>'},sym=function(k,n){return fxSym(an,k)+P(n)},val=function(k,n){var v=k===L?yv:V[k];return (v<0?'('+fxN(v)+')':fxN(v))+P(n)};
  var cS=function(){return fxN(Math.abs(m.c))},sign=m.c<0?'−':'';
@@ -218,12 +218,13 @@ function fxRearr(an,t,V,yv){try{var m=fxMono(an.rhs,an.S);if(!m||!m.f[t])return 
  var inner=p>0?yv/m.c:m.c/yv;others.forEach(function(k){inner*=Math.pow(V[k],p>0?-m.f[k]:m.f[k])});
  var ans=Math.pow(inner,1/q);if(!isFinite(ans))return null;
  var root=function(x){return q===1?x:q===2?'√('+x+')':q===3?'∛('+x+')':'('+x+')<sup>1/'+(Math.round(q*1000)/1000)+'</sup>'};
- var st=[];
+ var st=[],iMul=-1;
  st.push('Start from the formula: <div class="eq">'+an.h+'</div>You know '+Ls+' and want '+fxSym(an,t)+'. The trick: <b>undo</b> whatever is being done to '+fxSym(an,t)+', one step at a time, and always do the <b>same thing to both sides</b> so the equation stays balanced.');
- if(p<0&&others.every(function(k){return m.f[k]>0})){var tp=others.map(function(k){return sym(k,m.f[k])});if(Math.abs(Math.abs(m.c)-1)>1e-12||!tp.length)tp.unshift(cS());st.push(T+' is on the bottom of the fraction, so it is <b>dividing</b>. The opposite of dividing is multiplying, so <b>multiply both sides by '+T+'</b>. On the right, dividing by '+T+' and multiplying by '+T+' cancel out:<div class="eq">'+Ls+' × '+T+' = '+sign+tp.join(' × ')+'</div>')}
+ if(p<0&&others.every(function(k){return m.f[k]>0})){iMul=st.length;var tp=others.map(function(k){return sym(k,m.f[k])});if(Math.abs(Math.abs(m.c)-1)>1e-12||!tp.length)tp.unshift(cS());st.push(T+' is on the bottom of the fraction, so it is <b>dividing</b>. The opposite of dividing is multiplying, so <b>multiply both sides by '+T+'</b>. On the right, dividing by '+T+' and multiplying by '+T+' cancel out:<div class="eq">'+Ls+' × '+T+' = '+sign+tp.join(' × ')+'</div>')}
  st.push((p<0?'Now '+T+' is being <b>multiplied</b> by '+Ls+'. The opposite of multiplying is dividing, so <b>divide both sides by '+Ls+'</b>':T+' is being <b>multiplied</b> by the other things on the right. The opposite of multiplying is dividing, so <b>divide both sides by them</b>')+'. That leaves '+T+' on its own:<div class="eq">'+T+' = '+rhsT+'</div>');
  if(q!==1)st.push((q===2?T+' means '+fxSym(an,t)+' × '+fxSym(an,t)+'. To undo a square, <b>square-root both sides</b>: the square root is the number that, times itself, gives what\'s inside':q===3?T+' means '+fxSym(an,t)+' × '+fxSym(an,t)+' × '+fxSym(an,t)+'. To undo a cube, <b>cube-root both sides</b>':'To undo the power, <b>take the root of both sides</b>')+':<div class="eq">'+fxSym(an,t)+' = '+root(rhsT)+'</div>');
  var negs=(m.c<0?1:0)+(yv<0?1:0)+others.filter(function(k){return V[k]<0}).length;st.push('<b>Put the numbers in</b>'+(negs>=2&&negs%2===0?' (a minus divided by a minus makes a plus, so the signs cancel)':'')+':<div class="eq">'+fxSym(an,t)+' = '+root(rhsV)+(q!==1?' = '+root(fxN(inner)):'')+' = <b>'+fxN(ans)+fxUnit(an,t)+'</b></div>');
+ if(want)return {T:T,ts:fxSym(an,t),rhsT:rhsT,rhsV:rhsV,inner:inner,ans:ans,q:q,unit:fxUnit(an,t),iso:(iMul>=0?st[iMul]+'<br>':'')+st[iMul>=0?iMul+1:1],root:q!==1?st[st.length-2]:'',nums:st[st.length-1]};
  return '<ol class="fxwk">'+st.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ol>'}catch(e){return null}}
 /* a practice question from the formula: work out the answer, or rearrange to find one of the inputs */
 function fxQ(an,rev,hide){for(var g=0;g<25;g++){var V=fxVals(an),y;try{y=an.f(V)}catch(e){continue}if(!isFinite(y)||Math.abs(y)<1e-4||Math.abs(y)>1e9)continue;
@@ -231,11 +232,23 @@ function fxQ(an,rev,hide){for(var g=0;g<25;g++){var V=fxVals(an),y;try{y=an.f(V)
   var free=an.vars.filter(function(k){return k!==lhs&&an.S[k].fixed==null});
   if(rev&&free.length){var t=free[Math.floor(Math.random()*free.length)],others=an.vars.filter(function(k){return k!==t});
    var yv=Number(y.toPrecision(4));var V3=Object.assign({},V);var chk=an.f(V3);
-   return {p:'Use '+eq+'<b>Rearrange</b> to find '+fxSym(an,t)+'. '+give(others).replace(fxN(y),fxN(yv))+'. (3 s.f.)',b:[cB(nSF(V[t],3),fxSym(an,t)+' = ',(an.S[t].u||''),fxStrip(fxSym(an,t)),false,0.02)],
+   return {p:'Use '+eq+'<b>Rearrange</b> to find '+fxSym(an,t)+'. '+give(others).replace(fxN(y),fxN(yv))+'. (3 s.f.)',b:[cB(nSF(V[t],3),fxSym(an,t)+' = ',(an.S[t].u||''),fxStrip(fxSym(an,t)),false,0.02)],kind:'fx|'+an.h+'|'+t,gd:fxGuideR(an,t,V,yv),
     e:(fxRearr(an,t,V,yv)||('<ol class="fxwk"><li><b>Put in what you know</b>, leaving '+fxSym(an,t)+' as a letter:<div class="eq">'+fxN(yv)+fxUnit(an,lhs)+' = '+fxR(an.rhs,{leaf:function(x){if(!x.kd||x.kd.t!=='v'||x.kd.key===t||V[x.kd.key]==null)return '<span class="fxa">'+x.h+'</span>';var v=V[x.kd.key];return '<span class="fxv">'+(v<0?'('+fxN(v)+')':fxN(v))+'</span>'+(x.kd.pow?(x.h.match(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺]+$/)||[''])[0]:'')+(x.h.match(/<sup>[\\s\\S]*$/)||[''])[0]}})+'</div></li><li><b>Undo each step in reverse order</b>: whatever was done to '+fxSym(an,t)+' last, undo first (adding becomes taking away, multiplying becomes dividing, a square becomes a square root).</li><li>That gives <b>'+fxSym(an,t)+' = '+fxN(V[t])+fxUnit(an,t)+'</b>.</li></ol>'))+'<p class="fxchk">Check: put it back in and '+fxSym(an,lhs)+' comes out as '+fxN(chk)+fxUnit(an,lhs)+'. ✓</p>'}}
   var w=fxWorked(an,V),e='Put the numbers in: <div class="eq">'+(w?w.sub:'')+'</div>'+(w&&w.steps.length?w.steps.map(function(s){return '<div class="fxstep">'+s[0]+' <span class="fxo">=</span> <b>'+fxN(s[1])+'</b></div>'}).join(''):'')+'So '+fxSym(an,lhs)+' = <b>'+fxN(y)+fxUnit(an,lhs)+'</b>.';
-  return {p:'Use '+eq+give(an.vars.filter(function(k){return k!==lhs}))+'. Work out '+fxSym(an,lhs)+'. (3 s.f.)',b:[cB(nSF(y,3),fxSym(an,lhs)+' = ',(an.S[lhs].u||''),fxStrip(fxSym(an,lhs)),false,0.01)],e:e}}
+  return {p:'Use '+eq+give(an.vars.filter(function(k){return k!==lhs}))+'. Work out '+fxSym(an,lhs)+'. (3 s.f.)',b:[cB(nSF(y,3),fxSym(an,lhs)+' = ',(an.S[lhs].u||''),fxStrip(fxSym(an,lhs)),false,0.01)],e:e,kind:'fx|'+an.h+'|=',gd:fxGuideC(an,V,y,lhs)}}
  return null}
+/* guided mode for a practice question (used by the stuck helper): small steps, each with one answer and its reason */
+function fxGuideR(an,t,V,yv){var g=fxRearr(an,t,V,yv,1);if(!g)return null;var out=[];
+ if(g.q!==1){out.push({ask:'First get '+g.T+' on its own.',pre:g.T+' = ',a:g.inner,tol:0.02,why:g.iso+'<div class="eq">'+g.T+' = '+g.rhsV+'</div>'});
+  out.push({ask:'Now undo the '+(g.q===2?'square':g.q===3?'cube':'power')+'.',pre:g.ts+' = ',post:g.unit,a:g.ans,tol:0.02,why:g.root});return out}
+ var fl=/<span class="fxf"><span class="fxn">([\s\S]*?)<\/span><span class="fxd">([\s\S]*?)<\/span><\/span>/,m=g.rhsT.match(fl),wr=m?g.rhsT.replace(fl,'<span class="fxf"><span class="fxn">'+m[2]+'</span><span class="fxd">'+m[1]+'</span></span>'):'<span class="fxf"><span class="fxn">1</span><span class="fxd">'+g.rhsT+'</span></span>';
+ if(wr!==g.rhsT)out.push({ask:'First, rearrange. Which one is right?',opts:['<span class="eq">'+g.T+' = '+g.rhsT+'</span>','<span class="eq">'+g.T+' = '+wr+'</span>'],a:0,why:g.iso});
+ out.push({ask:'Now put the numbers in.',pre:g.ts+' = ',post:g.unit,a:g.ans,tol:0.02,why:g.nums});return out}
+function fxGuideC(an,V,y,lhs){var w=fxWorked(an,V);if(!w)return null;var out=[],free=an.vars.filter(function(k){return k!==lhs&&an.S[k].fixed==null&&V[k]!=null});
+ var sub='<span class="eq">'+w.sub+'</span>',alt=null;if(free.length>=2&&Math.abs(V[free[0]]-V[free[1]])>1e-12){var V2=Object.assign({},V),x=V2[free[0]];V2[free[0]]=V2[free[1]];V2[free[1]]=x;var w2=fxWorked(an,V2);if(w2&&w2.sub!==w.sub)alt='<span class="eq">'+w2.sub+'</span>'}
+ out.push(alt?{ask:'First, put the numbers in. Which one is right?',opts:[sub,alt],a:0,why:'Match each letter to its number: '+free.map(function(k){return fxSym(an,k)+' = '+fxN(V[k])}).join(', ')+'.'}:{ask:'First, put the numbers in:<div>'+sub+'</div>',info:true});
+ w.steps.forEach(function(s){if(Math.abs(s[1]-y)<=Math.abs(y)*1e-6)return;out.push({ask:'Work out '+(s[2]==='frac'?'this fraction':'this bracket')+':<div class="eq">'+s[0]+'</div>',pre:'= ',a:s[1],tol:0.01,why:s[2]==='frac'?'Work out the top ('+fxN(s[3])+') and the bottom ('+fxN(s[4])+'), then divide the top by the bottom.':'Brackets first: work out what is inside before anything else.'})});
+ out.push({ask:'Now finish it off.',pre:fxSym(an,lhs)+' = ',post:fxUnit(an,lhs),a:nSF(y,3),tol:0.01,why:'Put your answers so far back into the formula and do the last step. Round to 3 significant figures.'});return out}
 function fxBank(ans,n){var out=[];for(var i=0;i<n;i++){var an=ans[i%ans.length],q=fxQ(an,i%3===2,i>=ans.length);if(q)out.push(q)}return out}
 /* ----- spaced memory for equations ----- */
 var FX_INT=[1,3,7,14,30,60];

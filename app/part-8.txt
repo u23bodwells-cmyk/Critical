@@ -1,4 +1,12 @@
-ntrations and blocks the pipes`,`It can: negative boron is made by adding lithium instead`],0,`End of cycle: boron near zero.`),
+color:'#7F77DD',desc:'How long a cycle lasts, how many batches to refuel, where to put fresh fuel, burnable poisons and checking the design at startup.',lessons:[
+LH('t5-1-1','Cycles, batches and burnup',10,'Why replacing only part of the core each time gets more energy out of every fuel assembly.',[
+RM(`<ul><li>k falls as fuel burns: U-235 used up, fission products build (Level 2 Theory).</li><li>Boron holds down excess reactivity and is diluted through the cycle (Level 3 Theory).</li><li>Burnup is measured in MWd per tonne of uranium (MWd/tU).</li></ul>`),
+T(`<h3>The linear reactivity model</h3><p>Over a cycle, an assembly's reactivity falls roughly in a straight line with burnup. The core stays critical as long as the <b>average</b> reactivity of all its assemblies (minus leakage) is enough. The cycle ends when the boron has been diluted to almost nothing.</p><p>Suppose fresh fuel loaded as a whole core all at once would reach burnup B₁ before running out of reactivity: the <b>single-batch burnup</b>.</p>`),
+W('stepCalc',{steps:['Replace the core in n batches: each refuelling swaps out the oldest 1/n of the assemblies.','Fresh assemblies have high reactivity; old ones low. The core runs on the average.','Linear model result: each assembly reaches a discharge burnup <div class="eq">B<sub>d</sub> = 2n/(n + 1) × B₁</div>','n = 1: B<sub>d</sub> = B₁. n = 3: B<sub>d</sub> = 1.5 B₁. n → ∞: B<sub>d</sub> → 2 B₁.','So multi-batch refuelling gets up to <b>twice</b> as much energy from the same fuel.']},`Find the benefit of refuelling in batches.`),
+W('fnPlot',{x:[0.5,6.5],y:[0,2.2],xl:'number of batches n',yl:'discharge burnup ÷ B₁',sl:[['n','Batches',1,6,1,1,function(v){return v}]],lines:[[2,'--muted']],curves:function(){return [[function(n){return 2*n/(n+1)},'--muted',1.5,[6,4]]]},marks:function(p,P,col){var c=P.c;for(var n=1;n<=6;n++){c.fillStyle=n===p.n?col('--coral'):col('--accent');c.beginPath();c.arc(P.X(n),P.Y(2*n/(n+1)),n===p.n?8:5,0,7);c.fill()}},read:function(p){var r=2*p.n/(p.n+1);return p.n+' batch'+(p.n>1?'es':'')+': discharge burnup <b>'+r.toFixed(2)+' × B₁</b>. Gain from the last extra batch: '+(p.n>1?((r/(2*(p.n-1)/p.n)-1)*100).toFixed(0)+'%':'—')+'.'}},`Change the number of batches. Diminishing returns set in quickly.`),
+N(`B₁ = 30 GWd/t. Discharge burnup with 3 batches (GWd/t)?`,45,0.01,'GWd/t',`2 × 3/(3 + 1) × 30 = 1.5 × 30 = 45 GWd/t.`),
+T(`<h3>The trade-off</h3><p>More batches → higher burnup and less fuel bought. But more outages, and each cycle is shorter. PWRs like Hinkley Point C use <b>18-month cycles</b>, replacing roughly a third of the assemblies each time, with discharge burnups around <b>50–60 GWd/t</b>.</p>`),
+QE(`Why can't the boron be reduced below zero to extend a cycle?`,[`There's no boron left to remove: the excess reactivity has gone`,`Boron is banned below a set level by the safety rules`,`Boron freezes out of the water at low concentrations and blocks the pipes`,`It can: negative boron is made by adding lithium instead`],0,`End of cycle: boron near zero.`),
 T(`<h3>Key points</h3><ul><li>Linear reactivity model: <b>B<sub>d</sub> = 2n/(n + 1) × B₁</b>.</li><li>Multi-batch refuelling gets up to twice the energy per assembly.</li><li>HPC: 18-month cycles, about a third of the core replaced each time.</li></ul>`)]),
 LH('t5-1-2','Loading patterns and burnable poisons',10,'Where each assembly goes in the core, and how poisons that burn away help control a fresh core.',[
 RM(`<ul><li>Power peaking factors must stay within limits (Level 3 Theory).</li><li>Fast neutrons embrittle the pressure vessel (Level 4 Theory).</li><li>A positive or less negative MTC happens with high boron (Level 3 Theory).</li></ul>`),
@@ -707,7 +715,8 @@ WIDGETS.calcDrill=function(box,par){var mth=false;try{if(typeof P!=='undefined'&
   weakMode=typeof P!=='undefined'&&P&&P.mode==='weak',exOK=!!gens.length&&!par.noEx&&!weakMode,timed=false,tmr=null,timeUp=false;
  try{timed=localStorage.getItem('critical_timed')==='1'}catch(e){}
  var PRAISE=['Nice.','Spot on.','That\'s it.','Nailed it.','Exactly right.','Lovely.','Yes!','Clean.','Textbook.','Sharp.'];
- var top=el('div','cdtop md',null,box),tbar=el('div','mdtbar',null,box),card=el('div','cdcard mdc',null,box),qb=el('div','cdq',null,card),inRow=el('div','cdin',null,card),hb=el('div','cdhelp',null,box),r=row(box),chkB=btn(r,'Submit answer',check,'pri'),helpB=btn(r,'Help',helpMe),nxt=btn(r,'Next question',next),skipB=btn(r,'Different question',skip),moveB=btn(r,'Move on for now',moveOn),m=msg(box);r.classList.add('mdrow');tbar.hidden=true;
+ var top=el('div','cdtop md',null,box),tbar=el('div','mdtbar',null,box),card=el('div','cdcard mdc',null,box),qb=el('div','cdq',null,card),inRow=el('div','cdin',null,card),hb=el('div','cdhelp',null,box),r=row(box),chkB=btn(r,'Submit answer',check,'pri'),helpB=btn(r,'Help',helpMe),nxt=btn(r,'Next question',next),skipB=btn(r,'Different question',skip),moveB=btn(r,'Move on for now',moveOn),guideB=btn(r,'🪜 Guide me through it',guide,'pri'),moreB=btn(r,'Try one more like it',more,'pri'),onB=btn(r,'Move on',goOn),skTB=btn(r,'Skip this type for now',skipType),m=msg(box);r.classList.add('mdrow');tbar.hidden=true;
+ var miss={},cbSave={},skipK={},stuckK={},forceK=null,gdOn=false;[guideB,moreB,onB,skTB].forEach(function(x){x.style.display='none'});
  function inL(){return typeof P!=='undefined'&&P&&P.mode==='lesson'}
  function T(f){try{f()}catch(e){}}
  function give(n,from){if(n<=0)return;xpGot+=n;T(function(){if(inL())award(n);else addXP(n,from||nxt)})}
@@ -730,14 +739,14 @@ WIDGETS.calcDrill=function(box,par){var mth=false;try{if(typeof P!=='undefined'&
   function draw(){var left=Math.max(0,lim-(Date.now()-t0)/1000);tbar.className='mdtbar'+(left<10?' low':'');tbar.innerHTML='<i style="width:'+(left/lim*100).toFixed(1)+'%"></i><span>⏱ '+Math.ceil(left)+' s</span>';return left}
   draw();tmr=setInterval(function(){if(!document.body.contains(box)){stopT();return}if(draw()<=0){stopT();if(!answered){timeUp=true;check()}}},250)}
  function key(e){if(e.key==='Enter'){e.preventDefault();e.stopPropagation();answered?next():check()}}
- function pick(){if(bank&&!gens.length){var i,tries=0;do{i=Math.floor(Math.random()*bank.length);tries++}while(recent.indexOf(i)>=0&&tries<30);recent.push(i);if(recent.length>Math.min(3,bank.length-1))recent.shift();var b0=bank[i],qq={p:b0.p,e:b0.e||''};if(b0.o)qq.o=b0.o.slice();if(b0.b)qq.b=b0.b;return qq}
-  var k=cP(gens);if(gens.length>2&&k===last)k=cP(gens);last=k;var q2=CGEN[k]();q2._k=k;return q2}
+ function pick(){if(bank&&!gens.length){var i,tries=0;do{i=Math.floor(Math.random()*bank.length);tries++}while(tries<60&&((forceK!=null?gdKind(bank[i])!==forceK&&tries<50:skipK[gdKind(bank[i])]&&tries<50)||(recent.indexOf(i)>=0&&tries<30)));forceK=null;recent.push(i);if(recent.length>Math.min(3,bank.length-1))recent.shift();var b0=bank[i],qq={p:b0.p,e:b0.e||'',kind:b0.kind,gd:b0.gd};if(b0.o)qq.o=b0.o.slice();if(b0.b)qq.b=b0.b;return qq}
+  var gl=gens.filter(function(g){return !skipK[g]});if(!gl.length)gl=gens;var k=cP(gl);if(gl.length>2&&k===last)k=cP(gl);if(forceK!=null&&CGEN[forceK])k=forceK;forceK=null;last=k;var q2=CGEN[k]();q2._k=k;return q2}
  function li(x){return '<li>'+x+'</li>'}
  function ansTxt(){return q.o?q.o[0]:q.b.map(function(bb){return cNum(bb.a)}).join(' and ')}
  function next(){stopT();q=pick();count++;answered=false;help=0;timeUp=false;q.pick=null;hb.innerHTML='';qb.innerHTML='<div class="qprompt">'+q.p+'</div>';inRow.innerHTML='';inRow.classList.toggle('opts',!!q.o);card.classList.remove('shake','good','wex');void card.offsetWidth;card.classList.add('enter');
   if(q.o){shuffle(q.o.map(function(_,i){return i})).forEach(function(k){var b=el('button','opt',q.o[k],inRow);b.dataset.k=k;b.onclick=function(){if(answered)return;[].forEach.call(inRow.children,function(x){x.classList.remove('sel')});b.classList.add('sel');q.pick=k};b.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();e.stopPropagation();if(answered)nxt.click();else{if(q.pick==null)b.click();check()}}}})}
   else{var line=el('div','cdline',null,inRow);q.b.forEach(function(bb,i){var g=el('span','cdgrp'+(bb.sup?' cdsupg':''),null,line);if(bb.pre)el('span','',bb.pre,g);var inp=el('input','numin cdbox'+(bb.sup?' cdsup':''),null,g);inp.type='text';if(q.pos)inp.__sgn=1;inp.setAttribute('inputmode','decimal');inp.setAttribute('autocomplete','off');inp.setAttribute('aria-label',bb.label||('Answer '+(i+1)));inp.onkeydown=key;if(bb.post)el('span','',bb.post,g)})}
-  chkB.style.display='';helpB.style.display='';helpB.textContent='Help';skipB.style.display=done?'none':'';nxt.style.display='none';nxt.textContent='Next question';moveB.style.display=(!done&&!passed&&count>need+3)?'':'none';m.set('');
+  gdOn=false;[guideB,moreB,onB].forEach(function(x){x.style.display='none'});skTB.style.display=stuckK[gdKind(q)]&&!done?'':'none';chkB.style.display='';helpB.style.display='';helpB.textContent='Help';skipB.style.display=done||stuckK[gdKind(q)]?'none':'';nxt.style.display='none';nxt.textContent='Next question';moveB.style.display=(!done&&!passed&&count>need+3)?'':'none';m.set('');
   /* worked example, then fade: the first question is shown fully worked, the second comes with the first steps done for you */
   var st=q.b?steps():[];
   if(exOK&&count===1&&q.b&&q.e){worked(st);return}
@@ -750,10 +759,24 @@ WIDGETS.calcDrill=function(box,par){var mth=false;try{if(typeof P!=='undefined'&
  function helpMe(){if(answered)return;help++;clean=false;hadHelp=true;var st=steps();
   if(help===1){var first=st.length>1?st[0]:'';hb.innerHTML='<b>💡 Hint</b> '+(first||par.rule||'Take it one step at a time.')+(first&&par.rule?'<div class="cdrule">'+par.rule+'</div>':'')+'<div class="cdsm">Get it right after a hint and it still counts (half XP). Still stuck? Press <b>Show me how</b>.</div>';helpB.textContent='Show me how';return}
   stopT();hb.innerHTML='<b>🧭 Here\'s how</b><ol class="cdsteps">'+st.map(li).join('')+'</ol><div class="cdsm">Answer: <b>'+ansTxt()+'</b></div><div class="cdsm">This one doesn\'t count either way, and your combo is safe. Now try a similar one yourself.</div>';
-  answered=true;chkB.style.display='none';helpB.style.display='none';skipB.style.display='none';nxt.style.display='';nxt.textContent='Try a similar one';m.set('');dots();try{nxt.focus({preventScroll:true})}catch(e){}}
+  answered=true;q.shown=true;chkB.style.display='none';helpB.style.display='none';skipB.style.display='none';nxt.style.display='';nxt.textContent='Try a similar one';m.set('');var hk=gdKind(q);miss[hk]=(miss[hk]||0)+1;if(miss[hk]>=2&&!done)stuckOffer(hk,true);dots();try{nxt.focus({preventScroll:true})}catch(e){}}
  function skip(){if(answered)return;clean=false;next()}
  function moveOn(){passed=true;stopT();moveB.style.display='none';m.set('No problem. You can carry on now. Come back with the <b>Practice</b> button on this lesson whenever you like: it uses the same questions.',true);dots()}
  function close(bb,v){var tol=bb.tol==null?0.005:bb.tol;return bb.a===0?Math.abs(v)<1e-9:Math.abs(v-bb.a)<=Math.abs(bb.a)*(tol+1e-9)}
+ /* ---- the stuck helper ---- */
+ function stuckOffer(kk,shown){stuckK[kk]=1;stopT();nxt.style.display='none';guideB.textContent=shown?'🪜 Guide me through a similar one':'🪜 Guide me through it';guideB.style.display='';skTB.style.display='';
+  hb.insertAdjacentHTML('beforeend','<div class="gdoffer"><b>This one\'s being stubborn.</b> That happens to everyone, and it\'s not a fail. Let\'s break it into small steps together'+(inL()&&P.combo>=2?' (your 🔥 '+P.combo+' combo is safe)':'')+'. Or skip this type for now: it\'ll come back later in your review, with no points lost.'+(q.e&&!shown?'<details class="gdx"><summary>Show the full working instead</summary>'+q.e+'</details>':'')+'</div>');try{guideB.focus({preventScroll:true})}catch(e){}}
+ function guide(){var kk=gdKind(q),tq=q;if(q.shown){forceK=kk;var keep=count;tq=pick();tq.kind=tq.kind||(tq._k?null:kk);q=tq;count=keep}
+  gdOn=true;answered=true;stopT();hb.innerHTML='';m.set('');[guideB,skTB,nxt,chkB,helpB,skipB,moveB].forEach(function(x){x.style.display='none'});
+  qb.innerHTML='<div class="qprompt">'+tq.p+'</div>';inRow.classList.remove('opts');card.classList.remove('shake','good','wex');
+  gdRun(inRow,tq,{onDone:function(){miss[kk]=0;give(5,top);T(function(){if(inL()){P.combo=(P.combo||0)+1;P.best=Math.max(P.best||0,P.combo);showCombo(true)}});card.classList.add('good');
+   m.set('<b>That\'s the hard part done.</b> <span class="cdxp">+5 XP</span> Want to lock it in with one more like it? Totally optional.',true);moreB.style.display='';onB.style.display='';skTB.style.display='none';dots();try{moreB.focus({preventScroll:true})}catch(e){}}})}
+ function more(){forceK=gdKind(q);next()}
+ function goOn(){if(done){next();return}moveOn();[moreB,onB,skTB,guideB].forEach(function(x){x.style.display='none'});if(inL())T(function(){var b=$('pBtn');if(b&&!b.disabled)P.onMain&&P.onMain()})}
+ function skipType(){var kk=gdKind(q);skipK[kk]=1;T(function(){if(q._k&&CGEN[q._k])lxWeak(q._k,false)});T(function(){if(typeof nbDrill==='function')nbDrill(q,null)});
+  var left=gens.length?gens.some(function(g){return !skipK[g]}):bank.some(function(b){return !skipK[gdKind(b)]});
+  if(left){next();m.set('Skipped for now, no points lost. That type will come back in your review in a day or so.',null);return}
+  goOn();m.set('Skipped for now, no points lost. It\'ll come back in your review in a day or so. You can carry on with the lesson.',true)}
  function mastered(fast){card.classList.add('good');medal=(wrongs===0&&!hadHelp)?3:wrongs<=2?2:1;T(function(){var id=lxLid();if(id&&!par.mix&&!weakMode)lxMedal(id,medal)});
   var st=el('div','cdstamp',fast?'⚡ Fast-tracked':MED[medal],card);T(function(){var b=top.getBoundingClientRect();if(window.NEO&&NEO.burst)NEO.burst(b.left+46,b.top+46,{n:30})});setTimeout(function(){T(function(){st.remove()})},2600);
   var bonus=fast?30:[0,15,20,30][medal];give(bonus,top);T(function(){confetti()});T(function(){sfx('done')});return bonus}
@@ -771,14 +794,16 @@ WIDGETS.calcDrill=function(box,par){var mth=false;try{if(typeof P!=='undefined'&
    if(done&&!was){score=need;bonus=mastered(fast)}
    var pr=(inL()&&typeof comboPraise==='function'&&comboPraise())||cP(PRAISE);
    note='<b>'+pr+'</b> <span class="cdxp">+'+xp+' XP</span>'+(bonus?' <span class="cdxp gold">+'+bonus+' mastery bonus</span>':'')+' '+(done&&!was?(fast?'Three right first go: you\'re through. ':'You\'ve mastered this. '):(!done?(need-score===1?'One more to master it. ':(need-score)+' more to go. '):''))}
-  else{wrongs++;run=0;clean=false;lost=score>0&&!done;if(lost)score--;card.classList.remove('shake');void card.offsetWidth;card.classList.add('shake');
-   T(function(){if(inL()){P.combo=0;showCombo(false)}});T(function(){sfx('wrong')});
+  else{wrongs++;run=0;clean=false;var kk=gdKind(q);if(!miss[kk])cbSave[kk]=inL()?(P.combo||0):0;miss[kk]=(miss[kk]||0)+1;var stuck=miss[kk]>=2&&!done&&!timeUp;
+   lost=!stuck&&score>0&&!done;if(lost)score--;if(!stuck){card.classList.remove('shake');void card.offsetWidth;card.classList.add('shake')}
+   T(function(){if(inL()){P.combo=stuck?cbSave[kk]:0;showCombo(false)}});T(function(){sfx(stuck?'tap':'wrong')});
+   if(stuck){[].forEach.call(inRow.querySelectorAll('.opt.right'),function(b){b.classList.remove('right')});[].forEach.call(inRow.querySelectorAll('input'),function(inp){inp.style.borderColor=cssv('--amber')});m.set('',null);chkB.style.display='none';helpB.style.display='none';skipB.style.display='none';moveB.style.display='none';stuckOffer(kk,false);dots();return}
    var sl='';if(vals&&q.b.length===1)T(function(){sl=numSlip(vals[0],q.b[0].a)});
    note=(timeUp?'<b>Time\'s up.</b> ':'<b>Not quite.</b> ')+(q.o?(timeUp?'The answer was <b>'+q.o[0]+'</b>. ':''):'It\'s '+ansTxt()+'. ')+(lost?'You lose one dot, not all of them. ':'')+(sl?'<div class="cdslip">🔎 '+sl+'</div>':'')}
   m.set(note+(q.e?'<div class="cdexp">'+q.e+'</div>':'')+(!ok&&wrongs>=2&&!done?'<div class="cdsm">Tip: press <b>Help</b> on the next one for a hint or a full walk-through.</div>':''),ok);
   chkB.style.display='none';helpB.style.display='none';skipB.style.display='none';nxt.style.display='';moveB.style.display=(!done&&!passed&&count>=need+3)?'':'none';dots(ok,lost);try{nxt.focus({preventScroll:true})}catch(e){}}
  next();
- return {check:function(){return done||passed?{ok:true}:{ok:false,msg:'Get '+need+' right to master it first ('+score+' so far). Use <b>Help</b> if you\'re stuck'+(count>need+3?', or <b>Move on for now</b>':'')+'.'}},lock:function(){stopT()}}};
+ return {check:function(){return done||passed?{ok:true}:{ok:false,soft:true,head:'Keep going',msg:'Get '+need+' right to master it first ('+score+' so far). Use <b>Help</b> if you\'re stuck'+(count>need+3?', or <b>Move on for now</b>':'')+'.'}},lock:function(){stopT()}}};
 
 /* ---- exam-style set: a fixed number of parts, 2 marks each (1 if you used the method hint), with a mark scheme after each ---- */
 WIDGETS.examSet=function(box,par){var gens=[].concat(par.skill||[]).filter(function(k){return typeof CGEN[k]==='function'}),bank=null;if(par.bank){try{bank=typeof par.bank==='function'?par.bank():par.bank}catch(e){}}
@@ -860,42 +885,4 @@ LH('c1-1-3','Graphs of functions',8,'Every function has a graph. Meet the shapes
 RM(`<p>f(x) is the output when the input is x. To find it, substitute. Negatives in brackets, and powers before multiplying.</p>`),
 T(`<h3>Turning a function into a picture</h3><p>Work out f(x) for lots of inputs and plot each pair as a point (x, f(x)). Join them up and you get the <b>graph</b> of the function.</p><p>We usually call the output <b>y</b>, so we write <b>y = f(x)</b>. Up the y-axis is the output.</p>`),
 Q(`On the graph of y = f(x), which axis shows the output?`,[`The y-axis (up)`,`The x-axis (across)`,`Neither`,`Both`],0,`x goes across (input); y goes up (output).`),
-W('fnPlot',{x:[-3,3],y:[-8,8],xl:'x',yl:'y',sl:[['k','Function',1,5,1,2,function(v){return ['','y = x','y = x²','y = x³','y = 1/x','y = √x'][v]}]],curves:function(p){var F=[null,function(x){return x},function(x){return x*x},function(x){return x*x*x},function(x){return Math.abs(x)<0.03?NaN:1/x},function(x){return Math.sqrt(x)}];return [[F[p.k],'--accent',3]]},read:function(p){return ['','<b>y = x</b>: a straight line through the origin. Same steepness everywhere.','<b>y = x²</b>: a U-shape called a parabola. Steep at the sides, flat at the bottom.','<b>y = x³</b>: an S-shape. Flat in the middle, very steep further out.','<b>y = 1/x</b>: two separate curves. It never touches either axis.','<b>y = √x</b>: only exists for x ≥ 0. Steep at first, then flattens.'][p.k]},goal:function(p){return p.k===5},goalMsg:'Look at all five shapes. Finish on y = √x.'},`Slide through the five shapes. Notice which are straight and which curve.`,`Only y = x is straight. The rest curve, so their steepness keeps changing. Calculus measures that changing steepness.`),
-T(`<h3>Steepness changes on a curve</h3><p>On a straight line, the steepness is the same everywhere. On a curve like y = x², it's flat at the bottom and gets steeper and steeper as you move out.</p><p>The whole of calculus starts from one question: <b>how steep is a curve at one exact point?</b> You'll answer it in Level 2.</p>`),
-Q(`Which of these graphs has the same steepness everywhere?`,[`y = x`,`y = x²`,`y = x³`,`y = √x`],0,`Only a straight line has a constant steepness.`),
-Q(`Which shape is y = x²?`,[`A U-shape (parabola)`,`A straight line`,`An S-shape`,`Two separate curves`],0,`A parabola, flat at the bottom.`),
-QE(`f(x) = x² + 3. What is f(−2)?`,[`7`,`−1`,`1`,`−7`],0,`(−2)² + 3 = 4 + 3 = 7.`),
-T(`<h3>Key points</h3><ul><li>A graph plots every (x, y) pair, with <b>y = f(x)</b>.</li><li>Key shapes: line (y = x), parabola (y = x²), S-curve (y = x³), y = 1/x and y = √x.</li><li>Curves change steepness. Measuring that is what calculus does.</li></ul>`)])
-]});
-
-U({id:'c1-2',track:'calc',level:1,title:'Powers and indices',icon:'xⁿ',color:'#1D9E75',desc:'The index laws, zero and negative powers, and fractional powers: the language every calculus rule is written in.',lessons:[
-LH('c1-2-1','The three index laws',8,'Multiplying, dividing and raising powers: three rules you\'ll use in every calculus question.',[
-RM(`<p>x² means x × x. x³ means x × x × x. The small number is the <b>power</b> (also called the <b>index</b>).</p>`),
-T(`<h3>Why powers matter so much</h3><p>Nearly every calculus rule is a rule about <b>powers of x</b>. If powers feel easy, calculus feels easy. So we'll go slowly and practise a lot.</p>${KY([['x','the base',''],['5','the power or index: how many x\'s multiply together','x⁵ = x×x×x×x×x']])}`),
-T(`<h3>Law 1: multiplying means add the powers</h3><div class="eq">x³ × x⁴ = x⁷</div><p>Why? x³ is three x's, x⁴ is four x's. Multiply them and you have seven x's in a row. So you <b>add</b> the powers: 3 + 4 = 7.</p>`),
-Q(`Simplify x² × x⁵.`,[`x⁷`,`x¹⁰`,`x³`,`2x⁷`],0,`Add the powers: 2 + 5 = 7.`),
-T(`<h3>Law 2: dividing means subtract the powers</h3><div class="eq">x⁷ ÷ x³ = x⁴</div><p>Seven x's on top, three on the bottom. Three pairs cancel, leaving four. So you <b>subtract</b>: 7 − 3 = 4.</p>`),
-Q(`Simplify x⁹ ÷ x².`,[`x⁷`,`x¹¹`,`x⁴·⁵`,`x¹⁸`],0,`Subtract: 9 − 2 = 7.`),
-T(`<h3>Law 3: a power of a power means multiply</h3><div class="eq">(x³)² = x⁶</div><p>(x³)² is x³ × x³, which is x³⁺³ = x⁶. So you <b>multiply</b> the powers: 3 × 2 = 6.</p>`),
-Q(`Simplify (x⁴)³.`,[`x¹²`,`x⁷`,`x⁶⁴`,`x¹`],0,`Multiply: 4 × 3 = 12.`),
-W('flipCards',{cards:[[`x<sup>a</sup> × x<sup>b</sup>`,`x<sup>a+b</sup>: multiplying, so ADD the powers`],[`x<sup>a</sup> ÷ x<sup>b</sup>`,`x<sup>a−b</sup>: dividing, so SUBTRACT the powers`],[`(x<sup>a</sup>)<sup>b</sup>`,`x<sup>ab</sup>: power of a power, so MULTIPLY the powers`]]},`Flip each card and say the rule out loud.`,`Add, subtract, multiply. Say them until they're automatic.`),
-W('calcDrill',{skill:'idxlaw',need:6},`Mixed practice of all three laws. Get 6 right to master it.`,`You know the three index laws.`),
-T(`<h3>Key points</h3><ul><li>Multiply: <b>add</b> the powers. x³ × x⁴ = x⁷</li><li>Divide: <b>subtract</b> the powers. x⁷ ÷ x³ = x⁴</li><li>Power of a power: <b>multiply</b> the powers. (x³)² = x⁶</li></ul>`)]),
-LH('c1-2-2','Zero and negative powers',9,'What x⁰ and x⁻² mean, and how to write 1/x³ as a power. Essential for calculus.',[
-RM(`<p>Dividing means <b>subtract</b> the powers: x⁷ ÷ x³ = x⁴.</p>`),
-T(`<h3>Power zero</h3><p>What is x³ ÷ x³? Anything divided by itself is 1. But the subtract rule says x³⁻³ = x⁰. So:</p><div class="eq">x⁰ = 1</div><p>Any number (except 0) to the power 0 is 1. 5⁰ = 1, 100⁰ = 1.</p>`),
-Q(`What is 7⁰?`,[`1`,`0`,`7`,`70`],0,`Anything (except 0) to the power 0 is 1.`),
-T(`<h3>Negative powers</h3><p>Now try x² ÷ x⁵. Subtracting gives x⁻³. But cancelling gives 1 over three x's: 1/x³. So:</p><div class="eq">x⁻³ = 1/x³</div><p>A <b>negative power</b> means "1 over". It does NOT make the answer negative.</p>${KY([['x⁻ⁿ','1 over x to the power n','']],'2⁻¹ = 1/2 = 0.5, not −2.')}`),
-Q(`What is 2⁻¹?`,[`0.5`,`−2`,`−0.5`,`2`],0,`2⁻¹ = 1/2 = 0.5.`),
-T(`<h3>Going the other way</h3><p>In calculus you'll often need to <b>rewrite a fraction as a power</b> before you can do anything with it:</p><div class="eq">1/x² = x⁻²&nbsp;&nbsp;&nbsp;&nbsp;5/x³ = 5x⁻³</div><p>The number on top stays where it is. The x moves up, and its power becomes negative.</p>`),
-Q(`Write 4/x² as a power of x.`,[`4x⁻²`,`4x²`,`x⁻⁸`,`−4x²`],0,`The 4 stays; 1/x² becomes x⁻².`),
-W('calcDrill',{skill:'idxneg',need:5},`Rewrite each one as a power of x. Get 5 right to master it.`,`This rewriting step comes up again and again in Levels 2 and 4.`),
-W('calcDrill',{skill:'idxval',need:4},`Now work out some values. Get 4 right to master it.`,`Negative powers mean 1 over; power 0 means 1.`),
-T(`<h3>Key points</h3><ul><li><b>x⁰ = 1</b></li><li><b>x⁻ⁿ = 1/xⁿ</b>: a negative power means "1 over", not a negative number.</li><li>Rewrite fractions as powers: 5/x³ = 5x⁻³.</li></ul>`)]),
-LH('c1-2-3','Fractional powers',9,'Square roots are powers too: √x = x^0.5. The last piece of the powers puzzle.',[
-RM(`<p>Multiplying means add the powers. x⁻ⁿ = 1/xⁿ. And x⁰ = 1.</p>`),
-T(`<h3>What power is a square root?</h3><p>√x × √x = x. Using the add rule, if √x = x<sup>a</sup>, then a + a = 1, so a = ½.</p><div class="eq">√x = x<sup>½</sup> = x<sup>0.5</sup></div><p>In this course we'll write it as a decimal, <b>0.5</b>, because that's easier to type.</p>`),
-Q(`What is √x as a power of x?`,[`x<sup>0.5</sup>`,`x²`,`x<sup>−2</sup>`,`x<sup>−0.5</sup>`],0,`√x = x^0.5.`),
-T(`<h3>Combining with the rules</h3><p>All the laws still work:</p><ul><li>x√x = x¹ × x⁰·⁵ = <b>x¹·⁵</b> (add)</li><li>1/√x = <b>x⁻⁰·⁵</b> (1 over makes it negative)</li><li>x²√x = <b>x²·⁵</b></li></ul>`),
-Q(`Write x√x as a single power of x.`,[`x<sup>1.5</sup>`,`x<sup>0.5</sup>`,`x<sup>2</sup>`,`x<sup>−1.5</sup>`],0,`x¹ × x⁰·⁵: add the powers to get 1.5.`),
-T(`<h3>Working out values</h3><p>To work out somethi
+W('fnPlot',{x:[-3,3],y:[-8,8],xl:'x',yl:'y',sl:[['k','Function',1,5,1,2,function(v){return ['','y = x','y = x²','y = x³','y = 1/x','y = √x'][v]}]],curves:function(p){var F=[null,function(x){return x},function(x){return x*x},function(x){return x*x*x},function(x){return Math.abs(x)<0.03?NaN:1/x},function(x){return Math.sqrt(x)}];return [[F[p.k],'--accent',3]]},read:function(p){return ['','<b>y = x</b>: a straight line through the origin. Same steepn

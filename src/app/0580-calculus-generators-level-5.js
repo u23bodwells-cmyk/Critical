@@ -55,7 +55,8 @@ WIDGETS.calcDrill=function(box,par){var mth=false;try{if(typeof P!=='undefined'&
   weakMode=typeof P!=='undefined'&&P&&P.mode==='weak',exOK=!!gens.length&&!par.noEx&&!weakMode,timed=false,tmr=null,timeUp=false;
  try{timed=localStorage.getItem('critical_timed')==='1'}catch(e){}
  var PRAISE=['Nice.','Spot on.','That\'s it.','Nailed it.','Exactly right.','Lovely.','Yes!','Clean.','Textbook.','Sharp.'];
- var top=el('div','cdtop md',null,box),tbar=el('div','mdtbar',null,box),card=el('div','cdcard mdc',null,box),qb=el('div','cdq',null,card),inRow=el('div','cdin',null,card),hb=el('div','cdhelp',null,box),r=row(box),chkB=btn(r,'Submit answer',check,'pri'),helpB=btn(r,'Help',helpMe),nxt=btn(r,'Next question',next),skipB=btn(r,'Different question',skip),moveB=btn(r,'Move on for now',moveOn),m=msg(box);r.classList.add('mdrow');tbar.hidden=true;
+ var top=el('div','cdtop md',null,box),tbar=el('div','mdtbar',null,box),card=el('div','cdcard mdc',null,box),qb=el('div','cdq',null,card),inRow=el('div','cdin',null,card),hb=el('div','cdhelp',null,box),r=row(box),chkB=btn(r,'Submit answer',check,'pri'),helpB=btn(r,'Help',helpMe),nxt=btn(r,'Next question',next),skipB=btn(r,'Different question',skip),moveB=btn(r,'Move on for now',moveOn),guideB=btn(r,'🪜 Guide me through it',guide,'pri'),moreB=btn(r,'Try one more like it',more,'pri'),onB=btn(r,'Move on',goOn),skTB=btn(r,'Skip this type for now',skipType),m=msg(box);r.classList.add('mdrow');tbar.hidden=true;
+ var miss={},cbSave={},skipK={},stuckK={},forceK=null,gdOn=false;[guideB,moreB,onB,skTB].forEach(function(x){x.style.display='none'});
  function inL(){return typeof P!=='undefined'&&P&&P.mode==='lesson'}
  function T(f){try{f()}catch(e){}}
  function give(n,from){if(n<=0)return;xpGot+=n;T(function(){if(inL())award(n);else addXP(n,from||nxt)})}
@@ -78,14 +79,14 @@ WIDGETS.calcDrill=function(box,par){var mth=false;try{if(typeof P!=='undefined'&
   function draw(){var left=Math.max(0,lim-(Date.now()-t0)/1000);tbar.className='mdtbar'+(left<10?' low':'');tbar.innerHTML='<i style="width:'+(left/lim*100).toFixed(1)+'%"></i><span>⏱ '+Math.ceil(left)+' s</span>';return left}
   draw();tmr=setInterval(function(){if(!document.body.contains(box)){stopT();return}if(draw()<=0){stopT();if(!answered){timeUp=true;check()}}},250)}
  function key(e){if(e.key==='Enter'){e.preventDefault();e.stopPropagation();answered?next():check()}}
- function pick(){if(bank&&!gens.length){var i,tries=0;do{i=Math.floor(Math.random()*bank.length);tries++}while(recent.indexOf(i)>=0&&tries<30);recent.push(i);if(recent.length>Math.min(3,bank.length-1))recent.shift();var b0=bank[i],qq={p:b0.p,e:b0.e||''};if(b0.o)qq.o=b0.o.slice();if(b0.b)qq.b=b0.b;return qq}
-  var k=cP(gens);if(gens.length>2&&k===last)k=cP(gens);last=k;var q2=CGEN[k]();q2._k=k;return q2}
+ function pick(){if(bank&&!gens.length){var i,tries=0;do{i=Math.floor(Math.random()*bank.length);tries++}while(tries<60&&((forceK!=null?gdKind(bank[i])!==forceK&&tries<50:skipK[gdKind(bank[i])]&&tries<50)||(recent.indexOf(i)>=0&&tries<30)));forceK=null;recent.push(i);if(recent.length>Math.min(3,bank.length-1))recent.shift();var b0=bank[i],qq={p:b0.p,e:b0.e||'',kind:b0.kind,gd:b0.gd};if(b0.o)qq.o=b0.o.slice();if(b0.b)qq.b=b0.b;return qq}
+  var gl=gens.filter(function(g){return !skipK[g]});if(!gl.length)gl=gens;var k=cP(gl);if(gl.length>2&&k===last)k=cP(gl);if(forceK!=null&&CGEN[forceK])k=forceK;forceK=null;last=k;var q2=CGEN[k]();q2._k=k;return q2}
  function li(x){return '<li>'+x+'</li>'}
  function ansTxt(){return q.o?q.o[0]:q.b.map(function(bb){return cNum(bb.a)}).join(' and ')}
  function next(){stopT();q=pick();count++;answered=false;help=0;timeUp=false;q.pick=null;hb.innerHTML='';qb.innerHTML='<div class="qprompt">'+q.p+'</div>';inRow.innerHTML='';inRow.classList.toggle('opts',!!q.o);card.classList.remove('shake','good','wex');void card.offsetWidth;card.classList.add('enter');
   if(q.o){shuffle(q.o.map(function(_,i){return i})).forEach(function(k){var b=el('button','opt',q.o[k],inRow);b.dataset.k=k;b.onclick=function(){if(answered)return;[].forEach.call(inRow.children,function(x){x.classList.remove('sel')});b.classList.add('sel');q.pick=k};b.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();e.stopPropagation();if(answered)nxt.click();else{if(q.pick==null)b.click();check()}}}})}
   else{var line=el('div','cdline',null,inRow);q.b.forEach(function(bb,i){var g=el('span','cdgrp'+(bb.sup?' cdsupg':''),null,line);if(bb.pre)el('span','',bb.pre,g);var inp=el('input','numin cdbox'+(bb.sup?' cdsup':''),null,g);inp.type='text';if(q.pos)inp.__sgn=1;inp.setAttribute('inputmode','decimal');inp.setAttribute('autocomplete','off');inp.setAttribute('aria-label',bb.label||('Answer '+(i+1)));inp.onkeydown=key;if(bb.post)el('span','',bb.post,g)})}
-  chkB.style.display='';helpB.style.display='';helpB.textContent='Help';skipB.style.display=done?'none':'';nxt.style.display='none';nxt.textContent='Next question';moveB.style.display=(!done&&!passed&&count>need+3)?'':'none';m.set('');
+  gdOn=false;[guideB,moreB,onB].forEach(function(x){x.style.display='none'});skTB.style.display=stuckK[gdKind(q)]&&!done?'':'none';chkB.style.display='';helpB.style.display='';helpB.textContent='Help';skipB.style.display=done||stuckK[gdKind(q)]?'none':'';nxt.style.display='none';nxt.textContent='Next question';moveB.style.display=(!done&&!passed&&count>need+3)?'':'none';m.set('');
   /* worked example, then fade: the first question is shown fully worked, the second comes with the first steps done for you */
   var st=q.b?steps():[];
   if(exOK&&count===1&&q.b&&q.e){worked(st);return}
@@ -98,10 +99,24 @@ WIDGETS.calcDrill=function(box,par){var mth=false;try{if(typeof P!=='undefined'&
  function helpMe(){if(answered)return;help++;clean=false;hadHelp=true;var st=steps();
   if(help===1){var first=st.length>1?st[0]:'';hb.innerHTML='<b>💡 Hint</b> '+(first||par.rule||'Take it one step at a time.')+(first&&par.rule?'<div class="cdrule">'+par.rule+'</div>':'')+'<div class="cdsm">Get it right after a hint and it still counts (half XP). Still stuck? Press <b>Show me how</b>.</div>';helpB.textContent='Show me how';return}
   stopT();hb.innerHTML='<b>🧭 Here\'s how</b><ol class="cdsteps">'+st.map(li).join('')+'</ol><div class="cdsm">Answer: <b>'+ansTxt()+'</b></div><div class="cdsm">This one doesn\'t count either way, and your combo is safe. Now try a similar one yourself.</div>';
-  answered=true;chkB.style.display='none';helpB.style.display='none';skipB.style.display='none';nxt.style.display='';nxt.textContent='Try a similar one';m.set('');dots();try{nxt.focus({preventScroll:true})}catch(e){}}
+  answered=true;q.shown=true;chkB.style.display='none';helpB.style.display='none';skipB.style.display='none';nxt.style.display='';nxt.textContent='Try a similar one';m.set('');var hk=gdKind(q);miss[hk]=(miss[hk]||0)+1;if(miss[hk]>=2&&!done)stuckOffer(hk,true);dots();try{nxt.focus({preventScroll:true})}catch(e){}}
  function skip(){if(answered)return;clean=false;next()}
  function moveOn(){passed=true;stopT();moveB.style.display='none';m.set('No problem. You can carry on now. Come back with the <b>Practice</b> button on this lesson whenever you like: it uses the same questions.',true);dots()}
  function close(bb,v){var tol=bb.tol==null?0.005:bb.tol;return bb.a===0?Math.abs(v)<1e-9:Math.abs(v-bb.a)<=Math.abs(bb.a)*(tol+1e-9)}
+ /* ---- the stuck helper ---- */
+ function stuckOffer(kk,shown){stuckK[kk]=1;stopT();nxt.style.display='none';guideB.textContent=shown?'🪜 Guide me through a similar one':'🪜 Guide me through it';guideB.style.display='';skTB.style.display='';
+  hb.insertAdjacentHTML('beforeend','<div class="gdoffer"><b>This one\'s being stubborn.</b> That happens to everyone, and it\'s not a fail. Let\'s break it into small steps together'+(inL()&&P.combo>=2?' (your 🔥 '+P.combo+' combo is safe)':'')+'. Or skip this type for now: it\'ll come back later in your review, with no points lost.'+(q.e&&!shown?'<details class="gdx"><summary>Show the full working instead</summary>'+q.e+'</details>':'')+'</div>');try{guideB.focus({preventScroll:true})}catch(e){}}
+ function guide(){var kk=gdKind(q),tq=q;if(q.shown){forceK=kk;var keep=count;tq=pick();tq.kind=tq.kind||(tq._k?null:kk);q=tq;count=keep}
+  gdOn=true;answered=true;stopT();hb.innerHTML='';m.set('');[guideB,skTB,nxt,chkB,helpB,skipB,moveB].forEach(function(x){x.style.display='none'});
+  qb.innerHTML='<div class="qprompt">'+tq.p+'</div>';inRow.classList.remove('opts');card.classList.remove('shake','good','wex');
+  gdRun(inRow,tq,{onDone:function(){miss[kk]=0;give(5,top);T(function(){if(inL()){P.combo=(P.combo||0)+1;P.best=Math.max(P.best||0,P.combo);showCombo(true)}});card.classList.add('good');
+   m.set('<b>That\'s the hard part done.</b> <span class="cdxp">+5 XP</span> Want to lock it in with one more like it? Totally optional.',true);moreB.style.display='';onB.style.display='';skTB.style.display='none';dots();try{moreB.focus({preventScroll:true})}catch(e){}}})}
+ function more(){forceK=gdKind(q);next()}
+ function goOn(){if(done){next();return}moveOn();[moreB,onB,skTB,guideB].forEach(function(x){x.style.display='none'});if(inL())T(function(){var b=$('pBtn');if(b&&!b.disabled)P.onMain&&P.onMain()})}
+ function skipType(){var kk=gdKind(q);skipK[kk]=1;T(function(){if(q._k&&CGEN[q._k])lxWeak(q._k,false)});T(function(){if(typeof nbDrill==='function')nbDrill(q,null)});
+  var left=gens.length?gens.some(function(g){return !skipK[g]}):bank.some(function(b){return !skipK[gdKind(b)]});
+  if(left){next();m.set('Skipped for now, no points lost. That type will come back in your review in a day or so.',null);return}
+  goOn();m.set('Skipped for now, no points lost. It\'ll come back in your review in a day or so. You can carry on with the lesson.',true)}
  function mastered(fast){card.classList.add('good');medal=(wrongs===0&&!hadHelp)?3:wrongs<=2?2:1;T(function(){var id=lxLid();if(id&&!par.mix&&!weakMode)lxMedal(id,medal)});
   var st=el('div','cdstamp',fast?'⚡ Fast-tracked':MED[medal],card);T(function(){var b=top.getBoundingClientRect();if(window.NEO&&NEO.burst)NEO.burst(b.left+46,b.top+46,{n:30})});setTimeout(function(){T(function(){st.remove()})},2600);
   var bonus=fast?30:[0,15,20,30][medal];give(bonus,top);T(function(){confetti()});T(function(){sfx('done')});return bonus}
@@ -119,14 +134,16 @@ WIDGETS.calcDrill=function(box,par){var mth=false;try{if(typeof P!=='undefined'&
    if(done&&!was){score=need;bonus=mastered(fast)}
    var pr=(inL()&&typeof comboPraise==='function'&&comboPraise())||cP(PRAISE);
    note='<b>'+pr+'</b> <span class="cdxp">+'+xp+' XP</span>'+(bonus?' <span class="cdxp gold">+'+bonus+' mastery bonus</span>':'')+' '+(done&&!was?(fast?'Three right first go: you\'re through. ':'You\'ve mastered this. '):(!done?(need-score===1?'One more to master it. ':(need-score)+' more to go. '):''))}
-  else{wrongs++;run=0;clean=false;lost=score>0&&!done;if(lost)score--;card.classList.remove('shake');void card.offsetWidth;card.classList.add('shake');
-   T(function(){if(inL()){P.combo=0;showCombo(false)}});T(function(){sfx('wrong')});
+  else{wrongs++;run=0;clean=false;var kk=gdKind(q);if(!miss[kk])cbSave[kk]=inL()?(P.combo||0):0;miss[kk]=(miss[kk]||0)+1;var stuck=miss[kk]>=2&&!done&&!timeUp;
+   lost=!stuck&&score>0&&!done;if(lost)score--;if(!stuck){card.classList.remove('shake');void card.offsetWidth;card.classList.add('shake')}
+   T(function(){if(inL()){P.combo=stuck?cbSave[kk]:0;showCombo(false)}});T(function(){sfx(stuck?'tap':'wrong')});
+   if(stuck){[].forEach.call(inRow.querySelectorAll('.opt.right'),function(b){b.classList.remove('right')});[].forEach.call(inRow.querySelectorAll('input'),function(inp){inp.style.borderColor=cssv('--amber')});m.set('',null);chkB.style.display='none';helpB.style.display='none';skipB.style.display='none';moveB.style.display='none';stuckOffer(kk,false);dots();return}
    var sl='';if(vals&&q.b.length===1)T(function(){sl=numSlip(vals[0],q.b[0].a)});
    note=(timeUp?'<b>Time\'s up.</b> ':'<b>Not quite.</b> ')+(q.o?(timeUp?'The answer was <b>'+q.o[0]+'</b>. ':''):'It\'s '+ansTxt()+'. ')+(lost?'You lose one dot, not all of them. ':'')+(sl?'<div class="cdslip">🔎 '+sl+'</div>':'')}
   m.set(note+(q.e?'<div class="cdexp">'+q.e+'</div>':'')+(!ok&&wrongs>=2&&!done?'<div class="cdsm">Tip: press <b>Help</b> on the next one for a hint or a full walk-through.</div>':''),ok);
   chkB.style.display='none';helpB.style.display='none';skipB.style.display='none';nxt.style.display='';moveB.style.display=(!done&&!passed&&count>=need+3)?'':'none';dots(ok,lost);try{nxt.focus({preventScroll:true})}catch(e){}}
  next();
- return {check:function(){return done||passed?{ok:true}:{ok:false,msg:'Get '+need+' right to master it first ('+score+' so far). Use <b>Help</b> if you\'re stuck'+(count>need+3?', or <b>Move on for now</b>':'')+'.'}},lock:function(){stopT()}}};
+ return {check:function(){return done||passed?{ok:true}:{ok:false,soft:true,head:'Keep going',msg:'Get '+need+' right to master it first ('+score+' so far). Use <b>Help</b> if you\'re stuck'+(count>need+3?', or <b>Move on for now</b>':'')+'.'}},lock:function(){stopT()}}};
 
 /* ---- exam-style set: a fixed number of parts, 2 marks each (1 if you used the method hint), with a mark scheme after each ---- */
 WIDGETS.examSet=function(box,par){var gens=[].concat(par.skill||[]).filter(function(k){return typeof CGEN[k]==='function'}),bank=null;if(par.bank){try{bank=typeof par.bank==='function'?par.bank():par.bank}catch(e){}}

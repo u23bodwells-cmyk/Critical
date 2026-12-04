@@ -1,4 +1,21 @@
-').textContent=fmtM(weekMin());$('[data-k=streak]').textContent=streak()+(streak()===1?' day':' days');
+0}.stok{color:var(--good,#1a7f37);font-weight:800}.stwarn{color:var(--bad,#c33);font-weight:800}.stnote{font-size:13px;color:var(--muted);min-height:1em}'+
+ '@media(max-width:430px){.hdr .stpill .stt{display:none}}@media(max-width:374px){.hdr .stpill{padding:5px 7px}}@media(max-width:350px){.hdr .pills{gap:3px}.hdr .pill{padding:5px 6px;font-size:12px;gap:4px}}.stpill.live{background:var(--accent);color:var(--on-accent)}.stpill .stt{font-family:var(--mono);font-variant-numeric:tabular-nums}'+
+ '.stbanner{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));z-index:3002;width:min(440px,calc(100% - 32px));background:var(--panel);color:var(--text);border:2px solid var(--accent);border-radius:16px;padding:12px 14px;box-shadow:0 8px 30px rgba(0,0,0,.25);display:flex;gap:10px;align-items:center}.stbanner p{flex:1;margin:0;font-size:14px}.stbanner{flex-wrap:wrap}.stbanner p{flex:1 1 100%;padding-right:30px}.stbanner .stx{position:absolute;top:8px;right:8px}';
+ document.head.appendChild(css);
+ var sh=document.createElement('div');sh.className='stsheet';
+ sh.innerHTML='<div class="stbox" role="dialog" aria-modal="true" aria-label="Study timer"><div class="sthd"><b>Study timer</b><button class="stx" type="button" aria-label="Close">✕</button></div>'+
+  '<div class="stro"><div><span>Today</span><b data-k="today"></b></div><div><span>This week</span><b data-k="week"></b></div><div><span>Streak</span><b data-k="streak"></b></div></div>'+
+  '<div class="stclock" aria-live="off">00:00:00</div>'+
+  '<div class="strow"><input type="text" id="stTopic" maxlength="80" placeholder="What are you studying? e.g. Reactor kinetics"></div>'+
+  '<button class="stbtn wide" type="button" data-a="go">Start studying</button><p class="stnote" data-k="msg"></p>'+
+  '<div><p class="stlab">Last 14 days · minutes</p><div class="stchart"></div><div class="stdays"></div></div>'+
+  '<div><p class="stlab">Forgot the timer? Add time by hand</p><div class="strow" style="margin-top:6px"><input type="number" id="stAddM" min="1" max="600" placeholder="Min" aria-label="Minutes"><input type="text" id="stAddT" maxlength="80" placeholder="Topic" aria-label="Topic"><button class="stbtn alt" type="button" data-a="add">Add to today</button></div></div>'+
+  '<div><p class="stlab">Sessions</p><div class="stlist"></div></div>'+
+  '<div class="strem"></div></div>';
+ document.body.appendChild(sh);
+ var $=function(s){return sh.querySelector(s)},tick=null;
+ function note(t,bad){var m=$('[data-k=msg]');m.textContent=t;m.style.color=bad?'var(--bad,#c33)':'var(--muted)'}
+ function paint(){$('[data-k=today]').textContent=fmtM(todayMin());$('[data-k=week]').textContent=fmtM(weekMin());$('[data-k=streak]').textContent=streak()+(streak()===1?' day':' days');
   var p=per(),days=[];for(var i=13;i>=0;i--){var x=new Date();x.setDate(x.getDate()-i);days.push(x)}var mx=Math.max(30,Math.max.apply(null,days.map(function(x){return p[ymd(x)]||0})));
   $('.stchart').innerHTML=days.map(function(x){var m=p[ymd(x)]||0;return '<i class="'+(m?'':'z')+'" style="height:'+(m?Math.max(4,m/mx*100):0)+'%" title="'+ymd(x)+': '+m+' min"></i>'}).join('');
   $('.stdays').innerHTML=days.map(function(x){return '<span>'+'MTWTFSS'[(x.getDay()+6)%7]+'</span>'}).join('');
@@ -1013,7 +1030,7 @@ var PLAN=(function(){
  function kept(id){var h=HS(),n=0;for(var d in h.log)if(h.log[d][id]&&(!h.since[id]||d>=h.since[id]))n++;return n}
  function missedLast(id){var h=HS(),prev=sDays(1,false)[0];if(!prev||(h.since[id]&&prev<h.since[id]))return false;return !hv(prev,id)}
  /* ticks you change by hand are never overwritten by the automatic ones */
- function hman(day,id){var h=HS();if(!h.man||typeof h.man!=='object')h.man={};h.man[day+':'+id]=1;var ks=Object.keys(h.man).sort();while(ks.length>300)delete h.man[ks.shift()]}
+ function hman(day,id){var h=HS();if(!h.man||typeof h.man!=='object')h.man={};h.man[day+':'+id]=Date.now();var ks=Object.keys(h.man).sort();while(ks.length>300)delete h.man[ks.shift()]}
  function isMan(day,id){var h=HS();return !!(h.man&&h.man[day+':'+id])}
  /* Today's plan: ½ for the 2-minute start, ✓ for the whole plan (or finished early) */
  function habAuto(){try{slpAuto()}catch(_){}if(todayI()>4)return;var h=HS();if(h.on.indexOf('plan')<0)return;var td=dstr(new Date()),t=todayI();if(isMan(td,'plan'))return;var cur=hv(td,'plan');
@@ -1075,7 +1092,7 @@ var PLAN=(function(){
   /* choose habits */
   K.innerHTML='<p class="plgt">What to track</p>';
   HAB.forEach(function(x){var lab=document.createElement('label');lab.className='plpk';lab.innerHTML='<input type="checkbox"'+(h.on.indexOf(x[0])>=0?' checked':'')+'> '+esc(x[1]);var cb=lab.querySelector('input');
-   cb.onchange=function(){var hh=HS(),i=hh.on.indexOf(x[0]);if(cb.checked&&i<0){hh.on.push(x[0]);hh.on.sort(function(a,b){return HAB.findIndex(function(y){return y[0]===a})-HAB.findIndex(function(y){return y[0]===b})});if(!hh.since[x[0]])hh.since[x[0]]=dstr(new Date())}else if(!cb.checked&&i>=0)hh.on.splice(i,1);save();paintHab()};K.appendChild(lab)});
+   cb.onchange=function(){var hh=HS(),i=hh.on.indexOf(x[0]);if(cb.checked&&i<0){hh.on.push(x[0]);hh.on.sort(function(a,b){return HAB.findIndex(function(y){return y[0]===a})-HAB.findIndex(function(y){return y[0]===b})});if(!hh.since[x[0]])hh.since[x[0]]=dstr(new Date())}else if(!cb.checked&&i>=0)hh.on.splice(i,1);hh.onAt=Date.now();save();paintHab()};K.appendChild(lab)});
   var young=on.filter(function(x){return kept(x[0])<10}).length;var nt=document.createElement('p');nt.className='plnote';nt.textContent=on.length>2&&young>2?'That\'s a lot of new habits at once. Two at a time is easier: add the next when these feel normal.':'Start with two. Add another once these feel normal, usually after a few weeks.';K.appendChild(nt)}
  function paint(){var p=PS(),t=todayI(),m=0;
   [].forEach.call(sh.querySelectorAll('.plseg button'),function(b){var on=b.dataset.v===view;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});
@@ -1092,19 +1109,4 @@ var PLAN=(function(){
    e.querySelector('.pltick').onclick=function(){var k=cur+'-'+j;if(PS().t[k])delete PS().t[k];else{pinRv(cur);PS().t[k]=1;if(b[5]==='rev')try{REV.doneDay(b[6].pin)}catch(_){}}save();var r=runGet();if(r&&PS().t[k]&&r.day===cur&&r.j===j){r.ends=Date.now();r.early=1;runSet(r);loop()}paint();paintPill()};
    var A=e.querySelector('.placts');
    b[3].forEach(function(a,ai){var x;if(a[1]==='url'){x=document.createElement('a');x.href=a[2];x.target='_blank';x.rel='noopener'}else{x=document.createElement('button');x.type='button'}
-    x.className='plgo'+(ai?' alt':'');x.innerHTML=esc(a[0])+(a[1]==='url'?' ↗':' →');x.onclick=function(){go(a,b[0])};A.appendChild(x)});
-   if(!b[3].length)A.remove();
-   if(b[4]){var tp=document.createElement('div');tp.className='pltop';tp.innerHTML='<label for="plTopics">Topics to fix</label><textarea id="plTopics" maxlength="600" placeholder="e.g. Circle theorems, iteration, vectors"></textarea>';
-    var ta=tp.querySelector('textarea');ta.value=p.topics;ta.oninput=function(){PS().topics=ta.value;save()};e.querySelector('.plbody').appendChild(tp)}
-   L.appendChild(e)});
-  if(pathCode()>0&&cur===t)L.appendChild(pathCard());
-  L.appendChild(planExtras(cur));
-  if(smOn()&&cur===t&&!OTH(cur)){var tn2=document.createElement('div');tn2.className='plblk smnight';tn2.innerHTML='<div class="smmoon" aria-hidden="true">🌙</div><div class="plbody"><p class="plt"><span>Tonight, in bed</span><span class="plm">5 min</span></p><p class="plh">Bedtime review: a recap of today and new questions like the ones you got wrong. Then phone away and sleep, because sleep is when it sticks.</p><div class="placts"><button class="plgo alt" type="button" data-a="bed">Bedtime review →</button><button class="plgo alt" type="button" data-a="why">Why the breaks?</button></div></div>';
-   tn2.querySelector('[data-a=bed]').onclick=function(){close();try{bedOpen()}catch(_){}};tn2.querySelector('[data-a=why]').onclick=function(){setView('smt')};L.appendChild(tn2)}
-  $q('[data-k=done]').hidden=!(cur===t&&dayDone(t))||feOn(t);$q('[data-k=auto]').checked=!!p.auto;paintRun()}
- function paintRun(){var R=$q('[data-k=run]'),t=todayI(),r=runGet();R.innerHTML='';if(cur!==t)return;
-  var hw=hwGet();if(!r&&hw&&!hw.done){var lf=hw.end-Date.now();R.innerHTML='<p>Homework first</p><b data-k="hwt">'+(lf>0?fmtLeft(lf)+' left for Critical':'Critical time used up')+'</b><p>Started at '+hhmm(hw.at)+'. When you\'ve finished, press Homework done and Critical gets whatever\'s left until '+hhmm(hw.end)+', with each part shortened to fit.</p><div class="placts"></div>';
-   var A0=R.querySelector('.placts'),d1=document.createElement('button');d1.type='button';d1.className='plgo';d1.textContent='Homework done → Critical';d1.onclick=hwDone;A0.appendChild(d1);
-   var d3=document.createElement('button');d3.type='button';d3.className='plgo alt';d3.textContent='Homework timer';d3.onclick=function(){location.href='homework.html'};A0.appendChild(d3);
-   var d2=document.createElement('button');d2.type='button';d2.className='plgo alt';d2.textContent='Cancel';d2.onclick=function(){hwSet(null);paintPill();paint();setTimeout(function(){try{focusSend(true)}catch(_){}},50)};A0.appendChild(d2);return}
-  if(r){var b=DAY(r.day)[r.j]||WEEK()[r.
+  

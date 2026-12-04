@@ -263,9 +263,14 @@ function rQ(c,b){var ty=P.mode!=='test'&&!c._mcNow&&!c._auto?typeSpec(c):null;if
  order.forEach(function(k){var o=document.createElement('button');o.className='opt';o.innerHTML=c.o[k];box.appendChild(o);btns[k]=o;o.onclick=function(){if(lock||o.disabled)return;sel=k;for(var j in btns)btns[j].classList.toggle('sel',+j===k);mainBtn('Check',check,false)}});
  mainBtn('Check',check,true);
  P.hintCan=function(){return !lock&&c.o.filter(function(_,i){return i!==c.a&&!btns[i].disabled}).length>=2};P.hintFn=function(){if(!P.hintCan())return '';var w=shuffle(c.o.map(function(_,i){return i}).filter(function(i){return i!==c.a&&!btns[i].disabled})),x=w.slice(1);x.forEach(function(i){btns[i].disabled=true;btns[i].classList.remove('sel');btns[i].classList.add('xout');if(sel===i)sel=-1});mainBtn('Check',check,sel<0);return 'I\'ve crossed out '+(x.length===1?'a wrong answer':x.length+' wrong answers')+'. It\'s one of the two left.'};
- function check(){if(sel<0)return;if(sel===c.a){lock=true;btns[sel].classList.remove('sel');btns[sel].classList.add('right');gotRight(c);foot('ok',praise(),c.e?'<div>'+c.e+'</div>':'');mainBtn('Continue',nextCard)}
-  else{P.st.tries++;if(P.st.tries===1)gotWrong(c);btns[sel].classList.remove('sel');btns[sel].classList.add('wrong');btns[sel].disabled=true;sel=-1;
-   if(P.st.tries>=2){lock=true;btns[c.a].classList.add('right');foot('no','Here\'s how it works',(c.e?'<div>'+c.e+'</div>':'')+EASE.revNote(c));mainBtn('Continue',nextCard)}
+ function check(){if(sel<0)return;if(sel===c.a){lock=true;btns[sel].classList.remove('sel','gdpick');btns[sel].classList.add('right');var was=P.st.tries;gotRight(c);if(was>=2&&P.mode!=='test'){P.combo=Math.max(P.combo||0,P.st.cb||0);showCombo(true);skipBtn(null);foot('ok','🎉 You got there!','<div>That\'s it. It\'ll come back in Review so it sticks.</div>'+(c.e?'<details class="gdx"><summary>Why?</summary>'+c.e+'</details>':''))}else foot('ok',praise(),c.e?'<div>'+c.e+'</div>':'');mainBtn('Continue',nextCard)}
+  else{P.st.tries++;if(P.st.tries===1){P.st.cb=P.combo||0;gotWrong(c)}btns[sel].classList.remove('sel');btns[sel].classList.add('wrong');btns[sel].disabled=true;sel=-1;
+   if(P.st.tries>=2&&P.mode!=='test'){/* stuck: narrow it down instead of a wall of red. You still finish by picking the right one. */
+    P.combo=Math.max(P.combo||0,P.st.cb||0);showCombo(false);var left=c.o.map(function(_,i){return i}).filter(function(i){return i!==c.a&&!btns[i].disabled});shuffle(left).slice(1).forEach(function(i){btns[i].disabled=true;btns[i].classList.add('gdout')});
+    var one=c.o.filter(function(_,i){return !btns[i].disabled}).length===1;if(one)btns[c.a].classList.add('gdpick');
+    foot('no',one?'It\'s this one':'Let\'s narrow it down',one?'<div>Tap the highlighted answer to finish. '+(c.e?'<details class="gdx"><summary>Why?</summary>'+c.e+'</details>':'')+'</div>':'<div>Two left: one is right. '+(c.hint?'Hint: '+c.hint:'Think about which one fits, then tap it.')+'</div>');
+    mainBtn('Check',check,true);skipBtn(function(){skipBtn(null);nextCard()},'Skip this for now')}
+   else if(P.st.tries>=2){lock=true;btns[c.a].classList.add('right');foot('no','Here\'s how it works',(c.e?'<div>'+c.e+'</div>':'')+EASE.revNote(c));mainBtn('Continue',nextCard)}
    else{foot('no',EASE.gentle(),c.hint?'<div>Hint: '+c.hint+'</div>':'<div>Have another go.</div>');mainBtn('Check',check,true)}}}}
 /* ----- type the answer: questions with a number or a key word answer make you type it ----- */
 var TY_BAD=/which of (these|the following)|which one|which statement|which is (true|false|correct|best|right|wrong)|which best|which (two|pair)|\bselect\b|\bchoose\b|\bpick\b|true or false|following|below|above|odd one|which describes|which explains|which sentence|which equation|which graph|which diagram|which shows|which option|which answer|which of|\bmatch\b/i;
@@ -350,8 +355,8 @@ function rN(c,b){P.asked++;var p=document.createElement('div');p.className='qpro
  inp.oninput=function(){mainBtn('Check',check,inp.value.trim()==='');if(!$('pFoot').classList.contains('ok'))foot('','','')};mainBtn('Check',check,true);setTimeout(function(){try{inp.focus({preventScroll:true})}catch(e){}},50);P.hintCan=function(){return !inp.disabled&&!!c.e};P.hintFn=function(){return P.hintCan()?'Here\'s the method: '+EASE.maskAns(c.e,c.a):''};
  function check(){var v=parseNum(inp.value);if(isNaN(v)){foot('no','That isn\'t a number','<div>Try something like 0.25, 420 or 3e-5.</div>');return}
   var tol=c.tol==null?0.02:c.tol,ok=c.a===0?Math.abs(v)<=(tol||1e-9):Math.abs(v-c.a)<=Math.abs(c.a)*(tol+1e-9);
-  if(ok){inp.disabled=true;inp.style.borderColor='var(--good-line)';gotRight(c);foot('ok',praise(),c.e?'<div>'+c.e+'</div>':'');mainBtn('Continue',nextCard)}
-  else{P.st.tries++;if(P.st.tries===1)gotWrong(c);inp.style.borderColor='var(--amber)';if(P.st.tries>=2){inp.disabled=true;foot('no','The answer is '+fmtAns(c.a)+(c.u?' '+c.u:''),(c.e?'<div>'+c.e+'</div>':'')+EASE.revNote(c));mainBtn('Continue',nextCard);if(typeof rescueOffer==='function')rescueOffer(c)}else{var hint=numSlip(v,c.a)||(Math.abs(v)>0&&Math.abs(c.a)>0&&Math.abs(Math.log10(Math.abs(v/c.a))-Math.round(Math.log10(Math.abs(v/c.a))))<0.02&&Math.round(Math.log10(Math.abs(v/c.a)))!==0?'Check your powers of ten.':(c.hint||'Check your working and try again.'));foot('no',EASE.gentle(),'<div>'+hint+'</div>');mainBtn('Check',check,false)}}}}
+  if(ok){inp.disabled=true;inp.style.borderColor='var(--good-line)';var was=P.st.tries;gotRight(c);if(was>=2&&P.mode!=='test'){P.combo=Math.max(P.combo||0,P.st.cb||0);showCombo(true);skipBtn(null);foot('ok','🎉 You got there!','<div>It\'ll come back in Review so it sticks.</div>'+(c.e?'<details class="gdx"><summary>Why?</summary>'+c.e+'</details>':''))}else foot('ok',praise(),c.e?'<div>'+c.e+'</div>':'');mainBtn('Continue',nextCard)}
+  else{P.st.tries++;if(P.st.tries===1){P.st.cb=P.combo||0;gotWrong(c)}inp.style.borderColor='var(--amber)';if(P.st.tries>=2){P.combo=Math.max(P.combo||0,P.st.cb||0);showCombo(false);inp.disabled=true;foot('no','The answer is '+fmtAns(c.a)+(c.u?' '+c.u:''),(c.e?'<div>'+c.e+'</div>':'')+EASE.revNote(c));mainBtn('Continue',nextCard);if(typeof rescueOffer==='function')rescueOffer(c)}else{var hint=numSlip(v,c.a)||(Math.abs(v)>0&&Math.abs(c.a)>0&&Math.abs(Math.log10(Math.abs(v/c.a))-Math.round(Math.log10(Math.abs(v/c.a))))<0.02&&Math.round(Math.log10(Math.abs(v/c.a)))!==0?'Check your powers of ten.':(c.hint||'Check your working and try again.'));foot('no',EASE.gentle(),'<div>'+hint+'</div>');mainBtn('Check',check,false)}}}}
 function rW(c,b){if(c.p){var p=document.createElement('div');p.className='qprompt';p.style.fontSize='18px';p.innerHTML=c.p;b.appendChild(p)}var box=document.createElement('div');box.className='w';b.appendChild(box);
  var inst=null;try{inst=WIDGETS[c.w](box,c.par,{color:P.color})||{}}catch(e){box.innerHTML='<p class="small">This interactive couldn\'t load ('+e.message+').</p>';inst={};if(window.console)console.error(e)}
  if(inst.check){P.asked++;mainBtn('Check',check,false)}else{mainBtn('Continue',nextCard)}
@@ -935,7 +940,16 @@ function mergeState(A,B){var o=gmerge(A,B),k,d;
  /* habits: a full tick beats a bad-day tick */
  if(A.habits||B.habits){var ha=A.habits||{},hb=B.habits||{},hl={},on=(ha.on||[]).slice();(hb.on||[]).forEach(function(x){if(on.indexOf(x)<0)on.push(x)});
   [ha.log||{},hb.log||{}].forEach(function(Lg){for(var d2 in Lg)for(var id in Lg[d2]){var v=Lg[d2][id];hl[d2]=hl[d2]||{};var c=hl[d2][id];hl[d2][id]=(c===1||v===1)?1:(c||v)}});
-  var since={},sa=ha.since||{},sb=hb.since||{};for(k in sa)since[k]=sa[k];for(k in sb)if(!since[k]||sb[k]<since[k])since[k]=sb[k];o.habits={on:on,since:since,log:hl}}
+  var since={},sa=ha.since||{},sb=hb.since||{};for(k in sa)since[k]=sa[k];for(k in sb)if(!since[k]||sb[k]<since[k])since[k]=sb[k];
+  /* which habits you track: the side that changed the list last wins, so turning one off stays off (no times on either: combine them) */
+  var oa=ha.onAt||0,ob=hb.onAt||0;if(oa||ob)on=((oa>=ob?ha.on:hb.on)||[]).slice();
+  /* ticks you changed by hand (man holds when): the later change wins, including unticking */
+  var man={},ma=ha.man||{},mb=hb.man||{};for(k in ma)man[k]=+ma[k]||1;for(k in mb)man[k]=Math.max(man[k]||0,+mb[k]||1);
+  for(k in man){var cut=k.lastIndexOf(':'),dk=k.slice(0,cut),ik=k.slice(cut+1),ta=+ma[k]||0,tb=+mb[k]||0;if(!ta&&!tb)continue;var src=ta>=tb?ha:hb,sv=src.log&&src.log[dk]?src.log[dk][ik]||0:0;
+   if(sv){hl[dk]=hl[dk]||{};hl[dk][ik]=sv}else if(hl[dk]){delete hl[dk][ik];if(!Object.keys(hl[dk]).length)delete hl[dk]}}
+  var late={},la2=ha.late||{},lb2=hb.late||{};for(k in la2)late[k]=la2[k];for(k in lb2)late[k]=Math.max(late[k]||0,lb2[k]);
+  var nw=oa>=ob?ha:hb;o.habits={on:on,since:since,log:hl,man:man,late:late};if(oa||ob)o.habits.onAt=Math.max(oa,ob);
+  ['autoSlp','autoFrom','lastLateAt'].forEach(function(f){var v=nw[f]!=null?nw[f]:(ha[f]!=null?ha[f]:hb[f]);if(v!=null)o.habits[f]=v})}
  /* weekly plan: ticks from the same week combine; otherwise keep the newer week */
  if(A.plan&&B.plan&&A.plan.wk!==B.plan.wk)o.plan=ndate(A.plan.wk)>=ndate(B.plan.wk)?A.plan:B.plan;
  /* exams: one entry per paper you sat, keeping the marked score */
@@ -1114,18 +1128,4 @@ WIDGETS.efficiency=function(box){var st,th=slider(box,'Thermal power',1000,5000,
  return {check:function(){var e=th.get()*ef.get()/100;if(Math.abs(th.get()-4590)>50)return {ok:false,msg:'Set the thermal power to about 4590 MWth first.'};return Math.abs(e-1630)<=30?{ok:true,msg:'Efficiency ≈ '+ef.get().toFixed(1)+'%.'}:{ok:false,msg:'That gives '+Math.round(e)+' MWe. Adjust the efficiency to get about 1630 MWe.'}},lock:function(){th.input.disabled=true;ef.input.disabled=true}}};
 
 WIDGETS.collision=function(box){var NUC=[['Hydrogen-1 (in water)',1],['Deuterium (heavy water)',2],['Beryllium-9',9],['Carbon-12 (graphite)',12],['Oxygen-16',16],['Uranium-238',238]],k=5,t=0,cv=canvas(box,150);var s=select(box,'Target nucleus',NUC.map(function(n){return n[0]}),function(i){k=i;t=0;upd()});s.value=5;var st=stats(box,[['k','Energy the neutron keeps'],['l','Energy lost in one collision']]);
- function upd(){var A=NUC[k][1],f=Math.pow((A-1)/(A+1),2);st.k.textContent=(f*100).toFixed(1)+'%';st.l.textContent=((1-f)*100).toFixed(1)+'%'}upd();
- anim(cv,function(dt){t+=dt;if(t>3.2)t=0;var g=prep(cv),c=g.c,A=NUC[k][1],vn=(1-A)/(1+A),vA=2/(1+A),cx=g.W*0.55,cy=g.H/2,rn=8,rA=Math.max(9,Math.min(36,9*Math.cbrt(A))),xn,xA=cx;
-  if(t<1.2){xn=30+(cx-rA-rn-30)*(t/1.2)}else{var u=t-1.2;xn=cx-rA-rn+vn*(cx-rA-rn-30)/1.2*u;xA=cx+vA*(cx-rA-rn-30)/1.2*u}
-  c.fillStyle=cssv('--coral');c.beginPath();c.arc(xA,cy,rA,0,7);c.fill();c.fillStyle=cssv('--accent');c.beginPath();c.arc(xn,cy,rn,0,7);c.fill();c.fillStyle=cssv('--muted');c.font='12px system-ui';c.fillText('neutron',Math.max(4,xn-22),cy-16);c.fillText('A = '+A,xA-18,cy+rA+16)});
- return {check:function(){return k===0?{ok:true}:{ok:false,msg:'With '+NUC[k][0]+', the neutron keeps '+st.k.textContent+' of its energy. Try a lighter nucleus.'}},lock:function(){s.disabled=true}}};
-
-WIDGETS.nuclideChart=function(box){var cv=canvas(box,300),m=msg(box),clicks=[],last=null,band=[];for(var A=2;A<=260;A++){var Z=A/(1.98+0.0155*Math.pow(A,2/3));band.push([A-Z,Z])}
- function nst(Z){for(var i=1;i<band.length;i++)if(band[i][1]>=Z){var a=band[i-1],b=band[i];return a[0]+(Z-a[1])/(b[1]-a[1])*(b[0]-a[0])}return 160}
- var Pp;function draw(){Pp=plot(cv,{x:[0,160],y:[0,100],xl:'neutrons (N)',yl:'protons (Z)'});var P=Pp;P.c.globalAlpha=0.22;P.pts(band.filter(function(b){return b[1]<=83}),cssv('--text'),14);P.c.globalAlpha=0.12;P.pts(band.filter(function(b){return b[1]>=82}),cssv('--text'),14);P.c.globalAlpha=1;P.pts([[0,0],[100,100]],cssv('--faint'),1,[3,4]);P.text('N = Z',92,96,cssv('--faint'));
-  P.dot(143,92,cssv('--accent'),5);P.text('U-235',128,86,cssv('--accent'));P.text('neutron-rich (β⁻)',105,22,cssv('--muted'));P.text('proton-rich (β⁺)',8,70,cssv('--muted'));
-  clicks.forEach(function(p){P.dot(p[0],p[1],p[2]?cssv('--good'):cssv('--coral'),5)})}
- cv.addEventListener('click',function(e){var r=cv.getBoundingClientRect(),N=Pp.inv(e.clientX-r.left),Z=Pp.invY(e.clientY-r.top);if(N<0||Z<0||N>160||Z>100)return;var d=N-nst(Z),txt,frag=Z>=30&&Z<=65&&d>=4;
-  if(Z>83)txt='Very heavy (Z = '+Z.toFixed(0)+'): no stable nuclei. Usually alpha decay.';else if(d>=3)txt='Neutron-rich by about '+d.toFixed(0)+' neutrons: beta-minus decay.';else if(d<=-3)txt='Proton-rich: beta-plus decay or electron capture.';else txt='Close to the stable band.';
-  clicks.push([N,Z,frag]);last=frag;m.set((frag?'Yes! ':'')+'Z ≈ '+Z.toFixed(0)+', N ≈ '+N.toFixed(0)+'. '+txt,frag?true:null);draw()});
- onDraw(draw);draw();return {check:function(){return last?{ok:true}:{ok:false,msg:'Fission fragments have roughly half of uranium\'s protons (Z ≈ 35–60) but too many neutrons for thei
+ function upd(){var A=NUC[k][1]

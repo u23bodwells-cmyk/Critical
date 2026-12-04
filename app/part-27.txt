@@ -1,4 +1,49 @@
-#7ef9ff" stroke-width="3" fill="none"/><path d="M168 56 L250 -18" stroke="#ff5fa2" stroke-width="2" stroke-dasharray="5 4" fill="none"/><line x1="168" y1="56" x2="168" y2="180" stroke="#ffb547" stroke-width="1" stroke-dasharray="3 4"/><text x="128" y="196" '+TX+' fill="#ffb547">Page time</text><text x="182" y="40" '+TX+' fill="#ff5fa2">Hawking: keeps rising</text><text x="226" y="132" '+TX+' fill="#7ef9ff">falls to 0</text>'),
+eat and quantum mechanics share one piece of mathematics.'},
+  {k:'think',p:'Lattice QCD samples imaginary-time paths of quarks and gluons on supercomputers. What did it reveal about the mass of the protons in your detectors?',o:[
+   ['About 99% of it comes from the energy of the quarks and gluons confined inside, not from the Higgs field.',1,'Calculated in 2008 to within a few percent. The quarks\' own Higgs masses add up to only about 1%.'],
+   ['It all comes from the Higgs field.',0,'The Higgs gives the quarks their small masses, only about 1% of the proton\'s.'],
+   ['It comes from the electrons.',0,'Electrons aren\'t inside protons.'],
+   ['It can\'t be calculated at all.',0,'It was calculated, from first principles, in 2008.']]},
+  {k:'draw',tag:'SKETCH',p:'Sketch several paths from A to B: the straight classical one and some that wander. At the end of each, draw its arrow e<sup>iS/ħ</sup>: lined up for paths near the classical one, pointing every which way for wild ones.',guide:'grid',
+   look:[['curve',2,'Wandering paths drawn'],['strokes',4,'Several paths and arrows'],['h',1,'The straight classical path']],
+   model:svg('<circle cx="30" cy="110" r="5" fill="#e8f4ff"/><circle cx="290" cy="110" r="5" fill="#e8f4ff"/><text x="22" y="132" '+TX+'>A</text><text x="286" y="132" '+TX+'>B</text><line x1="30" y1="110" x2="290" y2="110" stroke="#e8f4ff" stroke-width="3"/>'+curve(function(u){return 110-14*Math.sin(Math.PI*u)},30,290,'#7ef9ff',0,1.5)+curve(function(u){return 110+14*Math.sin(Math.PI*u)},30,290,'#7ef9ff',0,1.5)+curve(function(u){return 110-70*Math.sin(Math.PI*u)+12*Math.sin(9*u)},30,290,'#ffb547',0,1.5)+curve(function(u){return 110+70*Math.sin(Math.PI*u)},30,290,'#ffb547',0,1.5)+arr(150,170,176,170,'#7ef9ff')+arr(150,186,175,182,'#7ef9ff')+arr(230,176,214,190,'#ffb547')+arr(260,176,262,152,'#ffb547')+'<text x="40" y="190" '+TX+' fill="#7ef9ff">near: in step</text><text x="196" y="30" '+TX+' fill="#ffb547">wild: cancel</text>'),
+   tips:['Every path gets an arrow of the same length.','Paths near the classical one have nearly the same action, so their arrows line up and add.','Wild paths have very different actions: their arrows point every way and cancel.']},
+  {k:'explain',tag:'THEORY',title:'Why the beam goes straight',p:'Answer the fourth examiner. Explain how a particle can take every path at once and still travel in a straight line, and how Newton\'s laws come out of it.',min:80,
+   c:[['Every path contributes an arrow e^(iS/ħ) of the same size',['every path','same size','e^(is/ħ)','arrow','sum over'],{all:['every|all|each|any','path|paths|route|routes|way|ways','arrow|arrows|contribut|counts|count|add|adds|included']}],['The action S = ∫(KE − PE)dt sets each arrow\'s angle',['action','(ke','lagrangian','s/ħ']],['For big objects S ≫ ħ (10³⁵ for a ball), so neighbours cancel',['10³⁵','cancel','huge','wildly'],{all:['big|large|everyday|ball|huge|macroscopic|heavy','cancel|cancels|cancelling|wash out|washes out|average out|destructive']}],['Only paths near stationary action survive (δS = 0)',['stationary','δs = 0','least action','δs=0'],{all:['stationary|least|smallest|minimum|extreme|flat|doesn t change|does not change','action|path|paths']}],['Euler–Lagrange gives Newton\'s second law',['euler','newton','f = ma','m dv/dt'],{all:['newton|f = ma|f=ma|classical|ordinary mechanics|second law','follow|follows|comes out|come out|recover|recovers|gives|give|derive|derives|get|gets']}],['Imaginary time links it to statistical mechanics and lattice QCD',['imaginary','statistical','lattice','heat']]],
+   model:'<p>In Feynman\'s picture a particle takes <b>every path</b>, and each one contributes an <b>arrow</b> e<sup>iS/ħ</sup> of the <b>same size</b>. Its angle is set by the <b>action</b> S = ∫(KE − PE)dt divided by ħ. Add all the arrows and square the total to get the probability.</p><p>For anything big, S is <b>huge</b> compared with ħ: about <b>10³⁵</b> for a tennis ball. Shifting the path slightly changes the angle <b>wildly</b>, so neighbouring paths <b>cancel</b>, except near the path where the action is <b>stationary</b>, δS = 0. There, the arrows line up. The band of surviving paths shrinks as √ħ, so a beam (or a ball) follows one line. A puck\'s straight path has action 2 J s against 4 J s for a stop-start path: <b>least action</b>.</p><p>δS = 0 gives the <b>Euler–Lagrange</b> equation, which for L = ½mv² − V is <b>Newton</b>\'s second law. An electron in an atom has S/ħ ≈ 2, so many paths matter and it behaves quantum mechanically. In <b>imaginary</b> time the arrows become positive weights, linking quantum mechanics to <b>statistical</b> mechanics and to <b>lattice</b> QCD.</p>'}
+ ]},
+ /* ---------------- DAY 5 ---------------- */
+ {t:'Half a pair knows nothing',sub:'Partial traces, entanglement entropy in bits, and what black holes do with information',mins:50,cards:[
+  {k:'T',h:`<h2>Exhibit E: how entangled?</h2><p>Chapter 5. Ideally each atom and its photon leave in the Bell state (|00⟩ + |11⟩)/√2. The fifth examiner: "How much entanglement do you actually have? Give me a number."</p><ul class="cfdata"><li><b>Partial trace</b> atom A alone: ρ<sub>A</sub> = Tr<sub>B</sub>(ρ<sub>AB</sub>); for a|00⟩ + b|11⟩ it gives ρ<sub>A</sub> = diag(|a|², |b|²)</li><li><b>Entanglement entropy</b> S = −Tr(ρ<sub>A</sub> ln ρ<sub>A</sub>) = −Σ λ ln λ, over the eigenvalues λ of ρ<sub>A</sub></li><li><b>Nats to bits</b> divide by ln 2</li></ul>`},
+  {k:'think',p:'For the Bell state, ρ<sub>A</sub> = ½ × identity. What does that tell you?',o:[
+   ['Atom A on its own is completely random, even though the pair together is in a definite pure state: all the information is in the correlations. That\'s the signature of entanglement.',1,'A pure whole with maximally mixed parts. Measure A alone and you get 50/50 every time; only comparing with B reveals the pattern.'],
+   ['Atom A is in the state |0⟩.',0,'That would be ρ<sub>A</sub> = diag(1, 0), a pure state.'],
+   ['The measurement on A is broken.',0,'50/50 is exactly what quantum mechanics predicts for half of a Bell pair.'],
+   ['The pair isn\'t entangled.',0,'It\'s as entangled as two qubits can be.']]},
+  {k:'derive',tag:'PROOF',p:'Show that a Bell pair holds exactly one bit of entanglement.',
+   lines:[['ρ<sub>A</sub> = ½ × identity','start'],['Its eigenvalues are ½ and ½','A diagonal matrix has its diagonal entries as eigenvalues'],['S = −(½ ln ½ + ½ ln ½)','S = −Σ λ ln λ'],['S = −ln ½ = ln 2 ≈ 0.693 nats','The two equal terms add to ln ½'],['S = ln 2 ÷ ln 2 = 1 bit','Nats ÷ ln 2 gives bits']],
+   extra:['S = 0 because the pair is pure','Add the eigenvalues to get S','Square ρ first'],
+   e:'One Bell pair is one "ebit", the unit of entanglement used in quantum communication.'},
+  {k:'calc',p:'A real source makes 0.8|00⟩ + 0.6|11⟩ instead. What is its entanglement entropy, in nats?',a:0.6534,tol:0.02,u:'nats',save:['Sn','Entanglement of the real pair','nats'],hints:['ρ<sub>A</sub> = diag(0.64, 0.36).','S = −0.64 ln 0.64 − 0.36 ln 0.36.'],e:'S = 0.286 + 0.368 = 0.653 nats. Less than ln 2: an unequal pair is less entangled.'},
+  {k:'calc',p:'And in bits?',a:function(V){return (V.Sn?V.Sn.v:0.6534)/Math.LN2},tol:0.02,u:'bits',hints:['Divide by ln 2 = 0.693.'],e:'0.653 ÷ 0.693 = 0.94 bits: close to a full bit, but not quite.'},
+  {k:'calc',p:'From Level 5: the purity Tr(ρ<sub>A</sub>²) is 1 for a pure state and ½ for a completely mixed qubit. What is it for this atom?',a:0.5392,tol:0.02,u:'',hints:['ρ<sub>A</sub>² = diag(0.64², 0.36²).'],e:'0.4096 + 0.1296 = 0.539: nearly as mixed as a qubit can be. The more entangled the pair, the more mixed each half.'},
+  {k:'plot',tag:'EXPLORE',p:'Slide the share p = |a|² for the state a|00⟩ + b|11⟩. The curve is the entanglement entropy S = −p ln p − (1 − p) ln(1 − p). Where is it zero? Where is it biggest?',
+   par:[['p','share p = |a|²',0,1,0.01,0.64,2]],f:function(x){return ent(x)},markX:function(P){return P.p},markl:'source',
+   read:function(P){var s=ent(P.p);return '<div class="cfreadg"><span>S <b>'+s.toFixed(3)+' nats</b></span><span>= <b>'+(s/Math.LN2).toFixed(3)+' bits</b></span><span>Purity of A <b>'+(P.p*P.p+(1-P.p)*(1-P.p)).toFixed(3)+'</b></span></div>'},x0:0,x1:1,y0:0,y1:0.8,xl:'share p = |a|²',yl:'entanglement entropy S (nats)'},
+  {k:'choice',p:'What is the entanglement entropy of the product state |0⟩|1⟩?',o:['0','ln 2','1 bit','Infinite'],a:0,
+   why:{1:'ln 2 is the Bell state, the most entangled.',2:'1 bit is the Bell state.',3:'Two qubits can hold at most one bit of entanglement.'},
+   e:'Each half is in a pure state, so ρ<sub>A</sub> has eigenvalues 1 and 0, and S = −1 ln 1 = 0: no entanglement.'},
+  {k:'T',h:`<h3>The examiner's curveball</h3><p>"The same mathematics turns up at a black hole," the examiner says. "Hawking radiation is made as entangled pairs at the horizon: one escapes, its partner falls in."</p><ul class="cfdata"><li><b>Entropy: an area law</b> S = A/(4l<sub>P</sub>²), where A is the horizon's area</li><li><b>Planck length</b> l<sub>P</sub> ≈ 1.6 × 10<sup>−35</sup> m</li><li><b>Sun-mass black hole</b> horizon radius about 3.0 km</li><li><b>Heavier black holes</b> the radius grows in proportion to the mass</li></ul>`},
+  {k:'think',p:'If a black hole made from a pure state evaporated into purely thermal (random) radiation, what rule would be broken?',o:[
+   ['Unitarity: quantum evolution never destroys information, so a pure state must stay pure.',1,'That\'s the black hole information paradox. Page showed that if information escapes, the radiation\'s entanglement entropy must rise and then fall back to zero.'],
+   ['Energy conservation.',0,'The radiation carries the black hole\'s energy away: energy is fine.'],
+   ['The speed of light.',0,'Nothing here moves faster than light.'],
+   ['The uncertainty principle.',0,'Uncertainty isn\'t the problem; losing information is.']]},
+  {k:'calc',p:'What is the entropy of a Sun-mass black hole, S = A/(4l<sub>P</sub>²)? Give it × 10<sup>77</sup>.',a:1.1045,tol:0.03,u:'× 10⁷⁷',save:['SBH','Entropy of a Sun-mass black hole','× 10⁷⁷'],hints:['A = 4πr² with r = 3000 m: 1.13 × 10⁸ m².','l<sub>P</sub>² = (1.6 × 10⁻³⁵)² = 2.56 × 10⁻⁷⁰ m².'],e:'S = 1.13 × 10⁸ ÷ (4 × 2.56 × 10⁻⁷⁰) = 1.1 × 10⁷⁷. Vastly more than the Sun itself holds.'},
+  {k:'calc',p:'A black hole with twice the mass has twice the radius. By what factor does its entropy grow?',a:4,tol:0.01,u:'×',hints:['S ∝ area ∝ r².'],e:'2² = 4. Entropy grows with the area, not the volume (which would give 8). That clue inspired the holographic principle: a region\'s information may live on its boundary.'},
+  {k:'draw',tag:'SKETCH',p:'Sketch the Page curve: the entanglement entropy of a black hole\'s radiation against time, from when it forms until it has completely evaporated, if information does escape.',guide:'axes',ax:['time','S'],
+   look:[['up',1,'A rising part'],['down',1,'A falling part'],['strokes',1,'The curve drawn']],
+   model:svg(axes('time','S of the radiation')+'<path d="M30 180 L168 56 L300 180" stroke="#7ef9ff" stroke-width="3" fill="none"/><path d="M168 56 L250 -18" stroke="#ff5fa2" stroke-width="2" stroke-dasharray="5 4" fill="none"/><line x1="168" y1="56" x2="168" y2="180" stroke="#ffb547" stroke-width="1" stroke-dasharray="3 4"/><text x="128" y="196" '+TX+' fill="#ffb547">Page time</text><text x="182" y="40" '+TX+' fill="#ff5fa2">Hawking: keeps rising</text><text x="226" y="132" '+TX+' fill="#7ef9ff">falls to 0</text>'),
    tips:['At first each escaping particle is entangled with a partner inside, so the radiation\'s entropy rises.','Halfway (the Page time), it turns round and falls.','It ends at zero: the radiation is pure again, so no information was lost. Hawking\'s original calculation kept rising (dashed).']},
   {k:'explain',tag:'THEORY',title:'How entangled are the pairs?',p:'Answer the fifth examiner. Explain how you measure the entanglement of the experiment\'s pairs, what your numbers are, and how the same ideas show up at a black hole.',min:80,
    c:[['Partial trace gives one half\'s own density matrix',['partial trace','reduced','ρ_a','density matrix'],{all:['trace|ignore|ignoring|forget|throw away|average over|look only','other half|other one|partner|one half|one side|one particle|subsystem|density matrix']}],['Entangled pure states have mixed halves (½ × identity)',['mixed','½','random','50/50'],{all:['one|each|half|either|alone|own|individual|single','mixed|random|50|coin|unpredictable|maximally']}],['Entanglement entropy S = −Tr(ρ ln ρ): ln 2 = 1 bit for a Bell pair',['entropy','ln 2','1 bit','one bit','0.693'],{all:['entropy|information|uncertainty','ln 2|one bit|1 bit|a bit|bit|log 2|ln2']}],['The real pair has less: 0.65 nats (0.94 bits)',['0.65','0.94','less entangled']],['Hawking radiation and the information paradox: unitarity and the Page curve',['hawking','unitar','page','information'],{all:['hawking|black hole|black holes','information|paradox|unitar|lost|destroy|escape|radiation']}],['Black hole entropy follows an area law (10⁷⁷)',['area','10⁷⁷','holograph'],{all:['area|surface|horizon','entropy|information|proportional|scales|scale|grows|grow']}]],
@@ -913,6 +958,63 @@ var OPENQ=(function(){
  return {go:go,on:on}
 })();
 try{window.OPENQ=OPENQ}catch(_){}
+/* ---------- the stuck helper: guided mode after two misses on the same kind of question ----------
+   When a question type keeps beating you, it gets broken into small steps, each with one small answer, a hint
+   that gives the reason for that step, and kind feedback. You always finish by getting it right. Used by the
+   practice drills (WIDGETS.calcDrill) and the lesson's own question cards. Being stuck never costs the combo. */
+(function(){var css=document.createElement('style');css.textContent=
+ '.gd{margin-top:6px;border:1.5px dashed var(--line);border-radius:14px;padding:12px 14px;background:color-mix(in srgb,var(--panel) 92%,var(--glow,#0a9fd0) 8%)}'+
+ '.gdhd{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);font-weight:600}.gdhd .gddots{display:flex;gap:4px;margin-left:auto}.gddots i{width:18px;height:6px;border-radius:4px;background:var(--line)}.gddots i.on{background:var(--good-line)}.gddots i.now{background:var(--amber)}'+
+ '.gddone{margin:8px 0 0;padding:0;list-style:none;font-size:15px}.gddone li{padding:3px 0;color:var(--muted)}.gddone li b{color:var(--good)}'+
+ '.gdask{font-size:17px;margin:10px 0 6px;line-height:1.5}.gdline{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:20px}.gdline input{width:110px;font-size:20px;padding:9px 10px;border-radius:12px;border:2px solid var(--line)}'+
+ '.gdline input.ok{border-color:var(--good-line)}.gdline input.meh{border-color:var(--amber)}.gdopts{display:flex;flex-direction:column;gap:8px}.gdopts .opt{text-align:left}'+
+ '.gdbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.gdfb{min-height:1.4em;margin:8px 0 0;font-size:15px}.gdfb.ok{color:var(--good)}.gdfb.meh{color:var(--warn,#b26b00)}'+
+ '.gdwhy{margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--warn-bg,#fff6e0);font-size:14.5px;line-height:1.5}.gdwhy .eq{margin:6px 0}'+
+ '.gdwin{text-align:center;padding:14px 6px 6px}.gdwin .gdbig{font-size:40px;line-height:1}.gdwin b{display:block;font-size:20px;margin:6px 0 2px}.gdwin span{color:var(--muted);font-size:14.5px}'+
+ '.gdoffer{margin-top:8px;padding:10px 12px;border-radius:12px;background:var(--warn-bg,#fff6e0);border:1.5px solid var(--amber);font-size:15px;line-height:1.5}'+
+ '.opt.gdpick{outline:3px solid var(--good-line);outline-offset:2px}'+
+ '.opt.gdout{opacity:.35}details.gdx{margin-top:6px}details.gdx summary{cursor:pointer;font-weight:600;color:var(--muted)}'+
+ '@media (prefers-reduced-motion:no-preference){.gdwin .gdbig{animation:cdPop .5s ease-out}.gdstep{animation:gdIn .25s ease-out}}@keyframes gdIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}';
+ document.head.appendChild(css)})();
+/* what "kind" a question is, so similar ones count together */
+function gdKind(q){if(!q)return '';if(q._k)return q._k;if(q.kind)return q.kind;var d=document.createElement('div');d.innerHTML=q.p||'';return 'p|'+d.textContent.replace(/[−\-]?\d[\d.,]*(e[−\-]?\d+)?/g,'#').replace(/\s+/g,' ').slice(0,120)}
+function gdOK(raw,a,tol){var v=parseNum(raw);if(isNaN(v))return {nan:true};tol=tol==null?0.01:tol;return {ok:a===0?Math.abs(v)<1e-9:Math.abs(v-a)<=Math.abs(a)*(tol+1e-9),v:v}}
+function gdSents(e){var d=String(e||'');return d.split(/\.\s+(?=[A-Z(<])/).map(function(x,i,a){return x+(i<a.length-1?'.':'')}).filter(function(x){return x.replace(/<[^>]+>/g,'').trim()})}
+/* the steps for a question: from the formula (q.gd), or built from the options / the worked explanation */
+function gdPlan(q){if(q.gd&&q.gd.length)return q.gd;
+ var st=gdSents(q.e),hint=st.length>1?st[0]:(st[0]||'Take it one small step at a time.');
+ if(q.o){var w=q.o.length>1?1+Math.floor(Math.random()*(q.o.length-1)):-1,o=[q.o[0]];if(w>0)o.push(q.o[w]);return [{ask:'Let\'s narrow it down to two. One of these is right.',opts:o,a:0,why:hint}]}
+ var out=[],half=Math.max(1,Math.floor(st.length/2));
+ if(st.length>=2)out.push({ask:'<b>Here\'s how to start:</b><ol class="cdsteps">'+st.slice(0,half).map(function(x){return '<li>'+x+'</li>'}).join('')+'</ol>',info:true});
+ (q.b||[]).forEach(function(bb,i){out.push({ask:i===0?(st.length>=2?'Now you finish it off.':'Have a go, one box at a time.'):'And the next part.',pre:bb.pre||'',post:bb.post||'',a:bb.a,tol:bb.tol==null?0.01:Math.max(bb.tol,0.005),why:st.length>=2?st.slice(half).join(' '):hint})});
+ return out}
+/* run guided mode inside host. o.onDone() is called once the last step is right. */
+function gdRun(host,q,o){o=o||{};var plan=gdPlan(q),i=0,tries=0,total=plan.length;host.innerHTML='';
+ var box=el('div','gd',null,host),hd=el('div','gdhd',null,box),dn=el('ol','gddone',null,box),stp=el('div','gdstep',null,box);
+ function head(){hd.innerHTML='🪜 Step by step <span class="gdn">'+Math.min(i+1,total)+' of '+total+'</span><span class="gddots">'+plan.map(function(_,k){return '<i class="'+(k<i?'on':k===i?'now':'')+'"></i>'}).join('')+'</span>'}
+ function T(f){try{f()}catch(e){}}
+ function why(s){return s.why?'<div class="gdwhy"><b>💡 Why:</b> '+s.why+'</div>':''}
+ function ok(s,shown){T(function(){sfx('right')});dn.insertAdjacentHTML('beforeend','<li>✓ '+(shown||'')+'</li>');i++;tries=0;if(i>=total)win();else setTimeout(step,450)}
+ function step(){var s=plan[i];head();stp.innerHTML='';stp.className='gdstep';void stp.offsetWidth;
+  T(function(){stp.scrollIntoView({block:'nearest',behavior:'smooth'})});
+  el('div','gdask',s.ask,stp);var fb=el('p','gdfb',null,stp),wb=el('div','',null,stp);
+  if(s.info){var bb=el('div','gdbtns',null,stp);var g=btn(bb,'Got it →',function(){ok(s,'Plan')},'pri');stp.insertBefore(bb,fb);T(function(){g.focus({preventScroll:true})});return}
+  if(s.opts){var oc=el('div','gdopts',null,stp);stp.insertBefore(oc,fb);var bs=[];shuffle(s.opts.map(function(_,k){return k})).forEach(function(k){var b=el('button','opt',s.opts[k],oc);bs.push(b);b.onclick=function(){if(b.disabled)return;
+    if(k===s.a){b.classList.add('right');bs.forEach(function(x){x.disabled=true});fb.className='gdfb ok';fb.innerHTML='Yes, that\'s the one.';ok(s,'Picked the right one')}
+    else{tries++;b.disabled=true;b.classList.add('wrong');fb.className='gdfb meh';fb.innerHTML='Not that one. That\'s fine: now you know which it is.';wb.innerHTML=why(s);var left=bs.filter(function(x){return !x.disabled});if(left.length===1)left[0].classList.add('gdpick')}}});return}
+  var ln=el('div','gdline',null,stp);stp.insertBefore(ln,fb);if(s.pre)el('span','',s.pre,ln);var inp=el('input','numin',null,ln);inp.type='text';inp.setAttribute('inputmode','decimal');inp.setAttribute('autocomplete','off');inp.setAttribute('aria-label','Step '+(i+1)+' answer');if(s.post)el('span','',s.post,ln);
+  var bb2=el('div','gdbtns',null,stp);stp.insertBefore(bb2,fb);var cb=btn(bb2,'Check',chk,'pri'),hb=btn(bb2,'💡 Hint',function(){wb.innerHTML=why(s);hb.style.display='none'});if(!s.why)hb.style.display='none';
+  inp.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();e.stopPropagation();chk()}};T(function(){inp.focus({preventScroll:true})});
+  function chk(){var r=gdOK(inp.value,s.a,s.tol);if(r.nan){fb.className='gdfb meh';fb.innerHTML='Type a number here, like 25 or 0.5.';return}
+   if(r.ok){inp.disabled=true;inp.className='numin ok';cb.disabled=true;hb.style.display='none';fb.className='gdfb ok';fb.innerHTML='✓ '+(r.tip||'Yes!');ok(s,(s.pre||'')+'<b>'+(typeof fxN==='function'?fxN(s.a):s.a)+'</b>'+(s.post||''));return}
+   tries++;inp.className='numin meh';var sl='';T(function(){sl=r.near||numSlip(r.v,s.a)});
+   if(tries>=3){fb.className='gdfb meh';fb.innerHTML='Here it is: <b>'+(typeof fxN==='function'?fxN(s.a):s.a)+'</b>. Type it in and carry on. Seeing it worked out is how this sticks.';wb.innerHTML=why(s);hb.style.display='none'}
+   else if(tries===2){fb.className='gdfb meh';fb.innerHTML=(sl?sl+' ':'Not yet. ')+'Here\'s the reason for this step: have another go with it.';wb.innerHTML=why(s);hb.style.display='none'}
+   else{fb.className='gdfb meh';fb.innerHTML=sl||'Not quite yet. Tap <b>💡 Hint</b> for the reason behind this step.'}
+   T(function(){inp.select()})}}
+ function win(){head();stp.innerHTML='<div class="gdwin"><div class="gdbig">🎉</div><b>You did it!</b><span>'+(o.winMsg||'Every step, done by you. That\'s exactly how it works.')+'</span></div>';T(function(){sfx('done')});T(function(){stp.scrollIntoView({block:'center',behavior:'smooth'})});
+  T(function(){var r=box.getBoundingClientRect();if(window.NEO&&NEO.burst)NEO.burst(r.left+r.width/2,r.top+30,{n:24})});if(o.onDone)T(o.onDone)}
+ step();return {plan:plan}}
 UNITS.forEach(function(u){u.lessons.forEach(function(l){l.cards.forEach(function(c){if(c.t==='W'&&c.w==='calcDrill'&&c.par&&!c.par.rule&&c.e)c.par.rule=c.e})})});
 /* XP earned in other Critical apps (Chain) waits in critical_xp_inbox as {days:{'YYYY-MM-DD':xp}} until Critical is open, then lands here as normal XP on the day it was earned, so it counts for the streak, daily goal and season pass */
 (function(){var K='critical_xp_inbox';function take(){var o=null;try{o=JSON.parse(localStorage.getItem(K)||'null')}catch(e){}if(!o||!o.days)return;try{localStorage.removeItem(K)}catch(e){}
