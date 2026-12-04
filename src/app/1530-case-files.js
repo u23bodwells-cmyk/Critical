@@ -53,8 +53,8 @@ var CF=(function(){
   x.querySelector('.cfhr').innerHTML=videoDone(c)?'<span class="cfrig" title="Rigour: how much you worked it out yourself (hints and wrong tries lower it)">RIGOUR <b>'+rigour(c)+'%</b> <i>'+grade(rigour(c))+'</i></span>':''}
 
  /* ---------- stage 1: video explain ---------- */
- function video(c){var x=open(),v=c.video,o=st(c);stopAnims();head(c,'🎬 Video explain');var B=x.querySelector('.cfbody');
-  B.innerHTML='<div class="cfwrap cfvid"><div class="cfkick">STAGE 2 OF 3 · VIDEO EXPLAIN</div><h1>'+esc(v.title)+'</h1><p class="cflede">'+v.intro+'</p>'+
+ function video(c){var x=open(),v=c.video,o=st(c);stopAnims();head(c,'🎬 Briefing video');var B=x.querySelector('.cfbody');
+  B.innerHTML='<div class="cfwrap cfvid"><div class="cfkick">STAGE 2 OF 3 · BRIEFING VIDEO</div><h1>'+esc(v.title)+'</h1><p class="cflede">'+v.intro+'</p>'+
    '<div class="cfframe"><iframe src="https://www.youtube-nocookie.com/embed/'+esc(v.yt)+'?rel=0&modestbranding=1" title="'+esc(v.title)+'" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe></div>'+
    '<p class="cfsmall">'+esc(v.by)+' · <a href="https://www.youtube.com/watch?v='+esc(v.yt)+'" target="_blank" rel="noopener">Open it on YouTube</a> if it won\'t play here.</p>'+
    '<div class="cfpanel"><div class="cfpt">WATCH FOR</div><ol class="cfwatch">'+v.watch.map(function(w){return '<li>'+w+'</li>'}).join('')+'</ol></div>'+
@@ -71,7 +71,7 @@ var CF=(function(){
   var nb=Object.keys(o.V);
   B.innerHTML='<div class="cfwrap"><div class="cfhero"><div class="cfstamp">CLASSIFIED<br><small>'+esc(c.code)+'</small></div><div class="cfkick">STAGE 3 OF 3 · BIG PROJECT · '+esc(modeName(c.track))+' LEVEL '+c.level+'</div><h1>'+esc(c.title)+'</h1><p class="cflede">'+c.tagline+'</p>'+c.intro+'</div>'+
    '<div class="cfcols"><div class="cfdays">'+c.days.map(function(d,i){var s=sc[i],dn=!!s.done,op=!dn&&s.open,o2=o.s,tot=d.cards.length,dd=0;d.cards.forEach(function(_,j){if(o2[cardKey(c,i,j)]&&o2[cardKey(c,i,j)].ok)dd++});
-     return '<button type="button" class="cfday'+(dn?' dn':op?' op':' lk')+'" data-d="'+i+'"><span class="cfdn">DAY '+(i+1)+'</span><span class="cfdb"><b>'+esc(d.t)+'</b><span>'+esc(d.sub)+'</span><span class="cfdm">'+(dn?'✓ Solved '+nice(parseD(s.done)):op?(dd?dd+' of '+tot+' cards done · carry on':'Open now · '+tot+' cards · about '+d.mins+' min'):esc(lockWhy(c,i)))+'</span></span><span class="cfdbar"><i style="width:'+(dd/tot*100)+'%"></i></span></button>'}).join('')+
+     return '<button type="button" class="cfday'+(dn?' dn':op?' op':' lk')+'" data-d="'+i+'"><span class="cfdn">DAY '+(i+1)+'</span><span class="cfdb"><b>'+esc(d.t)+'</b><span>'+esc(d.sub)+'</span><span class="cfdm">'+(dn?'✓ Solved '+nice(parseD(s.done)):op?(dd?dd+' of '+tot+' steps logged · carry on':'Open now · '+tot+' steps · about '+d.mins+' min'):esc(lockWhy(c,i)))+'</span></span><span class="cfdbar"><i style="width:'+(dd/tot*100)+'%"></i></span></button>'}).join('')+
     (fin?'<button type="button" class="cfbtn pri cfrep">📄 Read your case report</button>':'')+'</div>'+
     '<aside class="cfnb"><div class="cfpt">LAB NOTEBOOK</div>'+(nb.length?'<dl>'+nb.map(function(k){var v=o.V[k];return '<dt>'+v.l+'</dt><dd>'+fmtH(v.v)+(v.u?' <small>'+esc(v.u)+'</small>':'')+'</dd>'}).join('')+'</dl>':'<p class="cfsmall">Results you work out go here, and later days use them.</p>')+
     '<div class="cfpt">SCHEDULE</div><p class="cfsmall">One day opens each day, and Day '+c.days.length+' always lands on a weekend, so it\'s worth saving time for it: it\'s the longest.</p></aside></div></div>';
@@ -83,38 +83,55 @@ var CF=(function(){
  function play(c,di,at){var x=open(),o=st(c),d=c.days[di];stopAnims();
   var i=at!=null?at:0;if(at==null){while(i<d.cards.length&&o.s[cardKey(c,di,i)]&&o.s[cardKey(c,di,i)].ok)i++;if(i>=d.cards.length)i=0}
   R={c:c,di:di,i:i};head(c,'Day '+(di+1)+': '+esc(d.t));
-  var B=x.querySelector('.cfbody');B.innerHTML='<div class="cfplay"><div class="cfbar"><i></i></div><div class="cfcard"></div><div class="cfhint"></div></div><footer class="cffoot"><div class="cffb"></div><div class="cfbtns"><button type="button" class="cfbtn cfback">←</button><button type="button" class="cfbtn cfhb">💡 Hint</button><button type="button" class="cfbtn pri cfmain">Continue</button></div></footer>';
+  var B=x.querySelector('.cfbody');B.innerHTML='<div class="cfws"><button type="button" class="cfpstrip" aria-expanded="false"></button><aside class="cfproc" aria-label="Today\'s procedure"></aside><div class="cfplay"><div class="cfbar"><i></i></div><div class="cfcard"></div><div class="cfhint"></div></div><aside class="cfside" aria-label="Objective and lab notebook"></aside></div><footer class="cffoot"><div class="cffb"></div><div class="cfbtns"><button type="button" class="cfbtn cfback" aria-label="Previous step">←</button><button type="button" class="cfbtn cfhb">📘 Manual</button><button type="button" class="cfbtn pri cfmain">Next step ▸</button></div></footer>';
+  var ws=B.querySelector('.cfws'),pst=B.querySelector('.cfpstrip');pst.onclick=function(){var on=ws.classList.toggle('open');pst.setAttribute('aria-expanded',on?'true':'false')};
   show()}
  function show(){stopAnims();var x=shell(),c=R.c,d=c.days[R.di],card=d.cards[R.i],o=st(c),key=cardKey(c,R.di,R.i),rec=o.s[key]||(o.s[key]={}),B=x.querySelector('.cfcard'),F=x.querySelector('.cffb'),M=x.querySelector('.cfmain'),H=x.querySelector('.cfhb'),HB=x.querySelector('.cfhint');
   x.querySelector('.cfbar i').style.width=(R.i/d.cards.length*100)+'%';x.querySelector('.cfbody').scrollTop=0;
   F.innerHTML='';HB.innerHTML='';rec.h=rec.h||0;rec.w=rec.w||0;
-  B.innerHTML='<div class="cfkick">DAY '+(R.di+1)+' · CARD '+(R.i+1)+' OF '+d.cards.length+(card.tag?' · '+esc(card.tag):'')+'</div>';
-  var inst=(K[card.k]||K.T)(card,B,rec,c)||{};
+  B.innerHTML='<div class="cfkick">DAY '+(R.di+1)+' · STEP '+(R.i+1)+' OF '+d.cards.length+' · '+kindOf(card)[0]+'</div>';
+  var inst=(K[card.k]||K.T)(card,B,rec,c)||{};bench();
   var hints=(card.hints||[]).slice();if(inst.autoHints)hints=inst.autoHints(hints);
-  function hintOut(){HB.innerHTML=hints.slice(0,rec.h).map(function(h,j){return '<div class="cfhn"><b>Hint '+(j+1)+'</b> '+(typeof h==='function'?h():h)+'</div>'}).join('')}
-  H.style.display=hints.length&&!rec.ok?'':'none';H.textContent='💡 Hint '+(Math.min(rec.h,hints.length))+'/'+hints.length;if(rec.h)hintOut();
-  H.onclick=function(){if(rec.h>=hints.length)return;rec.h++;save();H.textContent='💡 Hint '+rec.h+'/'+hints.length;hintOut();try{HB.lastChild.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}if(inst.onHint)inst.onHint(rec.h)};
+  function hintOut(){HB.innerHTML=hints.slice(0,rec.h).map(function(h,j){return '<div class="cfhn"><b>Lab manual, note '+(j+1)+'</b> '+(typeof h==='function'?h():h)+'</div>'}).join('')}
+  H.style.display=hints.length&&!rec.ok?'':'none';H.textContent='📘 Manual '+(Math.min(rec.h,hints.length))+'/'+hints.length;if(rec.h)hintOut();
+  H.onclick=function(){if(rec.h>=hints.length)return;rec.h++;save();H.textContent='📘 Manual '+rec.h+'/'+hints.length;hintOut();try{HB.lastChild.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}if(inst.onHint)inst.onHint(rec.h)};
   x.querySelector('.cfback').onclick=function(){if(R.i>0){R.i--;show()}else hub(c)};
-  function cont(){M.textContent=R.i===d.cards.length-1?'Finish the day':'Continue';M.disabled=false;M.onclick=next}
+  function cont(){M.textContent=R.i===d.cards.length-1?'File today\'s log ▸':'Next step ▸';M.disabled=false;M.onclick=next}
   function solved(fb){var first=!rec.ok;rec.ok=1;if(rec.r==null||first)rec.r=card.k==='draw'||card.k==='T'?1:Math.max(0.25,1-0.2*rec.h-0.1*Math.min(rec.w,3));save();
    if(first&&inst.scored!==false&&card.k!=='T'){var xp=Math.round(card.k==='draw'?25:15*rec.r+5);addXP(xp);fb=(fb||'')+'<span class="cfxp">+'+xp+' XP</span>'}
-   F.innerHTML=fb||'';F.className='cffb ok';H.style.display='none';head(c,'Day '+(R.di+1)+': '+esc(d.t));cont()}
+   F.innerHTML=fb||'';F.className='cffb ok';H.style.display='none';head(c,'Day '+(R.di+1)+': '+esc(d.t));bench();cont()}
   function wrong(fb){rec.w++;save();F.innerHTML=fb||'';F.className='cffb no'}
-  if(inst.check&&!rec.ok){F.className='cffb';M.textContent=inst.label||'Check';M.disabled=false;M.onclick=function(){var r=inst.check()||{};if(r.ok)solved(r.msg);else if(r.soft){F.innerHTML=r.msg||'';F.className='cffb'}else wrong(r.msg)}}
-  else{if(inst.check&&rec.ok&&inst.review)inst.review();if(!inst.check&&!inst.manual&&!rec.ok){rec.ok=1;rec.r=1;save()}/* reading, exploring and the free-play lab count as done once you've seen them */if(!inst.check&&!rec.ok&&inst.manual){M.textContent='Continue';M.disabled=true;inst.manual(function(fb){solved(fb)})}else cont()}
+  if(inst.check&&!rec.ok){F.className='cffb';M.textContent=inst.label||'Log result';M.disabled=false;M.onclick=function(){var r=inst.check()||{};if(r.ok)solved(r.msg);else if(r.soft){F.innerHTML=r.msg||'';F.className='cffb'}else wrong(r.msg)}}
+  else{if(inst.check&&rec.ok&&inst.review)inst.review();if(!inst.check&&!inst.manual&&!rec.ok){rec.ok=1;rec.r=1;save()}/* reading, exploring and the free-play lab count as done once you've seen them */if(!inst.check&&!rec.ok&&inst.manual){M.textContent='Next step ▸';M.disabled=true;inst.manual(function(fb){solved(fb)})}else cont()}
   inst._solve=solved}
  function next(){var c=R.c,d=c.days[R.di],o=st(c);if(R.i<d.cards.length-1){R.i++;show();return}
   var all=d.cards.every(function(_,j){var r=o.s[cardKey(c,R.di,j)];return r&&r.ok});
-  if(!all){var j=0;while(o.s[cardKey(c,R.di,j)]&&o.s[cardKey(c,R.di,j)].ok)j++;toast('📝','A card still needs doing','Card '+(j+1)+' of Day '+(R.di+1));R.i=j;show();return}
+  if(!all){var j=0;while(o.s[cardKey(c,R.di,j)]&&o.s[cardKey(c,R.di,j)].ok)j++;toast('📝','A step still needs doing','Step '+(j+1)+' of Day '+(R.di+1));R.i=j;show();return}
   var first=!o.d[R.di];if(first){o.d[R.di]=today();save();addXP(60);try{confetti()}catch(e){}}
   var last=R.di===c.days.length-1;if(last&&first){addXP(300);save();if(typeof GOAL!=='undefined'&&GOAL.finale)return GOAL.finale(c);toast('🏆','Case closed! +300 XP',c.title);return report(c)}
   toast('🗂','Day '+(R.di+1)+' solved'+(first?': +60 XP':''),R.di+1<c.days.length?(lockWhy(c,R.di+1)||'Day '+(R.di+2)+' is open'):'');hub(c)}
 
+ /* ---------- the bench around a step: today's procedure, the objective and the live notebook ---------- */
+ var KN={T:['EVIDENCE','▤'],think:['PLAN','◇'],calc:['ANALYSIS','∑'],choice:['DECISION','⇄'],derive:['PROOF','∴'],fit:['DATA FIT','⌇'],plot:['SIMULATION','∿'],draw:['SKETCH','✎'],explain:['REPORT','¶'],shoot:['SOLVER','◎']};
+ function kindOf(cd){return KN[cd.k]||(cd.mode==='lab'?['LAB','◉']:['EXPERIMENT','⚡'])}
+ function plain(h){var d=document.createElement('div');d.innerHTML=plainR(String(h||'').replace(/<\/?(p|h2|h3|li|div|table|tr)[^>]*>/g,' '));return d.textContent.replace(/\s+/g,' ').trim()}
+ function stepTitle(cd){if(cd.k==='T'){var m=String(cd.h).match(/<h[23][^>]*>([\s\S]*?)<\/h[23]>/);if(m)return plain(m[1])}if(cd.title)return cd.title;var t=plain(cd.p||cd.h||'');return t.length>70?t.slice(0,68).replace(/\s+\S*$/,'')+'…':t}
+ function frontier(c,di){var o=st(c),d=c.days[di],j=0;while(j<d.cards.length&&o.s[cardKey(c,di,j)]&&o.s[cardKey(c,di,j)].ok)j++;return Math.min(j,d.cards.length-1)}
+ function bench(){var x=shell(),P=x.querySelector('.cfproc'),S=x.querySelector('.cfside'),T=x.querySelector('.cfpstrip');if(!P||!R)return;var c=R.c,d=c.days[R.di],o=st(c),fr=frontier(c,R.di),n=0;
+  P.innerHTML='<div class="cfpt">PROCEDURE · DAY '+(R.di+1)+'</div><ol>'+d.cards.map(function(cd,j){var r=o.s[cardKey(c,R.di,j)],ok=!!(r&&r.ok),k=kindOf(cd),cls=j===R.i?'cur':ok?'dn':j<=Math.max(fr,R.i)?'op':'lk';if(ok)n++;
+   return '<li><button type="button" class="cfps '+cls+'" data-i="'+j+'"'+(cls==='lk'?' disabled':'')+'><i>'+k[1]+'</i><span><b>'+String(j+1).padStart(2,'0')+' · '+k[0]+'</b><em>'+esc(stepTitle(cd))+'</em></span><s>'+(ok?'✓':j===R.i?'▸':'')+'</s></button></li>'}).join('')+'</ol>';
+  [].forEach.call(P.querySelectorAll('[data-i]'),function(b){b.onclick=function(){var j=+b.dataset.i;if(b.disabled||j===R.i)return;R.i=j;var w=x.querySelector('.cfws');if(w)w.classList.remove('open');show()}});
+  var cur=P.querySelector('.cfps.cur');if(cur&&P.scrollHeight>P.clientHeight){try{P.scrollTop=Math.max(0,cur.offsetTop-P.clientHeight/2)}catch(e){}}
+  var nb=Object.keys(o.V);
+  S.innerHTML='<div class="cfpt">OBJECTIVE</div><p class="cfobj"><b>'+esc(d.t)+'</b>'+esc(d.sub)+'</p><div class="cfpt">LAB NOTEBOOK · '+nb.length+' RESULT'+(nb.length===1?'':'S')+'</div>'+(nb.length?'<dl>'+nb.map(function(k){var v=o.V[k];return '<dt>'+v.l+'</dt><dd>'+fmtH(v.v)+(v.u?' <small>'+esc(v.u)+'</small>':'')+'</dd>'}).join('')+'</dl>':'<p class="cfsmall">Nothing logged yet. Results you work out are saved here, and later steps use them.</p>')+
+   '<div class="cfpt">TODAY\'S LOG</div><div class="cfprog"><i style="width:'+(n/d.cards.length*100)+'%"></i></div><p class="cfsmall">'+n+' of '+d.cards.length+' steps logged</p>';
+  if(T)T.innerHTML='<span>▤ PROCEDURE · STEP '+(R.i+1)+'/'+d.cards.length+'</span><span>📓 '+nb.length+' result'+(nb.length===1?'':'s')+' ▾</span>'}
+
  /* ---------- card types ---------- */
  var K={};
- K.T=function(card,B){el('div','cfprose',card.h,B);return {}};
+ K.T=function(card,B,rec,c){var dc=el('div','cfdoc','<div class="cfdtab">DOCUMENT '+esc(c?c.code:'')+(R?' · D'+(R.di+1)+'-'+String(R.i+1).padStart(2,'0'):'')+'</div><span class="cfdstamp">ON FILE</span>',B);el('div','cfprose',card.h,dc);return {}};
  /* how would you go about it? find a productive approach */
- K.think=function(card,B,rec){el('div','cfthinkh','<span class="cfbrain">🧠</span> <b>Think first.</b> How would you go about this?',B);el('div','cfprompt',card.p,B);var box=el('div','cfopts',null,B),fb=el('div','cfthinkfb',null,B),got=!!rec.ok;
+ K.think=function(card,B,rec){el('div','cfthinkh','<span class="cfbrain">◇</span> <b>Plan the approach.</b> How would you tackle this?',B);el('div','cfprompt',card.p,B);var box=el('div','cfopts',null,B),fb=el('div','cfthinkfb',null,B),got=!!rec.ok;
   shuffle(card.o.slice()).forEach(function(op){var b=el('button','cfopt',op[0],box);b.type='button';if(got&&op[1])b.classList.add('good');b.onclick=function(){if(got||b.disabled)return;if(op[1]){got=true;b.classList.add('good');fb.innerHTML='<b>Yes.</b> '+op[2];inst._go('<b>Good thinking.</b>')}else{b.disabled=true;b.classList.add('meh');rec.w=(rec.w||0)+0.5;save();fb.innerHTML='<b>Hmm, think about it:</b> '+op[2]}}});
   if(got){var g=card.o.filter(function(o){return o[1]})[0];fb.innerHTML='<b>Yes.</b> '+g[2]}
   var inst={manual:function(go){inst._go=go}};return inst};
@@ -127,7 +144,7 @@ var CF=(function(){
    if(okv(v)){rec.v=inp.value.trim();inp.disabled=true;if(card.save){o.V[card.save[0]]={v:a,l:card.save[1],u:card.save[2]||card.u||''}}ex.innerHTML=card.e?'<b>Working:</b> '+card.e:'';return {ok:1,msg:'<b>'+(['Spot on.','Exactly right.','Nailed it.','That\'s it.'][Math.floor(Math.random()*4)])+'</b>'+(card.save?' Saved to your notebook.':'')}}
    var s='';try{s=numSlip(v,a)}catch(e){}if(!s&&a!==0&&v!==0){var q=Math.log10(Math.abs(v/a));if(Math.abs(q-Math.round(q))<0.03&&Math.round(q)!==0)s='Check your powers of ten.'}
    if(rec.w>=2&&!B.querySelector('.cfreveal')){var rv=el('button','cfbtn cfreveal','Show me the working',B);rv.type='button';rv.onclick=function(){rec.h=Math.max(rec.h,3);rv.remove();ex.innerHTML='<b>Working:</b> '+(card.e||'')+'<br>Now type the answer.'}}
-   return {msg:'<b>Not quite yet.</b> '+(s||card.nudge||'Check each step of your working.')}}}};
+   return {msg:'<b>Doesn\'t check out yet.</b> '+(s||card.nudge||'Check each step of your working.')}}}};
  K.choice=function(card,B,rec){el('div','cfprompt',card.p,B);var box=el('div','cfopts',null,B),sel=-1,ex=el('div','cfexp',null,B),order=shuffle(card.o.map(function(_,i){return i}));
   order.forEach(function(k){var b=el('button','cfopt',card.o[k],box);b.type='button';b.dataset.k=k;if(rec.ok&&k===card.a)b.classList.add('good');b.onclick=function(){if(rec.ok||b.disabled)return;sel=k;[].forEach.call(box.children,function(x){x.classList.toggle('sel',x===b)})}});
   if(rec.ok&&card.e)ex.innerHTML=card.e;
@@ -150,12 +167,12 @@ var CF=(function(){
  function plainR(t){return String(t).replace(/<sup>([^<]*)<\/sup>/g,function(_,x){return x.length>1?'^('+x+')':'^'+x}).replace(/<sub>([^<]*)<\/sub>/g,'_$1').replace(/<[^>]+>/g,'')}
  /* explain it in your own words */
  function norm(t){return ' '+String(t).toLowerCase().replace(/[−–]/g,'-').replace(/[^a-z0-9.\/²³⁴⁻₀₁ψλφħδ√()=\-]+/g,' ')+' '}
- K.explain=function(card,B,rec){el('div','cfprompt',card.p,B);var ta=el('textarea','cfta',null,B);ta.rows=card.rows||8;ta.placeholder='Write it as if you\'re explaining to a friend who missed the lesson. Use the numbers and equations from your notebook.';ta.value=rec.txt||'';
+ K.explain=function(card,B,rec){el('div','cfprompt',card.p,B);var ta=el('textarea','cfta',null,B);ta.rows=card.rows||8;ta.placeholder='Write this section of your report for a colleague who wasn\'t in the lab. Use the numbers and equations from your notebook.';ta.value=rec.txt||'';
   var wc=el('p','cfsmall','',B),res=el('div','cfexp',null,B),min=card.min||60;function cnt(){wc.textContent=resWords(ta.value)+' words (aim for at least '+min+')'}cnt();ta.oninput=function(){rec.txt=ta.value;cnt();clearTimeout(ta._t);ta._t=setTimeout(save,600)};
   function found(){var t=norm(ta.value);return card.c.map(function(cc){return cc[1].some(function(k){var kk=norm(k).replace(/^ | $/g,'');return kk.length>1&&t.indexOf(kk)>=0})})}
   function list(f,showMissing){return '<ul class="cfcon">'+card.c.map(function(cc,i){return f[i]?'<li class="y">✓ '+cc[0]+'</li>':showMissing?'<li class="n">○ '+cc[0]+'</li>':''}).join('')+'</ul>'}
   if(rec.ok){ta.readOnly=true;res.innerHTML=list(found(),true)+'<div class="cfmodel"><div class="cfpt">THEORY FILE</div>'+card.model+'</div>'}
-  return {label:'Mark my explanation',autoHints:function(h){var a=h.slice();a.splice(Math.min(1,a.length),0,function(){var f=found(),miss=card.c.filter(function(_,i){return !f[i]}).map(function(cc){return cc[0]});return miss.length?'Ideas you haven\'t mentioned yet: '+miss.join('; ')+'.':'You\'ve covered every idea: check the length.'});return a},
+  return {label:'Submit this report section',autoHints:function(h){var a=h.slice();a.splice(Math.min(1,a.length),0,function(){var f=found(),miss=card.c.filter(function(_,i){return !f[i]}).map(function(cc){return cc[0]});return miss.length?'Ideas you haven\'t mentioned yet: '+miss.join('; ')+'.':'You\'ve covered every idea: check the length.'});return a},
    check:function(){var n=resWords(ta.value),f=found(),k=f.filter(Boolean).length,need=card.need||Math.ceil(card.c.length*0.6);
     if(n<min)return {soft:1,msg:'Keep writing: '+n+' of '+min+' words so far. '+(k?'You\'ve already got '+k+' key idea'+(k===1?'':'s')+' in there.':'')};
     if(k>=need){ta.readOnly=true;res.innerHTML=list(f,true)+'<div class="cfmodel"><div class="cfpt">THEORY FILE</div>'+card.model+'</div>';return {ok:1,msg:'<b>Strong explanation: '+k+' of '+card.c.length+' key ideas.</b> Compare it with the theory file below.'}}
@@ -214,7 +231,7 @@ var CF=(function(){
     (spot.length?'<ul class="cfcon">'+spot.map(function(s){return '<li class="y">✓ '+s+'</li>'}).join('')+'</ul>':'<p>You\'ve got your ideas down on paper, which is the hardest part.</p>')+(miss.length?'<p class="cfnext">To take it even further next time:</p><ul class="cfcon">'+miss.map(function(s){return '<li class="n">○ '+s+'</li>'}).join('')+'</ul>':'')+'</div>'+
     '<div class="cfmodel"><div class="cfpt">HOW AN EXPERT WOULD SKETCH IT</div><div class="cfmsvg">'+card.model+'</div>'+(card.tips?'<ul class="cftips">'+card.tips.map(function(t){return '<li>'+t+'</li>'}).join('')+'</ul>':'')+'</div>'}
   if(rec.ok)out.innerHTML=verdict();
-  return {label:'Mark my sketch',check:function(){var f=feats(strokes.filter(function(s){return !s.e}));if(f.strokes<2&&f.ink<0.4)return {soft:1,msg:'Have a go first: sketch what you think. There\'s no wrong answer at this stage.'};
+  return {label:'Log my sketch',check:function(){var f=feats(strokes.filter(function(s){return !s.e}));if(f.strokes<2&&f.ink<0.4)return {soft:1,msg:'Have a go first: sketch what you think. There\'s no wrong answer at this stage.'};
    rec.strokes=strokes.filter(function(s){return !s.e});try{var t=document.createElement('canvas');t.width=360;t.height=Math.round(360*Hh/W);var tc=t.getContext('2d');tc.fillStyle='#0b1730';tc.fillRect(0,0,t.width,t.height);tc.drawImage(cv,0,0,t.width,t.height);drawPut(key,t.toDataURL('image/jpeg',0.7))}catch(e){}
    out.innerHTML=verdict();return {ok:1,msg:'<b>Sketch marked.</b> Have a look at the expert version below.'}}}};
 
@@ -419,6 +436,24 @@ var CF=(function(){
 .cfnb{border:1px solid rgba(95,212,255,.2);border-radius:14px;padding:16px;background:rgba(4,10,24,.7);position:sticky;top:12px}
 .cfnb dl,.cfrdl{margin:0 0 14px;display:grid;grid-template-columns:1fr auto;gap:6px 10px;font-size:13px}.cfnb dt,.cfrdl dt{color:#9fc3e6}.cfnb dd,.cfrdl dd{margin:0;font-family:ui-monospace,monospace;color:#7ef9ff;text-align:right}.cfnb dd small{color:#8fb3d9}
 .cfplay{max-width:820px;margin:0 auto;padding:14px 18px 150px}
+.cfws{display:grid;grid-template-columns:minmax(0,1fr);max-width:820px;margin:0 auto}.cfws>.cfplay{order:3;width:100%;box-sizing:border-box}.cfws .cfbar{display:none}
+.cfpstrip{order:0;display:flex;justify-content:space-between;gap:10px;margin:12px 18px 0;padding:9px 12px;border:1px solid rgba(95,212,255,.32);border-radius:10px;background:rgba(4,10,24,.82);color:#bfe3ff;font:600 11px ui-monospace,monospace;letter-spacing:.1em;cursor:pointer;text-align:left}
+.cfproc,.cfside{display:none;margin:10px 18px 0;border:1px solid rgba(95,212,255,.2);border-radius:14px;padding:12px;background:rgba(4,10,24,.78)}.cfproc{order:1}.cfside{order:2}
+.cfws.open .cfproc,.cfws.open .cfside{display:block}
+.cfproc ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px}
+.cfps{width:100%;display:grid;grid-template-columns:22px 1fr 14px;gap:8px;align-items:center;text-align:left;background:none;border:1px solid transparent;border-radius:8px;padding:6px 8px;color:#cfe6ff;font:inherit;cursor:pointer}
+.cfps i{font:normal 15px ui-monospace,monospace;color:#5fd4ff;text-align:center}.cfps b{display:block;font:600 10px ui-monospace,monospace;letter-spacing:.12em;color:#7fa6cc}
+.cfps em{font-style:normal;font-size:13px;line-height:1.3;color:#d7ecff;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.cfps s{text-decoration:none;color:#4ade80;font-weight:700}.cfps.cur{border-color:#5fd4ff;background:rgba(95,212,255,.1)}.cfps.cur s{color:#7ef9ff}.cfps.dn i{color:#4ade80}.cfps.lk{opacity:.38;cursor:default}.cfps:hover:not(:disabled):not(.cur){background:rgba(95,212,255,.06)}
+.cfobj{margin:0 0 14px;font-size:13px;color:#cfe6ff;line-height:1.45}.cfobj b{display:block;font-size:15px;color:#fff;margin-bottom:4px}
+.cfside dl{display:grid;grid-template-columns:1fr auto;gap:6px 10px;font-size:12px;margin:0 0 14px}.cfside dt{color:#9fc3e6}.cfside dd{margin:0;font-family:ui-monospace,monospace;color:#7ef9ff;text-align:right}.cfside dd small{color:#8fb3d9}
+.cfprog{height:6px;border-radius:6px;background:rgba(95,212,255,.12);overflow:hidden;margin-bottom:6px}.cfprog i{display:block;height:100%;background:linear-gradient(90deg,#5fd4ff,#4ade80)}
+@media (min-width:1180px){.cfws{grid-template-columns:250px minmax(0,820px) 250px;max-width:1420px;gap:22px;padding:0 16px}.cfws>.cfplay{order:2;padding:14px 0 150px}.cfpstrip,.cfws .cfbar{display:none}
+ .cfproc,.cfside{display:block;position:sticky;top:14px;align-self:start;margin:14px 0 0;max-height:calc(100vh - 220px);overflow:auto}.cfproc{order:1}.cfside{order:3}}
+.cfdoc{position:relative;margin-top:30px;border:1px solid rgba(255,214,150,.3);border-radius:0 14px 14px 14px;padding:22px 20px 14px;background:linear-gradient(180deg,rgba(48,38,20,.38),rgba(10,16,30,.62)),repeating-linear-gradient(0deg,rgba(255,230,180,.04) 0 1px,transparent 1px 28px)}
+.cfdtab{position:absolute;left:-1px;top:-23px;height:22px;padding:0 12px;border:1px solid rgba(255,214,150,.3);border-bottom:none;border-radius:8px 8px 0 0;background:rgba(48,38,20,.7);font:600 10px/22px ui-monospace,monospace;letter-spacing:.14em;color:#ffd79a;white-space:nowrap}
+.cfdstamp{position:absolute;right:14px;top:12px;transform:rotate(-6deg);border:2px solid rgba(255,140,120,.55);color:rgba(255,160,140,.85);font:800 10px ui-monospace,monospace;letter-spacing:.2em;padding:2px 8px;border-radius:4px;pointer-events:none}
+.cfdoc .cfprose h2,.cfdoc .cfprose h3{color:#ffe7c2;margin-top:2px;padding-right:80px}.cfdoc .cftab th{background:rgba(255,214,150,.06)}
 .cfbar{height:4px;background:rgba(95,212,255,.12);border-radius:4px;overflow:hidden;margin-bottom:16px}.cfbar i{display:block;height:100%;background:linear-gradient(90deg,#1fb6ff,#7c5cff);transition:width .3s}
 .cfcard{font-size:16px;line-height:1.6}.cfcard h2{font-size:24px;margin:6px 0 10px}
 .cfprose p,.cfprose li{color:#d7ecff}
@@ -480,5 +515,5 @@ select.cfjust{width:100%;background:#06101f;color:#e8f4ff;border:1px solid rgba(
 @media (max-width:760px){.cfcols{grid-template-columns:1fr}.cfnb{position:static}.cfrstats{grid-template-columns:repeat(2,1fr)}.cfstamp{font-size:13px;right:10px;top:10px}.cfhero{padding:16px}.cfder li{grid-template-columns:22px 1fr auto}.cfdl{font-size:15px}.cfsub{display:none}}
 @media print{body>*:not(#cfx){display:none !important}.cfx{position:static;display:block;background:#fff;color:#000}.cfh,.cfbtnrow,.cfgrid{display:none}.cfbody{overflow:visible}.cfwrap h1{color:#000;background:none}.cfpanel,.cfhero{background:#fff;border-color:#999}.cfx *{color:#000 !important}}
 `;document.head.appendChild(css);
- return {CASES:CASES,forLevel:forLevel,byId:byId,video:video,hub:hub,play:play,report:report,open:openStage,close:close,schedule:schedule,dayOpen:dayOpen,lockWhy:lockWhy,testDone:testDone,rigour:rigour,feats:feats,_st:st,_R:function(){return R},_now:function(f){NOWF=f||function(){return new Date()}},_open:open,_head:head,K:K,_raf:function(a){RAF.push(a)},_stop:stopAnims,done:done,grade:grade,videoDone:videoDone,dayDone:dayDone,atom:atom,sg:sg,esc:esc,fmtH:fmtH,nice:nice,parseD:parseD,_show:function(){show()},_next:function(){next()}}})();
+ return {kindOf:kindOf,stepTitle:stepTitle,CASES:CASES,forLevel:forLevel,byId:byId,video:video,hub:hub,play:play,report:report,open:openStage,close:close,schedule:schedule,dayOpen:dayOpen,lockWhy:lockWhy,testDone:testDone,rigour:rigour,feats:feats,_st:st,_R:function(){return R},_now:function(f){NOWF=f||function(){return new Date()}},_open:open,_head:head,K:K,_raf:function(a){RAF.push(a)},_stop:stopAnims,done:done,grade:grade,videoDone:videoDone,dayDone:dayDone,atom:atom,sg:sg,esc:esc,fmtH:fmtH,nice:nice,parseD:parseD,_show:function(){show()},_next:function(){next()}}})();
 try{window.CF=CF}catch(_){}

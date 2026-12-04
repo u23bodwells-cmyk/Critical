@@ -1,4 +1,42 @@
-Ψ|².',3:'Normalisation is set once, at the start.'},
+){return V.B?V.B.v:-54.4},dpV=function(V){return V.dp?V.dp.v:1.055},nV=function(V){return Math.max(1,Math.round(V.nH?V.nH.v:3))};
+
+CASE({id:'qm6',track:'qm',level:6,code:'QM-06',title:'The Missing Pages',
+ tagline:'A physicist\'s notebook has turned up in a university archive. Every result is there, circled in red. Every derivation has been torn out. Before it goes on display, someone has to put the working back, and test each result against the professor\'s own lab data.',
+ teaser:'Your Level 6 goal: a 7-day investigation to put the working back into a notebook whose derivations were torn out. Derive the box and the leaky well, measure a barrier you can\'t see, date polonium with one integral, prove the uncertainty principle, and finish by firing live 3D electron wave packets at steps and barriers.',
+ badge:{name:'First Principles',icon:'📜'},
+ clues:['Ψ = ψ(x)φ(t). Day 1: split the notebook\'s first equation in two.',
+  'kL = nπ. Day 1: work out how long a molecule is from its energy levels.',
+  'κ = k tan ka. Day 2: find every bound state of a leaky well, two different ways.',
+  'Quantum particles bounce off kerbs they could easily climb. Day 3: find out how often.',
+  'T isn\'t |t|². Day 3: fit a tunnel junction and measure a barrier a quarter of a nanometre thick.',
+  'One integral explains 24 powers of ten. Day 4: read polonium\'s clock with the Gamow factor.',
+  'Every wavefunction is a sum of plane waves. Day 7: build an electron from 80 of them and fire it.',
+  '∫e^(−ax²)dx = √(π/a). Day 5: prove it, then find the smallest an electron cloud can be.',
+  'Cauchy–Schwarz gives ΔxΔp ≥ ħ/2. Day 5: derive it, then read a lifetime off a line width.',
+  '[â, â†] = 1 is enough to find every rung. Day 6: climb the ladder without solving anything.',
+  'The series must stop. Day 6: read n and l off an electron\'s radial map.',
+  '2l is a whole number, so spin ½ is allowed. Day 6: count what that gives.'],
+ promise:['Derive the box from scratch, measure a molecule\'s length and find every bound state of a leaky well','Measure a barrier a quarter of a nanometre thick by fitting a tunnel junction','Read polonium\'s clock across 24 powers of ten with the Gamow factor','Prove the Gaussian integral and the uncertainty principle, then read n and l off an electron\'s radial map','Fire electron wave packets at steps and barriers in a live 3D landscape of |ψ(x, t)|², after predicting every split'],
+ intro:'<p>The notebook belonged to the professor who ran this lab for thirty years. Each page states a result and circles it: the energies of a box, the bound states of a leaky well, how often electrons bounce off a step, the half-life of polonium, the uncertainty principle, spin ½. But someone tore the working out of every page.</p><p>The archive won\'t put a single result on display until it has been derived again from first principles and checked against the professor\'s own measurements, which survived in a box of lab files. That\'s your job, one page a day. On the last day you\'ll rebuild the professor\'s favourite machine: an electron gun fired at a wall.</p><p class="cfsmall">About 5 to 8 hours in total. Day 7, on a weekend, is the longest.</p>',
+ video:{yt:'MBnnXbOM5S4',title:'The more general uncertainty principle, regarding Fourier transforms',by:'3Blue1Brown',
+  intro:'Before the project, watch 3Blue1Brown show why a short burst of sound can\'t have a sharp pitch, and how the same Fourier trade-off becomes Heisenberg\'s uncertainty principle once momentum is ħ × wavenumber. Your Day 7 electron is exactly this: a Fourier sum of plane waves, squeezed into a packet.',
+  watch:['Why does a short burst of sound not have one clear frequency?','What does the Fourier transform of a signal show you?','How does Doppler radar run into the same trade-off between where something is and how fast it moves?','How does p = ħk turn this trade-off into the uncertainty principle for a particle?'],
+  reflect:['In your own words, why can\'t a wave packet be narrow in position and narrow in wavenumber at the same time?','Why does the uncertainty principle follow from waves alone, without talking about measurements disturbing anything?']},
+ days:[
+ /* ---------------- DAY 1 ---------------- */
+ {t:'The box with no exits',sub:'Separate the Schrödinger equation, derive the box from scratch and measure a molecule',mins:45,cards:[
+  {k:'T',h:`<h2>Exhibit A: page 1</h2><p>The first page of the notebook has three results circled, and nothing else:</p><div class="eq">Ψ(x, t) = ψ(x) e<sup>−iEt/ħ</sup> &nbsp; · &nbsp; Eₙ = n²π²ħ² ÷ 2mL² &nbsp; · &nbsp; ψₙ = √(2/L) sin(nπx/L)</div><p>Clipped to it is a lab file. A long, thin molecule traps one electron along its length, like a particle in a box. The professor measured the energy of each level above the bottom of the box:</p><table class="cftab"><tr><th>Level n</th><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td></tr><tr><th>Energy (eV)</th><td>0.371</td><td>1.512</td><td>3.366</td><td>6.051</td><td>9.381</td></tr></table><p>Today: put the working back on page 1, check it against the data, and find out how long the molecule is.</p>`},
+  {k:'think',p:'The working has to start from the full equation, iħ ∂Ψ/∂t = −(ħ²/2m) ∂²Ψ/∂x² + VΨ, with V depending only on x. How would you begin?',o:[
+   ['Try a product Ψ = ψ(x)φ(t), so the equation splits into one for x and one for t.',1,'Separation of variables: it works whenever V doesn\'t depend on time, and it\'s the first step of almost every quantum calculation.'],
+   ['Guess Ψ = sin(x) and check whether it works.',0,'A guess with no time dependence can\'t satisfy an equation with ∂Ψ/∂t in it, and it wouldn\'t explain where the energies come from.'],
+   ['Set ∂Ψ/∂t = 0, because the electron is trapped.',0,'Trapped doesn\'t mean frozen: Ψ still turns its phase in time.'],
+   ['Square both sides to get rid of the i.',0,'That makes a harder, nonlinear equation and throws away the phase.']]},
+  {k:'derive',tag:'PROOF',p:'Put back the first missing derivation. Substitute Ψ = ψ(x)φ(t) and separate the equation.',
+   lines:[['iħ ψ dφ/dt = −(ħ²/2m) φ ψ″ + Vψφ','start'],['iħ (1/φ) dφ/dt = −(ħ²/2m)(1/ψ) ψ″ + V','Divide both sides by ψφ'],['Both sides equal the same constant, E','The left depends only on t and the right only on x, for all x and t'],['iħ dφ/dt = Eφ, so φ = e^(−iEt/ħ)','Solve the time part'],['−(ħ²/2m) ψ″ + Vψ = Eψ','What\'s left is the time-independent equation']],
+   extra:['Energy is conserved, so both sides are zero','Multiply both sides by ψφ','Differentiate both sides with respect to x'],
+   e:'That\'s the first circled result. The equation is linear, so any sum Σcₙψₙe<sup>−iEₙt/ħ</sup> is a solution too.'},
+  {k:'choice',p:'For one of these separated solutions, Ψ = ψ(x)e<sup>−iEt/ħ</sup>, how does |Ψ|² change with time?',o:['It doesn\'t: |e<sup>−iEt/ħ</sup>|² = 1','It oscillates at frequency E/h','It decays as the electron leaks away','It grows until it\'s normalised'],a:0,
+   why:{1:'The phase turns at E/h, but the size of e<sup>−iEt/ħ</sup> is always 1.',2:'Nothing leaks from an infinite well, and a single separated solution never changes |Ψ|².',3:'Normalisation is set once, at the start.'},
    e:'That\'s why they\'re called <b>stationary states</b>: the phase turns, but where the electron is likely to be never changes.'},
   {k:'fit',tag:'DATA',p:'If the molecule is a box, the levels should go up as a power of n. Fit E<sub>n</sub> = E₁ n<sup>p</sup> to the lab file and find E₁ and the power p.',
    par:[['E1','lowest level E₁ (eV)',0.1,0.8,0.002,0.2,3],['p','power p',1,3,0.01,1,2]],
@@ -786,7 +824,7 @@ CASE({id:'qm7',track:'qm',level:7,code:'QM-07',title:'Not Locally Real',
   if(c){var n=0,d=0;c.days.forEach(function(dd,i){n+=dd.cards.length;if(o&&o.d[i])d++});a.splice(3,0,'<span class="st"><i>CASE</i> '+E(c.code)+' · '+d+'/'+c.days.length+' days solved · '+n+' cards · rigour '+CF.rigour(c)+'%</span>')}
   var h=a.join('<b>◆</b>');return h+'<b>◆</b>'+h}
  function telUpdate(){if(!tel)return;var c=caseNow(),R=CF._R(),loc='';
-  if(R&&R.c===c&&c){loc='D'+(R.di+1)+' · C'+String(R.i+1).padStart(2,'0')+'/'+c.days[R.di].cards.length}else{var b=X.querySelector('.cfsub');loc=b?b.textContent.replace(/[^\w\s:·-]/g,'').trim().toUpperCase().slice(0,22):'HUB'}
+  if(R&&R.c===c&&c){loc='D'+(R.di+1)+' · S'+String(R.i+1).padStart(2,'0')+'/'+c.days[R.di].cards.length}else{var b=X.querySelector('.cfsub');loc=b?b.textContent.replace(/[^\w\s:·-]/g,'').trim().toUpperCase().slice(0,22):'HUB'}
   var key=(c?c.id:'')+'|'+Object.keys(c?CF._st(c).V:{}).length+'|'+(c?Object.keys(CF._st(c).d).length:0);
   if(tel._k!==key){tel._k=key;tel.querySelector('.tk').innerHTML='<div>'+ticker(c)+'</div>';tel.querySelector('.ss').textContent='SESSION '+(c?c.code.replace('-','')+'-':'')+hash((c?c.id:'')+today())}
   tel.querySelector('.lc').textContent=loc;var n=new Date(),el=Math.floor((Date.now()-t0)/1000);
@@ -812,7 +850,7 @@ CASE({id:'qm7',track:'qm',level:7,code:'QM-07',title:'Not Locally Real',
   var d=document.createElement('div');d.className='cfstats';d.setAttribute('aria-hidden','true');
   d.innerHTML='<div class="cfsg">'+row.map(function(r){return '<div><b>'+r[1]+'</b><span>'+r[0]+'</span></div>'}).join('')+'</div><div class="cfsx"><div class="cfspk"><span>LOAD BY DAY</span><div>'+bars+'</div></div><div class="cfbc"><span>FILE '+E(c.code)+'-'+hash(c.id)+' · CLEARANCE L'+c.level+'</span><div></div></div></div>';return d}
  function decorate(){pend=false;if(!X)return;var c=caseNow(),R=CF._R();if(c!==cur&&isOpen()){cur=c;seed(c);if(tel)tel._k=null}
-  var k=X.querySelector('.cfcard .cfkick');if(k&&!k.querySelector('.cfref')&&R&&c&&R.c===c){var s=document.createElement('span');s.className='cfref';s.setAttribute('aria-hidden','true');var card=c.days[R.di].cards[R.i];s.textContent=(KIND[card.k]||(card.mode==='lab'?'LAB':card.shot?'LIVE EXPERIMENT':String(card.k).toUpperCase()))+' · REF '+c.code+'/D'+(R.di+1)+'/C'+String(R.i+1).padStart(2,'0')+' · '+hash(c.id+R.di+'.'+R.i);k.appendChild(s)}
+  var k=X.querySelector('.cfcard .cfkick');if(k&&!k.querySelector('.cfref')&&R&&c&&R.c===c){var s=document.createElement('span');s.className='cfref';s.setAttribute('aria-hidden','true');var card=c.days[R.di].cards[R.i];s.textContent='REF '+c.code+'/D'+(R.di+1)+'/S'+String(R.i+1).padStart(2,'0')+' · '+hash(c.id+R.di+'.'+R.i);k.appendChild(s)}
   [].forEach.call(X.querySelectorAll('.cf3d'),function(w){if(w._lk)return;w._lk=1;w.appendChild(hud());var cv=w.querySelector('canvas'),bar=vbar('3D VIEWPORT · DRAG TO ROTATE','<span class="sz"></span>');w.parentNode.insertBefore(bar,w);
    var sz=bar.querySelector('.sz');function upd(){if(cv)sz.textContent=Math.round(cv.clientWidth)+'×'+Math.round(cv.clientHeight)}setTimeout(upd,60);try{new ResizeObserver(upd).observe(w)}catch(e){}});
   [].forEach.call(X.querySelectorAll('.cfgraph'),function(g){if(g._lk)return;g._lk=1;var card=R&&c&&R.c===c?c.days[R.di].cards[R.i]:null,lab=card?(KIND[card.k]||'PLOT'):'PLOT';g.appendChild(hud());var b=vbar(lab+' · VECTOR PLOT'+(card&&card.data?' · '+card.data.length+' DATA POINTS':''));b.querySelector('.fp').remove();if(card&&card.par)b.insertAdjacentHTML('beforeend','<span class="sz">'+card.par.length+' PARAMETER'+(card.par.length===1?'':'S')+'</span>');g.parentNode.insertBefore(b,g)});
@@ -879,72 +917,8 @@ CASE({id:'qm7',track:'qm',level:7,code:'QM-07',title:'Not Locally Real',
 .cfbc>div{height:24px;margin-top:4px;opacity:.6;background:repeating-linear-gradient(90deg,#cfe6ff 0 2px,transparent 2px 3px,#cfe6ff 3px 4px,transparent 4px 7px,#cfe6ff 7px 10px,transparent 10px 11px,#cfe6ff 11px 12px,transparent 12px 15px)}
 .cfframe:after{content:"";position:absolute;inset:8px;pointer-events:none;--cfc:rgba(126,249,255,.85);background-image:linear-gradient(var(--cfc),var(--cfc)),linear-gradient(var(--cfc),var(--cfc)),linear-gradient(var(--cfc),var(--cfc)),linear-gradient(var(--cfc),var(--cfc)),linear-gradient(var(--cfc),var(--cfc)),linear-gradient(var(--cfc),var(--cfc)),linear-gradient(var(--cfc),var(--cfc)),linear-gradient(var(--cfc),var(--cfc));background-repeat:no-repeat;background-size:20px 2px,2px 20px,20px 2px,2px 20px,20px 2px,2px 20px,20px 2px,2px 20px;background-position:0 0,0 0,100% 0,100% 0,0 100%,0 100%,100% 100%,100% 100%}
 .cfplay{position:relative}
-@media (min-width:900px){.cfplay:before{content:"";position:absolute;left:-26px;top:20px;bottom:160px;width:10px;pointer-events:none;background:repeating-linear-gradient(180deg,rgba(95,212,255,.35) 0 1px,transparent 1px 12px),repeating-linear-gradient(180deg,rgba(95,212,255,.6) 0 1px,transparent 1px 60px);background-size:6px 100%,10px 100%;background-repeat:no-repeat}}
-.cflearn:before{content:"";position:absolute;inset:6px;pointer-events:none;z-index:1;--cfc:rgba(126,249,255,.8);background-image:linear-gradient(var(--cfc),var(--cfc)),linear-gradient(var(--cfc),var(--cfc)),linear-gradient(var(--cfc),var(--cfc)),linear-gradient(var(--cfc),var(--cfc)),linear-gradient(var(--cfc),var(--cfc)),linear-gradient(var(--cfc),var(--cfc)),linear-gradient(var(--cfc),var(--cfc)),linear-gradient(var(--cfc),var(--cfc));background-repeat:no-repeat;background-size:14px 2px,2px 14px,14px 2px,2px 14px,14px 2px,2px 14px,14px 2px,2px 14px;background-position:0 0,0 0,100% 0,100% 0,0 100%,0 100%,100% 100%,100% 100%}
-@media (max-width:760px){.cfhero>.cfkick{padding-right:118px}.cftel{gap:10px;padding:0 10px}.cftel .ss,.cftel .tk,.cftel .lv{display:none}.cftel .lc{flex:1;overflow:hidden;text-overflow:ellipsis}.cftel .wv{width:60px}
- .cfstats{grid-template-columns:1fr}.cfsg{grid-template-columns:repeat(4,1fr)}.cfsg b{font-size:16px}.cfsg span{font-size:8px;letter-spacing:.06em}.cfday{padding-right:14px}.cfday:after{display:none}.cfvbar{font-size:9px;gap:8px}.cfvbar .sz{display:none}.cfref{font-size:9px}}
-@media (prefers-reduced-motion:reduce){.cftel .tk>div,.cftel .lv,.cfvbar .lv,.cfnb .cfpt:first-child:after{animation:none}}
-@media print{.cfbgfx,.cftel,.cfvbar,.cfhud,.cfstats,.cfref{display:none !important}}
-`;document.head.appendChild(css);
-})();
-/* ===== Open to a question: opening the app lands straight on one question, so starting takes no decision =====
-   The main menu sends a fresh launch to critical.html#q (see index.html). Coming back to Critical after 30 minutes
-   away does the same. It's one question you've already got right before, so it's a quick win, and then you choose
-   whether to keep going. Progress → Settings → "When you open Critical" turns it off. */
-var OPENQ=(function(){
- var K='critical_open_q',CK='critical_open_q_count',GAP=30*60e3,hidAt=0;
- function on(){try{return localStorage.getItem(K)!=='off'}catch(_){return true}}
- function hasDone(){try{return !!S.done&&Object.keys(S.done).length>0}catch(_){return false}}
- /* nothing else is happening: no lesson part-way through, no game, no popup the user is reading */
- function playerOpen(){var p=$('player');return !!(p&&p.classList.contains('open'))}
- function busy(){return (playerOpen()&&!(typeof P!=='undefined'&&P&&P.finished))||!!document.querySelector('.arn')}
- function popup(){var m=$('modal');return !!(m&&m.classList.contains('open'))||!!document.querySelector('.ghov,.bedov,.shmod,.wiov')}
- function free(){return !busy()&&!popup()}
- function count(){var n=0;try{n=+localStorage.getItem(CK)||0}catch(_){}return n}
- function go(){if(!on()||!hasDone()||!free())return false;var c=null;try{c=ONE.pick()}catch(_){}if(!c)return false;
-  ONE.start();if(typeof P!=='undefined'&&P&&P.mode==='one'){P.launch=true;bar();return true}return false}
- /* a strip above the question: skip it and go straight to today's plan (or the next lesson), or to the menu */
- var css=document.createElement('style');css.textContent='.oqbar{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;max-width:720px;margin:4px auto 0;padding:10px 16px 0}'+
-  '.oqbar span{font-size:13px;color:var(--muted)}.oqbar button{font:inherit;font-size:13px;font-weight:700;padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--soft);color:var(--text);cursor:pointer}'+
-  '.oqbar button.oqp{background:var(--accent-bg);border-color:var(--accent);color:var(--accent)}';document.head.appendChild(css);
- function planLeft(){try{return PLAN.todayLeft&&PLAN.todayLeft()&&!(PLAN.running&&PLAN.running())}catch(_){return false}}
- function toPlan(){closePlayer();if(planLeft()){PLAN.start();return}var na=nextAction();if(na)runAction(na)}
- function toMenu(){closePlayer();location.href='./'}
- function bar(){var old=$('oqBar');if(old)old.remove();var sc=$('pScroll');if(!sc)return;var mins=0;try{mins=PLAN.leftMins?PLAN.leftMins():0}catch(_){}
-  var b=document.createElement('div');b.id='oqBar';b.className='oqbar';
-  b.innerHTML='<span>Or go</span><button type="button" class="oqp" id="oqPlan">'+(planLeft()?'Straight to today\'s plan'+(mins?' ('+mins+' min)':''):'Straight to the next lesson')+'</button><button type="button" id="oqMenu">To the menu</button>';
-  sc.insertBefore(b,sc.firstChild);$('oqPlan').onclick=toPlan;$('oqMenu').onclick=toMenu}
- /* the strip belongs to this question only */
- var cp=closePlayer;closePlayer=function(){var b=$('oqBar');if(b)b.remove();return cp.apply(this,arguments)};
- /* critical.html#q: start once the page is ready, then take the #q off the address so a reload doesn't repeat it */
- /* if a one-off popup (what's new, restore your data...) got there first, the question opens once it's closed */
- function hash(){if(!/^#q$/i.test(location.hash))return;try{history.replaceState(null,'',location.pathname+location.search)}catch(_){}
-  var t0=Date.now();(function again(){if(go()||busy())return;if(popup()&&Date.now()-t0<120e3)setTimeout(again,1000)})()}
- setTimeout(hash,0);window.addEventListener('hashchange',hash);
- /* back after a long break: treat it like opening the app */
- document.addEventListener('visibilitychange',function(){if(document.hidden){hidAt=Date.now();return}
-  if(hidAt&&Date.now()-hidAt>=GAP)setTimeout(go,400);hidAt=0});
- /* the finish screen says how many times you've started just by opening Critical */
- var fin=ONE.finish;ONE.finish=function(){var launch=typeof P!=='undefined'&&P&&P.launch,r=fin.apply(this,arguments);
-  if(launch){var n=count()+1;try{localStorage.setItem(CK,String(n))}catch(_){}
-   var ob=$('oqBar');if(ob)ob.remove();
-   var stop=$('oneStop');if(stop){var mb=document.createElement('button');mb.className='skip';mb.id='oqMenu2';mb.textContent='To the menu';mb.onclick=toMenu;stop.parentNode.appendChild(mb)}
-   var p=document.querySelector('#pBody .done-screen h2+p');
-   if(p){var s=document.createElement('p');s.className='note oqn';s.style.cssText='font-size:14px;margin-top:6px';
-    s.textContent=n===1?'You started just by opening Critical. That\'s the barrier beaten.':'That\'s '+n+' times you\'ve started just by opening Critical.';
-    p.parentNode.insertBefore(s,p.nextSibling)}}
-  return r};
- /* Progress → Settings */
- function row(){var ts=$('themeSel');if(!ts||$('oqSel'))return;var after=($('motSel')||ts).closest('.wrow');if(!after)return;
-  var w=document.createElement('div');w.className='wrow';
-  w.innerHTML='<label for="oqSel">When you open Critical</label><select id="oqSel"><option value="on">Start with one question</option><option value="off">Show the menu</option></select>';
-  after.parentNode.insertBefore(w,after.nextSibling);$('oqSel').value=on()?'on':'off';
-  $('oqSel').onchange=function(){try{if(this.value==='off')localStorage.setItem(K,'off');else localStorage.removeItem(K)}catch(_){}try{SYNC.mark()}catch(_){}}}
- var rr=renderReview;renderReview=function(){var r=rr.apply(this,arguments);try{row()}catch(e){if(window.console)console.error(e)}return r};
- return {go:go,on:on}
-})();
-try{window.OPENQ=OPENQ}catch(_){}
-UNITS.forEach(function(u){u.lessons.forEach(function(l){l.cards.forEach(function(c){if(c.t==='W'&&c.w==='calcDrill'&&c.par&&!c.par.rule&&c.e)c.par.rule=c.e})})});
-/* XP earned in other Critical apps (Chain) waits in critical_xp_inbox as {days:{'YYYY-MM-DD':xp}} until Critical is open, then lands here as normal XP on the day it was earned, so it counts for the streak, daily goal and season pass */
-(function(){var K='critical_xp_inbox';function take(){var o=null;try{o=JSON.parse(localStorage.getItem(K)||'null')}catch(e){}if(!o||!o.days)return;try{localStorage.removeItem(K)}catch(e){}
-  var t=today(),tot=0;Object.keys(o.days).sort().forEach(function(d){var n=Math.round(+o.days[d]||0);if(n<=0||!/^\d{4}-\d{2}-\d{2}$/.test(d)||d>t)return
+.cffoot .cfmain{background:linear-gradient(180deg,#1b8fd8,#1458a0);border:1px solid rgba(126,249,255,.55);box-shadow:0 0 18px rgba(31,182,255,.35),inset 0 1px 0 rgba(255,255,255,.18);font:700 14px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase}
+.cffoot .cfhb,.cffoot .cfback{font:600 13px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.08em}
+.cfthinkh{font:600 13px ui-monospace,monospace;letter-spacing:.06em}
+@media (min-width:900px) and (max-width:1179px){.cfplay:before{content:"";position:absolute;left:-26px;top:20px;bottom:160px;width:10px;pointer-events:none;background:repeating-linear-gradient(180deg,rgba(95,212,255,.35) 0 1px,transparent 1px 12px),repeating-linear-gradient(180deg,rgba(95,212,255,.6) 0 1px,transparent 1px 60px);background-size:6px 100%,10px 100%;background-repeat:no-repeat}}
+.cflearn:before{content:"";position:absolute;inset:6px;pointer-events:none;z-index:1;--cfc:rgba(126,249,255,.8);background-image:linear-gradient(var(--cfc),var(--cfc)),linear-gradient(var(--cfc),var(--cfc)),linear-gradient(var(--cfc),var(--cfc)),linear-gradient(var(--cfc),var(--cfc)),linea

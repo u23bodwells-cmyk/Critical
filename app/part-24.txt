@@ -1,4 +1,48 @@
-tectors, each 0.2 nm wide, checks where it is. Each time they look, exactly one detector fires. Then the experiment is reset and run again. After 1000 runs:</p><table class="cftab"><tr><th>Detector centre (nm)</th><td>0.1</td><td>0.3</td><td>0.5</td><td>0.7</td><td>0.9</td><td>1.1</td><td>1.3</td><td>1.5</td><td>1.7</td><td>1.9</td></tr><tr><th>Hits</th><td>21</td><td>128</td><td>197</td><td>134</td><td>17</td><td>20</td><td>133</td><td>204</td><td>127</td><td>19</td></tr></table><p>Almost nothing near the middle, yet the electron turns up on both sides. Today: find the wavefunction behind this, and learn to read probabilities straight off it.</p>`},
+light as a smooth wave and electrons as tiny balls. Every exhibit in this case broke that picture.</p><p>The <b>photoelectric effect</b> showed that light comes in <b>photons</b> with E = hf: bright red light freed no electrons from caesium because each photon carried less than the 2.14 eV work function, and the slope of the graph gave Planck\'s constant. A green laser turned out to be about 10¹⁶ photons per second, each with momentum h/λ.</p><p>Electrons made <b>diffraction rings</b> whose size followed V<sup>−½</sup>, exactly as λ = h/p predicts: matter is wavy too. Hydrogen gave out only a few exact colours, because its electron can only have <b>energy levels</b> E<sub>n</sub> = −13.6/n² eV, and each line is a photon from a drop between levels. Treating the electron as a <b>standing wave</b> that must fit around the atom explains those levels, giving the Bohr radius of 53 pm and the 13.6 eV from scratch.</p><p>Classical physics also says atoms should collapse in 10⁻¹¹ s. The <b>uncertainty principle</b> prevents it: squeezing the electron raises its kinetic energy faster than its potential energy falls, so there\'s a minimum-energy size.</p><p>Finally, the 3D atom showed the rules working together: photons are absorbed only if they <b>exactly match a gap</b> (12.09 eV yes, 12.50 eV no), electrons can hand over part of their energy, and anything above 13.6 eV ionises. Quantum mechanics isn\'t a strange extra: it\'s the only explanation that fits all the evidence.</p>'}
+ ]}
+ ]});
+})();
+/* ===== Case file QM-02: Ghost in the Box (the Quantum Level 2 project) ===== */
+/* Built from Quantum Level 2: |ψ|² as probability and normalisation, the Schrödinger equation, stationary
+   states and superposition (f = ΔE/h), the particle in a box (Eₙ = n²h²/8mL²), quantum dots
+   (E = 1.74 + 3.73/L² eV, the lesson's model), tunnelling (T ≈ e^(−2κa), κ = √(2m(V−E))/ħ), and spin:
+   P(up) = cos²(θ/2), qubits α|0⟩ + β|1⟩, and Bell's test (quantum sin²(θ/2) against hidden instructions θ/180°). */
+(function(){
+ var AX='stroke="#5fd4ff" stroke-width="2" fill="none"',INK='stroke="#e8f4ff" stroke-width="3" fill="none" stroke-linecap="round"',TX='fill="#bfe3ff" font-size="12" font-family="ui-monospace,monospace"';
+ function svg(inner){return '<svg viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg">'+inner+'</svg>'}
+ function axes(xl,yl){return '<path d="M40 12 V170 H308" '+AX+'/><text x="300" y="188" text-anchor="end" '+TX+'>'+xl+'</text><text x="12" y="20" '+TX+'>'+yl+'</text>'}
+ function curve(f,x0,x1,col,dash){var d='';for(var i=0;i<=120;i++){var u=i/120,p=f(u);d+=(i?'L':'M')+(x0+(x1-x0)*u).toFixed(1)+' '+p.toFixed(1)}return '<path d="'+d+'" stroke="'+(col||'#e8f4ff')+'" stroke-width="3" fill="none" stroke-linecap="round"'+(dash?' stroke-dasharray="5 4"':'')+'/>'}
+ function box(){return '<path d="M60 20 V180 M260 20 V180" stroke="#ffb547" stroke-width="4"/><line x1="60" x2="260" y1="100" y2="100" stroke="#5fd4ff" stroke-width="1" stroke-dasharray="3 4"/>'}
+ var D1=[[0.1,21],[0.3,128],[0.5,197],[0.7,134],[0.9,17],[1.1,20],[1.3,133],[1.5,204],[1.7,127],[1.9,19]];
+ function Pbox(a,b){var lo=Math.min(a,b),hi=Math.max(a,b);return (hi-lo)/2-(Math.sin(2*Math.PI*hi)-Math.sin(2*Math.PI*lo))/(4*Math.PI)}
+ var kap=function(V){return V.kappa?V.kappa.v:10.91},Eg=function(V){return V.Eg?V.Eg.v:1.74},Cq=function(V){return V.C?V.C.v:3.73},E01=function(V){return V.E01?V.E01.v:0.1823};
+
+CASE({id:'qm2',track:'qm',level:2,code:'QM-02',title:'Ghost in the Box',
+ tagline:'A particle is locked in a box it should never escape. It shows up where it shouldn\'t, vanishes from where it should be, and walks through walls. Work out the rules it obeys.',
+ teaser:'Your Level 2 goal: a 7-day investigation into a particle that won\'t behave. Solve the Schrödinger equation by hand, design quantum dots, measure atoms with an electron microscope, and finish by firing silver atoms through a 3D Stern–Gerlach machine.',
+ badge:{name:"Ghost Hunter",icon:"👻"},
+ clues:["Probability is the area under |ψ|². Day 1: a detector that never fires in the middle, and why.",
+  "−½ψ″ + Vψ = Eψ. Day 2: solve it by hand for a vibrating molecule.",
+  "Mix two states and the particle sloshes at f = ΔE/h. Day 2: watch it happen.",
+  "Eₙ = n²h²/8mL². Day 3: derive it yourself, no formula sheet.",
+  "Smaller box, bigger energy. Day 3: use that to weigh a mystery particle.",
+  "Size sets colour. Day 4: design quantum dots that glow the colour you choose.",
+  "T ≈ e^(−2κa). Day 5: a current that crosses empty space.",
+  "Tunnelling powers the Sun. Day 5 asks why a single proton almost never manages it.",
+  "A microscope that reads atoms by tunnelling. Day 5: fit its data and measure a barrier you can't see.",
+  "Spin only ever comes out up or down. Day 7: fire silver atoms through a 3D beamline.",
+  "α|0⟩ + β|1⟩. Day 6: build a qubit and predict its odds.",
+  "Einstein bet on hidden instructions. Day 6: find the angle where Bell's test proves him wrong."],
+ promise:["Solve the Schrödinger equation by tuning the energy until the wave settles","Weigh an unknown particle using nothing but box energies","Design quantum dots that glow the colour you choose","Measure a barrier you can't see with a tunnelling microscope","Prove Einstein wrong with Bell's test, then fire silver atoms through a live 3D Stern–Gerlach machine"],
+ intro:'<p>The lab next door has been running experiments on single trapped particles, and nothing in the logbook makes sense classically. A detector that never fires in the middle of a box. Crystals that change colour when you grind them smaller. A current that leaks through a vacuum gap. Atoms that forget which way they were spinning.</p><p>Every exhibit is explained by one equation and one idea: the wavefunction ψ, and the rule that |ψ|² is probability. Over seven days you\'ll prove it.</p><p class="cfsmall">About 5 to 8 hours in total. Day 7, on a weekend, is the longest.</p>',
+ video:{yt:'ZuvK-od647c',title:'Quantum Entanglement & Spooky Action at a Distance',by:'Veritasium',
+  intro:'Before the project, watch Veritasium explain spin, measuring it at different angles, and how Bell\'s test proved that particles don\'t carry hidden instructions. Your project builds up to exactly this, and on Day 7 you\'ll run the measurements yourself.',
+  watch:['When you measure an electron\'s spin, how many results can you get?','What happens to the chance of "up" when the second detector is turned to a different angle?','What were Einstein\'s "hidden instructions" (hidden variables)?','How did Bell turn a philosophical argument into an experiment you can do?'],
+  reflect:['In your own words, why is measuring spin along one direction and then another so strange?','What would convince you that a particle didn\'t "already know" its answer before it was measured?']},
+ days:[
+ /* ---------------- DAY 1 ---------------- */
+ {t:'The detector that never fires in the middle',sub:'Fit a wavefunction to detector data, normalise it and measure probability as area',mins:45,cards:[
+  {k:'T',h:`<h2>Exhibit A: the hit counter</h2><p>An electron is trapped in a box 2 nm wide. A row of ten detectors, each 0.2 nm wide, checks where it is. Each time they look, exactly one detector fires. Then the experiment is reset and run again. After 1000 runs:</p><table class="cftab"><tr><th>Detector centre (nm)</th><td>0.1</td><td>0.3</td><td>0.5</td><td>0.7</td><td>0.9</td><td>1.1</td><td>1.3</td><td>1.5</td><td>1.7</td><td>1.9</td></tr><tr><th>Hits</th><td>21</td><td>128</td><td>197</td><td>134</td><td>17</td><td>20</td><td>133</td><td>204</td><td>127</td><td>19</td></tr></table><p>Almost nothing near the middle, yet the electron turns up on both sides. Today: find the wavefunction behind this, and learn to read probabilities straight off it.</p>`},
   {k:'think',p:'What is the best way to think about this table of hits?',o:[
    ['The counts trace out |ψ|², the probability density: more hits where |ψ|² is big, almost none where it\'s close to zero.',1,'Each run gives one random position, but the pattern of 1000 runs follows |ψ|². That\'s the Born rule: |ψ|² is a probability per unit length.'],
    ['The electron is moving fast through the middle, so the detectors miss it.',0,'That\'s a classical picture. A classical particle bouncing in a box would give a flat pattern, the same everywhere.'],
@@ -1012,46 +1056,4 @@ CASE({id:'qm3',track:'qm',level:3,code:'QM-03',title:'The Spin That Keeps Time',
  function arr(x1,y1,x2,y2,col,lab,lx,ly){var a=Math.atan2(y2-y1,x2-x1),h=10;return '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+col+'" stroke-width="3"/><path d="M'+x2+' '+y2+' L'+(x2-h*Math.cos(a-0.4)).toFixed(1)+' '+(y2-h*Math.sin(a-0.4)).toFixed(1)+' L'+(x2-h*Math.cos(a+0.4)).toFixed(1)+' '+(y2-h*Math.sin(a+0.4)).toFixed(1)+'Z" fill="'+col+'"/>'+(lab?'<text x="'+lx+'" y="'+ly+'" '+TX+' fill="'+col+'">'+lab+'</text>':'')}
  function lvl(x1,x2,y,col,lab,lx){return '<line x1="'+x1+'" x2="'+x2+'" y1="'+y+'" y2="'+y+'" stroke="'+(col||'#5fd4ff')+'" stroke-width="2.5"/>'+(lab?'<text x="'+(lx==null?x2+4:lx)+'" y="'+(y+4)+'" '+TX+'>'+lab+'</text>':'')}
  /* hydrogen radial parts (r in a₀), for the radial-probability explorer and the sketch model */
- function Rnl(n,l,r){var e=Math.exp(-r/n);if(n===1)return e;if(n===2)return l===0?(2-r)*e:r*e;if(n===3)return l===0?(27-18*r+2*r*r)*e:l===1?r*(6-r)*e:r*r*e;return l===0?(192-144*r+24*r*r-r*r*r)*e:l===1?r*(80-20*r+r*r)*e:l===2?r*r*(12-r)*e:r*r*r*e}
- var PMX={};function Pn(n,l,r){var k=n+','+l;if(!PMX[k]){var mx=0;for(var i=1;i<=900;i++){var x=i/900*60,R=Rnl(n,l,x);mx=Math.max(mx,x*x*R*R)}PMX[k]=mx}var R2=Rnl(n,l,r);return r*r*R2*R2/PMX[k]}
- /* Day 2: hydrogen lines in the nebula as photon energies, E = 1240 ÷ λ, against the upper level n */
- var D2=[[3,1.889],[4,2.551],[5,2.857],[6,3.023],[7,3.123],[8,3.188]];
- /* Day 3: splitting between neighbouring Zeeman lines (× 10⁻⁵ eV) against field (T): 5.79 per tesla, plus noise */
- var D3=[[0.5,2.95],[1.0,5.71],[1.5,8.78],[2.0,11.52],[2.5,14.61],[3.0,17.30]];
- /* Day 6: glow of trapped O²⁺ ions after the excitation stops, N₀ = 1000 counts/s, τ = 37 s, with counting noise */
- var D6=[[0,1001],[10,771],[20,576],[30,449],[40,349],[50,263],[60,211],[70,144],[80,116],[90,84],[100,63]];
- function fermE(N){var t=0,k=1;for(var i=0;i<N;i+=2){t+=(i+1<N?2:1)*k*k;k++}return t}
- var ERv=function(V){return V.ER?V.ER.v:13.6},muV=function(V){return V.mu?V.mu.v:5.79},rhoV=function(V){return V.rho?V.rho.v:8.352},zetaV=function(V){return V.zeta?V.zeta.v:1.6875},tauV=function(V){return V.tau?V.tau.v:37},E1V=function(V){return V.E1?V.E1.v:1.8894};
-
-CASE({id:'qm4',track:'qm',level:4,code:'QM-04',title:'The Element That Wasn\'t',
- tagline:'In 1864 a telescope caught a bright green glow from a nebula that matched no element on Earth. It was named nebulium. Decide, with nothing but this level\'s quantum mechanics, whether it belongs in the periodic table, and what is really shining.',
- teaser:'Your Level 4 goal: a 7-day investigation into "nebulium", a green light no element on Earth gives out. Identify hydrogen in the nebula, split lines with magnets, build the periodic table to look for a gap, weigh a dead star, approximate helium and crack a forbidden transition, then drive a live 3D hydrogen atom down its energy ladder.',
- badge:{name:'Nebula Decoder',icon:'🌌'},
- clues:['L² = l(l + 1)ħ² and L_z = mħ. Day 1: prove an electron\'s orbit can never point straight up.',
-  's, p, d, f, with n − 1 nodes. Day 7: watch live 3D orbital clouds change shape as the atom jumps.',
-  'j = l ± ½. Day 1: see why sodium\'s yellow light comes as two lines.',
-  'Eₙ = −13.6/n² eV. Day 2: fit the nebula\'s red and blue lines and unmask hydrogen.',
-  'P(r) = r²|R|². Day 2: find where a 2p electron is most likely to be.',
-  'Fine structure, the Lamb shift, 21 cm. Day 3: lines hiding inside lines.',
-  'ψ(1,2) = −ψ(2,1). Day 4: prove two electrons can never share a state.',
-  'Fill the shells two by two. Day 4: search the periodic table for a gap where nebulium could go.',
-  'Squeezed fermions push back. Day 5: weigh a teaspoon of the nebula\'s dead star.',
-  'Every guess is too high. Day 6: get helium\'s energy to within 2%.',
-  'Small change, step by step. Day 6: push a level down with second-order perturbation theory.',
-  'Δl = ±1, or the atom has to wait. Day 6 cracks nebulium, and Day 7 drives a live 3D atom down its ladder.'],
- promise:['Prove an electron\'s angular momentum can never point straight up','Unmask hydrogen in a nebula by fitting its spectrum, and prove the green line isn\'t hydrogen','Measure the magnetic strength of an atom from split lines','Build the periodic table from the exclusion principle and look for a gap','Weigh a teaspoon of a dead star, approximate helium to 2%, and explain a forbidden green light','Drive a live 3D hydrogen atom down its energy ladder, predicting every photon first'],
- intro:'<p>For sixty years astronomers argued about a green light. Point a spectroscope at certain nebulae, the glowing clouds left by dying stars, and you see hydrogen\'s red and blue lines. But the brightest line of all is green, at 500.7 nm, and no element on Earth gives it out. Some said a new element must exist out there: <b>nebulium</b>.</p><p>You\'ve been given the case file. Over seven days you\'ll decode the nebula\'s light with the quantum mechanics of real atoms: angular momentum, the hydrogen atom, identical particles and the approximation methods that handle everything else. By the end you\'ll know whether nebulium has a place in the periodic table, and what is really making that green glow.</p><p class="cfsmall">About 6 to 8 hours in total. Day 7, on a weekend, is the longest.</p>',
- video:{yt:'EK_6OzZAh5k',title:'How Electron Spin Makes Matter Possible',by:'PBS Space Time',
-  intro:'Before the project, watch PBS Space Time explain why you don\'t fall through your chair. The answer is one fact about electrons: their spin makes them fermions, and two fermions can\'t share a state. That single rule builds the shells of every atom, and with them the whole periodic table you\'ll search on Day 4.',
-  watch:['What is the difference between particles with half-integer spin and whole-number spin?','What exactly does the Pauli exclusion principle forbid?','Why would atoms, and chemistry, be completely different if electrons didn\'t obey it?','What does it have to do with you not falling through your chair?'],
-  reflect:['In your own words, why can\'t all of an atom\'s electrons just sit in the lowest-energy state?','If someone claimed to have found a new element lighter than helium, what would make you doubt them?']},
- days:[
- /* ---------------- DAY 1 ---------------- */
- {t:'The arrow that can\'t point up',sub:'Quantised angular momentum, the vector model, spin, and sodium\'s two yellow lines',mins:45,cards:[
-  {k:'T',h:`<h2>Exhibit A: the green line</h2><p>London, 1864. William Huggins points a spectroscope at the Cat's Eye Nebula and sees not a rainbow but a few bright lines. One is red and one is blue-green, both from hydrogen. The brightest is <b>green, at 500.7 nm</b>, with a fainter partner at 495.9 nm. No element in any laboratory gives out either of them.</p><p>Your case file asks two questions: is <b>nebulium</b> a new element, and if not, what is shining? Answering them needs the rules real atoms follow, and the first rule is about rotation. The observatory's calibration lamp is a good place to start: a sodium lamp, whose famous yellow light turns out to be <b>two</b> lines, at 589.0 nm and 589.6 nm.</p>`},
-  {k:'think',p:'An electron in an atom has orbital angular momentum, an arrow L. How much can you know about that arrow at once?',o:[
-   ['Its total size, from L² = l(l + 1)ħ², and one component, L_z = mħ. The other two components stay uncertain.',1,'L² commutes with each component, but the components don\'t commute with each other. So you get two sharp numbers, l and m, never all three components.'],
-   ['All three components exactly, like any arrow.',0,'Lₓ, L_y and L_z don\'t commute, so they can\'t all be sharp at once.'],
-   ['Nothing at all: it\'s completely random.',0,'L² and L_z are both perfectly definite: l(l + 1)ħ² and mħ.'],
-   ['Only its direction, never its size.',0,'It\'s the other way round: the size is sharp, the direction is smeared round a cone.']]},
-  {k:'calc',p:'The case will meet electrons in f orbitals (l = 3). What is the size of an f electron\'s orbital angular momentum, |L| = √(l(l + 1)) ħ? Give it in units of ħ.',a:3.4641,tol:0.01,u:'ħ',save:['Lf','|L| for an f electron (l = 3)','ħ'],hint
+ function Rnl(n,l,r){var e=Math.exp(-r/n);if(n===1)return e;if(n===2)return l===0?(2-r)*e:r*e;if(n===3)return l===0?(27-18*r+2*r*r)*e:l===1?r*(6-r)*e:r*r*e;return l===0?(192-144*r+24*r*r-r*r*r)*e:l===1?r*(80-20*r+r*r)*e:l===2?r*r*(12-r)*e:r*r*

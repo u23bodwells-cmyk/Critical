@@ -1,4 +1,46 @@
-s:['l(l + 1) = 3 × 4 = 12.'],e:'|L| = √12 ħ = 3.46ħ.'},
+r*e}
+ var PMX={};function Pn(n,l,r){var k=n+','+l;if(!PMX[k]){var mx=0;for(var i=1;i<=900;i++){var x=i/900*60,R=Rnl(n,l,x);mx=Math.max(mx,x*x*R*R)}PMX[k]=mx}var R2=Rnl(n,l,r);return r*r*R2*R2/PMX[k]}
+ /* Day 2: hydrogen lines in the nebula as photon energies, E = 1240 ÷ λ, against the upper level n */
+ var D2=[[3,1.889],[4,2.551],[5,2.857],[6,3.023],[7,3.123],[8,3.188]];
+ /* Day 3: splitting between neighbouring Zeeman lines (× 10⁻⁵ eV) against field (T): 5.79 per tesla, plus noise */
+ var D3=[[0.5,2.95],[1.0,5.71],[1.5,8.78],[2.0,11.52],[2.5,14.61],[3.0,17.30]];
+ /* Day 6: glow of trapped O²⁺ ions after the excitation stops, N₀ = 1000 counts/s, τ = 37 s, with counting noise */
+ var D6=[[0,1001],[10,771],[20,576],[30,449],[40,349],[50,263],[60,211],[70,144],[80,116],[90,84],[100,63]];
+ function fermE(N){var t=0,k=1;for(var i=0;i<N;i+=2){t+=(i+1<N?2:1)*k*k;k++}return t}
+ var ERv=function(V){return V.ER?V.ER.v:13.6},muV=function(V){return V.mu?V.mu.v:5.79},rhoV=function(V){return V.rho?V.rho.v:8.352},zetaV=function(V){return V.zeta?V.zeta.v:1.6875},tauV=function(V){return V.tau?V.tau.v:37},E1V=function(V){return V.E1?V.E1.v:1.8894};
+
+CASE({id:'qm4',track:'qm',level:4,code:'QM-04',title:'The Element That Wasn\'t',
+ tagline:'In 1864 a telescope caught a bright green glow from a nebula that matched no element on Earth. It was named nebulium. Decide, with nothing but this level\'s quantum mechanics, whether it belongs in the periodic table, and what is really shining.',
+ teaser:'Your Level 4 goal: a 7-day investigation into "nebulium", a green light no element on Earth gives out. Identify hydrogen in the nebula, split lines with magnets, build the periodic table to look for a gap, weigh a dead star, approximate helium and crack a forbidden transition, then drive a live 3D hydrogen atom down its energy ladder.',
+ badge:{name:'Nebula Decoder',icon:'🌌'},
+ clues:['L² = l(l + 1)ħ² and L_z = mħ. Day 1: prove an electron\'s orbit can never point straight up.',
+  's, p, d, f, with n − 1 nodes. Day 7: watch live 3D orbital clouds change shape as the atom jumps.',
+  'j = l ± ½. Day 1: see why sodium\'s yellow light comes as two lines.',
+  'Eₙ = −13.6/n² eV. Day 2: fit the nebula\'s red and blue lines and unmask hydrogen.',
+  'P(r) = r²|R|². Day 2: find where a 2p electron is most likely to be.',
+  'Fine structure, the Lamb shift, 21 cm. Day 3: lines hiding inside lines.',
+  'ψ(1,2) = −ψ(2,1). Day 4: prove two electrons can never share a state.',
+  'Fill the shells two by two. Day 4: search the periodic table for a gap where nebulium could go.',
+  'Squeezed fermions push back. Day 5: weigh a teaspoon of the nebula\'s dead star.',
+  'Every guess is too high. Day 6: get helium\'s energy to within 2%.',
+  'Small change, step by step. Day 6: push a level down with second-order perturbation theory.',
+  'Δl = ±1, or the atom has to wait. Day 6 cracks nebulium, and Day 7 drives a live 3D atom down its ladder.'],
+ promise:['Prove an electron\'s angular momentum can never point straight up','Unmask hydrogen in a nebula by fitting its spectrum, and prove the green line isn\'t hydrogen','Measure the magnetic strength of an atom from split lines','Build the periodic table from the exclusion principle and look for a gap','Weigh a teaspoon of a dead star, approximate helium to 2%, and explain a forbidden green light','Drive a live 3D hydrogen atom down its energy ladder, predicting every photon first'],
+ intro:'<p>For sixty years astronomers argued about a green light. Point a spectroscope at certain nebulae, the glowing clouds left by dying stars, and you see hydrogen\'s red and blue lines. But the brightest line of all is green, at 500.7 nm, and no element on Earth gives it out. Some said a new element must exist out there: <b>nebulium</b>.</p><p>You\'ve been given the case file. Over seven days you\'ll decode the nebula\'s light with the quantum mechanics of real atoms: angular momentum, the hydrogen atom, identical particles and the approximation methods that handle everything else. By the end you\'ll know whether nebulium has a place in the periodic table, and what is really making that green glow.</p><p class="cfsmall">About 6 to 8 hours in total. Day 7, on a weekend, is the longest.</p>',
+ video:{yt:'EK_6OzZAh5k',title:'How Electron Spin Makes Matter Possible',by:'PBS Space Time',
+  intro:'Before the project, watch PBS Space Time explain why you don\'t fall through your chair. The answer is one fact about electrons: their spin makes them fermions, and two fermions can\'t share a state. That single rule builds the shells of every atom, and with them the whole periodic table you\'ll search on Day 4.',
+  watch:['What is the difference between particles with half-integer spin and whole-number spin?','What exactly does the Pauli exclusion principle forbid?','Why would atoms, and chemistry, be completely different if electrons didn\'t obey it?','What does it have to do with you not falling through your chair?'],
+  reflect:['In your own words, why can\'t all of an atom\'s electrons just sit in the lowest-energy state?','If someone claimed to have found a new element lighter than helium, what would make you doubt them?']},
+ days:[
+ /* ---------------- DAY 1 ---------------- */
+ {t:'The arrow that can\'t point up',sub:'Quantised angular momentum, the vector model, spin, and sodium\'s two yellow lines',mins:45,cards:[
+  {k:'T',h:`<h2>Exhibit A: the green line</h2><p>London, 1864. William Huggins points a spectroscope at the Cat's Eye Nebula and sees not a rainbow but a few bright lines. One is red and one is blue-green, both from hydrogen. The brightest is <b>green, at 500.7 nm</b>, with a fainter partner at 495.9 nm. No element in any laboratory gives out either of them.</p><p>Your case file asks two questions: is <b>nebulium</b> a new element, and if not, what is shining? Answering them needs the rules real atoms follow, and the first rule is about rotation. The observatory's calibration lamp is a good place to start: a sodium lamp, whose famous yellow light turns out to be <b>two</b> lines, at 589.0 nm and 589.6 nm.</p>`},
+  {k:'think',p:'An electron in an atom has orbital angular momentum, an arrow L. How much can you know about that arrow at once?',o:[
+   ['Its total size, from L² = l(l + 1)ħ², and one component, L_z = mħ. The other two components stay uncertain.',1,'L² commutes with each component, but the components don\'t commute with each other. So you get two sharp numbers, l and m, never all three components.'],
+   ['All three components exactly, like any arrow.',0,'Lₓ, L_y and L_z don\'t commute, so they can\'t all be sharp at once.'],
+   ['Nothing at all: it\'s completely random.',0,'L² and L_z are both perfectly definite: l(l + 1)ħ² and mħ.'],
+   ['Only its direction, never its size.',0,'It\'s the other way round: the size is sharp, the direction is smeared round a cone.']]},
+  {k:'calc',p:'The case will meet electrons in f orbitals (l = 3). What is the size of an f electron\'s orbital angular momentum, |L| = √(l(l + 1)) ħ? Give it in units of ħ.',a:3.4641,tol:0.01,u:'ħ',save:['Lf','|L| for an f electron (l = 3)','ħ'],hints:['l(l + 1) = 3 × 4 = 12.'],e:'|L| = √12 ħ = 3.46ħ.'},
   {k:'calc',p:'How many values of L_z are allowed for l = 3?',a:7,tol:0.01,u:'',hints:['m runs from −l to +l in whole steps.'],e:'2l + 1 = 7: L_z = −3ħ, −2ħ, −ħ, 0, ħ, 2ħ, 3ħ.'},
   {k:'calc',p:'Tilt it as far towards z as it will go: m = 3. What angle does L then make with the z axis? (cos θ = L_z ÷ |L|) Give it in degrees.',a:function(V){var L=V.Lf?V.Lf.v:Math.sqrt(12);return Math.acos(3/L)*180/Math.PI},tol:0.01,u:'°',save:['th3','Smallest angle between L and z (l = 3)','°'],hints:['cos θ = 3ħ ÷ 3.46ħ = 0.866.'],e:'cos θ = 3/√12 = 0.866, so θ = 30.0°. Even at its most tilted, the arrow is 30° off the axis.'},
   {k:'plot',tag:'EXPLORE',p:'The curve shows the smallest possible angle between L and the z axis (with m = l) for each value of l. Slide l up. Does the angle ever reach zero?',
@@ -919,42 +961,4 @@ CASE({id:'qm5',track:'qm',level:5,code:'QM-05',title:'The Frontier Proposal',
  var D6=[[1,0.01],[2,0],[4,0.236],[6,0.639],[8,0.981],[10,0.946],[12,0.77],[14,0.525],[16,0.287],[18,0.169],[20,0.069],[24,0.026]];
  function rad(r,nu,l){var rp=(l+1)*nu;return Math.pow(r/rp,2*(l+1))*Math.exp(-2*(r-rp)/nu)}
  var E1V=function(V){return V.E1?V.E1.v:0.376},LV=function(V){return V.L?V.L.v:Math.PI*Math.sqrt(C/E1V(V))},V0V=function(V){return V.V0?V.V0.v:6.0},aV=function(V){return V.a?V.a.v:0.25},
-  AV=function(V){return V.A?V.A.v:140.5},BV=function(V){return V.B?V.B.v:-54.4},dpV=function(V){return V.dp?V.dp.v:1.055},nV=function(V){return Math.max(1,Math.round(V.nH?V.nH.v:3))};
-
-CASE({id:'qm6',track:'qm',level:6,code:'QM-06',title:'The Missing Pages',
- tagline:'A physicist\'s notebook has turned up in a university archive. Every result is there, circled in red. Every derivation has been torn out. Before it goes on display, someone has to put the working back, and test each result against the professor\'s own lab data.',
- teaser:'Your Level 6 goal: a 7-day investigation to put the working back into a notebook whose derivations were torn out. Derive the box and the leaky well, measure a barrier you can\'t see, date polonium with one integral, prove the uncertainty principle, and finish by firing live 3D electron wave packets at steps and barriers.',
- badge:{name:'First Principles',icon:'📜'},
- clues:['Ψ = ψ(x)φ(t). Day 1: split the notebook\'s first equation in two.',
-  'kL = nπ. Day 1: work out how long a molecule is from its energy levels.',
-  'κ = k tan ka. Day 2: find every bound state of a leaky well, two different ways.',
-  'Quantum particles bounce off kerbs they could easily climb. Day 3: find out how often.',
-  'T isn\'t |t|². Day 3: fit a tunnel junction and measure a barrier a quarter of a nanometre thick.',
-  'One integral explains 24 powers of ten. Day 4: read polonium\'s clock with the Gamow factor.',
-  'Every wavefunction is a sum of plane waves. Day 7: build an electron from 80 of them and fire it.',
-  '∫e^(−ax²)dx = √(π/a). Day 5: prove it, then find the smallest an electron cloud can be.',
-  'Cauchy–Schwarz gives ΔxΔp ≥ ħ/2. Day 5: derive it, then read a lifetime off a line width.',
-  '[â, â†] = 1 is enough to find every rung. Day 6: climb the ladder without solving anything.',
-  'The series must stop. Day 6: read n and l off an electron\'s radial map.',
-  '2l is a whole number, so spin ½ is allowed. Day 6: count what that gives.'],
- promise:['Derive the box from scratch, measure a molecule\'s length and find every bound state of a leaky well','Measure a barrier a quarter of a nanometre thick by fitting a tunnel junction','Read polonium\'s clock across 24 powers of ten with the Gamow factor','Prove the Gaussian integral and the uncertainty principle, then read n and l off an electron\'s radial map','Fire electron wave packets at steps and barriers in a live 3D landscape of |ψ(x, t)|², after predicting every split'],
- intro:'<p>The notebook belonged to the professor who ran this lab for thirty years. Each page states a result and circles it: the energies of a box, the bound states of a leaky well, how often electrons bounce off a step, the half-life of polonium, the uncertainty principle, spin ½. But someone tore the working out of every page.</p><p>The archive won\'t put a single result on display until it has been derived again from first principles and checked against the professor\'s own measurements, which survived in a box of lab files. That\'s your job, one page a day. On the last day you\'ll rebuild the professor\'s favourite machine: an electron gun fired at a wall.</p><p class="cfsmall">About 5 to 8 hours in total. Day 7, on a weekend, is the longest.</p>',
- video:{yt:'MBnnXbOM5S4',title:'The more general uncertainty principle, regarding Fourier transforms',by:'3Blue1Brown',
-  intro:'Before the project, watch 3Blue1Brown show why a short burst of sound can\'t have a sharp pitch, and how the same Fourier trade-off becomes Heisenberg\'s uncertainty principle once momentum is ħ × wavenumber. Your Day 7 electron is exactly this: a Fourier sum of plane waves, squeezed into a packet.',
-  watch:['Why does a short burst of sound not have one clear frequency?','What does the Fourier transform of a signal show you?','How does Doppler radar run into the same trade-off between where something is and how fast it moves?','How does p = ħk turn this trade-off into the uncertainty principle for a particle?'],
-  reflect:['In your own words, why can\'t a wave packet be narrow in position and narrow in wavenumber at the same time?','Why does the uncertainty principle follow from waves alone, without talking about measurements disturbing anything?']},
- days:[
- /* ---------------- DAY 1 ---------------- */
- {t:'The box with no exits',sub:'Separate the Schrödinger equation, derive the box from scratch and measure a molecule',mins:45,cards:[
-  {k:'T',h:`<h2>Exhibit A: page 1</h2><p>The first page of the notebook has three results circled, and nothing else:</p><div class="eq">Ψ(x, t) = ψ(x) e<sup>−iEt/ħ</sup> &nbsp; · &nbsp; Eₙ = n²π²ħ² ÷ 2mL² &nbsp; · &nbsp; ψₙ = √(2/L) sin(nπx/L)</div><p>Clipped to it is a lab file. A long, thin molecule traps one electron along its length, like a particle in a box. The professor measured the energy of each level above the bottom of the box:</p><table class="cftab"><tr><th>Level n</th><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td></tr><tr><th>Energy (eV)</th><td>0.371</td><td>1.512</td><td>3.366</td><td>6.051</td><td>9.381</td></tr></table><p>Today: put the working back on page 1, check it against the data, and find out how long the molecule is.</p>`},
-  {k:'think',p:'The working has to start from the full equation, iħ ∂Ψ/∂t = −(ħ²/2m) ∂²Ψ/∂x² + VΨ, with V depending only on x. How would you begin?',o:[
-   ['Try a product Ψ = ψ(x)φ(t), so the equation splits into one for x and one for t.',1,'Separation of variables: it works whenever V doesn\'t depend on time, and it\'s the first step of almost every quantum calculation.'],
-   ['Guess Ψ = sin(x) and check whether it works.',0,'A guess with no time dependence can\'t satisfy an equation with ∂Ψ/∂t in it, and it wouldn\'t explain where the energies come from.'],
-   ['Set ∂Ψ/∂t = 0, because the electron is trapped.',0,'Trapped doesn\'t mean frozen: Ψ still turns its phase in time.'],
-   ['Square both sides to get rid of the i.',0,'That makes a harder, nonlinear equation and throws away the phase.']]},
-  {k:'derive',tag:'PROOF',p:'Put back the first missing derivation. Substitute Ψ = ψ(x)φ(t) and separate the equation.',
-   lines:[['iħ ψ dφ/dt = −(ħ²/2m) φ ψ″ + Vψφ','start'],['iħ (1/φ) dφ/dt = −(ħ²/2m)(1/ψ) ψ″ + V','Divide both sides by ψφ'],['Both sides equal the same constant, E','The left depends only on t and the right only on x, for all x and t'],['iħ dφ/dt = Eφ, so φ = e^(−iEt/ħ)','Solve the time part'],['−(ħ²/2m) ψ″ + Vψ = Eψ','What\'s left is the time-independent equation']],
-   extra:['Energy is conserved, so both sides are zero','Multiply both sides by ψφ','Differentiate both sides with respect to x'],
-   e:'That\'s the first circled result. The equation is linear, so any sum Σcₙψₙe<sup>−iEₙt/ħ</sup> is a solution too.'},
-  {k:'choice',p:'For one of these separated solutions, Ψ = ψ(x)e<sup>−iEt/ħ</sup>, how does |Ψ|² change with time?',o:['It doesn\'t: |e<sup>−iEt/ħ</sup>|² = 1','It oscillates at frequency E/h','It decays as the electron leaks away','It grows until it\'s normalised'],a:0,
-   why:{1:'The phase turns at E/h, but the size of e<sup>−iEt/ħ</sup> is always 1.',2:'Nothing leaks from an infinite well, and a single separated solution never changes |
+  AV=function(V){return V.A?V.A.v:140.5},BV=function(V
