@@ -1,4 +1,115 @@
-r*e}
+(head-tail)*i/steps,w=Math.sin(s*Lw/7-ph*8)*6,p=P([a[0]+dx*s+nx*w,a[1]+dy*s+ny*w,a[2]+dz*s]);if(i)ctx.lineTo(p[0],p[1]);else ctx.moveTo(p[0],p[1])}ctx.stroke();ctx.restore()}
+  /* the energy ladder in the corner: columns s p d f, heights in proportion to −13.6/n² */
+  function ladder(){var x0=10,y0=10,w=Math.min(140,W*0.36),h=146,lx=function(l){return x0+30+l*(w-36)/4},ly=function(n,m){return y0+12+(EV(n)/EV(1))*(h-34)+(field&&m?-m*2.2:0)};
+   ctx.fillStyle='rgba(2,8,20,.62)';ctx.fillRect(x0,y0,w,h);ctx.strokeStyle='rgba(95,212,255,.25)';ctx.strokeRect(x0+0.5,y0+0.5,w-1,h-1);
+   ctx.font='10px ui-monospace,monospace';ctx.fillStyle='#8fb3d9';for(var l=0;l<4;l++)ctx.fillText(L4[l],lx(l)+4,y0+h-6);
+   for(var n=1;n<=4;n++){for(l=0;l<n;l++){var ms=field&&l?[]:[0];if(field&&l)for(var m=-l;m<=l;m++)ms.push(m);ms.forEach(function(m){var y=ly(n,m),on=st[0]===n&&st[1]===l&&(!field||!l||st[2]===m);ctx.strokeStyle=on?'#7ef9ff':'rgba(95,212,255,.5)';ctx.lineWidth=on?2.5:1.2;ctx.beginPath();ctx.moveTo(lx(l),y);ctx.lineTo(lx(l)+(w-36)/4-5,y);ctx.stroke()})}
+    ctx.fillStyle='#8fb3d9';if(n<4)ctx.fillText(n===1?'n=1':n===2?'n=2':'3,4',x0+5,ly(n,0)+(n===3?-1:4))}
+   arrows.forEach(function(a){var p=a[0],q=a[1],x1=lx(p[1])+(w-36)/8-2,y1=ly(p[0],p[2]),x2=lx(q[1])+(w-36)/8-2,y2=ly(q[0],q[2]);ctx.save();ctx.globalAlpha=a[3];ctx.strokeStyle=a[2];ctx.fillStyle=a[2];ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();var an=Math.atan2(y2-y1,x2-x1);ctx.beginPath();ctx.moveTo(x2,y2);ctx.lineTo(x2-6*Math.cos(an-0.45),y2-6*Math.sin(an-0.45));ctx.lineTo(x2-6*Math.cos(an+0.45),y2-6*Math.sin(an+0.45));ctx.closePath();ctx.fill();ctx.restore()});
+   var dl=lx(st[1])+(w-36)/8-2,dy=ly(st[0],field?st[2]:0);glow(dl,dy,'#7ef9ff',3,8)}
+  function readout(){var n=st[0],l=st[1],m=st[2],t=[name(st)+'  m = '+fm(m),'E = '+EV(n).toFixed(2).replace('-','−')+' eV','|L| = '+(l?'√'+(l*(l+1))+' ħ':'0')+',  Lz = '+fm(m)+'ħ',l+' angular + '+(n-l-1)+' radial nodes'];ctx.font='11px ui-monospace,monospace';var w=Math.max.apply(null,t.map(function(x){return ctx.measureText(x).width}))+18,x=W-w-10;
+   ctx.fillStyle='rgba(2,8,20,.62)';ctx.fillRect(x,10,w,70);ctx.fillStyle='#e8f4ff';ctx.font='bold 13px ui-monospace,monospace';ctx.fillText(t[0],x+8,28);ctx.font='11px ui-monospace,monospace';ctx.fillStyle='#bfe3ff';ctx.fillText(t[1],x+8,45);ctx.fillText(t[2],x+8,60);ctx.fillStyle='#8fb3d9';ctx.fillText(t[3],x+8,74)}
+  function frame(ts){if(anim.stop)return;if(!W){requestAnimationFrame(frame);return}var dt=lastT?Math.min(0.05,(ts-lastT)/1000):0.016;lastT=ts;if(spin&&!drag)yaw+=dt*0.22;
+   ctx.clearRect(0,0,W,Hh);var g=ctx.createRadialGradient(W/2,Hh/2,10,W/2,Hh/2,Math.max(W,Hh)/1.2);g.addColorStop(0,'rgba(40,90,160,.25)');g.addColorStop(1,'rgba(5,12,28,0)');ctx.fillStyle=g;ctx.fillRect(0,0,W,Hh);
+   stars.forEach(function(s){ctx.fillStyle='rgba(200,230,255,'+(0.2+0.2*Math.sin(ts/900+s[3]))+')';ctx.fillRect(s[0],s[1],s[2],s[2])});
+   var t=ts/1000,zl=K*7.5,a0=P([0,0,-zl]),a1=P([0,0,zl]);ctx.save();ctx.strokeStyle='rgba(232,244,255,.28)';ctx.setLineDash([4,6]);ctx.beginPath();ctx.moveTo(a0[0],a0[1]);ctx.lineTo(a1[0],a1[1]);ctx.stroke();ctx.restore();ctx.fillStyle='rgba(232,244,255,.7)';ctx.font='12px ui-monospace,monospace';ctx.fillText('z',a1[0]+6,a1[1]);
+   if(field){var b0=P([0,K*9,-zl*0.8]),b1=P([0,K*9,zl*0.8]);ctx.save();ctx.strokeStyle='#ffb547';ctx.fillStyle='#ffb547';ctx.lineWidth=3;ctx.shadowColor='#ffb547';ctx.shadowBlur=10;ctx.beginPath();ctx.moveTo(b0[0],b0[1]);ctx.lineTo(b1[0],b1[1]);ctx.stroke();var an=Math.atan2(b1[1]-b0[1],b1[0]-b0[0]);ctx.beginPath();ctx.moveTo(b1[0]+8*Math.cos(an),b1[1]+8*Math.sin(an));ctx.lineTo(b1[0]-7*Math.sin(an),b1[1]+7*Math.cos(an));ctx.lineTo(b1[0]+7*Math.sin(an),b1[1]-7*Math.cos(an));ctx.closePath();ctx.fill();ctx.restore();ctx.fillStyle='#ffb547';ctx.font='bold 12px ui-monospace,monospace';ctx.fillText('B',b1[0]+10,b1[1]+4)}
+   /* the cloud */
+   var mo=null;ev.forEach(function(e){if(e.k==='morph')mo=e});var u=mo?ease(Math.min(1,(t-mo.t0)/mo.dur)):1,jit=meta?Math.sin(t*40)*1.4*meta:0;
+   ctx.save();ctx.globalCompositeOperation='lighter';
+   for(var i=0;i<pts.length;i++){var q=pts[i];if(mo){q.p[0]=q.a[0]+(q.b[0]-q.a[0])*u;q.p[1]=q.a[1]+(q.b[1]-q.a[1])*u;q.p[2]=q.a[2]+(q.b[2]-q.a[2])*u;if(i%3===0||u>=1){for(var k=0;k<3;k++)q.c[k]=Math.round(q.ca[k]+(q.cb[k]-q.ca[k])*u);q.cs='rgb('+q.c.join(',')+')'}}
+    var s=P(q.p),d=Math.max(0,Math.min(1,0.5+s[2]/(K*30)));ctx.globalAlpha=0.28+0.5*d;ctx.fillStyle=q.cs;var sz=(1.3+1.3*d)*s[3];ctx.fillRect(s[0]-sz/2+jit,s[1]-sz/2,sz,sz)}
+   ctx.restore();var c0=P([0,0,0]);glow(c0[0],c0[1],'#ffd9a8',3.2,14);
+   /* photons and flashes */
+   ev=ev.filter(function(e){var uu=(t-e.t0)/e.dur;if(uu>=1){if(e.done&&!e.fired){e.fired=1;e.done()}return false}
+    if(e.k==='photon'){wave([0,0,0],e.dir,e.col,uu,t);var lp=P([e.dir[0]*Math.min(1,uu+0.05),e.dir[1]*Math.min(1,uu+0.05),e.dir[2]*Math.min(1,uu+0.05)]);ctx.fillStyle=e.col;ctx.font='bold 12px ui-monospace,monospace';var lxp=Math.min(W-150,Math.max(6,lp[0]+8));ctx.fillText(e.label,lxp,Math.max(lxp<Math.min(150,W*0.36)+14?172:96,Math.min(Hh-8,lp[1]-10)))}
+    if(e.k==='flash'){ctx.strokeStyle='rgba(126,249,255,'+(1-uu)+')';ctx.lineWidth=2;ctx.beginPath();ctx.arc(c0[0],c0[1],10+uu*K*8,0,7);ctx.stroke()}
+    return true});
+   if(meta){ctx.fillStyle='rgba(255,181,71,.95)';ctx.font='bold 13px ui-monospace,monospace';var mt='⏳ metastable: no one-photon way down';ctx.fillText(mt,Math.max(8,W/2-ctx.measureText(mt).width/2),Hh-14)}
+   arrows.forEach(function(a){a[3]=Math.max(0.25,a[3]-dt*0.05)});ladder();readout();
+   requestAnimationFrame(frame)}
+  function now(){return performance.now()/1000}
+  function push(e){e.t0=now();ev.push(e);return e}
+  function later(ms,f){setTimeout(function(){if(!anim.stop)f()},ms)}
+  function say(h){info.innerHTML=h}
+  function linesOut(){sps.innerHTML='';lines.forEach(function(L){var x=Math.max(0,Math.min(1,Math.log(L.nm/90)/Math.log(2000/90))),s=document.createElement('i');s.style.left=(x*100)+'%';s.style.background=wlCol(L.nm);s.style.color=wlCol(L.nm);s.title=L.nm.toFixed(1)+' nm';s.innerHTML='<b>'+Math.round(L.nm)+'</b>';sps.appendChild(s)});
+   var zs=lines.filter(function(L){return L.dm!=null});zm.innerHTML=zs.length?'<div class="cfspl">ZOOMED IN ON '+Math.round(zs[0].nm)+' nm (with the field on) · each m gives its own photon</div><div class="cforbzz">'+zs.map(function(L){return '<i style="left:'+(50+L.dm*28)+'%;background:'+wlCol(L.nm)+';color:'+wlCol(L.nm)+'"><b>Δm '+(L.dm>0?'+':L.dm<0?'−':'')+Math.abs(L.dm)+'</b></i>'}).join('')+'</div>':''}
+  function jump(to,done){var from=st,E=photonE(from,to,field),nm=1240/E,col=wlCol(nm),th=Math.random()*6.283,dir=[Math.cos(th)*K*14,Math.sin(th)*K*14,(Math.random()-0.5)*K*8];
+   st=to;load(to,true);push({k:'morph',dur:1.1});push({k:'flash',dur:0.6});push({k:'photon',dir:dir,col:col,dur:1.6,label:nm.toFixed(1)+' nm'+band(nm)});arrows.push([from,to,col,1]);if(arrows.length>4)arrows.shift();
+   lines.push({nm:nm,dm:field?from[2]-to[2]:null});linesOut();
+   say('<b>Jump '+name(from)+' → '+name(to)+'</b> (Δl = '+(to[1]-from[1]>0?'+1':'−1')+(field?', Δm = '+fm(from[2]-to[2]):'')+'): ΔE = '+E.toFixed(2)+' eV'+(field&&from[2]!==to[2]?' (shifted by '+fm(from[2]-to[2])+' × 5.8 × 10⁻⁵ eV by the field)':'')+', so λ = 1240 ÷ '+E.toFixed(2)+' = <b>'+nm.toFixed(1)+' nm</b>'+band(nm)+'.');
+   later(1700,done)}
+  /* the whole cascade from the current state, then report what came out */
+  function decay(done){var made=[];run={};meta=0;
+   (function step(){if(anim.stop)return;var nx=nextOf(st);
+    if(!nx){if(st[0]===2&&st[1]===0){meta=1;say('<b>2s is stuck.</b> The only lower level is 1s, and 2s → 1s has Δl = 0: no single photon is allowed. It waits (about 0.12 s, an age for an atom), then gives out two photons together.');later(2200,function(){meta=0;run=null;if(done)done({lines:made,meta:true})});return}
+     say('<b>Ground state, 1s.</b> '+(made.length?'Photons given out: '+made.map(function(v){return v.toFixed(1)+' nm'}).join(', then ')+'.':'Nothing lower to fall to.'));run=null;if(done)done({lines:made});return}
+    later(made.length?300:700,function(){jump(nx,function(){made.push(lines[lines.length-1].nm);step()})})})()}
+  function setState(s,glide){st=s.slice();load(st,glide);if(glide)push({k:'morph',dur:0.8});meta=0}
+  cv.addEventListener('pointerdown',function(e){drag=[e.clientX,e.clientY,yaw,pitch];try{cv.setPointerCapture(e.pointerId)}catch(_){}});
+  cv.addEventListener('pointermove',function(e){if(!drag)return;yaw=drag[2]-(e.clientX-drag[0])*0.01;pitch=Math.max(-1.2,Math.min(1.3,drag[3]+(e.clientY-drag[1])*0.01))});
+  function up(){drag=null}cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);cv.style.touchAction='none';
+  setTimeout(function(){size();load(st,false);requestAnimationFrame(frame)},0);try{new ResizeObserver(size).observe(wrap)}catch(e){}
+  say('<b>Drag to rotate.</b> Each dot is a place the electron could be found: a cloud of |ψ|². Blue and orange are opposite signs of ψ; for m ≠ 0 the colour shows the phase, which winds m times round the z axis. Clouds for higher n are drawn smaller so they fit: the real ones grow as n².');
+  return {set:function(s,glide){if(run)return;setState(s,glide);arrows=[]},field:function(v){if(run)return;field=!!v},clear:function(){if(run)return;lines=[];arrows=[];linesOut()},
+   decay:function(done){if(run)return;decay(done)},
+   fire:function(cfg,done){if(run||seq)return;var list=cfg.seq||[cfg.s],all=[],k=0;seq=true;field=!!cfg.B;lines=[];arrows=[];linesOut();
+    (function one(){if(anim.stop)return;if(k>=list.length){seq=false;if(done)done({lines:all});return}var s=list[k++];setState(s,k>1);
+     if(list.length>1)say('<b>Atom '+k+' of '+list.length+':</b> starts in '+name(s)+' with m = '+fm(s[2])+'.');later(list.length>1?900:500,function(){decay(function(r){all=all.concat(r.lines);if(r.meta)all.meta=true;later(list.length>1?500:0,one)})})})()},
+   busy:function(){return !!run||seq},say:say,state:function(){return st.slice()},spin:function(v){spin=v}}}
+
+ CF.K.orbital=function(card,B,rec){el('div','cfprompt',card.p,B);var A=orbital(B),ctl=el('div','cf3dctl',null,B);
+  if(card.mode==='lab'){var S=[3,2,0],on=false;
+   ctl.innerHTML='<div class="cfsgrow cforbl"><label class="cfsl"><span>n</span><select data-k="0"></select></label><label class="cfsl"><span>l</span><select data-k="1"></select></label><label class="cfsl"><span>m</span><select data-k="2"></select></label></div><div class="cf3dbtns"><button type="button" class="cfbtn pri cforbd">⚡ Let it decay</button><button type="button" class="cfbtn cforbf">🧲 Magnetic field: off</button><button type="button" class="cfbtn cforbc">Clear the spectrum</button></div>';
+   var sel=[].slice.call(ctl.querySelectorAll('select'));
+   function opts(){var n=S[0],l=S[1];sel[0].innerHTML=[1,2,3,4].map(function(v){return '<option value="'+v+'">'+v+'</option>'}).join('');sel[1].innerHTML=[0,1,2,3].filter(function(v){return v<n}).map(function(v){return '<option value="'+v+'">'+v+' ('+L4[v]+')</option>'}).join('');
+    var ms=[];for(var m=-l;m<=l;m++)ms.push(m);sel[2].innerHTML=ms.map(function(v){return '<option value="'+v+'">'+(v>0?'+':v<0?'−':'')+Math.abs(v)+'</option>'}).join('');sel.forEach(function(s,i){s.value=S[i]})}
+   sel.forEach(function(s,i){s.onchange=function(){if(A.busy()){opts();return}S[i]=+s.value;if(S[1]>S[0]-1)S[1]=S[0]-1;if(Math.abs(S[2])>S[1])S[2]=0;opts();A.set(S,true);A.say('<b>'+name(S)+(S[1]?', m = '+fm(S[2]):'')+'</b>: '+(S[0]-1)+' node'+(S[0]===2?'':'s')+' in total, '+S[1]+' angular and '+(S[0]-S[1]-1)+' radial. E = '+EV(S[0]).toFixed(2).replace('-','−')+' eV. Press <b>Let it decay</b> to see which way down it is allowed to go.')}});opts();
+   ctl.querySelector('.cforbd').onclick=function(){if(A.busy())return;A.set(S,false);A.decay(function(){})};
+   ctl.querySelector('.cforbf').onclick=function(){if(A.busy())return;on=!on;A.field(on);this.textContent='🧲 Magnetic field: '+(on?'on':'off');A.say(on?'<b>Field on, along z.</b> Each level with l ≥ 1 splits into 2l + 1 levels, one for each m (drawn hugely exaggerated in the ladder). Now pick a p state with m = −1, 0 or +1 and let it decay: the photons differ slightly.':'<b>Field off.</b> All the m levels of a shell share one energy again.')};
+   ctl.querySelector('.cforbc').onclick=function(){A.clear()};
+   return {}}
+  /* predict, then let it decay */
+  var s=card.shot,box=el('div','cfopts',null,ctl),sel2=-1,fired=!!rec.ok,fb=el('div','cfexp',null,ctl),fb2=el('div','cf3dbtns','<button type="button" class="cfbtn pri cffire" disabled>🔒 Commit your prediction first</button>',ctl),fbtn=fb2.querySelector('button');
+  var first=s.cfg.seq?s.cfg.seq[0]:s.cfg.s;setTimeout(function(){A.field(!!s.cfg.B);A.set(first,false)},0);
+  el('div','cfpt','YOUR PREDICTION',box);s.o.forEach(function(t,i){var b=el('button','cfopt',t,box);b.type='button';b.onclick=function(){if(fired)return;sel2=i;[].forEach.call(box.querySelectorAll('.cfopt'),function(x){x.classList.toggle('sel',x===b)});fbtn.disabled=false;fbtn.textContent='⚡ Let it decay'}});
+  if(fired){fbtn.disabled=false;fbtn.textContent='⚡ Run it again';box.querySelectorAll('.cfopt')[s.a].classList.add('good');fb.innerHTML=s.why}
+  var inst={manual:function(go){inst._go=go}};
+  fbtn.onclick=function(){if(A.busy()||(sel2<0&&!fired))return;fbtn.disabled=true;A.fire(s.cfg,function(){fbtn.disabled=false;fbtn.textContent='⚡ Run it again';if(fired)return;fired=true;var ok=sel2===s.a;if(!ok){rec.w=(rec.w||0)+1;save()}
+    [].forEach.call(box.querySelectorAll('.cfopt'),function(x,i){if(i===s.a)x.classList.add('good');else if(i===sel2)x.classList.add('meh')});
+    fb.innerHTML=(ok?'<b>Your prediction was spot on.</b> ':'<b>Not what you predicted, and that\'s exactly why physicists run experiments.</b> ')+s.why;if(inst._go)inst._go(ok?'<b>Prediction confirmed.</b>':'<b>Experiment done.</b> Now you know.')})};
+  return inst};
+ /* the briefing's sneak peek: excited atoms cascading down, one after another */
+ CF.K.orbital.demo=function(box,c,alive){var A=orbital(box),runs=[[3,2,0],[4,3,1],[3,1,0],[2,0,0],[4,2,-1]],k=0;
+  (function go(){if(!alive())return;var r=runs[k%runs.length];k++;A.set(r,k>1);A.clear();A.say('<b>Demo run '+k+':</b> an electron starts in '+name(r)+' (n = '+r[0]+', l = '+r[1]+', m = '+r[2]+'). Which way down is it allowed to go, and what colours come out? On Day '+c.days.length+' you\'ll work it out first.');
+   setTimeout(function(){if(!alive())return;A.decay(function(){setTimeout(go,2200)})},1400)})()};
+ CF.orbital=orbital;CF.orbitalPath=path;CF.orbitalPhoton=function(a,b){return 1240/photonE(a,b,false)};
+ var css=document.createElement('style');css.textContent='.cforbl{grid-template-columns:1fr 1fr 1fr}.cforbl select{width:100%}.cforbs{background:linear-gradient(90deg,#1a0a2e 0%,#22093e 46%,#3a0a6a 46.6%,#1f2a8a 51.5%,#0a6a6a 55%,#2a6a10 58%,#6a5a00 60.5%,#6a2000 64%,#3a0000 68.4%,#200808 69%,#200808 100%)}.cforbs i b{white-space:nowrap}.cforbz:empty{display:none}.cforbz{margin-top:22px}.cforbzz{position:relative;height:34px;border-radius:8px;background:#0a0f1e;border:1px solid rgba(95,212,255,.25)}.cforbzz i{position:absolute;top:0;bottom:0;width:3px;margin-left:-1px;box-shadow:0 0 10px currentColor}.cforbzz i b{position:absolute;top:100%;left:50%;transform:translateX(-50%);font:10px ui-monospace,monospace;color:#bfe3ff;margin-top:2px;white-space:nowrap}';document.head.appendChild(css);
+})();
+/* ===== Case file QM-04: The Element That Wasn't (the Quantum Level 4 project) ===== */
+/* Built from Quantum Level 4: angular momentum (L² = l(l + 1)ħ², L_z = mħ, 2l + 1 values of m, the vector
+   model and cos θ = L_z/|L|, spin s = ½ with S² = ¾ħ², j = l ± ½, spin–orbit splitting, the Zeeman effect),
+   hydrogen (ψ = R_nl Y_l^m, Eₙ = −13.6/n² eV, n² orbitals and 2n² electrons per shell, a₀ = 0.0529 nm,
+   P(r) = r²|R|² with n − l bumps, ⟨r⟩ = (a₀/2)[3n² − l(l + 1)], fine structure ~α² × 13.6 eV with α ≈ 1/137,
+   the Lamb shift at 1057 MHz, the 21 cm line at 1420 MHz), identical particles (ψ(1,2) = ±ψ(2,1), fermions
+   and bosons, Pauli exclusion, filling order 1s 2s 2p 3s 3p 4s 3d 4p and Hund's rule, degeneracy pressure,
+   the 1.4 solar-mass limit, magic numbers 2, 8, 20, 28, 50, 82, 126), and approximations (⟨Ĥ⟩_trial ≥ E₀,
+   E⁽¹⁾ = ⟨ψ₀|V̂|ψ₀⟩, E⁽²⁾ = Σ|⟨k|V̂|0⟩|²/(E₀ − E_k), Fermi's golden rule, Δl = ±1 and Δm = 0, ±1, the 2s
+   state living 0.12 s, 10⁸ times longer than 2p). Also from Levels 1 to 3: E = hf, λ(nm) = 1240 ÷ E(eV),
+   c = 3 × 10⁸ m/s, box energies Eₙ = n²E₁ (Level 2), ⟨E⟩ = Σ|cₖ|²Eₖ (Level 3).
+   Given in the cards because the lessons don't teach them: the Zeeman shift (5.8 × 10⁻⁵ eV per unit of m
+   per tesla, which Day 3 fits from data), helium's measured −79.0 eV and the trial energy 27.2(ζ² − 3.375ζ) eV,
+   N = N₀e^(−t/τ) with Γ = 1/τ, the Sun's mass 2 × 10³⁰ kg, and the story's history and collision times.
+   Constants: h = 6.63e-34 J s, e = 1.6e-19 C, c = 3e8 m/s, a₀ = 0.0529 nm. */
+(function(){
+ var AX='stroke="#5fd4ff" stroke-width="2" fill="none"',TX='fill="#bfe3ff" font-size="12" font-family="ui-monospace,monospace"';
+ function svg(inner){return '<svg viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg">'+inner+'</svg>'}
+ function axes(xl,yl){return '<path d="M40 12 V170 H308" '+AX+'/><text x="300" y="188" text-anchor="end" '+TX+'>'+xl+'</text><text x="12" y="20" '+TX+'>'+yl+'</text>'}
+ function curve(f,x0,x1,col,dash){var d='';for(var i=0;i<=120;i++){var u=i/120,p=f(u);d+=(i?'L':'M')+(x0+(x1-x0)*u).toFixed(1)+' '+p.toFixed(1)}return '<path d="'+d+'" stroke="'+(col||'#e8f4ff')+'" stroke-width="3" fill="none" stroke-linecap="round"'+(dash?' stroke-dasharray="5 4"':'')+'/>'}
+ function arr(x1,y1,x2,y2,col,lab,lx,ly){var a=Math.atan2(y2-y1,x2-x1),h=10;return '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+col+'" stroke-width="3"/><path d="M'+x2+' '+y2+' L'+(x2-h*Math.cos(a-0.4)).toFixed(1)+' '+(y2-h*Math.sin(a-0.4)).toFixed(1)+' L'+(x2-h*Math.cos(a+0.4)).toFixed(1)+' '+(y2-h*Math.sin(a+0.4)).toFixed(1)+'Z" fill="'+col+'"/>'+(lab?'<text x="'+lx+'" y="'+ly+'" '+TX+' fill="'+col+'">'+lab+'</text>':'')}
+ function lvl(x1,x2,y,col,lab,lx){return '<line x1="'+x1+'" x2="'+x2+'" y1="'+y+'" y2="'+y+'" stroke="'+(col||'#5fd4ff')+'" stroke-width="2.5"/>'+(lab?'<text x="'+(lx==null?x2+4:lx)+'" y="'+(y+4)+'" '+TX+'>'+lab+'</text>':'')}
+ /* hydrogen radial parts (r in a₀), for the radial-probability explorer and the sketch model */
+ function Rnl(n,l,r){var e=Math.exp(-r/n);if(n===1)return e;if(n===2)return l===0?(2-r)*e:r*e;if(n===3)return l===0?(27-18*r+2*r*r)*e:l===1?r*(6-r)*e:r*r*e;return l===0?(192-144*r+24*r*r-r*r*r)*e:l===1?r*(80-20*r+r*r)*e:l===2?r*r*(12-r)*e:r*r*r*e}
  var PMX={};function Pn(n,l,r){var k=n+','+l;if(!PMX[k]){var mx=0;for(var i=1;i<=900;i++){var x=i/900*60,R=Rnl(n,l,x);mx=Math.max(mx,x*x*R*R)}PMX[k]=mx}var R2=Rnl(n,l,r);return r*r*R2*R2/PMX[k]}
  /* Day 2: hydrogen lines in the nebula as photon energies, E = 1240 ÷ λ, against the upper level n */
  var D2=[[3,1.889],[4,2.551],[5,2.857],[6,3.023],[7,3.123],[8,3.188]];
@@ -834,131 +945,4 @@ CASE({id:'qm5',track:'qm',level:5,code:'QM-05',title:'The Frontier Proposal',
   /* world: X across (position), Y up (|ψ|²), Z towards you (time) → screen */
   function P(X,Y,Z){var cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch),x1=X*cy-Z*sy,z1=X*sy+Z*cy,up=Y*cp-z1*sp,dep=-Y*sp-z1*cp,f=3.4/(3.4+dep);return [CX+x1*S*f,CY-up*S*f,dep,f]}
   /* scale and centre the scene so the whole box, the detectors and their labels fit, however it's turned */
-  function fitView(){S=1;CX=0;CY=0;var x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;[-XW,XW].forEach(function(X){[-0.06,0.55].forEach(function(Y){[-ZW-0.12,ZW].forEach(function(Z){var q=P(X,Y,Z);x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1])})})});
-   var mx=W<520?30:48;S=Math.min((W-2*mx)/(x1-x0),(Hh-64)/(y1-y0));CX=W/2-S*(x0+x1)/2;CY=40+(Hh-64)/2-S*(y0+y1)/2}
-  function WX(x){return x/XL*XW}
-  function WZ(j){return -ZW+2*ZW*j/(NT-1)}
-  function H(d){return 0.34*Math.min(d,3.2)}
-  function hV(){var e=cfg.E,v=cfg.type==='well'?-Math.abs(cfg.V0):cfg.V0,h=0.34*v/e;return Math.max(-0.5,Math.min(0.95,h))}
-  function label(X,Y,Z,t,col,font,al){var q=P(X,Y,Z);ctx.fillStyle=col;ctx.font=font||'11px ui-monospace,monospace';ctx.textAlign=al||'center';ctx.fillText(t,q[0],q[1]);ctx.textAlign='left'}
-  function quad(a,b,c2,d,fill,stroke){var p=[a,b,c2,d].map(function(v){return P(v[0],v[1],v[2])});ctx.beginPath();ctx.moveTo(p[0][0],p[0][1]);for(var i=1;i<4;i++)ctx.lineTo(p[i][0],p[i][1]);ctx.closePath();if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.stroke()}}
-  function edgeX(){return M?M.r.b:[0]}
-  function slice(d,Z,alpha,bright){var xs=M.xs,i,p0=P(WX(xs[0]),0,Z),pts=[];for(i=0;i<NX;i++)pts.push(P(WX(xs[i]),H(d[i]),Z));var pn=P(WX(xs[NX-1]),0,Z);
-   ctx.beginPath();ctx.moveTo(p0[0],p0[1]);for(i=0;i<NX;i++)ctx.lineTo(pts[i][0],pts[i][1]);ctx.lineTo(pn[0],pn[1]);ctx.closePath();ctx.fillStyle=bright?'rgba(10,30,60,.82)':'rgba(4,12,28,.86)';ctx.fill();
-   var bx=edgeX(),fr=(bx[0]+XL)/(2*XL),fr2=(bx[bx.length-1]+XL)/(2*XL),gr=ctx.createLinearGradient(p0[0],p0[1],pn[0],pn[1]);gr.addColorStop(0,'rgba(255,217,168,'+alpha+')');gr.addColorStop(Math.max(0,Math.min(1,fr)),'rgba(255,190,150,'+alpha+')');gr.addColorStop(Math.max(0,Math.min(1,fr2)),'rgba(126,249,255,'+alpha+')');gr.addColorStop(1,'rgba(126,249,255,'+alpha+')');
-   ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);for(i=1;i<NX;i++)ctx.lineTo(pts[i][0],pts[i][1]);ctx.strokeStyle=gr;ctx.lineWidth=bright?2.4:1.1;if(bright){ctx.save();ctx.shadowColor='#7ef9ff';ctx.shadowBlur=10;ctx.stroke();ctx.restore()}else ctx.stroke()}
-  function wall(){var b=edgeX(),h=hV(),x0=WX(b[0]),x1=b.length>1?WX(b[1]):XW,y0=Math.min(0,h),y1=Math.max(0,h),warm=cfg.type==='well'||h<0?'rgba(120,180,255,':'rgba(255,170,90,';
-   if(cfg.type==='barrier'&&x1-x0<0.012)x1=x0+0.012;
-   quad([x0,y1,-ZW],[x1,y1,-ZW],[x1,y1,ZW],[x0,y1,ZW],warm+'.16)',warm+'.6)');quad([x0,y0,ZW],[x1,y0,ZW],[x1,y1,ZW],[x0,y1,ZW],warm+'.13)',warm+'.55)');quad([x0,y0,-ZW],[x0,y1,-ZW],[x0,y1,ZW],[x0,y0,ZW],warm+'.10)',warm+'.5)');
-   if(b.length>1||cfg.type==='step')quad([x1,y0,-ZW],[x1,y1,-ZW],[x1,y1,ZW],[x1,y0,ZW],warm+'.08)',warm+'.4)');
-   /* the packet's energy, as a dashed line on the wall */
-   var e0=P(x0-0.1,0.34,ZW),e1=P(Math.min(XW,x1+0.1),0.34,ZW);ctx.save();ctx.setLineDash([5,4]);ctx.strokeStyle='rgba(255,95,162,.9)';ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(e0[0],e0[1]);ctx.lineTo(e1[0],e1[1]);ctx.stroke();ctx.restore();
-   label(x0-0.12,0.34,ZW,'E = '+fx(cfg.E)+' eV','#ff9fc8','bold 11px ui-monospace,monospace','right');
-   var vl=cfg.type==='well'?'well '+fx(Math.abs(cfg.V0))+' eV deep':cfg.V0<0?'drop of '+fx(-cfg.V0)+' eV':'V₀ = '+fx(cfg.V0)+' eV';label((x0+Math.min(x1,x0+0.5))/2,y1+0.07,-ZW,vl+(b.length>1?' · '+fx(cfg.a||0.2)+' nm':''),'#ffcf9a','bold 11px ui-monospace,monospace')}
-  function fx(v){return (+(+v).toFixed(2)).toString()}
-  function floor(){var i;ctx.lineWidth=1;for(i=-10;i<=10;i+=5){var a=P(WX(i),0,-ZW),b=P(WX(i),0,ZW);ctx.strokeStyle='rgba(95,212,255,'+(i===0?0.22:0.1)+')';ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke()}
-   for(i=0;i<=4;i++){var z=-ZW+2*ZW*i/4,c=P(-XW,0,z),d=P(XW,0,z);ctx.strokeStyle='rgba(95,212,255,.1)';ctx.beginPath();ctx.moveTo(c[0],c[1]);ctx.lineTo(d[0],d[1]);ctx.stroke()}
-   for(i=-10;i<=10;i+=5)label(WX(i),-0.05,-ZW-0.1,i+(i===10?' nm':''),'rgba(190,225,255,.7)');
-   label(-XW-0.08,0,-ZW,'t = 0','rgba(190,225,255,.75)','11px ui-monospace,monospace','right');if(M)label(-XW-0.08,0,ZW,(M.tEnd).toFixed(0)+' fs','rgba(190,225,255,.75)','11px ui-monospace,monospace','right');
-   /* the two detectors */
-   quad([-XW,0,-ZW],[-XW,0.42,-ZW],[-XW,0.42,ZW],[-XW,0,ZW],'rgba(255,95,162,.08)','rgba(255,95,162,.55)');quad([XW,0,-ZW],[XW,0.42,-ZW],[XW,0.42,ZW],[XW,0,ZW],'rgba(126,249,255,.08)','rgba(126,249,255,.55)');
-   label(-XW+0.05,0.5,ZW,'← reflected','#ff9fc8','bold 11px ui-monospace,monospace','left');label(XW,0.5,0,'transmitted →','#9ff7ff','bold 11px ui-monospace,monospace','right')}
-  function frame(ts){if(anim.stop)return;requestAnimationFrame(frame);if(!W||!M)return;if(!dirty&&!run&&!dots.length)return;dirty=false;
-   ctx.clearRect(0,0,W,Hh);var g=ctx.createRadialGradient(W/2,Hh/2,10,W/2,Hh/2,Math.max(W,Hh)/1.2);g.addColorStop(0,'rgba(40,90,160,.22)');g.addColorStop(1,'rgba(5,12,28,0)');ctx.fillStyle=g;ctx.fillRect(0,0,W,Hh);
-   stars.forEach(function(s){ctx.fillStyle='rgba(200,230,255,.28)';ctx.fillRect(s[0],s[1],s[2],s[2])});
-   floor();
-   /* slices from the back to the front */
-   var lastJ=full?NT-1:Math.min(NT-1,shown),zf=run&&run.ph==='ev'&&front?-ZW+2*ZW*Math.min(1,tNow/M.tEnd):null,items=[],j;
-   for(j=0;j<=lastJ;j++)if(zf==null||WZ(j)<=zf+1e-9)items.push([WZ(j),j]);if(zf!=null)items.push([zf,-1]);
-   /* painter's order: the far end first (which end is far depends on how you've turned it) */
-   var fwd=Math.cos(yaw)>0;items.sort(function(a,b){return fwd?a[0]-b[0]:b[0]-a[0]});
-   items.forEach(function(it){if(it[1]<0)slice(front,it[0],1,true);else slice(M.dens[it[1]],it[0],(0.25+0.6*it[1]/(NT-1)).toFixed(2),!run&&it[1]===lastJ)});
-   wall();
-   hits.forEach(function(h){var q=P(h[0],h[1],h[2]);ctx.fillStyle=h[3]?'rgba(126,249,255,.9)':'rgba(255,95,162,.9)';ctx.fillRect(q[0]-1.3,q[1]-1.3,2.6,2.6)});
-   dots.forEach(function(d){var u=Math.min(1,d.u),e=u<0.5?2*u*u:1-Math.pow(-2*u+2,2)/2,X=d.x+(d.tx-d.x)*e,Y=0.05+0.25*Math.sin(Math.PI*u),q=P(X,Y,d.z);ctx.save();ctx.shadowColor=d.t?'#7ef9ff':'#ff5fa2';ctx.shadowBlur=8;ctx.fillStyle=d.t?'#7ef9ff':'#ff5fa2';ctx.beginPath();ctx.arc(q[0],q[1],2.3,0,7);ctx.fill();ctx.restore()});
-   ctx.fillStyle='rgba(2,8,20,.66)';ctx.fillRect(10,10,190,42);ctx.fillStyle='#e8f4ff';ctx.font='bold 13px ui-monospace,monospace';ctx.fillText('t = '+(run&&run.ph==='ev'?tNow:shown>0||full?M.tEnd:0).toFixed(1)+' fs',18,28);ctx.fillStyle='#8fb3d9';ctx.font='12px ui-monospace,monospace';ctx.fillText('packet σ = '+fx(cfg.sig||1.5)+' nm · '+fx(cfg.E)+' eV',18,45)}
-  function tally(){if(!res){cnt.innerHTML='';return}var n=res.L+res.R2,pc=function(v){return (v*100).toFixed(v>0&&v<0.1?1:0)+'%'};
-   cnt.innerHTML='<div><span>Electrons detected</span><b>'+n+'</b></div><div class="d"><span>← Reflected (left)</span><b>'+res.L+' · '+pc(n?res.L/n:0)+'</b></div><div class="u"><span>Transmitted (right) →</span><b>'+res.R2+' · '+pc(n?res.R2/n:0)+'</b></div>'}
-  /* each electron goes left or right with the packet's own probability, then lands where |Ψ|² is on that side */
-  function pick(right){var a=right?M.iR:0,b=right?NX-1:M.iL,c0=a>0?M.cdf[a-1]:0,c1=M.cdf[b];if(c1-c0<=1e-12)return right?XL*0.85:-XL*0.85;var u=c0+Math.random()*(c1-c0),lo=a,hi=b;while(lo<hi){var m=(lo+hi)>>1;if(M.cdf[m]<u)lo=m+1;else hi=m}return M.xs[lo]+(Math.random()-0.5)*(2*XL/(NX-1))}
-  function step(){if(!run||anim.stop){run=null;return}var now=performance.now(),dt=Math.min(0.5,(now-run.last)/1000);run.last=now;run.el+=dt;dirty=true;
-   if(run.ph==='ev'){var u=Math.min(1,run.el/run.EV);tNow=u*M.tEnd;shown=Math.floor(u*(NT-1));front=M.at(tNow,front);if(u>=1){run.ph='me';run.el=0;shown=NT-1;full=true}}
-   else{var want=Math.min(run.N,Math.floor(run.el/run.ME*run.N));while(run.made<want){var t=Math.random()<M.avg,x=pick(t);run.made++;dots.push({x:WX(x),tx:t?XW:-XW,z:ZW-0.02-Math.random()*0.18,t:t,u:0,y:0})}
-    dots=dots.filter(function(d){d.u+=dt/0.55;if(d.u>=1){if(d.t)res.R2++;else res.L++;hits.push([d.tx,0.04+Math.random()*0.34,-ZW+Math.random()*2*ZW,d.t]);if(hits.length>600)hits.shift();return false}return true});tally();
-    if(run.made>=run.N&&!dots.length){var r=run;run=null;dirty=true;if(r.done)r.done({N:r.N,L:res.L,T:res.R2,frac:res.R2/r.N,pw:M.pw,avg:M.avg});return}}
-   setTimeout(step,30)}
-  cv.addEventListener('pointerdown',function(e){drag=[e.clientX,e.clientY,yaw,pitch];try{cv.setPointerCapture(e.pointerId)}catch(_){}});
-  cv.addEventListener('pointermove',function(e){if(!drag)return;yaw=drag[2]+(e.clientX-drag[0])*0.008;pitch=Math.max(0.12,Math.min(1.42,drag[3]+(e.clientY-drag[1])*0.008));fitView();dirty=true});
-  function up(){drag=null}cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);cv.style.touchAction='none';
-  setTimeout(function(){size();requestAnimationFrame(frame)},0);try{new ResizeObserver(size).observe(wrap)}catch(e){}
-  info.innerHTML='<b>Drag to rotate.</b> Position runs across, time runs towards you, and the height is |ψ|²: where the electron is likely to be. The glowing wall is the potential, and the pink dashed line is the packet\'s energy.';
-  function set(c){if(run)return;cfg=Object.assign({},cfg,c);M=build(cfg);shown=0;full=false;tNow=0;front=null;dots=[];hits=[];res=null;tally();dirty=true}
-  set(cfg);
-  return {set:set,fire:function(N,done){if(run)return;M=build(cfg);shown=0;full=false;tNow=0;front=null;dots=[];hits=[];res={L:0,R2:0};tally();run={N:N||200,made:0,el:0,ph:'ev',EV:3.2,ME:1.8,last:performance.now(),done:done};step()},
-   busy:function(){return !!run},say:function(h){info.innerHTML=h},model:function(){return M}}}
-
- function pc(v){return v<0.01?(v*100).toFixed(2)+'%':(v*100).toFixed(1)+'%'}
- CF.K.scatter=function(card,B,rec){el('div','cfprompt',card.p,B);var S=scatter(B),ctl=el('div','cf3dctl',null,B);
-  if(card.mode==='lab'){var L={type:'barrier',E:4,V0:6,a:0.1,sig:1.5};
-   ctl.innerHTML='<div class="cfsgrow cfsc"><label class="cfsl"><span>Potential</span><select data-k="type"><option value="barrier">Barrier (height V₀, width a)</option><option value="step">Step (up, or a drop if V₀ &lt; 0)</option><option value="well">Well (depth V₀, width a)</option></select></label><span></span></div>'+
-    '<div class="cfsls"><div class="cfsl" data-s="E"><label><span>Packet energy E</span><b></b></label><input type="range" min="1" max="8" step="0.1"></div><div class="cfsl" data-s="V0"><label><span>V₀</span><b></b></label><input type="range" min="-6" max="9" step="0.1"></div><div class="cfsl" data-s="a"><label><span>Width a</span><b></b></label><input type="range" min="0.05" max="1" step="0.01"></div><div class="cfsl" data-s="sig"><label><span>Packet width σ</span><b></b></label><input type="range" min="0.8" max="2" step="0.1"></div></div>'+
-    '<p class="cfsmall cfscf"></p><div class="cf3dbtns"><button type="button" class="cfbtn pri cfscgo">⚡ Fire 200 electrons</button></div>';
-   var U={E:' eV',V0:' eV',a:' nm',sig:' nm'},sel=ctl.querySelector('select'),fm=ctl.querySelector('.cfscf'),tm=null;
-   function shape(){var st=L.type==='step',sv=ctl.querySelector('[data-s=V0] input');ctl.querySelector('[data-s=a]').style.display=st?'none':'';sv.min=st?-6:0.5;if(!st&&L.V0<0.5){L.V0=0.5}sv.value=L.V0;ctl.querySelector('[data-s=V0] b').textContent=fx(L.V0)+' eV'}
-   function fx(v){return (+(+v).toFixed(2)).toString()}
-   function upd(){clearTimeout(tm);tm=setTimeout(function(){S.set(L);fm.innerHTML='The Level 6 formula for one exact energy E gives <b>T = '+pc(Tplane(L))+'</b>. Fire to see what a real packet does.'},60)}
-   sel.value=L.type;sel.onchange=function(){L.type=sel.value;shape();upd()};
-   [].forEach.call(ctl.querySelectorAll('[data-s]'),function(r){var k=r.dataset.s,inp=r.querySelector('input'),b=r.querySelector('b');inp.value=L[k];b.textContent=fx(L[k])+U[k];inp.oninput=function(){L[k]=+inp.value;b.textContent=fx(L[k])+U[k];upd()}});
-   shape();upd();
-   ctl.querySelector('.cfscgo').onclick=function(){if(S.busy())return;clearTimeout(tm);S.set(L);S.fire(200,function(r){S.say('<b>Done.</b> '+r.T+' of '+r.N+' electrons got through ('+Math.round(r.frac*100)+'%). The formula at exactly '+fx(L.E)+' eV gives T = '+pc(r.pw)+'; averaged over the packet\'s spread of energies it\'s '+pc(r.avg)+'. Each run wobbles by a few electrons.')})};
-   return {}}
-  /* predict, then fire */
-  var s=card.shot,N=s.n||200,box=el('div','cfopts',null,ctl),sel2=-1,fired=!!rec.ok,fb=el('div','cfexp',null,ctl),fb2=el('div','cf3dbtns','<button type="button" class="cfbtn pri cffire" disabled>🔒 Commit your prediction first</button>',ctl),fbtn=fb2.querySelector('button');S.set(s.cfg);
-  el('div','cfpt','YOUR PREDICTION',box);s.o.forEach(function(t,i){var b=el('button','cfopt',t,box);b.type='button';b.onclick=function(){if(fired)return;sel2=i;[].forEach.call(box.querySelectorAll('.cfopt'),function(x){x.classList.toggle('sel',x===b)});fbtn.disabled=false;fbtn.textContent='⚡ Fire '+N+' electrons'}});
-  if(fired){fbtn.disabled=false;fbtn.textContent='⚡ Fire again';box.querySelectorAll('.cfopt')[s.a].classList.add('good');fb.innerHTML=s.why}
-  var inst={manual:function(go){inst._go=go}};
-  fbtn.onclick=function(){if(S.busy()||(sel2<0&&!fired))return;fbtn.disabled=true;S.set(s.cfg);S.fire(N,function(r){fbtn.disabled=false;fbtn.textContent='⚡ Fire again';S.say('<b>Done.</b> '+r.T+' of '+r.N+' got through and '+r.L+' bounced back. The formula at exactly '+s.cfg.E+' eV gives T = '+pc(r.pw)+'.');if(fired)return;fired=true;var ok=sel2===s.a;if(!ok){rec.w=(rec.w||0)+1;save()}
-    [].forEach.call(box.querySelectorAll('.cfopt'),function(x,i){if(i===s.a)x.classList.add('good');else if(i===sel2)x.classList.add('meh')});
-    fb.innerHTML=(ok?'<b>Your prediction was spot on.</b> ':'<b>Not what you predicted, and that\'s exactly why physicists run experiments.</b> ')+s.why+'<p class="cfsmall">Each electron lands on one side or the other at random, so with '+N+' of them the split wobbles by a few percent from run to run.</p>';if(inst._go)inst._go(ok?'<b>Prediction confirmed.</b>':'<b>Experiment done.</b> Now you know.')})};
-  return inst};
- /* the sneak peek: a loop of demo shots */
- CF.K.scatter.demo=function(box,c,alive){var S=scatter(box),runs=[{type:'barrier',E:4,V0:6,a:0.1,sig:1.5},{type:'step',E:3,V0:4,sig:1.5},{type:'barrier',E:4,V0:6,a:0.3,sig:1.5},{type:'step',E:2,V0:-6,sig:1.5}],k=0;
-  (function go(){if(!alive())return;var r=runs[k%runs.length];k++;S.set(r);S.say('<b>Demo run '+k+':</b> a '+r.E+' eV electron packet meets '+(r.type==='step'?(r.V0<0?'a sudden '+(-r.V0)+' eV drop':'a '+r.V0+' eV step'):'a '+r.V0+' eV barrier '+r.a+' nm wide')+'. How many get through? On Day '+c.days.length+' you\'ll work it out before you fire.');S.fire(160,function(){setTimeout(go,1800)})})()};
- CF.scatter=scatter;CF.scatterT=Tplane;CF.scatterBuild=build;
- var css=document.createElement('style');css.textContent='.cfsc{grid-template-columns:1fr}.cfsc select{width:100%}.cfscf{margin:4px 0 0}';document.head.appendChild(css);
-})();
-/* ===== Case file QM-06: The Missing Pages (the Quantum Level 6 project) ===== */
-/* Built from Quantum Level 6: separation of variables (Ψ = ψ(x)e^(−iEt/ħ), general solution Σcₙψₙe^(−iEₙt/ħ)),
-   the infinite well derived (kL = nπ, Eₙ = n²π²ħ²/2mL², ψₙ = √(2/L) sin(nπx/L), ⟨x⟩ = L/2, ⟨x²⟩ = L²(1/3 − 1/2n²π²)),
-   the finite well (match ψ and ψ′, κ = k tan ka, z₀ = (a/ħ)√(2mV₀), one bound state per π/2 of z₀, always at least one),
-   the step (1 + r = t, k₁(1 − r) = k₂t, R = ((k₁ − k₂)/(k₁ + k₂))², T = (k₂/k₁)|t|², R + T = 1), probability current
-   j = (ħ/m)Im(ψ*ψ′), the exact barrier T = [1 + V₀²sinh²κa/4E(V₀ − E)]⁻¹ and its thick limit 16(E/V₀)(1 − E/V₀)e^(−2κa),
-   the delta well (E = −mα²/2ħ², κ = mα/ħ², one state), WKB T ≈ exp(−2∫κdx), the Gamow factor and Geiger–Nuttall
-   (log t½ against 1/√E), Fourier transforms and |φ(p)|², ∫e^(−ax²)dx = √(π/a), the Gaussian packet (Δx = σ, Δp = ħ/2σ),
-   the uncertainty proof (Cauchy–Schwarz), Γ ≈ ħ/τ, ladder operators ([â, â†] = 1, [Ĥ, â†] = ħωâ†, ψ₀ ∝ e^(−x²/2)),
-   hydrogen's radial equation (V_eff, u ~ r^(l+1) near and e^(−r/n) far, the series must stop, Eₙ = −13.6 eV/n²,
-   n − l − 1 radial nodes from the problem sheet), and angular momentum from commutators (L² = l(l+1)ħ², 2l whole).
-   Constants: ħ = 1.055e-34 J s = 6.58e-16 eV s, h = 6.63e-34 J s (4.14e-15 eV s, given), e = 1.6e-19 C, mₑ = 9.11e-31 kg.
-   Given in the cards because no lesson states them: ħ²/2mₑ = 0.0381 eV nm² (from ħ and mₑ), natural units ħ = m = 1
-   for the finite well, the Rydberg units for V_eff (13.6 eV and a₀), the polonium energies and half-lives, and
-   ∫₀^w √(1 − x/w) dx = 2w/3 for the triangular barrier. */
-(function(){
- var AX='stroke="#5fd4ff" stroke-width="2" fill="none"',TX='fill="#bfe3ff" font-size="12" font-family="ui-monospace,monospace"',C=0.0381;
- function svg(inner){return '<svg viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg">'+inner+'</svg>'}
- function curve(f,x0,x1,col,dash,w){var d='';for(var i=0;i<=120;i++){var u=i/120,p=f(u);d+=(i?'L':'M')+(x0+(x1-x0)*u).toFixed(1)+' '+p.toFixed(1)}return '<path d="'+d+'" stroke="'+(col||'#e8f4ff')+'" stroke-width="'+(w||3)+'" fill="none" stroke-linecap="round"'+(dash?' stroke-dasharray="5 4"':'')+'/>'}
- function txt(x,y,t,col,anchor){return '<text x="'+x+'" y="'+y+'" '+TX+(col?' fill="'+col+'"':'')+(anchor?' text-anchor="'+anchor+'"':'')+'>'+t+'</text>'}
- function Tbar(E,V0,a){if(E>=V0)return 1;var k=Math.sqrt((V0-E)/C),s=Math.sinh(k*a);return 1/(1+V0*V0*s*s/(4*E*(V0-E)))}
- function Rstep(e){if(e<=1)return 1;var r=Math.sqrt((e-1)/e);return Math.pow((1-r)/(1+r),2)}
- /* Day 1: levels of an electron trapped along a 1.00 nm molecule, Eₙ = 0.376n² eV, with measurement scatter */
- var D1=[[1,0.371],[2,1.512],[3,3.366],[4,6.051],[5,9.381]];
- /* Day 3: fraction of electrons through a tunnel junction, exact formula with V₀ = 6.0 eV, a = 0.25 nm, ±6% scatter */
- var D3=[[1,0.00766],[2,0.0199],[3,0.0481],[4,0.0884],[5,0.176],[5.5,0.218]];
- /* Day 4: polonium alpha emitters (real data): x = 1/√(E in MeV), y = log₁₀(half-life in s) */
- var D4=[[0.4422,7.96],[0.4342,7.08],[0.4082,2.27],[0.3841,-0.84],[0.3607,-3.78],[0.3374,-6.52]];
- /* Day 5: momentum spectrometer, relative counts against p (× 10⁻²⁵ kg m/s): Gaussian, p₀ = 5.4, Δp = 1.055 */
- var D5=[[2,0.026],[2.5,0.008],[3,0.085],[3.5,0.228],[4,0.395],[4.5,0.705],[5,0.921],[5.5,1.016],[6,0.831],[6.5,0.581],[7,0.347],[7.5,0.128],[8,0.068],[8.5,0.004],[9,0.013]];
- /* Day 6: radial map of an excited hydrogen electron (r in a₀), u² with u = r³e^(−r/3), normalised to its peak */
- var D6=[[1,0.01],[2,0],[4,0.236],[6,0.639],[8,0.981],[10,0.946],[12,0.77],[14,0.525],[16,0.287],[18,0.169],[20,0.069],[24,0.026]];
- function rad(r,nu,l){var rp=(l+1)*nu;return Math.pow(r/rp,2*(l+1))*Math.exp(-2*(r-rp)/nu)}
- var E1V=function(V){return V.E1?V.E1.v:0.376},LV=function(V){return V.L?V.L.v:Math.PI*Math.sqrt(C/E1V(V))},V0V=function(V){return V.V0?V.V0.v:6.0},aV=function(V){return V.a?V.a.v:0.25},
-  AV=function(V){return V.A?V.A.v:140.5},BV=function(V
+  function fitView(){S=1;CX=0;CY=0;var x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;[-XW,XW].forEach(function(X){[-0.06,0.55].forEach(function(Y){[-ZW-0.12,ZW].forEach(function(Z){var q=P(X,Y,Z);x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);y0=Math.min(y0,q[1]

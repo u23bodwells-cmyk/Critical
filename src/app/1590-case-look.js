@@ -70,18 +70,22 @@
  /* ---------- decorating what's on screen ---------- */
  function vbar(lab,extra){var d=document.createElement('div');d.className='cfvbar';d.setAttribute('aria-hidden','true');d.innerHTML='<span class="lv">● LIVE</span><span>'+lab+'</span><em></em>'+(extra||'')+'<span class="fp">-- FPS</span>';return d}
  function hud(){var d=document.createElement('div');d.className='cfhud';d.setAttribute('aria-hidden','true');d.innerHTML='<i class="a"></i><i class="b"></i><i class="c"></i><i class="d"></i><s class="rx"></s><s class="ry"></s>';return d}
- function stats(c){var k={},n=0,shots=0,mins=0;c.days.forEach(function(d){mins+=d.mins||0;d.cards.forEach(function(cd){n++;k[cd.k]=(k[cd.k]||0)+1;if(cd.shot)shots++})});
-  var row=[['CARDS',n],['PROOFS',k.derive||0],['CALCULATIONS',k.calc||0],['DATA FITS',k.fit||0],['SKETCHES',k.draw||0],['WRITE-UPS',k.explain||0],['LIVE EXPERIMENTS',shots],['HOURS',(mins/60).toFixed(1)]];
-  var bars=c.days.map(function(d,i){return '<i style="height:'+Math.round(30+70*d.cards.length/Math.max.apply(null,c.days.map(function(x){return x.cards.length})))+'%" title="Day '+(i+1)+'"></i>'}).join('');
-  var d=document.createElement('div');d.className='cfstats';d.setAttribute('aria-hidden','true');
-  d.innerHTML='<div class="cfsg">'+row.map(function(r){return '<div><b>'+r[1]+'</b><span>'+r[0]+'</span></div>'}).join('')+'</div><div class="cfsx"><div class="cfspk"><span>LOAD BY DAY</span><div>'+bars+'</div></div><div class="cfbc"><span>FILE '+E(c.code)+'-'+hash(c.id)+' · CLEARANCE L'+c.level+'</span><div></div></div></div>';return d}
+ function stats(c,live){var k={},dn={},n=0,shots=0,mins=0,o=live?CF._st(c):null;function add(t,ok){k[t]=(k[t]||0)+1;if(ok)dn[t]=(dn[t]||0)+1}
+  c.days.forEach(function(d,di){mins+=d.mins||0;d.cards.forEach(function(cd,i){var r=o&&o.s['d'+di+'c'+i],ok=!!(r&&r.ok);n++;add(cd.k,ok);add('*',ok);if(cd.shot){shots++;add('shot',ok)}})});
+  var spec=[['*',live?'STEPS LOGGED':'STEPS'],['derive','PROOFS'],['calc','CALCULATIONS'],['fit','DATA FITS'],['draw','SKETCHES'],['explain','WRITE-UPS'],['shot','LIVE EXPERIMENTS']];
+  function cell(r){var t=k[r[0]]||0,d=dn[r[0]]||0;if(!live)return '<div><b>'+t+'</b><span>'+r[1]+'</span></div>';return '<div class="'+(t&&d>=t?'full':'')+'"><b>'+d+'<small>/'+t+'</small></b><span>'+r[1]+'</span><s><u style="width:'+(t?d/t*100:0)+'%"></u></s></div>'}
+  var tm=live?CF.timeOn(c):0,m=Math.round(tm/60),tl=m<60?m+'<small>m</small>':Math.floor(m/60)+'<small>h</small>'+String(m%60).padStart(2,'0');
+  var cells=spec.map(cell).join('')+(live?'<div><b>'+tl+'</b><span>TIME LOGGED</span></div>':'<div><b>'+(mins/60).toFixed(1)+'</b><span>HOURS</span></div>');
+  var bars=c.days.map(function(d,i){var on=o&&o.d[i];return '<i'+(on?' class="dn"':'')+' style="height:'+Math.round(30+70*d.cards.length/Math.max.apply(null,c.days.map(function(x){return x.cards.length})))+'%" title="Day '+(i+1)+'"></i>'}).join('');
+  var d=document.createElement('div');d.className='cfstats'+(live?' live':'');if(!live)d.setAttribute('aria-hidden','true');
+  d.innerHTML=(live?'<div class="cfsgt">DELIVERABLES</div>':'')+'<div class="cfsg">'+cells+'</div><div class="cfsx"><div class="cfspk"><span>'+(live?'DAYS FILED':'LOAD BY DAY')+'</span><div>'+bars+'</div></div><div class="cfbc"><span>FILE '+E(c.code)+'-'+hash(c.id)+' · CLEARANCE L'+c.level+'</span><div></div></div></div>';return d}
  function decorate(){pend=false;if(!X)return;var c=caseNow(),R=CF._R();if(c!==cur&&isOpen()){cur=c;seed(c);if(tel)tel._k=null}
   var k=X.querySelector('.cfcard .cfkick');if(k&&!k.querySelector('.cfref')&&R&&c&&R.c===c){var s=document.createElement('span');s.className='cfref';s.setAttribute('aria-hidden','true');var card=c.days[R.di].cards[R.i];s.textContent='REF '+c.code+'/D'+(R.di+1)+'/S'+String(R.i+1).padStart(2,'0')+' · '+hash(c.id+R.di+'.'+R.i);k.appendChild(s)}
   [].forEach.call(X.querySelectorAll('.cf3d'),function(w){if(w._lk)return;w._lk=1;w.appendChild(hud());var cv=w.querySelector('canvas'),bar=vbar('3D VIEWPORT · DRAG TO ROTATE','<span class="sz"></span>');w.parentNode.insertBefore(bar,w);
    var sz=bar.querySelector('.sz');function upd(){if(cv)sz.textContent=Math.round(cv.clientWidth)+'×'+Math.round(cv.clientHeight)}setTimeout(upd,60);try{new ResizeObserver(upd).observe(w)}catch(e){}});
   [].forEach.call(X.querySelectorAll('.cfgraph'),function(g){if(g._lk)return;g._lk=1;var card=R&&c&&R.c===c?c.days[R.di].cards[R.i]:null,lab=card?(KIND[card.k]||'PLOT'):'PLOT';g.appendChild(hud());var b=vbar(lab+' · VECTOR PLOT'+(card&&card.data?' · '+card.data.length+' DATA POINTS':''));b.querySelector('.fp').remove();if(card&&card.par)b.insertAdjacentHTML('beforeend','<span class="sz">'+card.par.length+' PARAMETER'+(card.par.length===1?'':'S')+'</span>');g.parentNode.insertBefore(b,g)});
   [].forEach.call(X.querySelectorAll('.cfpad'),function(g){if(g._lk)return;g._lk=1;g.appendChild(hud())});
-  var hero=X.querySelector('.cfbody .cfhero');if(hero&&c&&!hero.querySelector('.cfstats')&&!hero.querySelector('.cfstamp.ok')&&(X.querySelector('.cfdays')||X.querySelector('.cfpeek')))hero.appendChild(stats(c));
+  var hero=X.querySelector('.cfbody .cfhero');if(hero&&c&&!hero.querySelector('.cfstats')&&!hero.querySelector('.cfstamp.ok')&&(X.querySelector('.cfdays')||X.querySelector('.cfpeek')))hero.appendChild(stats(c,!!X.querySelector('.cfdays')));
   start()}
  function soon(){if(!pend){pend=true;setTimeout(decorate,30)}}
  function attach(x){X=x;bg=document.createElement('canvas');bg.className='cfbgfx';bg.setAttribute('aria-hidden','true');bx=bg.getContext('2d');x.insertBefore(bg,x.firstChild);
@@ -136,6 +140,10 @@
 .cfhud .ry{position:absolute;top:30px;bottom:30px;left:0;width:6px;background:repeating-linear-gradient(0deg,rgba(126,249,255,.4) 0 1px,transparent 1px 20px)}
 .cfpad .cfhud i{border-color:rgba(255,181,71,.55)}.cfpad .cfhud .rx,.cfpad .cfhud .ry{display:none}
 .cfstats{position:relative;z-index:1;margin-top:16px;border-top:1px dashed rgba(95,212,255,.3);padding-top:14px;display:grid;grid-template-columns:1fr 240px;gap:14px}
+.cfstats.live{grid-template-columns:1fr 240px}.cfsgt{grid-column:1/-1;font:700 10px ui-monospace,monospace;letter-spacing:.18em;color:#ffb547;margin-bottom:-6px}
+.cfsg b small{font-size:12px;color:#8fb3d9;text-shadow:none;margin-left:1px}.cfsg s{display:block;height:3px;margin-top:5px;background:rgba(95,212,255,.15);text-decoration:none;border-radius:2px;overflow:hidden}.cfsg s u{display:block;height:100%;background:#5fd4ff;text-decoration:none}
+.cfsg .full{border-color:rgba(74,222,128,.5)}.cfsg .full b{color:#86efac;text-shadow:0 0 12px rgba(74,222,128,.4)}.cfsg .full s u{background:#4ade80}
+.cfspk i.dn{background:linear-gradient(180deg,#4ade80,rgba(74,222,128,.25)) !important}
 .cfsg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.cfsg div{border:1px solid rgba(95,212,255,.22);border-radius:8px;padding:7px 9px;background:rgba(4,10,24,.45)}
 .cfsg b{display:block;font:700 20px ui-monospace,monospace;color:#7ef9ff;text-shadow:0 0 12px rgba(126,249,255,.4)}.cfsg span{font:9px ui-monospace,monospace;letter-spacing:.14em;color:#8fb3d9}
 .cfsx{display:flex;flex-direction:column;gap:10px}.cfsx span{font:9px ui-monospace,monospace;letter-spacing:.14em;color:#8fb3d9}
