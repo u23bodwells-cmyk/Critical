@@ -1,11 +1,12 @@
-['7','7'],['8','8'],['9','9'],['DEL','DEL','clr'],['AC','AC','clr'],
+ar KN=[['π','π','fn'],['e','e','fn'],['n!','!','fn'],['(−)','NEG','fn'],['Ans','Ans','fn'],
+  ['7','7'],['8','8'],['9','9'],['DEL','DEL','clr'],['AC','AC','clr'],
   ['4','4'],['5','5'],['6','6'],['×','×','op'],['÷','÷','op'],
   ['1','1'],['2','2'],['3','3'],['+','+','op'],['−','−','op'],
   ['0','0'],['.','.'],['×10<sup>'+BX+'</sup>','X10','fn'],['=','=','eq']];
  var AR={FRAC:'Fraction',SQRT:'Square root',POW:'Power',X10:'Times ten to the power',SD:'Switch fraction and decimal',L:'Left',R:'Right',U:'Up',D:'Down',NEG:'Negative'};
  function kb(k){return '<button type="button" class="'+(k[2]||'')+(k[3]?' hs':'')+'" data-k="'+k[1]+'"'+(k[4]?' data-sk="'+k[4]+'"':'')+' aria-label="'+(AR[k[1]]||k[0].replace(/<[^>]+>/g,''))+'">'+(k[3]?'<span class="ks">'+k[3]+'</span>':'')+'<span class="km">'+k[0]+'</span></button>'}
  var sh=document.createElement('div');sh.className='calcsheet';
- sh.innerHTML='<div class="calcbox" role="dialog" aria-modal="true" aria-label="Calculator"><div class="calchd"><b>Calculator</b><button class="calcmode" type="button" title="Angle unit">DEG</button><button class="calcx" type="button" aria-label="Close">✕</button></div><div class="calcscr"><div class="calcexp" aria-live="polite"></div><div class="calcres" title="Tap to switch fraction / decimal (S⇔D)">0</div></div><div class="calcuse"><button type="button" data-u="use">Use answer ↵</button></div><div class="calcgrid cfn">'+KFN.map(kb).join('')+'</div><div class="calcgrid cnum">'+KN.map(kb).join('')+'</div><div class="calchist"></div></div>';
+ sh.innerHTML='<div class="calcbox" role="dialog" aria-modal="true" aria-label="Calculator"><div class="calchd"><b>Calculator</b><button class="calcmode calcpc" type="button" data-pc="paste" title="Paste a number (Ctrl+V)">📋 Paste</button><button class="calcmode calcpc" type="button" data-pc="copy" title="Copy the answer (Ctrl+C)">Copy</button><button class="calcmode" type="button" title="Angle unit">DEG</button><button class="calcx" type="button" aria-label="Close">✕</button></div><div class="calcscr"><div class="calcexp" aria-live="polite"></div><div class="calcres" title="Tap to switch fraction / decimal (S⇔D)">0</div></div><div class="calcuse"><button type="button" data-u="use">Use answer ↵</button></div><div class="calcgrid cfn">'+KFN.map(kb).join('')+'</div><div class="calcgrid cnum">'+KN.map(kb).join('')+'</div><div class="calchist"></div></div>';
  document.body.appendChild(sh);
  var exEl=sh.querySelector('.calcexp'),resEl=sh.querySelector('.calcres'),useB=sh.querySelector('[data-u=use]'),histEl=sh.querySelector('.calchist'),modeB=sh.querySelector('.calcmode'),target=null,last=null,lastShow=null;
  function err(e){return e===MA?'Maths error (e.g. ÷ 0 or √ of a negative)':e===EM?'Fill in the empty box':'Check the brackets and signs'}
@@ -67,6 +68,23 @@
  /* = (or Enter) straight after an answer puts that answer into the question, like Use answer */
  function again(){if(justEq&&last!==null){updUse();if(target){useB.click()}return}equals()}
  useB.onclick=function(){if(!target||last===null)return;target.value=plain(last.v);target.dispatchEvent(new Event('input',{bubbles:true}));back=null;close();try{target.focus({preventScroll:true})}catch(_){}};
+ /* copy and paste: numbers from a question go straight in (1,234.5, 6.63×10⁻³⁴, 6.63e-34, −5 and whole sums like 3/4+2), and the answer copies out as a plain decimal */
+ var SUPD={'⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9','⁻':'-','⁺':'+'};
+ function pasteText(t){t=String(t||'').replace(/[−–—]/g,'-').replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺]+/g,function(m){return '^'+m.split('').map(function(c){return SUPD[c]}).join('')}).replace(/\s+/g,'').replace(/(\d),(?=\d{3}(\D|$))/g,'$1');
+  t=t.replace(/[×x*]10\^\(?([+-]?\d+)\)?/gi,'e$1').replace(/(\d)E([+-]?\d+)/g,'$1e$2');if(!t)return false;var n=0,keys=[];
+  var m=/^(-?)(\d*\.?\d+)(?:e([+-]?\d+))?$/.exec(t);
+  if(m){if(m[1])keys.push('−');m[2].split('').forEach(function(c){keys.push(c)});if(m[3]){keys.push('X10');m[3].replace('+','').split('').forEach(function(c){keys.push(c==='-'?'−':c)});keys.push('R')}}
+  else{var fr=0;t.split('').forEach(function(c){if(fr&&!/[0-9.]/.test(c)){keys.push('R');fr=0}if(c==='/'){keys.push('KFRAC');fr=1;return}if(c==='×'||c==='·'){keys.push('×');return}if(/^[0-9.+()]$/.test(c))keys.push(c);else if(c==='e'&&keys.length&&/[0-9]/.test(keys[keys.length-1])){keys.push('×');keys.push('e')}else if(KM[c]&&!/^(ArrowLeft|ArrowRight|ArrowUp|ArrowDown|Backspace)$/.test(c))keys.push(KM[c]);else if(c==='π')keys.push('π')})}
+  if(!keys.some(function(k){return /[0-9πe]/.test(k)}))return false;keys.forEach(function(k){press(k);n++});return n>0}
+ function pcFlash(b,txt){if(!b)return;var o=b.dataset.o||(b.dataset.o=b.textContent);b.textContent=txt;clearTimeout(b._t);b._t=setTimeout(function(){b.textContent=o},1400)}
+ function copyAns(){var v=last!==null&&justEq?plain(last.v):'';if(!v)try{if(E.length){var q=ev(E);v=plain(q.v!=null?q.v:q)}}catch(_){}return v}
+ function writeClip(v,done){var ok=function(){done(true)},fb=function(){try{var ta=document.createElement('textarea');ta.value=v;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();var r=document.execCommand('copy');ta.remove();done(r)}catch(_){done(false)}};
+  try{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(v).then(ok,fb);else fb()}catch(_){fb()}}
+ [].forEach.call(sh.querySelectorAll('.calcpc'),function(b){b.onclick=function(){
+  if(b.dataset.pc==='copy'){var v=copyAns();if(!v){pcFlash(b,'Nothing yet');return}writeClip(v,function(ok){pcFlash(b,ok?'✓ Copied':'Can\'t copy')});return}
+  var bad=function(){pcFlash(b,'Use Ctrl+V')};try{if(navigator.clipboard&&navigator.clipboard.readText)navigator.clipboard.readText().then(function(t){if(pasteText(t)){render();pcFlash(b,'✓ Pasted')}else pcFlash(b,'No number')},bad);else bad()}catch(_){bad()}}});
+ document.addEventListener('paste',function(e){if(!sh.classList.contains('open'))return;var t='';try{t=(e.clipboardData||window.clipboardData).getData('text')}catch(_){}e.preventDefault();e.stopPropagation();if(pasteText(t))render()},true);
+ document.addEventListener('copy',function(e){if(!sh.classList.contains('open'))return;var sel='';try{sel=String(getSelection())}catch(_){}if(sel)return;var v=copyAns();if(!v)return;try{e.clipboardData.setData('text/plain',v);e.preventDefault()}catch(_){}},true);
  /* while the calculator is open it gets every key first and nothing reaches the box or page behind it */
  var KM={'*':'×','x':'×','X':'×','-':'−','/':'KFRAC','÷':'÷','^':'POW','!':'!','p':'π','e':'e','ArrowLeft':'L','ArrowRight':'R','ArrowUp':'U','ArrowDown':'D','Backspace':'DEL'};
  window.addEventListener('keydown',function(e){if(!sh.classList.contains('open'))return;var k=e.key;
@@ -1123,23 +1141,4 @@ var PLAN=(function(){
  [].forEach.call(sh.querySelectorAll('.plseg button'),function(b){b.onclick=function(){setView(b.dataset.v)}});
  function paintDay(){var D2=$q('.pldv'),SC=sched(),R=SC.rows,t=todayI(),school=t<5,k=nowRow(),L=$q('.pldl'),now=$q('[data-k=now]'),A=$q('[data-k=dacts]'),hm=homeGet();L.innerHTML='';A.innerHTML='';
   if(editing){now.innerHTML='<b>Edit your usual school day</b>Change any time or name. Rows sort themselves by time when you save. If you get home late, the first part still moves later by itself.';
-   editing.forEach(function(r,i){var e=document.createElement('div');e.className='pldr';e.innerHTML='<input type="time" step="300" aria-label="Start time"><input type="text" maxlength="40" aria-label="What you do"><button class="pldel" type="button" aria-label="Remove this row">✕</button>';
-    var ti=e.querySelector('[type=time]'),tx=e.querySelector('[type=text]');ti.value=r[0];tx.value=r[1];ti.oninput=function(){r[0]=ti.value};tx.oninput=function(){r[1]=tx.value};
-    e.querySelector('.pldel').onclick=function(){editing.splice(i,1);paintDay()};L.appendChild(e)});
-   var er=document.createElement('p');er.className='plderr';er.hidden=true;L.appendChild(er);
-   var add=document.createElement('button');add.type='button';add.className='plgo alt';add.textContent='+ Add a row';add.onclick=function(){var last=editing.length?editing[editing.length-1][0]:'16:00';editing.push([last,'','free']);paintDay()};
-   var sv=document.createElement('button');sv.type='button';sv.className='plgo';sv.textContent='Save';sv.onclick=function(){var bad=editing.filter(function(r){return !/^\d\d:\d\d$/.test(r[0])||!r[1].trim()}).length;
-    if(!editing.length||bad){er.hidden=false;er.textContent=!editing.length?'Add at least one row first.':'Every row needs a time and a name.';return}
-    S.dayplan=editing.map(function(r){return [r[0],r[1].trim(),r[2]||'free']}).sort(function(a,b){return tmin(a[0])-tmin(b[0])});save();editing=null;paint()};
-   var cn=document.createElement('button');cn.type='button';cn.className='plgo alt';cn.textContent='Cancel';cn.onclick=function(){editing=null;paint()};
-   var rs=document.createElement('button');rs.type='button';rs.className='plgo alt';rs.textContent='Reset to the original';rs.onclick=function(){editing=DAYDEF.map(function(r){return r.slice()});paintDay()};
-   A.appendChild(sv);A.appendChild(add);A.appendChild(cn);A.appendChild(rs);return}
-  if(!school)now.innerHTML='<b>It\'s the weekend</b>This timetable is for school days. Your plan today is in Study plan.';
-  else if(k<0)now.innerHTML='<b>Your evening starts when you get home</b>Usually '+m12(R[0][0])+'. It starts when you turn on your PC after 3pm, or when you press I\'m home now.';
-  else now.innerHTML='<b>Now: '+esc(R[k][1])+'</b>'+(R[k+1]?'Until '+m12(R[k+1][0])+'. Next: '+esc(R[k+1][1])+'.':'Good night.');
-  if(school&&SC.at!=null&&SC.shift){var sh2=document.createElement('p');sh2.className='plnote plcarry';var ad=Math.abs(SC.shift),dur=ad>=60?Math.floor(ad/60)+(ad>=120?' hours':' hour')+(ad%60?' '+ad%60+' min':''):ad+' minutes';sh2.textContent='You got home at '+m12(SC.at)+', so your evening starts from then ('+dur+(SC.shift>0?' later':' earlier')+' than usual). Dinner, screens off and sleep stay the same.';L.appendChild(sh2)}
-  if(school&&SC.skip.length){var sk=document.createElement('p');sk.className='plnote plcarry';sk.textContent=SC.skipK.indexOf('study')>=0?'It\'s late, so not everything fits tonight. If you have homework due tomorrow, do that and skip the rest.':'Doesn\'t fit tonight: '+SC.skip.join(', ')+'. Homework comes first, so leave it for tomorrow.';L.appendChild(sk)}
-  R.forEach(function(r,i){var e=document.createElement('div');e.className='pldr'+(school&&k>=0&&i<k?' past':'')+(school&&i===k?' now':'');
-   e.innerHTML='<span class="dot k-'+esc(r[2]||'free')+'"></span><span class="tm">'+m12(r[0])+'</span><span class="lb">'+esc(r[1])+'</span>'+(school&&i===k?'<span class="nowb">Now</span>':'');
-   if(r[2]==='bed'){var bb2=document.createElement('button');bb2.type='button';bb2.className='plgo alt';bb2.textContent='Open →';bb2.onclick=function(){close();try{bedOpen()}catch(_){}};e.appendChild(bb2)}
-   if(r[2]==='plan'&&school){var dn=firstLeft(t)<0,run=!!runGet(),hwm=hwOn(),b=document.createElement('button');b.typ
+   editing.forEach(function(r,i){var e=document.createElement('div');e.className='pldr';e.innerHTML='<input type="time" step="300" aria-label="Start time"><input type="text" maxlength="40" aria-label="What you do"><button

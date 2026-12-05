@@ -1,4 +1,32 @@
-ritasium',
+.11e-31 kg,
+   k = 8.99e9 N m²/C², c = 3e8 m/s, and E(eV) = 1240 ÷ λ(nm). */
+(function(){
+ var AX='stroke="#5fd4ff" stroke-width="2" fill="none"',INK='stroke="#e8f4ff" stroke-width="3" fill="none" stroke-linecap="round"',TX='fill="#bfe3ff" font-size="12" font-family="ui-monospace,monospace"';
+ function svg(inner){return '<svg viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg">'+inner+'</svg>'}
+ function axes(xl,yl){return '<path d="M40 12 V170 H308" '+AX+'/><text x="300" y="188" text-anchor="end" '+TX+'>'+xl+'</text><text x="12" y="20" '+TX+'>'+yl+'</text>'}
+ function levels(ns,y,extra){return ns.map(function(n,i){return '<line x1="60" x2="290" y1="'+y[i]+'" y2="'+y[i]+'" stroke="#5fd4ff" stroke-width="2"/><text x="296" y="'+(y[i]+4)+'" '+TX+'>n='+n+'</text>'}).join('')+(extra||'')}
+ function arrow(x,y1,y2,col){return '<line x1="'+x+'" x2="'+x+'" y1="'+y1+'" y2="'+(y2-8)+'" stroke="'+col+'" stroke-width="3"/><path d="M'+(x-6)+' '+(y2-10)+' L'+x+' '+y2+' L'+(x+6)+' '+(y2-10)+'" fill="'+col+'"/>'}
+ var hP=function(V){return V.h?V.h.v:6.63},phiP=function(V){return V.phi?V.phi.v:2.14};
+
+CASE({id:'qm1',track:'qm',level:1,code:'QM-01',title:'The Impossible Light',
+ tagline:'A sealed lab notebook from 1905 says a dim violet lamp can do what a blinding red floodlight never could. Prove it, then use the same ideas to take a hydrogen atom apart.',
+ teaser:'Your Level 1 goal: a 7-day investigation that uses everything from this level. Fit real data, derive the equations yourself, sketch, predict and finally fire photons at a 3D atom.',
+ badge:{name:"Light Breaker",icon:"🔆"},
+ clues:["Waves say brighter light should throw electrons out harder. On Day 1 a real metal proves that wrong.",
+  "Stopping voltage against frequency is a straight line. Day 1: fit it and read Planck's constant off the slope.",
+  "E = hf turns a laser's power into a photon count. Day 2: count the photons in a beam and feel their push.",
+  "Bright and dark fringes mean waves. Day 3: electrons make the same rings.",
+  "One dot at a time still builds a pattern. Day 3 asks what each electron 'knew'.",
+  "λ = h/p. Day 3: derive the wavelength of an electron beam and check it against ring sizes.",
+  "Each jump between levels gives out one exact colour. Day 4 decodes hydrogen's.",
+  "Hydrogen's lines follow a hidden pattern. Day 4: fit it and predict lines nobody has measured.",
+  "Fit whole waves round an orbit and out comes the atom's size. Day 5 builds hydrogen from scratch.",
+  "|ψ|² tells you where the electron probably is. Day 7's 3D atom shows it live.",
+  "Squeeze an electron and its momentum blows up. Day 6: that's why atoms don't collapse.",
+  "Predict first, then test. Day 7: you call what each photon does before you're allowed to fire."],
+ promise:["Measure Planck's constant from real photoelectric data","Prove electrons are waves from the rings they make","Predict hydrogen spectral lines nobody has measured","Work out the size of an atom using only the uncertainty principle","Fire photons and electrons at a live 3D hydrogen atom, after predicting exactly what each one does"],
+ intro:'<p>A box of results nobody could explain: metals that ignore bright light, electrons that make interference patterns, atoms that glow in only a few exact colours. Over seven days you\'ll rebuild quantum physics from this evidence, working out every number yourself.</p><p class="cfsmall">About 4 to 8 hours. Day 7, at the weekend, is the longest.</p>',
+ video:{yt:'Iuv6hY6zsd0',title:'The Original Double Slit Experiment',by:'Veritasium',
   intro:'Before you start the project, watch Veritasium recreate Thomas Young\'s experiment with sunlight and a card. It\'s the strongest evidence that light is a wave, which is exactly what makes the evidence in your case file so strange.',
   watch:['How does a single thin card split the light into two sources?','What does the pattern of bright and dark bands tell you about how waves add together?','Why couldn\'t Newton\'s idea of light as tiny particles explain the bands?','Keep this in mind: in your case file, light will start acting like particles again.'],
   reflect:['In your own words, why do you get dark bands as well as bright ones?','If light is a wave, what would you expect to happen when you make the light brighter and shine it on a metal?']},
@@ -987,20 +1015,4 @@ CASE({id:'qm3',track:'qm',level:3,code:'QM-03',title:'The Spin That Keeps Time',
  ]},
  /* ---------------- DAY 2 ---------------- */
  {t:'The electron that spreads across the room',sub:'Plane waves, momentum and energy from a wavelength, and why a trapped electron spreads out',mins:45,cards:[
-  {k:'T',h:`<h2>Exhibit B: the beam next door</h2><p>A radiotherapy gun next door fires electrons with a wavelength of exactly <b>0.05 nm</b>. A perfect beam like this is a <b>plane wave</b>:</p><div class="eq">ψ = A e<sup>i(kx − ωt)</sup>, &nbsp; p = ħk, &nbsp; E = ħω</div><p>The logbook warns: "An electron pinned down to an atom's width, then left alone, spreads to the size of a room in microseconds." Today: get everything from one wavelength, then check that claim.</p>`},
-  {k:'calc',p:'What is the wavenumber k = 2π ÷ λ of the beam? Give it × 10<sup>11</sup> m<sup>−1</sup>.',a:1.2566,tol:0.02,u:'× 10¹¹ m⁻¹',save:['k','Wavenumber of the beam','× 10¹¹ m⁻¹'],hints:['λ = 0.05 × 10⁻⁹ m.'],e:'k = 2π ÷ (5 × 10⁻¹¹) = 1.257 × 10¹¹ m⁻¹.'},
-  {k:'calc',p:'What is each electron\'s momentum, p = ħk? Give it × 10<sup>−23</sup> kg m/s.',a:function(V){return 1.05*(V.k?V.k.v:1.2566)},tol:0.02,u:'× 10⁻²³ kg m/s',save:['p','Momentum of a beam electron','× 10⁻²³ kg m/s'],hints:['ħ = 1.05 × 10⁻³⁴ J s.'],e:'p = 1.05 × 10⁻³⁴ × 1.257 × 10¹¹ = 1.32 × 10⁻²³ kg m/s.'},
-  {k:'calc',p:'How fast does a packet of these electrons travel? The group velocity is the classical v = p ÷ m. Give it × 10<sup>7</sup> m/s.',a:function(V){return (V.p?V.p.v:1.3195)*1e-23/9.11e-31/1e7},tol:0.02,u:'× 10⁷ m/s',hints:['mₑ = 9.11 × 10⁻³¹ kg.'],e:'v = 1.32 × 10⁻²³ ÷ 9.11 × 10⁻³¹ = 1.45 × 10⁷ m/s, about 5% of the speed of light.'},
-  {k:'calc',p:'What is each electron\'s kinetic energy, E = p² ÷ 2m, in electronvolts?',a:function(V){var p=(V.p?V.p.v:1.3195)*1e-23;return p*p/(2*9.11e-31)/1.6e-19},tol:0.03,u:'eV',hints:['Work it out in joules, then divide by 1.6 × 10⁻¹⁹.'],e:'E = (1.32 × 10⁻²³)² ÷ (2 × 9.11 × 10⁻³¹) = 9.6 × 10⁻¹⁷ J ≈ 600 eV. A 600 V electron gun does the job.'},
-  {k:'think',p:'For a perfect plane wave, |ψ|² = |A|² everywhere. What does that say about where a beam electron is?',o:[
-   ['It\'s equally likely to be anywhere at all: an exact momentum means no position information. Real electrons are wave packets with a spread of k.',1,'Exactly the uncertainty principle at its most extreme: Δp = 0, so Δx is infinite. A real beam is built from many plane waves with slightly different k, which add up to a packet.'],
-   ['It\'s at the peaks of the wave.',0,'|e<sup>i(kx − ωt)</sup>|² = 1 everywhere: a complex plane wave has no peaks in |ψ|².'],
-   ['It\'s nowhere, because the wave cancels itself.',0,'|ψ|² is a positive constant, not zero.'],
-   ['It\'s at the gun, because that\'s where it started.',0,'A plane wave has no starting point: it stretches over all space.']]},
-  {k:'derive',tag:'PROOF',p:'Show why packets spread. Find how ω depends on k for a free electron.',
-   lines:[['E = p² ÷ 2m','start'],['ħω = (ħk)² ÷ 2m','Use E = ħω and p = ħk'],['ω = ħk² ÷ 2m','Divide both sides by ħ'],['ω isn\'t proportional to k, so each k part moves at its own speed and the packet spreads','Different speeds pull the packet apart']],
-   extra:['ω = ck, like light','Packets keep their shape','Multiply both sides by k'],
-   e:'This is dispersion. Light in a vacuum has ω = ck, so every part travels at c and a light pulse keeps its shape. A free electron doesn\'t.'},
-  {k:'plot',tag:'EXPLORE',p:'An electron starts as a packet of width Δx₀. The orange curve shows its width over the next 10 femtoseconds; the dashed curve is a packet that started 1 nm wide. Squeeze Δx₀ down. Which packet ends up wider?',
-   par:[['d0','starting width Δx₀',0.05,2,0.01,0.3,2,'nm']],
-   f:function(x,P){return Math.sqrt(P.d0*P.d0+Math.pow(0.05763*x/P.d0,2))},f2:function(x
+  {k:'T',h:`<h

@@ -1,4 +1,26 @@
-1)+'%';st.o.textContent=Math.abs(L-SP).toFixed(1)+'%';st.v.textContent=Math.round(ua)+'%'}}
+el><input type="range" id="'+id+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+val+'"><output>'+fmt(val)+'</output>';var i=rr.querySelector('input'),o=rr.querySelector('output');i.oninput=function(){o.textContent=fmt(+i.value);cb(+i.value)};return rr}
+ var kr=sl('Controller gain',1,10,1,4,function(v){return v},function(v){K=v}),mr=sl('Valve opening',0,100,5,50,function(v){return v+'%'},function(v){man=v});
+ var r2=row(box),go=btn(r2,'Run 60 seconds',startRun,'pri'),st=stats(box,[['l','Level now'],['o','Off setpoint by'],['v','Valve open']]),m=msg(box);
+ function upd(){for(var k in mb)mb[k].classList.toggle('on',k===mode);kr.style.display=(mode==='p'||mode==='pi')?'':'none';mr.style.display=mode==='man'?'':'none'}
+ function reset(){t=0;L=50;ua=50;I=0;on=false;hist=[[0,50]];uh=[[0,50]]}
+ function startRun(){if(running)return;reset();running=true;go.textContent='Running…';m.set('');tried[mode]=1;
+  anim(cv,function(dt){if(!running)return false;var h=dt*4;t+=h;var d=t<15?50:70,e=SP-L,uc;
+   if(mode==='man')uc=man;else if(mode==='onoff'){if(L<SP-3)on=true;else if(L>SP+3)on=false;uc=on?100:0}else{uc=50+K*e+(mode==='pi'?0.6*I:0);var cl=Math.max(0,Math.min(100,uc));if(mode==='pi'&&cl===uc)I+=e*h;uc=cl}
+   ua+=(uc-ua)*Math.min(1,h/0.8);L=Math.max(0,Math.min(100,L+0.6*(ua-d)*h/10));hist.push([t,L]);uh.push([t,ua]);draw();
+   if(t>=60){running=false;go.textContent='Run again';finish();return false}})}
+ function finish(){var late=hist.filter(function(p){return p[0]>=45}),dev=Math.max.apply(null,late.map(function(p){return Math.abs(p[1]-SP)})),off=Math.abs(L-SP);
+  var good=dev<=3&&mode!=='man';if(good)passed=true;
+  m.set(mode==='onoff'?'On/off keeps cycling between 47% and 53%: the valve slams fully open, then fully shut. Hard on the valve, and never steady.':
+   mode==='man'?(dev<=3?'Nice manual control, but you had to guess the valve position. Automatic control does this for you, all day and all night.':'In manual, the level drifts when the demand changes, unless someone keeps adjusting the valve.'):
+   mode==='p'?(good?'The level settled close to the setpoint, '+off.toFixed(1)+'% away. A higher gain shrinks that offset, but makes the valve move harder.':'The level settled '+off.toFixed(1)+'% below the setpoint. That gap is called offset. Try a higher gain, or P + integral.'):
+   (good?'Integral action kept adding to the valve opening until the offset was gone. The level is back on the setpoint.':'Not settled yet. Try a lower gain so it doesn\'t overshoot so much.'),good)}
+ function draw(){var Pp=plot(cv,{x:[0,60],y:[0,100],xl:'time (s)',yl:'%'}),c=Pp.c;c.fillStyle=cssv('--good-bg');c.fillRect(Pp.X(0),Pp.Y(SP+3),Pp.W,Pp.Y(SP-3)-Pp.Y(SP+3));
+  c.setLineDash([5,4]);c.strokeStyle=cssv('--muted');c.beginPath();c.moveTo(Pp.X(0),Pp.Y(SP));c.lineTo(Pp.X(60),Pp.Y(SP));c.stroke();c.beginPath();c.moveTo(Pp.X(15),Pp.Y(0));c.lineTo(Pp.X(15),Pp.Y(100));c.stroke();c.setLineDash([]);
+  c.fillStyle=cssv('--muted');c.font='11px system-ui,sans-serif';c.textAlign='left';c.fillText('demand rises',Pp.X(15)+4,Pp.Y(94));c.fillText('setpoint',Pp.X(0)+4,Pp.Y(SP)-5);
+  function line(a,col,w){c.strokeStyle=col;c.lineWidth=w;c.beginPath();a.forEach(function(p,i){var x=Pp.X(p[0]),y=Pp.Y(p[1]);if(i)c.lineTo(x,y);else c.moveTo(x,y)});c.stroke();c.lineWidth=1}
+  if(uh)line(uh,cssv('--amber'),1.5);if(hist)line(hist,cssv('--accent'),2.5);
+  c.fillStyle=cssv('--accent');c.fillText('level',Pp.X(48),Pp.Y(12));c.fillStyle=cssv('--amber');c.fillText('valve',Pp.X(48),Pp.Y(4));
+  if(hist){st.l.textContent=L.toFixed(1)+'%';st.o.textContent=Math.abs(L-SP).toFixed(1)+'%';st.v.textContent=Math.round(ua)+'%'}}
  reset();upd();draw();
  return {check:function(){return passed?{ok:true}:{ok:false,msg:'Get the level to settle within 3% of the setpoint using automatic control. Try Proportional with a high gain, or P + integral.'}}}};
 
@@ -629,16 +651,4 @@ QE(`What is ρ for k = 0.95, in pcm?`,[`about −5,260 pcm`,`about −500 pcm`,`
 T(`<h3>Key points</h3><ul><li><b>M = 1/(1 − k)</b>; count rate <b>CR ∝ 1/(1 − k)</b>.</li><li>Count rate rises steeply as k → 1.</li><li>Each doubling of count rate halves the distance to critical.</li></ul>`)]),
 LH('m3-4-2','The 1/M plot',10,'A simple graph that predicts exactly where the reactor will go critical.',[
 RM(`<ul><li>CR = S/(1 − k). At critical (k = 1), CR → ∞.</li><li>A straight line y = mx + c crosses the x-axis where y = 0 (Level 2).</li></ul>`),
-T(`<h3>Flip it over</h3><p>Count rate shoots to infinity at critical, which is hard to extrapolate. But its inverse goes to <b>zero</b>:</p><div class="eq">1/M = CR₀ ÷ CR</div>${KY([['CR₀','count rate at the start of the approach','cps'],['CR','count rate now','cps']])}<p>1/M starts at 1 and falls towards 0 as the reactor approaches critical. Plot 1/M against rod position (or boron), draw a line through the latest points, and see where it <b>hits zero</b>: that's the predicted critical position.</p>`),
-W('approachCrit',{},`Withdraw rods in steps, record a 1/M point after each, and predict where the reactor will go critical.`,`The line through your 1/M points crosses zero at the predicted critical position. Near the end, use smaller steps.`),
-N(`Start CR = 100 cps. Now CR = 400 cps. What is 1/M?`,0.25,0.001,'',`100 ÷ 400 = 0.25.`),
-T(`<h3>Why it curves</h3><p>Rod worth isn't constant along the rod's travel (the S-curve), so the 1/M plot isn't a perfect straight line. Operators extrapolate from the <b>last two points</b>, and the prediction improves as they get closer. Early predictions are often conservative (they predict criticality later than it happens), but they can be non-conservative too, so every step is limited in size.</p>`),
-Q(`Where does the 1/M plot predict criticality?`,[`Where the line hits 1/M = 0`,`Where 1/M = 1`,`Where count rate is zero`,`At the start`],0,`1/M → 0 as k → 1.`),
-QE(`Each doubling of count rate during an approach means…`,[`half the remaining gap to critical is gone`,`the reactor has just gone critical`,`k has doubled since the last rod step was made`,`the source strength has doubled too`],0,`From the last lesson.`),
-T(`<h3>Key points</h3><ul><li><b>1/M = CR₀/CR</b>: starts at 1, heads to 0 at critical.</li><li>Extrapolate the latest points to 1/M = 0 to predict the critical position.</li><li>Rod worth isn't uniform, so predictions improve as you approach. Take smaller steps near the end.</li></ul>`)]),
-LH('m3-4-3','Predicting and checking criticality',10,'Estimated critical position, acceptance bands, and what to do if criticality comes early.',[
-RM(`<ul><li>A <b>reactivity balance</b> adds up every effect (Unit 1).</li><li>The <b>1/M plot</b> predicts criticality from count rates (last lesson).</li></ul>`),
-T(`<h3>The estimated critical position (ECP)</h3><p>Before a startup, a reactivity balance is used to calculate where criticality <b>should</b> occur: a rod position at a planned boron concentration and time (accounting for xenon decay).</p><p>Procedures set an <b>acceptance band</b>, often ±500 to ±1000 pcm. If the reactor goes critical outside the band, operators stop and investigate: something in the core isn't as expected.</p>`),
-W('stepCalc',{steps:['ECP says critical at bank D 150 steps. Acceptance: ±750 pcm.','Rod worth around that position: 5 pcm per step.','So ±750 pcm is ±150 steps of travel.','Actual criticality at bank D 120 steps: 30 steps early.','30 × 5 = 150 pcm early: well <b>inside</b> the band. Carry on with the procedure.']},`Check a criticality against its estimate.`),
-N(`The band is ±600 pcm. Rod worth is 6 pcm/step. Criticality happens 90 steps before the ECP. How many pcm early is that?`,540,0.001,'pcm',`90 × 6 = 540 pcm: just inside the band.`),
-T(`<h3>Early criticality: stop and think</h3><p>Criticality much earlier than predicted means the core has <b>more reactivity than expected</b>. Possible causes: a boron sample error, a dilution nobody intended, the wrong xenon assumption, or a fuel loading error.</p><p>The response: <b>insert rods
+T(`<h3>Flip it over</h3

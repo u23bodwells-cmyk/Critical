@@ -3213,7 +3213,7 @@ var CALC=(function(){
    out.push({'-':'−','*':'×','/':'÷'}[c]||c);i++}
   return out}
  /* ---------- showing answers ---------- */
- function approx(v,maxD,tol){if(!isFinite(v)||Math.abs(v)>=1e9)return null;var x=Math.abs(v),h0=0,h1=1,k0=1,k1=0,a=x;
+ function approx(v,maxD,tol){if(!isFinite(v)||Math.abs(v)>=1e9||(v!==0&&Math.abs(v)<1e-9))return null;var x=Math.abs(v),h0=0,h1=1,k0=1,k1=0,a=x;
   for(var it=0;it<40;it++){var ai=Math.floor(a),h2=ai*h1+h0,k2=ai*k1+k0;if(k2>maxD)break;h0=h1;h1=h2;k0=k1;k1=k2;
    if(Math.abs(h1/k1-x)<=tol*Math.max(1,x))return [v<0?-h1:h1,k1];var f=a-ai;if(f<1e-18)break;a=1/f}return null}
  function ratOf(val){if(val.n!==null)return val.d<=1e6&&Math.abs(val.n)<1e15?[val.n,val.d]:null;return approx(val.v,1000,1e-13)}
@@ -3295,7 +3295,7 @@ var CALC=(function(){
  var css=document.createElement('style');css.textContent=
  '.calcsheet{position:fixed;inset:0;z-index:3001;display:none;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.45)}.calcsheet.open{display:flex}@media(min-width:700px){.calcsheet{align-items:center}}'+
  '.calcbox{width:100%;max-width:440px;max-height:100%;overflow-y:auto;box-sizing:border-box;background:var(--panel);color:var(--text);border-radius:20px 20px 0 0;padding:12px 12px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(0,0,0,.25);-webkit-user-select:none;user-select:none}@media(min-width:700px){.calcbox{border-radius:20px}}'+
- '.calchd{display:flex;align-items:center;gap:8px;margin-bottom:6px}.calchd b{flex:1;font-size:18px}.calcmode{font:inherit;font-size:13px;font-weight:800;border:2px solid var(--line);background:var(--bg);color:var(--accent);border-radius:999px;padding:0 12px;height:36px;cursor:pointer}.calcx{border:0;background:none;color:var(--muted);font-size:22px;width:44px;height:44px;cursor:pointer}'+
+ '.calchd{display:flex;align-items:center;gap:8px;margin-bottom:6px}.calchd b{flex:1;font-size:18px}.calcmode{font:inherit;font-size:13px;font-weight:800;border:2px solid var(--line);background:var(--bg);color:var(--accent);border-radius:999px;padding:0 12px;height:36px;cursor:pointer}.calcpc{color:var(--ink,inherit);padding:0 10px;white-space:nowrap}.calcx{border:0;background:none;color:var(--muted);font-size:22px;width:44px;height:44px;cursor:pointer}'+
  '.calcscr{background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:8px 10px;margin-bottom:8px;min-height:96px;box-sizing:border-box;overflow:hidden}'+
  '.calcexp{font-family:var(--mono);font-size:20px;line-height:1.25;white-space:nowrap;overflow-x:auto;overflow-y:hidden;min-height:34px;padding:4px 2px;cursor:text;scrollbar-width:none}.calcexp::-webkit-scrollbar{display:none}.calcexp.done{color:var(--muted)}'+
  '.calcres{font-family:var(--mono);font-size:28px;font-weight:700;text-align:right;white-space:nowrap;overflow-x:auto;min-height:40px;margin-top:2px;cursor:pointer;scrollbar-width:none}.calcres.prev{font-size:18px;font-weight:600;color:var(--muted)}.calcres.err{color:var(--bad,#c33);font-size:17px;white-space:normal}'+
@@ -3326,7 +3326,7 @@ var CALC=(function(){
  var AR={FRAC:'Fraction',SQRT:'Square root',POW:'Power',X10:'Times ten to the power',SD:'Switch fraction and decimal',L:'Left',R:'Right',U:'Up',D:'Down',NEG:'Negative'};
  function kb(k){return '<button type="button" class="'+(k[2]||'')+(k[3]?' hs':'')+'" data-k="'+k[1]+'"'+(k[4]?' data-sk="'+k[4]+'"':'')+' aria-label="'+(AR[k[1]]||k[0].replace(/<[^>]+>/g,''))+'">'+(k[3]?'<span class="ks">'+k[3]+'</span>':'')+'<span class="km">'+k[0]+'</span></button>'}
  var sh=document.createElement('div');sh.className='calcsheet';
- sh.innerHTML='<div class="calcbox" role="dialog" aria-modal="true" aria-label="Calculator"><div class="calchd"><b>Calculator</b><button class="calcmode" type="button" title="Angle unit">DEG</button><button class="calcx" type="button" aria-label="Close">✕</button></div><div class="calcscr"><div class="calcexp" aria-live="polite"></div><div class="calcres" title="Tap to switch fraction / decimal (S⇔D)">0</div></div><div class="calcuse"><button type="button" data-u="use">Use answer ↵</button></div><div class="calcgrid cfn">'+KFN.map(kb).join('')+'</div><div class="calcgrid cnum">'+KN.map(kb).join('')+'</div><div class="calchist"></div></div>';
+ sh.innerHTML='<div class="calcbox" role="dialog" aria-modal="true" aria-label="Calculator"><div class="calchd"><b>Calculator</b><button class="calcmode calcpc" type="button" data-pc="paste" title="Paste a number (Ctrl+V)">📋 Paste</button><button class="calcmode calcpc" type="button" data-pc="copy" title="Copy the answer (Ctrl+C)">Copy</button><button class="calcmode" type="button" title="Angle unit">DEG</button><button class="calcx" type="button" aria-label="Close">✕</button></div><div class="calcscr"><div class="calcexp" aria-live="polite"></div><div class="calcres" title="Tap to switch fraction / decimal (S⇔D)">0</div></div><div class="calcuse"><button type="button" data-u="use">Use answer ↵</button></div><div class="calcgrid cfn">'+KFN.map(kb).join('')+'</div><div class="calcgrid cnum">'+KN.map(kb).join('')+'</div><div class="calchist"></div></div>';
  document.body.appendChild(sh);
  var exEl=sh.querySelector('.calcexp'),resEl=sh.querySelector('.calcres'),useB=sh.querySelector('[data-u=use]'),histEl=sh.querySelector('.calchist'),modeB=sh.querySelector('.calcmode'),target=null,last=null,lastShow=null;
  function err(e){return e===MA?'Maths error (e.g. ÷ 0 or √ of a negative)':e===EM?'Fill in the empty box':'Check the brackets and signs'}
@@ -3388,6 +3388,23 @@ var CALC=(function(){
  /* = (or Enter) straight after an answer puts that answer into the question, like Use answer */
  function again(){if(justEq&&last!==null){updUse();if(target){useB.click()}return}equals()}
  useB.onclick=function(){if(!target||last===null)return;target.value=plain(last.v);target.dispatchEvent(new Event('input',{bubbles:true}));back=null;close();try{target.focus({preventScroll:true})}catch(_){}};
+ /* copy and paste: numbers from a question go straight in (1,234.5, 6.63×10⁻³⁴, 6.63e-34, −5 and whole sums like 3/4+2), and the answer copies out as a plain decimal */
+ var SUPD={'⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9','⁻':'-','⁺':'+'};
+ function pasteText(t){t=String(t||'').replace(/[−–—]/g,'-').replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺]+/g,function(m){return '^'+m.split('').map(function(c){return SUPD[c]}).join('')}).replace(/\s+/g,'').replace(/(\d),(?=\d{3}(\D|$))/g,'$1');
+  t=t.replace(/[×x*]10\^\(?([+-]?\d+)\)?/gi,'e$1').replace(/(\d)E([+-]?\d+)/g,'$1e$2');if(!t)return false;var n=0,keys=[];
+  var m=/^(-?)(\d*\.?\d+)(?:e([+-]?\d+))?$/.exec(t);
+  if(m){if(m[1])keys.push('−');m[2].split('').forEach(function(c){keys.push(c)});if(m[3]){keys.push('X10');m[3].replace('+','').split('').forEach(function(c){keys.push(c==='-'?'−':c)});keys.push('R')}}
+  else{var fr=0;t.split('').forEach(function(c){if(fr&&!/[0-9.]/.test(c)){keys.push('R');fr=0}if(c==='/'){keys.push('KFRAC');fr=1;return}if(c==='×'||c==='·'){keys.push('×');return}if(/^[0-9.+()]$/.test(c))keys.push(c);else if(c==='e'&&keys.length&&/[0-9]/.test(keys[keys.length-1])){keys.push('×');keys.push('e')}else if(KM[c]&&!/^(ArrowLeft|ArrowRight|ArrowUp|ArrowDown|Backspace)$/.test(c))keys.push(KM[c]);else if(c==='π')keys.push('π')})}
+  if(!keys.some(function(k){return /[0-9πe]/.test(k)}))return false;keys.forEach(function(k){press(k);n++});return n>0}
+ function pcFlash(b,txt){if(!b)return;var o=b.dataset.o||(b.dataset.o=b.textContent);b.textContent=txt;clearTimeout(b._t);b._t=setTimeout(function(){b.textContent=o},1400)}
+ function copyAns(){var v=last!==null&&justEq?plain(last.v):'';if(!v)try{if(E.length){var q=ev(E);v=plain(q.v!=null?q.v:q)}}catch(_){}return v}
+ function writeClip(v,done){var ok=function(){done(true)},fb=function(){try{var ta=document.createElement('textarea');ta.value=v;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();var r=document.execCommand('copy');ta.remove();done(r)}catch(_){done(false)}};
+  try{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(v).then(ok,fb);else fb()}catch(_){fb()}}
+ [].forEach.call(sh.querySelectorAll('.calcpc'),function(b){b.onclick=function(){
+  if(b.dataset.pc==='copy'){var v=copyAns();if(!v){pcFlash(b,'Nothing yet');return}writeClip(v,function(ok){pcFlash(b,ok?'✓ Copied':'Can\'t copy')});return}
+  var bad=function(){pcFlash(b,'Use Ctrl+V')};try{if(navigator.clipboard&&navigator.clipboard.readText)navigator.clipboard.readText().then(function(t){if(pasteText(t)){render();pcFlash(b,'✓ Pasted')}else pcFlash(b,'No number')},bad);else bad()}catch(_){bad()}}});
+ document.addEventListener('paste',function(e){if(!sh.classList.contains('open'))return;var t='';try{t=(e.clipboardData||window.clipboardData).getData('text')}catch(_){}e.preventDefault();e.stopPropagation();if(pasteText(t))render()},true);
+ document.addEventListener('copy',function(e){if(!sh.classList.contains('open'))return;var sel='';try{sel=String(getSelection())}catch(_){}if(sel)return;var v=copyAns();if(!v)return;try{e.clipboardData.setData('text/plain',v);e.preventDefault()}catch(_){}},true);
  /* while the calculator is open it gets every key first and nothing reaches the box or page behind it */
  var KM={'*':'×','x':'×','X':'×','-':'−','/':'KFRAC','÷':'÷','^':'POW','!':'!','p':'π','e':'e','ArrowLeft':'L','ArrowRight':'R','ArrowUp':'U','ArrowDown':'D','Backspace':'DEL'};
  window.addEventListener('keydown',function(e){if(!sh.classList.contains('open'))return;var k=e.key;

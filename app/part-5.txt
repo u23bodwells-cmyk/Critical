@@ -1,4 +1,18 @@
-mit: <b>20 mSv a year</b>; most get under 1 mSv.</li><li>Any dose is assumed to carry some risk, so doses are kept as low as reasonably practicable.</li></ul>`)]),
+</b>. It trips the reactor when enough channels agree, for example <b>2 out of 4</b>.</p><ul><li>One faulty channel can't cause an unnecessary trip.</li><li>One failed channel can't prevent a needed trip.</li><li>A channel can be tested or repaired while the plant runs.</li></ul>`),
+W('voting',{},`Trip channels one at a time. When does the reactor trip?`,`2 out of 4: one faulty channel can't trip the plant, and one dead channel can't stop a trip.`),
+T(`<h3>Time to think</h3><p>The EPR's safety systems start automatically. It's designed so that in the accidents it's built for, operators don't need to take any action for the first <b>30 minutes</b>.</p><p>That gives the crew time to understand what's happening, rather than rushing. Operators then monitor, confirm that systems have done their jobs, and follow the emergency procedures.</p>`),
+Q(`What does "2 out of 4" voting protect against?`,[`A single faulty channel causing or preventing a trip`,'All four channels failing together in the same way','Operators making mistakes when following procedures','Changes in the grid frequency tripping the turbine'],0,`It balances safety (trip when needed) against reliability (don't trip for nothing).`),
+T(`<h3>Key points</h3><ul><li>Four independent <b>safety trains</b>, each able to do the whole job: <b>redundancy</b>.</li><li>In four separate buildings: <b>separation</b>. Different types of equipment: <b>diversity</b>.</li><li>Emergency <b>diesels</b>, an in-containment water tank, and a <b>core catcher</b>.</li><li><b>2-out-of-4 voting</b> avoids false trips and missed trips.</li></ul>`)])
+]});
+
+U({id:'th9',track:'theory',comp:7,title:'Radiation and people',icon:'☢︎',color:'#639922',desc:'How radiation dose is measured, how workers are protected, contamination, and radioactive waste.',lessons:[
+L('tr1','Dose: measuring harm',8,[
+T(`<h3>Why radiation can harm you</h3><p>Radiation carries enough energy to knock electrons off atoms in your body. That can damage cells and their DNA. Most damage is repaired, but not always.</p><p>To compare different kinds of radiation fairly, we use <b>dose</b>, measured in <b>sieverts (Sv)</b>. A sievert is a big dose, so everyday doses are in <b>millisieverts (mSv)</b>, thousandths of a sievert.</p>`),
+W('doseCompare',{},`Explore some everyday and not-so-everyday doses.`,`Natural background radiation in the UK averages about 2.7 mSv a year.`),
+T(`<h3>Big doses and small doses</h3><ul><li><b>Large dose, short time</b> (around 1 Sv or more): radiation sickness. Nothing like this happens in normal plant operation.</li><li><b>Small doses</b>: no immediate effect, but a slightly higher chance of cancer much later in life.</li></ul><p>For small doses, the rules cautiously assume <b>any</b> dose carries a small risk, so the aim is always to keep doses <b>as low as reasonably practicable</b>.</p>`),
+Q(`What is the UK's legal yearly dose limit for a classified radiation worker?`,[`20 mSv`,`2 mSv`,`200 mSv`,`2 Sv`],0,`20 mSv a year. In practice, most nuclear workers get well under 1 mSv a year.`),
+Q(`What's the biggest source of radiation dose for most people in the UK?`,[`Radon gas from the ground`,`Nuclear power stations`,`Mobile phones`,`Bananas`],0,`Radon, a natural radioactive gas, gives about half of the average UK dose. Nuclear power adds a tiny fraction.`),
+T(`<h3>Key points</h3><ul><li>Dose is measured in <b>sieverts</b>; everyday doses in <b>mSv</b>.</li><li>UK average from all sources: about <b>2.7 mSv a year</b>, half from radon.</li><li>Worker legal limit: <b>20 mSv a year</b>; most get under 1 mSv.</li><li>Any dose is assumed to carry some risk, so doses are kept as low as reasonably practicable.</li></ul>`)]),
 
 L('tr2','Time, distance and shielding',8,[
 T(`<h3>Three ways to cut your dose</h3><p>When you're near a source of radiation, three things reduce your dose:</p><ul><li><b>Time</b>: spend less of it near the source. Half the time, half the dose.</li><li><b>Distance</b>: move further away. Double the distance from a small source and the dose rate falls to a <b>quarter</b>.</li><li><b>Shielding</b>: put something dense between you and the source: lead, steel, concrete or water.</li></ul>`),
@@ -1063,26 +1077,4 @@ WIDGETS.signal420=function(box,par){var lo=par.lo||0,hi=par.hi||200,u=par.u||'ba
 /* ---- automatic level control ---- */
 WIDGETS.levelLoop=function(box){var cv=canvas(box,240),mode='onoff',K=4,man=50,running=false,passed=false,t,L,ua,I,on,hist,uh,SP=50,tried={};
  var r=row(box),mb={};[['man','Manual'],['onoff','On/off'],['p','Proportional'],['pi','P + integral']].forEach(function(x){mb[x[0]]=btn(r,x[1],function(){if(running)return;mode=x[0];upd()})});
- function sl(label,min,max,step,val,fmt,cb){var rr=el('div','wrow',null,box),id='lc'+Math.random().toString(36).slice(2,7);rr.innerHTML='<label for="'+id+'">'+label+'</label><input type="range" id="'+id+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+val+'"><output>'+fmt(val)+'</output>';var i=rr.querySelector('input'),o=rr.querySelector('output');i.oninput=function(){o.textContent=fmt(+i.value);cb(+i.value)};return rr}
- var kr=sl('Controller gain',1,10,1,4,function(v){return v},function(v){K=v}),mr=sl('Valve opening',0,100,5,50,function(v){return v+'%'},function(v){man=v});
- var r2=row(box),go=btn(r2,'Run 60 seconds',startRun,'pri'),st=stats(box,[['l','Level now'],['o','Off setpoint by'],['v','Valve open']]),m=msg(box);
- function upd(){for(var k in mb)mb[k].classList.toggle('on',k===mode);kr.style.display=(mode==='p'||mode==='pi')?'':'none';mr.style.display=mode==='man'?'':'none'}
- function reset(){t=0;L=50;ua=50;I=0;on=false;hist=[[0,50]];uh=[[0,50]]}
- function startRun(){if(running)return;reset();running=true;go.textContent='Running…';m.set('');tried[mode]=1;
-  anim(cv,function(dt){if(!running)return false;var h=dt*4;t+=h;var d=t<15?50:70,e=SP-L,uc;
-   if(mode==='man')uc=man;else if(mode==='onoff'){if(L<SP-3)on=true;else if(L>SP+3)on=false;uc=on?100:0}else{uc=50+K*e+(mode==='pi'?0.6*I:0);var cl=Math.max(0,Math.min(100,uc));if(mode==='pi'&&cl===uc)I+=e*h;uc=cl}
-   ua+=(uc-ua)*Math.min(1,h/0.8);L=Math.max(0,Math.min(100,L+0.6*(ua-d)*h/10));hist.push([t,L]);uh.push([t,ua]);draw();
-   if(t>=60){running=false;go.textContent='Run again';finish();return false}})}
- function finish(){var late=hist.filter(function(p){return p[0]>=45}),dev=Math.max.apply(null,late.map(function(p){return Math.abs(p[1]-SP)})),off=Math.abs(L-SP);
-  var good=dev<=3&&mode!=='man';if(good)passed=true;
-  m.set(mode==='onoff'?'On/off keeps cycling between 47% and 53%: the valve slams fully open, then fully shut. Hard on the valve, and never steady.':
-   mode==='man'?(dev<=3?'Nice manual control, but you had to guess the valve position. Automatic control does this for you, all day and all night.':'In manual, the level drifts when the demand changes, unless someone keeps adjusting the valve.'):
-   mode==='p'?(good?'The level settled close to the setpoint, '+off.toFixed(1)+'% away. A higher gain shrinks that offset, but makes the valve move harder.':'The level settled '+off.toFixed(1)+'% below the setpoint. That gap is called offset. Try a higher gain, or P + integral.'):
-   (good?'Integral action kept adding to the valve opening until the offset was gone. The level is back on the setpoint.':'Not settled yet. Try a lower gain so it doesn\'t overshoot so much.'),good)}
- function draw(){var Pp=plot(cv,{x:[0,60],y:[0,100],xl:'time (s)',yl:'%'}),c=Pp.c;c.fillStyle=cssv('--good-bg');c.fillRect(Pp.X(0),Pp.Y(SP+3),Pp.W,Pp.Y(SP-3)-Pp.Y(SP+3));
-  c.setLineDash([5,4]);c.strokeStyle=cssv('--muted');c.beginPath();c.moveTo(Pp.X(0),Pp.Y(SP));c.lineTo(Pp.X(60),Pp.Y(SP));c.stroke();c.beginPath();c.moveTo(Pp.X(15),Pp.Y(0));c.lineTo(Pp.X(15),Pp.Y(100));c.stroke();c.setLineDash([]);
-  c.fillStyle=cssv('--muted');c.font='11px system-ui,sans-serif';c.textAlign='left';c.fillText('demand rises',Pp.X(15)+4,Pp.Y(94));c.fillText('setpoint',Pp.X(0)+4,Pp.Y(SP)-5);
-  function line(a,col,w){c.strokeStyle=col;c.lineWidth=w;c.beginPath();a.forEach(function(p,i){var x=Pp.X(p[0]),y=Pp.Y(p[1]);if(i)c.lineTo(x,y);else c.moveTo(x,y)});c.stroke();c.lineWidth=1}
-  if(uh)line(uh,cssv('--amber'),1.5);if(hist)line(hist,cssv('--accent'),2.5);
-  c.fillStyle=cssv('--accent');c.fillText('level',Pp.X(48),Pp.Y(12));c.fillStyle=cssv('--amber');c.fillText('valve',Pp.X(48),Pp.Y(4));
-  if(hist){st.l.textContent=L.toFixed(
+ function sl(label,min,max,step,val,fmt,cb){var rr=el('div','wrow',null,box),id='lc'+Math.random().toString(36).slice(2,7);rr.innerHTML='<label for="'+id+'">'+label+'</lab
