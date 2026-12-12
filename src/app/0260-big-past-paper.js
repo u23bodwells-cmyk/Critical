@@ -85,7 +85,7 @@ var PP=(function(){
   box.querySelector('[data-x]').onclick=function(){if(!data.length)return;undo.push(JSON.stringify(data));data.splice(0,data.length);paint();changed()};
   sel();window.addEventListener('resize',size);setTimeout(size,0)}
  /* ----- the paper ----- */
- var st=ld(),ov=null,tk=0,busy=false,err=null,setup=null;
+ var st=ld(),ov=null,tk=0,busy=false,err=null,setup=null,nxtLoad=false;
  function open(){if(!ov){ov=document.createElement('div');ov.className='ppov';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label','Big past paper');
    ov.innerHTML='<div class="ppin"><div class="pphd"><b class="ppt"></b><span class="ppclk" data-k="clk"></span><span class="ppsc" data-k="sc"></span><button type="button" class="plgo alt" data-a="pse">⏸ Pause</button><button type="button" class="plgo alt" data-a="fin">Finish paper</button><button type="button" class="plgo alt" data-a="x">Close</button></div><div class="ppbody"></div></div>';
    document.body.appendChild(ov);ov.querySelector('[data-a=x]').onclick=close;ov.querySelector('[data-a=pse]').onclick=function(){if(!st||st.phase==='done')return;if(st.paused)unpause();else st.paused=Date.now();sv();render()};ov.querySelector('[data-a=fin]').onclick=function(){if(!st||st.phase==='done')return;var b=this;if(b.dataset.sure){finish();return}b.dataset.sure=1;b.textContent='Tap again to finish';setTimeout(function(){if(b.isConnected){delete b.dataset.sure;b.textContent='Finish paper'}},3000)}}
@@ -98,7 +98,7 @@ var PP=(function(){
   var pz=ov.querySelector('[data-a=pse]');if(!st||setup){c.textContent='';s.textContent='';f.hidden=true;pz.hidden=true;return}f.hidden=st.phase==='done';
   var l=left();pz.hidden=st.phase==='done'||(l<=0&&!st.paused);pz.textContent=st.paused?'▶ Resume':'⏸ Pause';c.textContent=st.phase==='done'?'':st.paused?'⏸ '+mmss(l):l>0?'⏱ '+mmss(l):'⏱ Time\'s up';if(st.paused)return;c.classList.toggle('low',l<5*60000);var g=got();s.textContent=g[1]?'Marks: '+g[0]+'/'+g[1]:'';
   if(l<=0&&st.phase==='answer'&&!st.tw){st.tw=1;sv();var b=ov.querySelector('.ppbody'),n=document.createElement('p');n.className='ppwarn';n.textContent='Time\'s up. Finish this question and press Mark: it\'ll be your last one.';b.insertBefore(n,b.firstChild)}
-  if(l<=0&&st.phase==='marked'){var nb=ov.querySelector('[data-a=next]');if(nb&&nb.dataset.k!=='end'){nb.dataset.k='end';nb.textContent='See your results →'}}}
+  if(l<=0&&st.phase==='marked'){var nb=ov.querySelector('[data-a=next]');if(nb&&nb.dataset.k!=='end'){nb.dataset.k='end';nb.disabled=false;nb.textContent='See your results →'}}}
  function got(){var g=0,m=0;(st?st.qs:[]).forEach(function(q){if(q.res){g+=q.res.got;m+=q.res.max}});return [g,m]}
  function title(){var t=ov.querySelector('.ppt');t.textContent=setup?'Big past paper':'Big past paper · '+subjName(st)+(st.topics?' · '+st.topics:'')}
  function body(h){var b=ov.querySelector('.ppbody');b.innerHTML=h;b.scrollTop=0;ov.scrollTop=0;return b}
@@ -124,14 +124,14 @@ var PP=(function(){
   b.querySelector('[data-a=swap]').onclick=function(){if(!this.dataset.sure){this.dataset.sure=1;this.textContent='Tap again: this question is thrown away (no marks) and you get a new one';return}swap()};
   b.querySelector('[data-a=mark]').onclick=function(){var any=q.parts.some(function(p){return (Q.ans[p.id]||'').trim()||hasInk(Q,p.id)})||Q.sk.length;if(!any&&!this.dataset.sure){this.dataset.sure=1;this.textContent='Nothing written yet. Tap again to mark it anyway';return}mark()};
   var f=b.querySelector('.ppans');if(f&&!(Q.ans.a||'').trim())setTimeout(function(){try{f.focus({preventScroll:true})}catch(_){}},60)}
- function renderMarked(){var i=st.cur,Q=st.qs[i],q=Q.q,r=Q.res,end=left()<=0||!st.next;
+ function renderMarked(){var i=st.cur,Q=st.qs[i],q=Q.q,r=Q.res,end=left()<=0||(!st.next&&!!st.nn),wait=!end&&!st.next&&nxtLoad;
   var h=qHead(q,i)+'<div class="ppres '+(r.got===r.max?'full':r.got*2>=r.max?'half':'low')+'"><b>'+r.got+'/'+r.max+'</b><span>'+esc(r.summary||'')+'</span></div>'+
    q.parts.map(function(p){var pr=r.parts[p.id]||{got:0,fb:''},a=(Q.ans[p.id]||'').trim();return '<div class="pppart marked"><div class="ppq"><b>('+p.id+')</b> '+fmt(p.q)+' <span class="ppchip '+(pr.got===p.marks?'full':pr.got?'half':'low')+'">'+pr.got+'/'+p.marks+'</span></div>'+
     '<div class="ppyour"><span>Your answer</span>'+(a?esc(a).replace(/\n/g,'<br>'):hasInk(Q,p.id)?'':'<i>Nothing written'+(Q.sk&&Q.sk.length?' (see your working)':'')+'</i>')+(hasInk(Q,p.id)?'<img class="pphw" alt="Your handwritten answer to part '+p.id+'" src="'+png(Q.pk[p.id],phFor(p),1)+'">':'')+'</div>'+(pr.fb?'<p class="ppfb">'+fmt(pr.fb)+'</p>':'')+
     '<details class="ppms"><summary>Mark scheme and model answer</summary><ul>'+p.scheme.map(function(s){return '<li>'+fmt(s)+'</li>'}).join('')+'</ul>'+(p.model?'<p><b>Model answer:</b> '+fmt(p.model)+'</p>':'')+'</details></div>'}).join('')+
    (r.focus?'<p class="ppfocus">🎯 <b>Next, practise:</b> '+esc(r.focus)+'</p>':'')+
-   '<div class="ppact"><button type="button" class="plbig" data-a="next"'+(end?' data-k="end"':'')+'>'+(end?'See your results →':'Next question →')+'</button></div>';
-  var b=body(h);b.querySelector('[data-a=next]').onclick=function(){if(left()<=0||!st.next){finish();return}st.qs.push({q:st.next,ans:{},sk:[],res:null});st.next=null;st.cur=st.qs.length-1;st.phase='answer';sv();render()}}
+   '<div class="ppact"><button type="button" class="plbig" data-a="next"'+(end?' data-k="end"':'')+(wait?' disabled':'')+'>'+(end?'See your results →':wait?'Writing your next question…':'Next question →')+'</button></div>';
+  var b=body(h);b.querySelector('[data-a=next]').onclick=function(){if(left()<=0||(!st.next&&st.nn)){finish();return}if(!st.next){if(!nxtLoad&&!busy)gen();return}st.qs.push({q:st.next,ans:{},sk:[],res:null});st.next=null;st.cur=st.qs.length-1;st.phase='answer';sv();render()}}
  function renderDone(){var g=got(),pct=g[1]?Math.round(g[0]/g[1]*100):0,rr=48,C=2*Math.PI*rr,col=pct>=70?'var(--good-line)':pct>=50?'#EF9F27':'#e8742a',used=usedMs(),
    fo=[];st.qs.forEach(function(q){if(q.res&&q.res.focus&&q.res.got<q.res.max&&fo.indexOf(q.res.focus)<0)fo.push(q.res.focus)});
   var h='<div class="ppdone"><svg width="130" height="130" viewBox="0 0 120 120"><circle cx="60" cy="60" r="'+rr+'" fill="none" stroke="var(--soft2)" stroke-width="11"/><circle cx="60" cy="60" r="'+rr+'" fill="none" stroke="'+col+'" stroke-width="11" stroke-linecap="round" stroke-dasharray="'+(C*pct/100)+' '+C+'" transform="rotate(-90 60 60)"/><text x="60" y="60" text-anchor="middle" dy=".35em" font-size="26" font-weight="800" fill="var(--text)" font-family="system-ui">'+pct+'%</text></svg>'+
@@ -149,8 +149,8 @@ var PP=(function(){
  function mark(){if(busy)return;busy=true;var i=st.cur,Q=st.qs[i],noNext=left()<3*60000;st.phase='marking';sv();render();
   askMark(i,noNext).then(function(j){busy=false;var q=Q.q,parts={},g=0;(Array.isArray(j.parts)?j.parts:[]).forEach(function(p,k){var id=String(p&&p.id||q.parts[k]&&q.parts[k].id||'').toLowerCase().replace(/[^a-h]/g,'').slice(0,1);var qp=q.parts.filter(function(x){return x.id===id})[0];if(!qp)return;parts[id]={got:Math.max(0,Math.min(qp.marks,Math.round(+p.got||0))),fb:String(p.feedback||'').slice(0,600)}});
    q.parts.forEach(function(p){if(!parts[p.id])parts[p.id]={got:0,fb:''};g+=parts[p.id].got});Q.res={got:g,max:tot(q),parts:parts,summary:String(j.summary||'').slice(0,400),focus:String(j.focus||'').slice(0,200)};
-   st.next=noNext?null:cleanQ(j.next);st.phase='marked';sv();try{if(g)addXP(g*3)}catch(_){}render();
-   if(!noNext&&!st.next)askFirst().then(function(nq){st.next=nq;sv();var nb=ov&&ov.querySelector('[data-a=next]');if(nb&&left()>0){nb.dataset.k='';nb.textContent='Next question →'}},function(){})},fail(mark))}
+   var sc=st;st.next=noNext?null:cleanQ(j.next);st.nn=noNext?1:0;st.phase='marked';nxtLoad=!noNext&&!st.next;sv();try{if(g)addXP(g*3)}catch(_){}render();
+   if(!noNext&&!st.next)askFirst().then(function(nq){if(st!==sc)return;nxtLoad=false;st.next=nq;sv();var nb=ov&&ov.querySelector('[data-a=next]');if(nb&&st.phase==='marked'&&left()>0){nb.dataset.k='';nb.disabled=false;nb.textContent='Next question →'}},function(){if(st!==sc)return;nxtLoad=false;var nb=ov&&ov.querySelector('[data-a=next]');if(nb&&st.phase==='marked'&&left()>0){nb.disabled=false;nb.textContent='Next question →'}})},fail(mark))}
  function finish(){if(!st)return;unpause();st.phase='done';st.fin=Date.now();var g=got(),c=st;var H=hist();if(!c.logged&&g[1]){c.logged=1;H.push({id:String(c.start),src:'critical',d:today(),s:subjName(c),t:c.topics||'',tier:c.tier,g:g[0],m:g[1],mins:Math.round(usedMs()/60000),n:c.qs.filter(function(q){return q.res}).length,qs:c.qs.filter(function(q){return q.res}).map(function(q){return {t:q.q.title,g:q.res.got,m:q.res.max,f:q.res.focus||''}})});while(H.length>30)H.shift();save()}
   if(c.study)try{STUDY.stop()}catch(_){}sv();render();try{if(g[1]&&g[0]/g[1]>=.6)confetti()}catch(_){}}
  /* ----- setting up a paper ----- */

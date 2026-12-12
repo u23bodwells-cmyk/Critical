@@ -9,6 +9,7 @@ function lvtCards(m,lv){var us=goalUnits(m,lv),per=us.length>=8?3:5,out=[];
   u.lessons.forEach(function(l){l.cards.forEach(function(c){if(c.t==='Q'||c.t==='N'){var cc=Object.assign({},c);cc._lid=l.id;ex.push(cc)}})});
   var pick=shuffle(pool).slice(0,per-1).concat(shuffle(ex).slice(0,1));if(pick.length<per)pick=pick.concat(shuffle(ex).slice(1,1+per-pick.length));
   pick.forEach(function(c){var cc=Object.assign({},c);cc._u=ui;out.push(cc)})});
+ var seenQ={};out=out.filter(function(c){var k=String(c.p).replace(/\s+/g,' ').trim();if(seenQ[k])return false;seenQ[k]=1;return true});
  return shuffle(out)}
 function lvtMins(n){return Math.max(20,Math.round(n*1.1/5)*5)}
 function startLevelTest(m,lv){if(!lvtOpen(m,lv)){toast(LOCK,'Level test locked','Finish every lesson in Level '+lv+' first.');return}

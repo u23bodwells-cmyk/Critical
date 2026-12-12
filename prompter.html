@@ -466,7 +466,7 @@ function place(i){
 function setLine(i){
   if(i===cur)return;
   var old=T.lines[cur];
-  if(old){old.el.classList.remove('on');if(old.w)old.w.forEach(function(w){w.el.style.removeProperty('--p');w.el.classList.remove('lift')})}
+  if(old){old.el.classList.remove('on');if(old.w)old.w.forEach(function(w){w.el.style.removeProperty('--p');w.el.classList.remove('lift');w._p=null;w._l=null})}
   cur=i;lastWord=null;
   T.lines.forEach(function(L,j){var d=Math.abs(j-i);L.el.dataset.d=Math.min(4,d);L.el.classList.toggle('past',j<i)});
   T.lines[i].el.classList.add('on');
@@ -541,7 +541,7 @@ function finish(){
   $('doneMsg').textContent=msg;$('done').hidden=false;
   S.runs=(S.runs||0)+1;S.last=Math.round(wall);save();
 }
-function again(){stopCount();$('done').hidden=true;pos=0;wall=0;cur=-1;setPlaying(false);paint();if(S.count)countdown();else setPlaying(true)}
+function again(){stopCount();$('done').hidden=true;pos=0;wall=0;setPlaying(false);paint();if(S.count)countdown();else setPlaying(true)}
 function open(){
   T=build();if(!T.words||T.err)return;
   $('setup').hidden=true;player.hidden=false;$('done').hidden=true;

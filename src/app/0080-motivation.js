@@ -107,7 +107,7 @@ function BADGES(){var dc=doneCount('all'),st=S.st,a=[
  bdg('fu10','➕','Extra mile','Complete 10 follow-up practices',function(){var n=0;for(var k in S.fu)if(S.fu[k].n)n++;return [n,10]},'#378ADD'),
  bdg('test1','📝','Test passed','Pass a unit test',function(){var n=0;for(var k in S.tests)if(S.tests[k].passed)n++;return [n,1]},'#7F77DD'),
  bdg('test100','🥇','Full marks','Score 100% on a unit test',function(){var b=0;for(var k in S.tests)b=Math.max(b,S.tests[k].best||0);return [b===100?1:0,1]},'#EF9F27'),
- bdg('testall','🎖️','Fully qualified','Pass all 10 unit tests',function(){var n=0;for(var k in S.tests)if(S.tests[k].passed)n++;return [n,UNITS.length]},'#534AB7'),
+ bdg('testall','🎖️','Fully qualified','Pass every unit test',function(){var n=0,t=0;UNITS.forEach(function(u){if(TESTS[u.id]){t++;if(S.tests[u.id]&&S.tests[u.id].passed)n++}});return [n,Math.max(1,t)]},'#534AB7'),
  bdg('m1','🎛️','First criticality','Pass control room mission 1',function(){return [S.missions.m1?1:0,1]},'#D85A30'),
  bdg('m2','📈','Power ascension','Pass control room mission 2',function(){return [S.missions.m2?1:0,1]},'#D85A30'),
  bdg('m3','🧪','Xenon tamer','Pass control room mission 3',function(){return [S.missions.m3?1:0,1]},'#D85A30'),

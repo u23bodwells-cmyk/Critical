@@ -1,5 +1,5 @@
 /* ===== lesson log (for pace and weekly reports) and Ideas to remember (spaced review of quantum concepts) ===== */
-function plogAdd(tr){var d=ymdL(),L=S.pathLog;if(!L||typeof L!=='object')L=S.pathLog={};var e=L[d]||(L[d]={});e[tr]=(e[tr]||0)+1;var ks=Object.keys(L).sort();while(ks.length>150)delete L[ks.shift()]}
+function plogAdd(tr){var d=ymdL(),L=S.pathLog;if(!L||typeof L!=='object')L=S.pathLog={};var e=L[d]||(L[d]={});e[tr]=(e[tr]||0)+1;var pz=function(s){return s.split('-').map(function(n){return ('0'+n).slice(-2)}).join('-')},ks=Object.keys(L).sort(function(a,b){a=pz(a);b=pz(b);return a<b?-1:a>b?1:0});while(ks.length>150)delete L[ks.shift()]}
 function plogCount(days,tracks){var L=S.pathLog||{},n=0,now=new Date();for(var i=0;i<days;i++){var d=new Date(now);d.setDate(d.getDate()-i);var k=ymdLof(d),e=L[k];if(!e)continue;for(var t in e)if(!tracks||tracks.indexOf(t)>=0)n+=e[t]}return n}
 function ymdLof(d){return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
 var IDEA_INT=[1,3,7,14,30,60];

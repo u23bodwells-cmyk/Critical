@@ -159,7 +159,7 @@ button:focus-visible,.lnk:focus-visible,input:focus-visible{outline:2px solid #2
   function start() { var n = Date.now(); if (!S.run) S.run = { start: n, acc: 0, seg: n }; else if (!S.run.seg) S.run.seg = n; save(); wake(true); paint(); if (window.HW_RADIO) HW_RADIO.timer('run'); }
   function pause() { var r = S.run; if (!r || !r.seg) return; r.acc += Date.now() - r.seg; r.seg = null; save(); wake(false); paint(); if (window.HW_RADIO) HW_RADIO.timer('pause'); }
   function finish(toCritical) { var r = S.run; if (!r) return; var ms = elapsed(), d = ymd(r.start); S.days[d] = (S.days[d] || 0) + ms; S.log.push({ d: d, at: r.start, ms: ms }); if (S.log.length > 120) S.log = S.log.slice(-120);
-    var keys = Object.keys(S.days); if (keys.length > 60) keys.sort(function (a, b) { return new Date(a) - new Date(b); }).slice(0, keys.length - 60).forEach(function (k) { delete S.days[k]; });
+    var keys = Object.keys(S.days); if (keys.length > 60) keys.sort(function (a, b) { var x = a.split('-'), y = b.split('-'); return (new Date(+x[0], +x[1] - 1, +x[2]) - new Date(+y[0], +y[1] - 1, +y[2])) || 0; }).slice(0, keys.length - 60).forEach(function (k) { delete S.days[k]; });
     S.run = null; save(); wake(false); if (window.HW_RADIO) HW_RADIO.timer('stop');
     studyLog(ms);
     if (toCritical) { location.href = 'critical.html#hwdone'; return; }

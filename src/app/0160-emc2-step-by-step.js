@@ -12,7 +12,7 @@ WIDGETS.joules=function(box){var EX=[[1,'Lifting an apple 1 metre up'],[100,'A 1
  i=0,cv=canvas(box,170),s=slider(box,'Example',0,EX.length-1,1,0,function(v){return (v+1)+' of '+EX.length},function(v){i=v;upd()}),out=el('div','jbig',null,box);
  function upd(){var e=EX[i];out.innerHTML='<div class="jval">'+(e[0]<1e9?commas(e[0]):sciH(e[0]))+' J</div><div class="jdesc">'+e[1]+'</div>';draw()}
  function draw(){var g=prep(cv),c=g.c,W=g.W,H=g.H,n=EX.length,bw=(W-20)/n,mx=17;c.font='11px system-ui';
-  EX.forEach(function(e,k){var h=(Math.log10(e[0])+0.6)/(mx+0.6)*(H-34),x=10+k*bw+bw*0.18,w=bw*0.64;c.fillStyle=k===i?cssv('--accent'):cssv('--soft2');c.beginPath();c.roundRect(x,H-18-h,w,h,4);c.fill();
+  EX.forEach(function(e,k){var h=(Math.log10(e[0])+0.6)/(mx+0.6)*(H-34),x=10+k*bw+bw*0.18,w=bw*0.64;c.fillStyle=k===i?cssv('--accent'):cssv('--soft2');c.beginPath();if(c.roundRect)c.roundRect(x,H-18-h,w,h,4);else c.rect(x,H-18-h,w,h);c.fill();
    c.fillStyle=k===i?cssv('--accent'):cssv('--faint');c.textAlign='center';c.fillText('10'+sup(Math.round(Math.log10(e[0]))),x+w/2,H-4)});
   c.textAlign='left';c.fillStyle=cssv('--muted');c.fillText('Each bar is 10, 100, 1000… times taller in energy than it looks: a log scale',10,12)}
  function sup(n){return String(n).split('').map(function(d){return '⁰¹²³⁴⁵⁶⁷⁸⁹'[+d]}).join('')}

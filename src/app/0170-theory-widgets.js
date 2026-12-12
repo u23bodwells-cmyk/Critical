@@ -148,7 +148,7 @@ WIDGETS.bounceDemo=function(box){var T=[['Heavy nucleus (like uranium)',238],['H
 /* ---- control rods: raise, lower, hold, trip ---- */
 WIDGETS.rodBank=function(box){var cv=canvas(box,230),r=row(box),bOut=btn(r,'▲ Withdraw',function(){mv(-8)}),bIn=btn(r,'▼ Insert',function(){mv(8)}),bTrip=btn(r,'TRIP',function(){trip(false)}),m=msg(box),tick=el('div','shtick',null,box);
  bTrip.classList.add('tripbtn');var CRIT=50,ins=CRIT,P=50,hist=[],tq=0,tripped=false,auto=false,fall=0,reset=0,steadyT=0,done={};
- function mv(d){if(tripped)return;ins=Math.max(0,Math.min(100,ins+d))}
+ function mv(d){if(tripped)return;ins=Math.max(0,Math.min(100,ins+d));if(Math.abs(ins-CRIT)<4)ins=CRIT}
  function trip(a){if(tripped)return;tripped=true;auto=a;fall=0;reset=0;if(!a&&done.up&&done.down&&done.hold)done.trip=1}
  function show(){var L=[['up','Make power rise'],['down','Make it fall'],['hold','Hold it steady for 5 s'],['trip','Then trip the reactor']];tick.innerHTML=L.map(function(x){return '<span class="'+(done[x[0]]?'ok':'')+'">'+(done[x[0]]?'✓ ':'')+x[1]+'</span>'}).join('')}
  anim(cv,function(dt){var g=prep(cv),c=g.c,W=g.W,H=g.H;
