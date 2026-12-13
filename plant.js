@@ -1007,6 +1007,25 @@ function boardDetail(s) {
   var add = function (geo, col, x, y, z, rx) { if (rx) geo.rotateX(rx); geo.translate(x, y, z); geo.applyMatrix4(M); BTAGS.push([geo, col]); };
   for (var i = -14; i <= 14; i++) add(new THREE.BoxGeometry(0.075, 0.016, 0.004), tc[(((i * 7) % 8) + 8) % 8], i * 0.118 + 0.02, PY0 + 0.012, PZ + 0.0485);
   [-1.34, -0.44, 0.44, 1.34].forEach(function (cx) { var hx = cx + (cx < 0 ? 0.37 : -0.37); add(new THREE.CylinderGeometry(0.012, 0.012, 0.01, 8), 0xc9ccd0, hx, 0.62, -0.052, Math.PI / 2); add(new THREE.BoxGeometry(0.004, 0.016, 0.004), 0x111111, hx, 0.62, -0.0468); add(new THREE.BoxGeometry(0.11, 0.032, 0.003), 0xe9e7de, cx, 0.72, -0.0535); });
+  /* round 3: annunciator window box (raised bezel + mullions between the windows), panel side posts, desk seams and side lips, key switches and push-to-test lamp bezels on the shelf, bezels round the DRPI and demand counters */
+  var addM = function (geo, col, Mx, x, y, z) { geo.translate(x, y, z); geo.applyMatrix4(Mx); BTAGS.push([geo, col]); }, Bg = function (w, h, d) { return new THREE.BoxGeometry(w, h, d); }, Cg = function (rt, rb, h, n) { var q = new THREE.CylinderGeometry(rt, rb, h, n || 12); q.rotateX(Math.PI / 2); return q; };
+  if (s.annF) { var Ma = s.annF.matrixWorld, c, r, aw = SW - 0.08, ah = 0.4, ay = 0.23;
+    addM(Bg(aw + 0.04, 0.016, 0.02), 0x0c0d0e, Ma, 0, ay + ah / 2 + 0.006, 0.01); addM(Bg(aw + 0.04, 0.016, 0.02), 0x0c0d0e, Ma, 0, ay - ah / 2 - 0.006, 0.01);
+    addM(Bg(0.016, ah + 0.03, 0.02), 0x0c0d0e, Ma, -aw / 2 - 0.012, ay, 0.01); addM(Bg(0.016, ah + 0.03, 0.02), 0x0c0d0e, Ma, aw / 2 + 0.012, ay, 0.01);
+    for (c = 1; c < 14; c++) addM(Bg(0.0045, ah, 0.009), 0x101112, Ma, -aw / 2 + c * aw / 14, ay, 0.0065);
+    for (r = 1; r < 3; r++) addM(Bg(aw, 0.0045, 0.009), 0x101112, Ma, 0, ay - ah / 2 + r * ah / 3, 0.0065); }
+  var pm = s.g.matrixWorld, pc = (PY0 + PY1) / 2, ph = PY1 - PY0, i2;
+  [-1, 1].forEach(function (sd) { add(new THREE.BoxGeometry(0.022, ph, 0.012), 0x8c9094, sd * (SW / 2 - 0.011), pc, PZ + 0.006); });
+  [-0.9, 0, 0.9].forEach(function (x) { add(new THREE.BoxGeometry(0.05, 0.06, 0.0035), 0x7d8286, x, PY1 - 0.03, PZ + 0.00175); add(new THREE.BoxGeometry(0.05, 0.06, 0.0035), 0x7d8286, x, PY0 + 0.03, PZ + 0.00175); });
+  if (s.desk) { var Md = s.desk.matrixWorld;
+    [-1, 1].forEach(function (sd) { addM(Bg(0.014, 0.012, SL - 0.03), 0x23262a, Md, sd * (SW / 2 - 0.007), 0.006, -SL / 2 - 0.01); });
+    [-0.9, 0, 0.9].forEach(function (x) { addM(Bg(0.005, 0.003, SL - 0.04), 0x1c1e21, Md, x, 0.0015, -SL / 2 - 0.01); });
+    addM(Bg(SW - 0.06, 0.006, 0.014), 0x9ea2a6, Md, 0, 0.003, -0.05); }
+  var sy = PY0 + 0.0275, sz = PZ + 0.022;
+  [1.12, 1.24, 1.36, 1.48].forEach(function (x, k) { addM(Cg(0.0165, 0.0175, 0.01, 14), 0xb9bdc1, pm, x, sy + 0.005, sz); addM(Cg(0.011, 0.011, 0.007, 14), [0xd8332a, 0xf0b92c, 0xeeeeee, 0x34b24a][k], pm, x, sy + 0.011, sz); });
+  [1.64, 1.76].forEach(function (x) { addM(Cg(0.0175, 0.0175, 0.008, 14), 0x14161a, pm, x, sy + 0.004, sz); addM(Cg(0.0095, 0.0095, 0.007, 12), 0xc8cbd0, pm, x, sy + 0.01, sz); addM(Bg(0.003, 0.012, 0.004), 0x0a0a0a, pm, x, sy + 0.0145, sz); addM(Bg(0.022, 0.0035, 0.007), 0xcfa43a, pm, x + 0.003, sy + 0.0165, sz - 0.002); });
+  if (s.def.id === 'rx') [[0, 2.11, 0.92, 0.41], [0, 1.85, 0.62, 0.098]].forEach(function (q) { var x = q[0], y = q[1], w = q[2] / 2 + 0.01, h = q[3] / 2 + 0.01, z = PZ + 0.008;
+    add(new THREE.BoxGeometry(w * 2 + 0.014, 0.014, 0.016), 0x16181b, x, y + h, z); add(new THREE.BoxGeometry(w * 2 + 0.014, 0.014, 0.016), 0x16181b, x, y - h, z); add(new THREE.BoxGeometry(0.014, h * 2, 0.016), 0x16181b, x - w, y, z); add(new THREE.BoxGeometry(0.014, h * 2, 0.016), 0x16181b, x + w, y, z); });
 }
 function joints() {
   var A0 = (SECDEF[0].a - BSTEP / 2), A1 = (SECDEF[SECDEF.length - 1].a + BSTEP / 2), T = [], K = [], M = new THREE.Matrix4(), Y = new THREE.Object3D();
@@ -1023,6 +1042,11 @@ function panelBG(s) {
   for (i = 0; i <= 4; i++) { screw(g, Math.max(10, Math.min(PCW - 10, PCW * i / 4)), 10, 4); screw(g, Math.max(10, Math.min(PCW - 10, PCW * i / 4)), PCH - 10, 4); screw(g, Math.max(10, Math.min(PCW - 10, PCW * i / 4)), PCH / 2, 4); }
   s.mimic.forEach(function (m) { g.lineJoin = 'round'; g.lineCap = 'round'; g.strokeStyle = 'rgba(0,0,0,.42)'; g.lineWidth = (m.w || 9) + 4; g.beginPath(); m.pts.forEach(function (p, j) { var X = px(p[0]), Y = py(p[1]); if (j) g.lineTo(X, Y); else g.moveTo(X, Y); }); g.stroke(); });
   s.mimic.forEach(function (m) { g.strokeStyle = m.col; g.lineWidth = m.w || 9; g.lineJoin = 'round'; g.lineCap = 'round'; g.beginPath(); m.pts.forEach(function (p, j) { var X = px(p[0]), Y = py(p[1]); if (j) g.lineTo(X, Y); else g.moveTo(X, Y); }); g.stroke(); });
+  /* mimic lines: a lighter core along each run and a breaker / valve symbol on the long straight runs */
+  s.mimic.forEach(function (m) { var lw = m.w || 9; if (lw < 6 || !m.pts || m.pts.length < 2) return; g.save(); g.lineJoin = 'round'; g.lineCap = 'round'; g.strokeStyle = 'rgba(255,255,255,.22)'; g.lineWidth = Math.max(2, lw * 0.28); g.beginPath(); m.pts.forEach(function (p, j) { var X = px(p[0]), Y = py(p[1]); if (j) g.lineTo(X, Y); else g.moveTo(X, Y); }); g.stroke();
+    for (var j = 1; j < m.pts.length; j++) { var x0 = px(m.pts[j - 1][0]), y0 = py(m.pts[j - 1][1]), x1 = px(m.pts[j][0]), y1 = py(m.pts[j][1]), L = Math.hypot(x1 - x0, y1 - y0); if (L < 300) continue;
+      g.save(); g.translate((x0 + x1) / 2, (y0 + y1) / 2); g.rotate(Math.atan2(y1 - y0, x1 - x0)); g.fillStyle = '#ecece6'; g.fillRect(-17, -lw / 2 - 6, 34, lw + 12); g.strokeStyle = '#1a1a1a'; g.lineWidth = 3; g.strokeRect(-17, -lw / 2 - 6, 34, lw + 12); g.fillStyle = m.col; g.fillRect(-9, -lw / 2 - 1, 18, lw + 2); g.restore(); }
+    g.restore(); });
   s.grp.forEach(function (b) { var x0 = px(b[0]), x1 = px(b[1]), y0 = py(b[3]), y1 = py(b[2]); g.fillStyle = 'rgba(255,255,255,.16)'; g.fillRect(x0, y0, x1 - x0, y1 - y0); g.strokeStyle = b[5] || '#26394d'; g.lineWidth = 4; g.strokeRect(x0, y0, x1 - x0, y1 - y0); g.strokeStyle = 'rgba(0,0,0,.18)'; g.lineWidth = 3; g.strokeRect(x0 + 4, y0 + 4, x1 - x0 - 8, y1 - y0 - 8); g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 1.5; g.strokeRect(x0 - 3, y0 - 3, x1 - x0 + 6, y1 - y0 + 6);
     var tw =Math.min(x1 - x0 - 20, Math.max(180, b[4].length * 15)); tag(g, b[4], (x0 + x1) / 2, y0, tw, 30, 20, b[5] || '#26394d', '#fff'); });
   (s.artP || []).forEach(function (f) { f(g); });
@@ -6082,6 +6106,23 @@ function addTurbine(scene) { var K = HALL.link; if (!K) return; var T = { x0: -4
     T.wisps = []; [[-38.6, 2.6, AZ + 0.6], [-24.6, 2.5, AZ - 1.2], [-13.4, 2.5, AZ + 1.2], [-2.2, 2.4, AZ - 1.2], [-22, 0.4, 34.0], [-25.5, 0.4, 34.0], [pcx - 4.2, TH - 1.4, pcz], [pcx + 4.2, TH - 1.4, pcz], [8.6, 3.6, 34.1]].forEach(function (q) { for (var n = 0; n < 4; n++) { var sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: wT, transparent: true, opacity: 0, depthWrite: false })); sp.position.set(q[0], q[1], q[2]); TB.add(sp); T.wisps.push({ sp: sp, o: q, ph: n / 4 + Math.random() * 0.2, dx: (Math.random() - 0.5) * 0.5, dz: (Math.random() - 0.5) * 0.5 }); } });
     var fw = HALL.fxTick; HALL.fxTick = function (dt) { fw(dt); if (!T.g.visible || !T.wisps) return; var tb = S.p && S.p.x && S.p.x.tb || {}, kk = clamp((tb.rpm != null ? tb.rpm : 0) / 3000, 0, 1) * (0.5 + 0.5 * clamp((tb.mw || 0) / 1150, 0, 1)); T.wt = (T.wt || 0) + dt * 0.35; T.wisps.forEach(function (w) { var f = (T.wt + w.ph) % 1; w.sp.position.set(w.o[0] + w.dx * f, w.o[1] + f * 1.5, w.o[2] + w.dz * f); var sc = 0.25 + f * 1.3; w.sp.scale.set(sc, sc, 1); w.sp.material.opacity = kk * 0.5 * Math.sin(f * Math.PI) * (1 - f * 0.5); }); };
   })();
+  /* round 3 detail: pipe colour bands on the main steam lines, hydrogen bottle rack, seal oil skid, neutral earthing cabinet, turning gear */
+  try { (function () { var bd = [], k, d;
+    [-3.9, -1.3, 1.3, 3.9].forEach(function (dz) { for (k = 0; k < 5; k++) bd.push([T.x0 + 1.3 + k * 0.9, 2.2, AZ + dz, 0, Math.PI / 2, 0]); });
+    inst(new THREE.TorusGeometry(0.375, 0.035, 6, 20), red, bd);
+    /* hydrogen bottle rack on the aisle side of the exciter */ var hb = [], hx0 = 4.6, hz = AZ - 4.0;
+    for (k = 0; k < 8; k++) hb.push([hx0 + 0.3 + k * 0.3, 0.85, hz]);
+    inst(new THREE.CylinderGeometry(0.12, 0.12, 1.5, 12), mat(0x2f6fb3, 0.4, 0.5), hb);
+    inst(new THREE.SphereGeometry(0.12, 12, 6), mat(0x2f6fb3, 0.4, 0.5), hb.map(function (p) { return [p[0], 1.6, p[2], 0, 0, 0, 1, 0.5, 1]; }));
+    B(2.6, 0.06, 0.5, yel, hx0 + 1.35, 0.5, hz); B(2.6, 0.06, 0.5, yel, hx0 + 1.35, 1.2, hz); [hx0 + 0.05, hx0 + 2.65].forEach(function (x) { B(0.06, 1.7, 0.5, yel, x, 0.85, hz); });
+    route([[hx0 + 0.3, 1.75, hz], [hx0 + 0.3, 2.1, hz], [hx0 + 0.3, 2.1, AZ - 2.0], [hx0 - 0.5, 2.1, AZ - 2.0]], 0.04, chrome, 0.15, 24);
+    sign(1.2, 0.3, function (g, w, h) { g.fillStyle = '#e3b51f'; g.fillRect(0, 0, w, h); ctext(g, 'H2 SUPPLY · NO NAKED FLAME', w / 2, h / 2 + 2, h * 0.34, '#111', 'center', w - 8, '900'); }, hx0 + 1.35, 1.95, hz - 0.28, Math.PI, 200);
+    /* generator seal oil skid */ var sx = -3.0, sz = AZ - 3.9; B(3.0, 0.15, 1.2, structM, sx, 0.08, sz); Cx(0.45, 1.8, jk, sx - 0.4, 0.75, sz, 20); Cx(0.3, 1.2, casingM, sx + 0.8, 0.6, sz, 16); B(0.5, 0.9, 0.35, white, sx + 1.3, 0.6, sz + 0.3);
+    [-0.4, 0.8].forEach(function (dx) { Cy(0.2, 0.3, black, sx + dx, 1.25, sz + 0.0, 12); }); route([[sx - 0.4, 1.2, sz], [sx - 0.4, 1.9, sz], [sx - 0.4, 1.9, AZ - 2.0]], 0.07, galv, 0.2, 20);
+    sign(1.0, 0.24, function (g, w, h) { g.fillStyle = '#1d3f7a'; g.fillRect(0, 0, w, h); ctext(g, 'SEAL OIL UNIT', w / 2, h / 2 + 2, h * 0.5, '#fff', 'center', w - 8, '900'); }, sx, 1.35, sz - 0.62, Math.PI, 200);
+    /* generator neutral earthing cabinet */ B(0.9, 2.0, 0.6, mat(0xb9bfc2, 0.5, 0.3), -9.5, 1.0, AZ - 3.2); B(0.04, 1.7, 0.5, dark, -9.5, 1.0, AZ - 3.52); sign(0.7, 0.2, function (g, w, h) { g.fillStyle = '#c21f17'; g.fillRect(0, 0, w, h); ctext(g, 'GEN NEUTRAL · 24 kV', w / 2, h / 2 + 2, h * 0.4, '#fff', 'center', w - 6, '900'); }, -9.5, 1.75, AZ - 3.52, Math.PI, 250);
+    /* turning gear housing and motor at the generator end of the LP rotor coupling */ B(0.7, 0.6, 0.9, casingD, -7.64, 0.3, AZ + 1.5); Cz(0.22, 0.7, red, -7.64, 0.9, AZ + 1.5, 16);
+  })(); } catch (e) { console.warn('turbine detail 3', e); }
   if (!HALL._tbw) { HALL._tbw = 1; var f0 = HALL.fxTick; HALL.fxTick = function (dt) { f0(dt); try { tbTick(dt); } catch (e) {} }; }
 }
 function tbTick(dt) { var T = HALL.tb; if (!T) return; var x = S.p && S.p.x, tb = x && x.tb || {}, rpm = tb.rpm != null ? tb.rpm : (tb.latched ? 3000 : 0), k = clamp(rpm / 3000, 0, 1), near = CAM.z > 9.5 && CAM.x < T.x1 + 1, inside = CAM.z > T.z0 && CAM.x < T.x1;
@@ -9581,18 +9622,20 @@ var FAST = {
 var FMU = { P: null, H: 1 << 31,
   run: function (sc) { if (!FMU.P) FMU.P = THREE.Object3D.prototype.updateMatrixWorld; FMU.go(sc, false); },
   /* give every object the same extra fields up front, so the per-frame walk below never looks up a field that isn't there (that is slow) */
-  seed: function (sc) { FMU.P = THREE.Object3D.prototype.updateMatrixWorld; sc.traverse(function (o) { var p = o.position, q = o.quaternion, s = o.scale; o._fm = [p.x, p.y, p.z, q.x, q.y, q.z, q.w, s.x, s.y, s.z]; o._fp = o.parent; o._fx = o.updateMatrixWorld !== FMU.P; if (o._mq === undefined) o._mq = null; if (o._mgs === undefined) { o._mgs = null; o._mgn = 0; } }); },
+  seed: function (sc) { FMU.P = THREE.Object3D.prototype.updateMatrixWorld; sc.traverse(function (o) { var p = o.position, q = o.quaternion, s = o.scale; o._fm = [p.x, p.y, p.z, q.x, q.y, q.z, q.w, s.x, s.y, s.z]; o._fp = o.parent; o._fx = o.updateMatrixWorld !== FMU.P; if (o._mq === undefined) o._mq = null; if (o._mgc === undefined) o._mgc = false; if (o._mga === undefined) o._mga = null; if (o._mgs === undefined) { o._mgs = null; o._mgn = 0; } }); },
   go: function (o, force) {
     var fx = o._fx; if (fx === undefined) fx = o._fx = o.updateMatrixWorld !== FMU.P;
     if (fx) { o.updateMatrixWorld(force); return; } /* cameras and anything else with its own version */
     var bq = o._mq;
     if (o.matrixAutoUpdate) { var c = o._fm, p = o.position, q = o.quaternion, s = o.scale; if (c === undefined) c = o._fm = [NaN, 0, 0, 0, 0, 0, 0, 0, 0, 0];
-      if (c[0] !== p.x || c[1] !== p.y || c[2] !== p.z || c[3] !== q._x || c[4] !== q._y || c[5] !== q._z || c[6] !== q._w || c[7] !== s.x || c[8] !== s.y || c[9] !== s.z) { c[0] = p.x; c[1] = p.y; c[2] = p.z; c[3] = q._x; c[4] = q._y; c[5] = q._z; c[6] = q._w; c[7] = s.x; c[8] = s.y; c[9] = s.z; o.matrix.compose(p, q, s); force = true; if (bq) { BATCH.evict(bq); bq = null; } }
-    } else { force = true; if (bq) { BATCH.evict(bq); bq = null; } } /* a hand-set matrix: always pass it on, as three.js would */
+      if (c[0] !== p.x || c[1] !== p.y || c[2] !== p.z || c[3] !== q._x || c[4] !== q._y || c[5] !== q._z || c[6] !== q._w || c[7] !== s.x || c[8] !== s.y || c[9] !== s.z) { c[0] = p.x; c[1] = p.y; c[2] = p.z; c[3] = q._x; c[4] = q._y; c[5] = q._z; c[6] = q._w; c[7] = s.x; c[8] = s.y; c[9] = s.z; o.matrix.compose(p, q, s); force = true; if (bq) { BATCH.evict(bq); bq = null; } if (o._mgc) BATCH.evictX(o); }
+    } else { force = true; if (bq) { BATCH.evict(bq); bq = null; } if (o._mgc) BATCH.evictX(o); }
+    if (o._mgc && (!o.visible || o._fp !== o.parent)) BATCH.evictX(o); /* a hand-set matrix: always pass it on, as three.js would */
     /* a batched mesh that was hidden, given a new material or geometry, or put on another layer: draw it on its own from now on */
     if (bq && (!o.visible || o.material !== bq.m || o.geometry !== bq.g || o.layers.mask !== FMU.H || bq.g.attributes.position.version !== bq.gv || (bq.g.index ? bq.g.index.version : -1) !== bq.gi)) BATCH.evict(bq);
     if (force || o.matrixWorldNeedsUpdate || o._fp !== o.parent) { if (o.parent === null) o.matrixWorld.copy(o.matrix); else o.matrixWorld.multiplyMatrices(o.parent.matrixWorld, o.matrix); o.matrixWorldNeedsUpdate = false; o._fp = o.parent; force = true; }
     var ch = o.children, n = ch.length; if (n === 0) return;
+    if (o._mga) o._mga.forEach(function (P) { if (P.parent !== o) { BATCH.evictX(P); o._mga.delete(P); } }); /* a group whose meshes were batched into this one was removed or moved elsewhere */
     if (o._mgs) { var nm = 0; for (var i = 0; i < n; i++) { var k = ch[i]; if (k._mq) nm++; if (k.matrixWorldAutoUpdate === true || force === true) FMU.go(k, force); } if (nm !== o._mgn) BATCH.lost(o); } /* a batched mesh was removed from here (or moved to another parent) */
     else for (var j = 0; j < n; j++) { var k2 = ch[j]; if (k2.matrixWorldAutoUpdate === true || force === true) FMU.go(k2, force); }
   }
@@ -9930,26 +9973,39 @@ var BATCH = { HIDE: 1 << 31, CELL: 12, CELL_OUT: 40, src: [], list: [], out: 0, 
   sig: function (g) { return Object.keys(g.attributes).sort().map(function (k) { var a = g.attributes[k]; return k + a.itemSize + (a.normalized ? 'n' : '') + a.array.constructor.name; }).join(','); },
   /* the same test CULL uses to decide a mesh is small enough to hide when far away */
   cullable: function (o) { for (var q = o; q; q = q.parent) if (q.userData && q.userData.noCull) return false; if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); var bs = o.geometry.boundingSphere; return !!(bs && bs.radius < 1.6); },
+  /* where a mesh's batch lives: a plain static Group of meshes (a control, a prop) is merged with its sibling groups into one batch under the group's parent;
+     the group itself is watched by FMU (moves, hides, is re-parented: its meshes leave the batch and draw on their own) */
+  anchor: function (o) { var P = o.parent; return P.userData._bx ? P.parent : P; },
+  xok: function (P) { var A = P && P.parent; return !!(A && P.type === 'Group' && (A.isScene || A.userData._bok) && A.updateMatrixWorld === THREE.Object3D.prototype.updateMatrixWorld && P.visible && P.matrixAutoUpdate && P.updateMatrixWorld === THREE.Object3D.prototype.updateMatrixWorld && !P.userData._zone && !P.userData.noBatchX); },
+  rel: function (o, M) { return o.parent.userData._bx ? M.multiplyMatrices(o.parent.matrix, o.matrix) : o.matrix; },
+  /* identical plain opaque materials (no emissive, no userData) batch together; each mesh keeps its own material and BATCH.watch takes a batch apart if one of them changes */
+  msig: function (m) { var c = BATCH._ms || (BATCH._ms = new Map()), k = c.get(m); if (k) return k;
+    if (m.isMeshStandardMaterial && !m.isMeshPhysicalMaterial && !m.transparent && m.opacity === 1 && !(m.emissive && m.emissive.getHex()) && !m.userData.noShare && !Object.keys(m.userData).length && m.onBeforeCompile === THREE.Material.prototype.onBeforeCompile) { try { k = 's' + MATD.sig(m) + '|' + [m.opacity, m.normalScale && m.normalScale.x, m.normalScale && m.normalScale.y, m.bumpScale, m.aoMapIntensity, m.lightMapIntensity, m.displacementScale, m.envMapIntensity, m.dithering, m.shadowSide, m.blending, m.depthFunc, m.alphaToCoverage, m.premultipliedAlpha].join(','); } catch (e) { k = 'i' + m.id; } } else k = 'i' + m.id; c.set(m, k); return k; },
+  watch: function () { var t = performance.now(); if (t - (BATCH._wt || 0) < 500) return; BATCH._wt = t; var L = BATCH.mwl; if (!L) return;
+    for (var i = 0; i < L.length; i++) { var b = L[i]; if (b.live <= 0 || !b.mw) continue; for (var j = 0; j < b.mw.length; j++) { var e = b.mw[j]; if (e.done) continue; if (MATD.snap(e.m) !== e.s0) { e.done = true; var all = e.m === b.mesh.material; b.src.forEach(function (q) { if (q.b && (all || q.m === e.m)) BATCH.evict(q); }); if (all) break; } } } },
+  /* the group of batched meshes changed (moved, hid, re-parented): its meshes draw on their own again */
+  evictX: function (P) { var L = P._mgs; if (!L) return; for (var i = 0; i < L.length; i++) { var q = L[i]; if (q.b && q.x) BATCH.evict(q); } },
   build: function (sc) {
     if (!sc) return; var t0 = performance.now(), hits = new Set(HITS), skip = [], cands = [], groups = new Map(), V = new THREE.Vector3(), M = new THREE.Matrix4();
     try { if (HAND && HAND.root) skip.push(HAND.root); } catch (e) {} try { if (FEEL.people) { if (FEEL.people.sup) skip.push(FEEL.people.sup); if (FEEL.people.walk) skip.push(FEEL.people.walk); } } catch (e) {}
     sc.updateMatrixWorld(true);
     sc.traverse(function (o) { if (BATCH.ok(o, hits, skip)) cands.push(o); });
     try { MATD.run(cands); } catch (e) { try { console.error(e); } catch (x) {} }
-    cands.forEach(function (o) { var g = o.geometry; if (!g.boundingSphere) g.computeBoundingSphere(); V.copy(g.boundingSphere.center).applyMatrix4(o.matrix); var C = (o.layers.mask & 2) ? BATCH.CELL_OUT : BATCH.CELL, cell = Math.floor(V.x / C) + ',' + Math.floor(V.y / C) + ',' + Math.floor(V.z / C), cu = BATCH.cullable(o);
-      var key = o.parent.id + '|' + o.material.id + '|' + o.layers.mask + '|' + (o.castShadow ? 1 : 0) + (o.receiveShadow ? 1 : 0) + (o.frustumCulled ? 1 : 0) + (cu ? 1 : 0) + '|' + o.renderOrder + '|' + BATCH.sig(g) + '|' + cell;
+    var M2 = new THREE.Matrix4(); try { Object.keys(SEC).forEach(function (k) { var q = SEC[k]; [q.g, q.desk, q.annF].forEach(function (g) { if (g) g.userData._bok = 1; }); }); } catch (e) {} cands.forEach(function (o) { var P = o.parent; if (P.userData._bx === undefined) P.userData._bx = BATCH.xok(P) ? 1 : 0; });
+    cands.forEach(function (o) { var g = o.geometry; if (!g.boundingSphere) g.computeBoundingSphere(); V.copy(g.boundingSphere.center).applyMatrix4(BATCH.rel(o, M2)); var C = (o.layers.mask & 2) ? BATCH.CELL_OUT : BATCH.CELL, cell = Math.floor(V.x / C) + ',' + Math.floor(V.y / C) + ',' + Math.floor(V.z / C), cu = BATCH.cullable(o);
+      var key = BATCH.anchor(o).id + '|' + BATCH.msig(o.material) + '|' + o.layers.mask + '|' + (o.castShadow ? 1 : 0) + (o.receiveShadow ? 1 : 0) + (o.frustumCulled ? 1 : 0) + (cu ? 1 : 0) + '|' + o.renderOrder + '|' + BATCH.sig(g) + '|' + cell;
       var L = groups.get(key); if (!L) groups.set(key, L = []); L.push(o); });
     var nb = 0, nm = 0; groups.forEach(function (L) { if (L.length < 2) return; try { BATCH.merge(L, M); nb++; nm += L.length; } catch (e) { try { console.error(e); } catch (x) {} } });
     if (nb) { BATCH.on = true; CULL.list = null; }
     BATCH.stat = { batches: BATCH.list.length, meshes: BATCH.src.length, ms: Math.round(performance.now() - t0) };
   },
   merge: function (L, M) {
-    var o0 = L[0], par = o0.parent, g0 = o0.geometry, names = Object.keys(g0.attributes), nv = 0, ni = 0, i, j;
+    var o0 = L[0], par = BATCH.anchor(o0), g0 = o0.geometry, names = Object.keys(g0.attributes), nv = 0, ni = 0, i, j;
     L.forEach(function (o) { var g = o.geometry, n = g.attributes.position.count; nv += n; ni += g.index ? g.index.count : n; });
     var attrs = {}; names.forEach(function (k) { var a = g0.attributes[k]; attrs[k] = new a.array.constructor(nv * a.itemSize); });
-    var idx = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni), vo = 0, io = 0, NM = new THREE.Matrix3(), V = new THREE.Vector3(), b = { mesh: null, src: [], cull: null };
+    var idx = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni), vo = 0, io = 0, NM = new THREE.Matrix3(), V = new THREE.Vector3(), b = { mesh: null, src: [], cull: null, mw: null }, MX = new THREE.Matrix4();
     var cs = BATCH.cullable(o0), cen = new THREE.Vector3(), rad = [];
-    L.forEach(function (o) { var g = o.geometry, n = g.attributes.position.count, m = o.matrix, flip = m.determinant() < 0; NM.getNormalMatrix(m);
+    L.forEach(function (o) { var g = o.geometry, n = g.attributes.position.count, xx = o.parent !== par, m = xx ? MX.multiplyMatrices(o.parent.matrix, o.matrix) : o.matrix, flip = m.determinant() < 0; NM.getNormalMatrix(m);
       names.forEach(function (k) { var a = g.attributes[k], s = a.itemSize, src = a.array, dst = attrs[k], base = vo * s;
         if (k === 'position') { for (i = 0; i < n; i++) { V.fromBufferAttribute(a, i).applyMatrix4(m); dst[base + i * 3] = V.x; dst[base + i * 3 + 1] = V.y; dst[base + i * 3 + 2] = V.z; } }
         else if (k === 'normal') { for (i = 0; i < n; i++) { V.fromBufferAttribute(a, i).applyMatrix3(NM).normalize(); dst[base + i * 3] = V.x; dst[base + i * 3 + 1] = V.y; dst[base + i * 3 + 2] = V.z; } }
@@ -9959,17 +10015,18 @@ var BATCH = { HIDE: 1 << 31, CELL: 12, CELL_OUT: 40, src: [], list: [], out: 0, 
       var i0 = io; if (g.index) { var ia = g.index.array, c = g.index.count; for (j = 0; j < c; j++) idx[io++] = ia[j] + vo; } else { for (j = 0; j < n; j++) idx[io++] = vo + j; }
       if (flip) for (j = i0; j + 2 < io; j += 3) { var t = idx[j + 1]; idx[j + 1] = idx[j + 2]; idx[j + 2] = t; } /* a mirrored mesh: keep the faces pointing out */
       if (!g.boundingSphere) g.computeBoundingSphere();
-      b.src.push({ o: o, v0: vo, v1: vo + n, m: o.material, g: g, gv: g.attributes.position.version, gi: g.index ? g.index.version : -1, p: par, lm: o.layers.mask, t: [o.position.x, o.position.y, o.position.z, o.quaternion.x, o.quaternion.y, o.quaternion.z, o.quaternion.w, o.scale.x, o.scale.y, o.scale.z] });
+      b.src.push({ o: o, v0: vo, v1: vo + n, m: o.material, g: g, gv: g.attributes.position.version, gi: g.index ? g.index.version : -1, p: o.parent, x: xx, mx: xx ? m.clone() : null, lm: o.layers.mask, t: [o.position.x, o.position.y, o.position.z, o.quaternion.x, o.quaternion.y, o.quaternion.z, o.quaternion.w, o.scale.x, o.scale.y, o.scale.z] });
       vo += n; });
     var geo = new THREE.BufferGeometry(); names.forEach(function (k) { var a = g0.attributes[k]; geo.setAttribute(k, new THREE.BufferAttribute(attrs[k], a.itemSize, a.normalized)); }); geo.setIndex(new THREE.BufferAttribute(idx, 1)); geo.computeBoundingSphere(); geo.computeBoundingBox();
-    var mesh = new THREE.Mesh(geo, o0.material); mesh.castShadow = o0.castShadow; mesh.receiveShadow = o0.receiveShadow; mesh.frustumCulled = o0.frustumCulled; mesh.renderOrder = o0.renderOrder; mesh.layers.mask = o0.layers.mask;
+    var mesh = new THREE.Mesh(geo, o0.material); mesh.matrixAutoUpdate = false; mesh.castShadow = o0.castShadow; mesh.receiveShadow = o0.receiveShadow; mesh.frustumCulled = o0.frustumCulled; mesh.renderOrder = o0.renderOrder; mesh.layers.mask = o0.layers.mask;
     mesh.raycast = BATCH.noop; mesh.userData = { _batch: true, noColl: true, noCull: true }; mesh.name = 'batch';
     /* small things: hide the whole cell only when CULL would have hidden every one of them (never hides anything CULL would have drawn) */
     if (cs) { var out = o0.layers.mask & 2, bc = geo.boundingSphere.center, ws = new THREE.Vector3(); b.cull = { c: bc.clone(), out: out, d: [], L: [] };
       b.src.forEach(function (q) { var o = q.o, bs = q.g.boundingSphere, e = o.matrixWorld.elements, sc = Math.max(Math.abs(e[0]) + Math.abs(e[1]) + Math.abs(e[2]), Math.abs(e[4]) + Math.abs(e[5]) + Math.abs(e[6]), Math.abs(e[8]) + Math.abs(e[9]) + Math.abs(e[10])), r = bs.radius * Math.min(sc, 3);
-        ws.copy(bs.center).applyMatrix4(o.matrix); b.cull.d.push(ws.distanceTo(bc)); b.cull.L.push([(out ? 55 : 20), r * (out ? 160 : 75)]); }); b.cull.lim = {}; }
+        ws.copy(bs.center).applyMatrix4(q.mx || o.matrix); b.cull.d.push(ws.distanceTo(bc)); b.cull.L.push([(out ? 55 : 20), r * (out ? 160 : 75)]); }); b.cull.lim = {}; }
     par.add(mesh); mesh.updateMatrixWorld(true); b.mesh = mesh; b.live = L.length;
-    if (!par._mgs) { par._mgs = []; par._mgn = 0; } b.src.forEach(function (q) { q.b = b; q.o.userData._mg = 1; q.o._mq = q; var P0 = q.o.position, Q0 = q.o.quaternion, S0 = q.o.scale; q.o._fm = [P0.x, P0.y, P0.z, Q0.x, Q0.y, Q0.z, Q0.w, S0.x, S0.y, S0.z]; q.o.layers.mask = BATCH.HIDE; BATCH.src.push(q); par._mgs.push(q); par._mgn++; }); BATCH.list.push(b);
+    var ms = []; b.src.forEach(function (q) { if (ms.indexOf(q.m) < 0) ms.push(q.m); }); if (ms.length > 1) { b.mw = ms.map(function (m) { return { m: m, s0: MATD.snap(m), done: false }; }); (BATCH.mwl || (BATCH.mwl = [])).push(b); }
+    b.src.forEach(function (q) { var pp = q.p; if (!pp._mgs) { pp._mgs = []; pp._mgn = 0; } if (q.x) { pp._mgc = true; (par._mga || (par._mga = new Set())).add(pp); } q.b = b; q.o.userData._mg = 1; q.o._mq = q; var P0 = q.o.position, Q0 = q.o.quaternion, S0 = q.o.scale; q.o._fm = [P0.x, P0.y, P0.z, Q0.x, Q0.y, Q0.z, Q0.w, S0.x, S0.y, S0.z]; q.o.layers.mask = BATCH.HIDE; BATCH.src.push(q); pp._mgs.push(q); pp._mgn++; }); BATCH.list.push(b);
   },
   /* take one mesh back out of its batch and draw it on its own again */
   evict: function (q) { if (!q.b) return; var o = q.o, b = q.b; q.b = null; o._mq = null; o.userData._mg = 0; o.userData._mgx = 1; if (o.layers.mask === BATCH.HIDE) o.layers.mask = q.lm;
@@ -9978,7 +10035,7 @@ var BATCH = { HIDE: 1 << 31, CELL: 12, CELL_OUT: 40, src: [], list: [], out: 0, 
   lost: function (par) { par._mgs = par._mgs.filter(function (q) { if (!q.b) return false; if (q.o.parent !== par) { BATCH.evict(q); return false; } return true; }); par._mgn = par._mgs.length; },
   /* small things: a whole cell is hidden only when CULL would have hidden every mesh in it */
   tick: function () {
-    if (!BATCH.on) return; var g = S.cfg.gfx, k = g === 'lite' ? 0.5 : g === 'low' ? 0.66 : 1, v = BATCH.v || (BATCH.v = new THREE.Vector3()), L = BATCH.list;
+    if (!BATCH.on) return; try { BATCH.watch(); } catch (e) {} var g = S.cfg.gfx, k = g === 'lite' ? 0.5 : g === 'low' ? 0.66 : 1, v = BATCH.v || (BATCH.v = new THREE.Vector3()), L = BATCH.list;
     for (var j = 0; j < L.length; j++) { var b = L[j], c = b.cull; if (!c || b.live <= 0) continue; var lim = c.lim[k]; if (lim == null) { lim = 0; for (var n = 0; n < c.d.length; n++) lim = Math.max(lim, c.d[n] + (c.L[n][0] + c.L[n][1]) * k); c.lim[k] = lim; }
       v.copy(c.c).applyMatrix4(b.mesh.matrixWorld); var cpB = (typeof CUT !== 'undefined' && CUT.on && R3 && R3.cam) ? R3.cam.position : CAM, dx = v.x - cpB.x, dy = v.y - cpB.y, dz = v.z - cpB.z; b.mesh.visible = dx * dx + dy * dy + dz * dz <= lim * lim; }
   }
