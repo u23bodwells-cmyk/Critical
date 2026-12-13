@@ -985,7 +985,7 @@ function buildSection(def) {
   s.panel.material.map = texOf(panelBG(s)); s.panel.material.map.anisotropy = 16; s.panel.material.roughnessMap = panelRough(s); s.panel.material.roughness = 1; s.panel.material.userData.rm = 1; s.panel.material.needsUpdate = true;
   s.deskP.material.map = texOf(deskBG(s)); s.deskP.material.map.anisotropy = 16; s.deskP.material.needsUpdate = true;
   if (s.be) beFinish(s);
-  batchBoard(s);
+  batchBoard(s); boardDetail(s);
   floorShadow(R3.scene, g.position.x + 0.45 * Math.sin(a), g.position.z - 0.45 * Math.cos(a), 4.4, 2.1, -a);
   return s;
 }
@@ -999,6 +999,14 @@ function batchBoard(s) {
     M.multiplyMatrices(inv, o.matrixWorld); var q = o.geometry.clone(); q.applyMatrix4(M); for (var i = 0; i < by.length; i++) if (by[i][0] === o.material) { by[i][1].push(q); dead.push(o); return; } by.push([o.material, [q]]); dead.push(o); });
   dead.forEach(function (o) { o.parent.remove(o); o.geometry.dispose(); });
   by.forEach(function (e) { mergeMesh(s.g, e[1], e[0]); });
+}
+/* small fittings on the front of every board (key locks on the cabinet doors, name slots, a rail of label holders along the shelf lip), merged into the room's detail mesh by detailRoom() */
+var BTAGS = [];
+function boardDetail(s) {
+  s.g.updateMatrixWorld(true); var M = s.g.matrixWorld, tc = [0xf1efe6, 0xf1efe6, 0xf1efe6, 0xe3c04a, 0xe9e9e9, 0xd6dfe8, 0xf1efe6, 0xe0a0a0];
+  var add = function (geo, col, x, y, z, rx) { if (rx) geo.rotateX(rx); geo.translate(x, y, z); geo.applyMatrix4(M); BTAGS.push([geo, col]); };
+  for (var i = -14; i <= 14; i++) add(new THREE.BoxGeometry(0.075, 0.016, 0.004), tc[(((i * 7) % 8) + 8) % 8], i * 0.118 + 0.02, PY0 + 0.012, PZ + 0.0485);
+  [-1.34, -0.44, 0.44, 1.34].forEach(function (cx) { var hx = cx + (cx < 0 ? 0.37 : -0.37); add(new THREE.CylinderGeometry(0.012, 0.012, 0.01, 8), 0xc9ccd0, hx, 0.62, -0.052, Math.PI / 2); add(new THREE.BoxGeometry(0.004, 0.016, 0.004), 0x111111, hx, 0.62, -0.0468); add(new THREE.BoxGeometry(0.11, 0.032, 0.003), 0xe9e7de, cx, 0.72, -0.0535); });
 }
 function joints() {
   var A0 = (SECDEF[0].a - BSTEP / 2), A1 = (SECDEF[SECDEF.length - 1].a + BSTEP / 2), T = [], K = [], M = new THREE.Matrix4(), Y = new THREE.Object3D();
@@ -1424,14 +1432,22 @@ function monitor(parent, x, z, ry, draw, tip, view, y) {
   new Bat(g).box(MAT.monitor, 0.66, 0.42, 0.035, 0, 0.36, -0.02).box(MAT.monitor, 0.06, 0.15, 0.04, 0, 0.08, -0.06).box(MAT.monitor, 0.26, 0.012, 0.18, 0, 0.006, -0.06).done();
   return screenMesh(g, 0.62, 0.3875, 1024, 640, draw, 0.5, 0, 0.36, 0.0, 0, tip, view);
 }
+/* rounded box (corners and edges softened): for cushions and pads */
+function rbox(w, h, d, r, n) { var g = new THREE.BoxGeometry(w, h, d, n || 2, n || 2, n || 2), p = g.attributes.position, nr = g.attributes.normal, hx = w / 2 - r, hy = h / 2 - r, hz = d / 2 - r, v = new THREE.Vector3(), q = new THREE.Vector3(), dv = new THREE.Vector3();
+  for (var i = 0; i < p.count; i++) { v.set(p.getX(i), p.getY(i), p.getZ(i)); q.set(clamp(v.x, -hx, hx), clamp(v.y, -hy, hy), clamp(v.z, -hz, hz)); dv.copy(v).sub(q); var l = dv.length(); if (l > 1e-6) { dv.multiplyScalar(1 / l); v.copy(q).addScaledVector(dv, r); nr.setXYZ(i, dv.x, dv.y, dv.z); p.setXYZ(i, v.x, v.y, v.z); } }
+  return g; }
 function chair(scene, x, z, ry) {
   var g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry || 0; scene.add(g);
-  /* static: the five legs, wheels, column, seat, back and arms are merged per material (3 draw calls a chair) */
-  var B = new Bat(g);
-  for (var i = 0; i < 5; i++) { var a = i / 5 * Math.PI * 2; B.box(MAT.black, 0.32, 0.03, 0.04, Math.cos(a) * 0.16, 0.06, Math.sin(a) * 0.16, 0, -a, 0); B.add(MAT.black, new THREE.SphereGeometry(0.026, 8, 6), Math.cos(a) * 0.3, 0.026, Math.sin(a) * 0.3); }
-  B.cyl(MAT.chrome, 0.025, 0.025, 0.36, 10, 0, 0.26, 0); B.box(MAT.fabric, 0.5, 0.08, 0.48, 0, 0.47, 0); B.box(MAT.fabric, 0.48, 0.6, 0.07, 0, 0.84, 0.25); B.box(MAT.black, 0.05, 0.25, 0.04, 0, 0.55, 0.24);
-  [-1, 1].forEach(function (k) { B.box(MAT.black, 0.05, 0.03, 0.3, k * 0.27, 0.66, 0.0); B.box(MAT.black, 0.03, 0.17, 0.03, k * 0.27, 0.57, 0.08); });
-  B.done();
+  /* static: star base, lift, cushions, back, headrest and arms are merged per material (4 draw calls a chair); the sitter faces -z */
+  var B = new Bat(g); MAT.fabric2 = MAT.fabric2 || new THREE.MeshStandardMaterial({ color: 0x3b4b5e, roughness: 0.95 });
+  for (var i = 0; i < 5; i++) { var a = i / 5 * Math.PI * 2, ca = Math.cos(a), sa = Math.sin(a); B.box(MAT.black, 0.32, 0.03, 0.045, ca * 0.16, 0.08, sa * 0.16, 0, -a, 0); B.cyl(MAT.black, 0.012, 0.012, 0.05, 6, ca * 0.3, 0.06, sa * 0.3); B.add(MAT.black, new THREE.SphereGeometry(0.027, 8, 6), ca * 0.3, 0.027, sa * 0.3); }
+  B.cyl(MAT.black, 0.045, 0.07, 0.07, 12, 0, 0.115, 0); B.cyl(MAT.chrome, 0.022, 0.022, 0.3, 10, 0, 0.27, 0); B.cyl(MAT.black, 0.035, 0.04, 0.12, 12, 0, 0.2, 0);
+  B.box(MAT.black, 0.3, 0.04, 0.26, 0, 0.385, 0.02); B.box(MAT.black, 0.44, 0.025, 0.42, 0, 0.415, 0);
+  B.add(MAT.fabric, rbox(0.52, 0.09, 0.5, 0.035), 0, 0.46, 0); B.add(MAT.fabric2, rbox(0.38, 0.03, 0.4, 0.014), 0, 0.51, -0.01);
+  B.box(MAT.black, 0.05, 0.36, 0.035, 0, 0.6, 0.27, 0.1, 0, 0);
+  B.add(MAT.fabric, rbox(0.5, 0.4, 0.08, 0.035), 0, 0.76, 0.285, 0.1, 0, 0); B.add(MAT.fabric, rbox(0.46, 0.3, 0.07, 0.03), 0, 1.08, 0.325, 0.1, 0, 0); B.add(MAT.fabric2, rbox(0.34, 0.14, 0.04, 0.02), 0, 0.72, 0.24, 0.1, 0, 0);
+  [-1, 1].forEach(function (k) { B.box(MAT.black, 0.035, 0.22, 0.04, k * 0.27, 0.58, 0.08); B.add(MAT.black, rbox(0.075, 0.035, 0.28, 0.015), k * 0.27, 0.7, 0.03); B.box(MAT.black, 0.035, 0.02, 0.1, k * 0.25, 0.47, 0.1); });
+  B.done(); return g;
 }
 /* ================================================================ control room: surfaces that look used ================================================================
    Painted walls with roller texture, scuffs above the skirting and a soft shadow where they meet the ceiling and floor; a ceiling grid of mineral-fibre tiles,
@@ -1490,12 +1506,12 @@ function furniture(scene) {
   var bind = box(0.3, 0.05, 0.36, new THREE.MeshStandardMaterial({ color: 0xc4302b, roughness: 0.6 }), 1.15, 0.79, 0.1, con); hit(bind, { tip: 'GOP-301 Reactor Startup procedure binder. The same steps are on the right-hand console screen.' });
   chair(scene, -0.95, CZ + 0.87, Math.PI + 0.25); chair(scene, 1.0, CZ + 0.9, Math.PI - 0.3);
   /* supervisor's desk */
-  var sup = new THREE.Group(); sup.position.set(0, 0, SZ); scene.add(sup);
+  var sup = new THREE.Group(); sup.position.set(0, 0.12, SZ); scene.add(sup); /* on a 12 cm riser: the supervisor looks down the room */
   new Bat(sup).box(MAT.wood, 2.2, 0.05, 0.85, 0, 0.74, 0).box(MAT.cab2, 0.5, 0.715, 0.75, -0.8, 0.3575, 0).box(MAT.cab2, 0.5, 0.715, 0.75, 0.8, 0.3575, 0).done();
   floorShadow(scene, 0, SZ, 2.6, 1.3, 0);
   monitor(sup, -0.36, -0.2, 0.12, drawStatus, function () { return 'Supervisor screen: plant status'; }, 'status');
   monitor(sup, 0.36, -0.2, -0.12, drawLog, function () { return 'Supervisor screen: shift log'; }, 'log');
-  chair(scene, 0, SZ + 0.75, 0);
+  chair(scene, 0, SZ + 0.75, 0).position.y = 0.12;
   /* wall mimic */
   new Bat(scene).box(MAT.monitor, 5.5, 2.75, 0.12, -3.6, 2.1, ZF - 0.07, 0, Math.PI, 0).box(MAT.monitor, 2.72, 1.58, 0.1, 0.53, 2.0, ZF - 0.06, 0, Math.PI, 0).box(MAT.monitor, 2.9, 1.7, 0.1, 3.4, 1.95, ZF - 0.06, 0, Math.PI, 0).done();
   screenMesh(scene, 5.3, 2.65, 1600, 800, drawMimic, 1, -3.6, 2.1, ZF - 0.14, Math.PI, function () { return 'Plant overview mimic: the whole station on one screen'; }, 'mimic');
@@ -1534,7 +1550,141 @@ function furniture(scene) {
   (function () { var L = [], Rr = []; for (var c2 = -9.6; c2 <= 9.6; c2 += 1.2) { var cb = new THREE.BoxGeometry(1.1, 2.1, 0.6); cb.translate(c2, 1.05, ZB + 0.35); (c2 < 0 ? L : Rr).push(cb); } mergeMesh(scene, L, MAT.cab2); mergeMesh(scene, Rr, MAT.cab2); })();
   (function () { var stand = new THREE.Group(); stand.position.set(RX - 0.3, 0, 8.2); scene.add(stand); var smR = new THREE.MeshStandardMaterial({ color: 0xb8261e, roughness: 0.45 }); var sb = box(0.32, 0.03, 0.26, smR, 0, 0.015, 0, stand); var sp2 = cyl(0.015, 0.015, 1.1, smR, 8); sp2.position.set(0, 0.58, -0.1); stand.add(sp2); var fx = PROP.ext('co2'); fx.position.set(RX - 0.3, 0.03, 8.2); fx.rotation.y = -Math.PI / 2; scene.add(fx); var fh = invis(0.3, 0.7, 0.3); fh.position.set(RX - 0.3, 0.35, 8.2); scene.add(fh); hit(fh, { tip: 'Fire extinguisher (CO₂, safe on electrical equipment)' });
     var fs = new THREE.Mesh(new THREE.PlaneGeometry(0.2, 0.2), new THREE.MeshBasicMaterial({ map: signTex(128, 128, function (g, w, h) { g.fillStyle = '#c8302a'; g.fillRect(0, 0, w, h); ctext(g, 'CO\u2082', w / 2, h * 0.42, h * 0.3, '#fff', 'center', w - 10, '900'); ctext(g, 'EXTINGUISHER', w / 2, h * 0.78, h * 0.11, '#fff', 'center', w - 10, '800'); }) })); fs.position.set(RX - 0.3, 1.25, 8.105); fs.rotation.y = -Math.PI / 2; scene.add(fs); })();
+  try { detailRoom(scene); } catch (e) { try { console.error(e); } catch (x) {} }
   flushRoomBatches(scene);
+}
+
+/* ================================================================ control room: the small things ================================================================
+   Supervisor's riser, desk fittings, procedure racks, trend recorders, printers, carpet in the operator area, PA speakers, smoke detectors, CCTV, exit and fire gear.
+   Everything static is merged by material into a handful of meshes (vertex colours for the little coloured pieces); nothing here blocks the player. The plotter,
+   the alarm printer and the wall clock only have tooltips. */
+function detailRoom(scene) {
+  var VC = BTAGS.slice(), GC = [], AQ = [], Ob = new THREE.Object3D(); BTAGS.length = 0;
+  var P = function (L, geo, col, x, y, z, rx, ry, rz) { Ob.position.set(x, y, z); Ob.rotation.set(rx || 0, ry || 0, rz || 0); Ob.updateMatrix(); geo.applyMatrix4(Ob.matrix); L.push([geo, col]); };
+  var Bx = function (L, col, w, h, d, x, y, z, ry, rx, rz) { P(L, new THREE.BoxGeometry(w, h, d), col, x, y, z, rx, ry, rz); };
+  var Cy = function (L, col, rt, rb, h, x, y, z, rx, ry, rz, seg) { P(L, new THREE.CylinderGeometry(rt, rb, h, seg || 10), col, x, y, z, rx, ry, rz); };
+  var noC = function (m) { m.userData.noColl = true; scene.add(m); return m; };
+  /* ---- one atlas for the printed things on the walls and desks ---- */
+  var atl = signTex(1024, 1024, function (g) {
+    g.fillStyle = '#d9d6cc'; g.fillRect(0, 0, 1024, 1024);
+    /* A: fire extinguisher cabinet 256 x 512 */
+    g.save(); g.fillStyle = '#b8261e'; g.fillRect(0, 0, 256, 512); g.fillStyle = '#7e1812'; g.fillRect(0, 0, 256, 10); g.fillRect(0, 502, 256, 10); g.fillRect(0, 0, 10, 512); g.fillRect(246, 0, 10, 512);
+    g.fillStyle = '#f3f1ea'; g.fillRect(22, 22, 212, 70); ctext(g, 'FIRE', 128, 46, 36, '#b8261e', 'center', 200, '900'); ctext(g, 'EXTINGUISHER', 128, 76, 26, '#b8261e', 'center', 200, '900');
+    var gl = g.createLinearGradient(0, 110, 256, 490); gl.addColorStop(0, '#5d6b72'); gl.addColorStop(0.5, '#8da0a8'); gl.addColorStop(1, '#4a565c'); g.fillStyle = gl; g.fillRect(24, 108, 208, 376);
+    g.fillStyle = '#c0261c'; rr(g, 88, 220, 80, 230, 22); g.fill(); g.fillStyle = '#e8e6de'; g.fillRect(88, 330, 80, 46); g.fillStyle = '#111'; g.fillRect(118, 188, 20, 34); g.fillRect(138, 190, 46, 10); g.fillStyle = '#d6d9dc'; g.fillRect(106, 202, 44, 8); ctext(g, 'CO₂', 128, 353, 24, '#111', 'center', 70, '900');
+    g.fillStyle = 'rgba(255,255,255,.22)'; g.beginPath(); g.moveTo(34, 112); g.lineTo(120, 112); g.lineTo(34, 260); g.fill(); ctext(g, 'BREAK GLASS', 128, 498, 15, '#f3f1ea', 'center', 200, '800'); g.restore();
+    /* B: first aid 256 x 256 */
+    g.save(); g.translate(256, 0); g.fillStyle = '#17844a'; g.fillRect(0, 0, 256, 256); g.strokeStyle = '#f4f4ee'; g.lineWidth = 8; g.strokeRect(10, 10, 236, 236); g.fillStyle = '#f4f4ee'; g.fillRect(100, 40, 56, 110); g.fillRect(73, 67, 110, 56); ctext(g, 'FIRST AID', 128, 196, 38, '#f4f4ee', 'center', 220, '900'); g.restore();
+    /* C: supervisor name plate 384 x 96 */
+    g.save(); g.translate(256, 256); g.fillStyle = '#1b2b3d'; g.fillRect(0, 0, 384, 96); g.fillStyle = '#d9b44a'; g.fillRect(0, 0, 384, 6); g.fillRect(0, 90, 384, 6); ctext(g, 'SHIFT SUPERVISOR', 192, 40, 40, '#f4f1e6', 'center', 360, '900'); ctext(g, 'CONTROL ROOM SUPERVISOR · SRO', 192, 72, 17, '#d9b44a', 'center', 360, '700'); g.restore();
+    /* G: procedure rack header 384 x 64 */
+    g.save(); g.translate(256, 352); g.fillStyle = '#16212c'; g.fillRect(0, 0, 384, 64); [['EOP', '#c0261c'], ['AOP', '#d2701a'], ['ARP', '#d9b11c'], ['GOP', '#2465b0'], ['SOP', '#1f8a46']].forEach(function (t, i) { g.fillStyle = t[1]; g.fillRect(14 + i * 72, 12, 62, 40); ctext(g, t[0], 45 + i * 72, 33, 26, i === 2 ? '#222' : '#fff', 'center', 56, '900'); }); g.restore();
+    /* D: strip-chart paper 384 x 192 */
+    g.save(); g.translate(640, 0); g.fillStyle = '#f2ead3'; g.fillRect(0, 0, 384, 192); g.strokeStyle = 'rgba(205,90,60,.55)'; g.lineWidth = 1; for (var gx = 0; gx <= 384; gx += 12) { g.beginPath(); g.moveTo(gx, 0); g.lineTo(gx, 192); g.stroke(); } for (var gy = 0; gy <= 192; gy += 12) { g.beginPath(); g.moveTo(0, gy); g.lineTo(384, gy); g.stroke(); }
+    g.strokeStyle = 'rgba(190,60,40,.9)'; g.lineWidth = 2; for (gx = 0; gx <= 384; gx += 60) { g.beginPath(); g.moveTo(gx, 0); g.lineTo(gx, 192); g.stroke(); }
+    [['#1b4fa0', 90, 0.9, 0.08], ['#c0261c', 118, 1.4, 0.2], ['#1c7a40', 60, 0.6, 0.35]].forEach(function (t) { g.strokeStyle = t[0]; g.lineWidth = 2.4; g.beginPath(); for (var x = 0; x <= 384; x += 3) { var y = t[1] + Math.sin(x * 0.045 * t[2] + t[3] * 9) * 12 + Math.sin(x * 0.19 + t[3]) * 3 + (x > 260 ? (x - 260) * 0.18 * t[2] : 0); if (x === 0) g.moveTo(x, y); else g.lineTo(x, y); } g.stroke(); });
+    g.fillStyle = 'rgba(0,0,0,.55)'; g.font = 'bold 11px ' + FONT; for (gx = 30; gx < 384; gx += 120) g.fillText('06:' + String(gx / 6 | 0).padStart(2, '0'), gx, 10); g.restore();
+    /* E: evacuation plan 512 x 384 */
+    g.save(); g.translate(0, 512); g.fillStyle = '#f5f4ee'; g.fillRect(0, 0, 512, 384); g.fillStyle = '#17844a'; g.fillRect(0, 0, 512, 46); ctext(g, 'FIRE ACTION · EVACUATION PLAN', 256, 24, 26, '#fff', 'center', 490, '900');
+    g.strokeStyle = '#333'; g.lineWidth = 4; g.strokeRect(36, 66, 440, 270); g.strokeStyle = '#8a9096'; g.lineWidth = 12; g.beginPath(); g.arc(256, 200, 105, Math.PI * 1.1, Math.PI * 1.9); g.stroke(); g.fillStyle = '#c9ccd0'; g.fillRect(226, 215, 60, 30); g.fillStyle = '#17844a'; g.fillRect(470, 238, 10, 54); ctext(g, 'EXIT', 438, 235, 20, '#17844a', 'center', 60, '900');
+    g.strokeStyle = '#17844a'; g.lineWidth = 6; g.setLineDash([14, 8]); g.beginPath(); g.moveTo(256, 290); g.lineTo(440, 290); g.lineTo(440, 265); g.lineTo(462, 265); g.stroke(); g.setLineDash([]); g.fillStyle = '#17844a'; g.beginPath(); g.moveTo(470, 265); g.lineTo(450, 253); g.lineTo(450, 277); g.fill();
+    g.fillStyle = '#d02a1e'; g.beginPath(); g.arc(256, 290, 9, 0, 6.3); g.fill(); ctext(g, 'YOU ARE HERE', 256, 312, 15, '#d02a1e', 'center', 150, '900'); g.fillStyle = '#b8261e'; g.fillRect(60, 300, 14, 14); g.fillRect(60, 80, 14, 14); ctext(g, 'Extinguisher', 118, 307, 13, '#333', 'center', 90, '600'); ctext(g, 'Assembly point: car park B', 256, 358, 17, '#16212c', 'center', 480, '800'); g.restore();
+    /* F: notice board 512 x 384 */
+    g.save(); g.translate(512, 512); g.fillStyle = '#b08a5c'; g.fillRect(0, 0, 512, 384); speck(g, 512, 384, 3500, 0.2); g.strokeStyle = '#6e5636'; g.lineWidth = 10; g.strokeRect(0, 0, 512, 384);
+    [[24, 26, 150, 190, -0.04, '#fffef6', 'ROTA'], [196, 20, 130, 170, 0.05, '#ffe9a8', 'PERMIT'], [350, 30, 140, 200, -0.03, '#fffef6', 'TECH SPEC'], [40, 240, 130, 120, 0.03, '#d7ecd2', 'DRILL'], [210, 214, 120, 144, -0.05, '#fffef6', 'NOTICE'], [354, 250, 126, 110, 0.04, '#f6d4d0', 'DOSE']].forEach(function (q) { g.save(); g.translate(q[0] + q[2] / 2, q[1] + q[3] / 2); g.rotate(q[4]); g.fillStyle = 'rgba(0,0,0,.28)'; g.fillRect(-q[2] / 2 + 4, -q[3] / 2 + 5, q[2], q[3]); g.fillStyle = q[5]; g.fillRect(-q[2] / 2, -q[3] / 2, q[2], q[3]); ctext(g, q[6], 0, -q[3] / 2 + 20, 17, '#16212c', 'center', q[2] - 14, '900'); g.fillStyle = 'rgba(30,30,30,.55)'; for (var li = 0; li < 8; li++) g.fillRect(-q[2] / 2 + 10, -q[3] / 2 + 38 + li * ((q[3] - 52) / 8), (q[2] - 20) * (0.6 + 0.4 * ((li * 37) % 10) / 10), 3); g.fillStyle = '#c0261c'; g.beginPath(); g.arc(0, -q[3] / 2 + 6, 4, 0, 6.3); g.fill(); g.restore(); }); g.restore();
+  });
+  /* uv window into the atlas */
+  var aq = function (w, h, c) { var gq = new THREE.PlaneGeometry(w, h), uv = gq.attributes.uv; for (var i = 0; i < uv.count; i++) uv.setXY(i, (c[0] + uv.getX(i) * c[2]) / 1024, 1 - (c[1] + (1 - uv.getY(i)) * c[3]) / 1024); return gq; };
+  var PA = function (geo, x, y, z, rx, ry, rz) { Ob.position.set(x, y, z); Ob.rotation.set(rx || 0, ry || 0, rz || 0); Ob.updateMatrix(); geo.applyMatrix4(Ob.matrix); AQ.push(geo); };
+  var CELL = { ext: [0, 0, 256, 512], aid: [256, 0, 256, 256], name: [256, 256, 384, 96], hdr: [256, 352, 384, 64], chart: [640, 0, 384, 192], evac: [0, 512, 512, 384], note: [512, 512, 512, 384] };
+  var WX = -RX + 0.012, BC = [0xc0261c, 0xd2701a, 0xd9b11c, 0x2465b0, 0x1f8a46, 0x6a3d9a], bi;
+  var binder = function (x, y, z, w, h, d, col, tab, ry) { Bx(VC, col, w, h, d, x, y + h / 2, z, ry); Bx(VC, 0xf2f0e8, w * 0.62, h * 0.55, 0.004, x, y + h * 0.5, z + d / 2 + 0.002, ry); Bx(VC, tab, w * 0.5, 0.016, 0.012, x, y + h + 0.007, z + d / 2 - 0.02, ry); };
+  var mug = function (x, y, z, col) { Cy(VC, col, 0.04, 0.036, 0.09, x, y + 0.045, z, 0, 0, 0, 14); Cy(VC, 0x2a1a10, 0.034, 0.034, 0.004, x, y + 0.088, z, 0, 0, 0, 12); P(VC, new THREE.TorusGeometry(0.022, 0.006, 6, 10), col, x + 0.045, y + 0.045, z, 0, 0, 0); };
+  var clipb = function (x, y, z, ry) { Bx(VC, 0x8a6a4a, 0.23, 0.012, 0.32, x, y + 0.006, z, ry); Bx(VC, 0xf5f4ee, 0.2, 0.003, 0.28, x, y + 0.0135, z, ry); Bx(GC, 0xc9ccd0, 0.1, 0.014, 0.03, x, y + 0.018, z - 0.145, ry); };
+  /* ---- supervisor's riser: a 12 cm step with a carpeted top and yellow nosing ---- */
+  var y0 = 0.885;
+  Bx(VC, 0x2b3139, 3.3, 0.12, 1.9, 0, 0.06, SZ + 0.25); Bx(VC, 0x39414b, 3.2, 0.006, 1.8, 0, 0.123, SZ + 0.25); Bx(VC, 0xd6a51c, 3.3, 0.007, 0.07, 0, 0.1235, SZ + 1.18); Bx(VC, 0xd6a51c, 0.07, 0.007, 1.9, -1.615, 0.1235, SZ + 0.25); Bx(VC, 0xd6a51c, 0.07, 0.007, 1.9, 1.615, 0.1235, SZ + 0.25);
+  /* drawer fronts, handles and kick plates on the desk pedestals (console and supervisor) */
+  var ped = function (xc, yb, zf) { Bx(GC, 0xb9bec3, 0.52, 0.07, 0.008, xc, yb + 0.04, zf + 0.004); [0.24, 0.48].forEach(function (hy) { Bx(VC, 0x14171a, 0.5, 0.006, 0.004, xc, yb + hy, zf + 0.002); }); [0.14, 0.36, 0.59].forEach(function (hy) { Bx(GC, 0xd0d3d6, 0.14, 0.014, 0.014, xc, yb + hy, zf + 0.01); }); };
+  ped(-1.1, 0, CZ + 0.38); ped(1.1, 0, CZ + 0.38); ped(-0.8, 0.12, SZ + 0.375); ped(0.8, 0.12, SZ + 0.375);
+  /* supervisor's desk: black desk phone with keypad, red hotline, keyboards, nameplate, lamp, mugs, clipboard, in-tray */
+  Bx(GC, 0x1d2024, 0.2, 0.04, 0.24, -0.9, y0 + 0.02, SZ + 0.12); Bx(GC, 0x2c3034, 0.17, 0.012, 0.11, -0.9, y0 + 0.046, SZ + 0.18, 0, -0.2);
+  for (var kr = 0; kr < 4; kr++) for (var kc = 0; kc < 3; kc++) Bx(VC, 0xcfd3d6, 0.024, 0.008, 0.016, -0.9 + (kc - 1) * 0.034, y0 + 0.058 - kr * 0.0045, SZ + 0.145 + kr * 0.022, 0, -0.2);
+  Bx(GC, 0x14161a, 0.05, 0.03, 0.2, -0.9, y0 + 0.062, SZ + 0.06); Bx(GC, 0x14161a, 0.055, 0.045, 0.055, -0.9, y0 + 0.062, SZ - 0.04); Bx(GC, 0x14161a, 0.055, 0.045, 0.055, -0.9, y0 + 0.062, SZ + 0.16);
+  Bx(GC, 0xa61b1b, 0.18, 0.045, 0.2, -0.9, y0 + 0.022, SZ - 0.22); Bx(GC, 0x8a1414, 0.05, 0.03, 0.17, -0.9, y0 + 0.06, SZ - 0.22); Bx(GC, 0x8a1414, 0.055, 0.045, 0.055, -0.9, y0 + 0.062, SZ - 0.31); Bx(GC, 0x8a1414, 0.055, 0.045, 0.055, -0.9, y0 + 0.062, SZ - 0.13);
+  Bx(GC, 0x23262a, 0.42, 0.018, 0.14, -0.35, y0 + 0.009, SZ + 0.2); Bx(GC, 0x23262a, 0.42, 0.018, 0.14, 0.35, y0 + 0.009, SZ + 0.2); Bx(GC, 0x23262a, 0.05, 0.02, 0.08, 0.72, y0 + 0.01, SZ + 0.22);
+  Bx(VC, 0x2a2d31, 0.32, 0.07, 0.02, 0, y0 + 0.035, SZ + 0.38, 0, -0.35); PA(aq(0.3, 0.075, CELL.name), 0, y0 + 0.037, SZ + 0.3915, -0.35, 0, 0);
+  Cy(GC, 0x222528, 0.07, 0.075, 0.015, -1.0, y0 + 0.0075, SZ - 0.3, 0, 0, 0, 14); Cy(GC, 0x222528, 0.006, 0.006, 0.3, -1.0, y0 + 0.16, SZ - 0.3); Cy(GC, 0x1f6e43, 0.02, 0.06, 0.08, -0.96, y0 + 0.31, SZ - 0.3, 0, 0, 0.5, 12);
+  mug(-0.5, y0, SZ + 0.3, 0x2c5f8a); mug(0.22, y0, SZ + 0.34, 0xe4dfd0); mug(0.72, y0, SZ + 0.26, 0xb8261e); clipb(0.47, y0, SZ + 0.3, 0.3);
+  Bx(VC, 0x15171a, 0.26, 0.03, 0.34, 1.0, y0 + 0.015, SZ + 0.18); Bx(VC, 0x15171a, 0.26, 0.03, 0.34, 1.0, y0 + 0.07, SZ + 0.18); Bx(VC, 0xf4f3ee, 0.22, 0.03, 0.3, 1.0, y0 + 0.045, SZ + 0.18, 0.04); Bx(VC, 0xf4f3ee, 0.22, 0.012, 0.3, 1.0, y0 + 0.095, SZ + 0.18, -0.03);
+  /* procedure rack on the supervisor's desk: EOP / AOP / ARP / GOP / SOP binders with coloured tabs and spine labels */
+  Bx(VC, 0x2a2d31, 0.4, 0.016, 0.26, 0.9, y0 + 0.008, SZ - 0.3); for (bi = 0; bi < 5; bi++) binder(0.74 + bi * 0.08, y0 + 0.016, SZ - 0.3, 0.07, 0.27 - (bi % 2) * 0.02, 0.2, BC[bi], BC[(bi + 2) % 6]); Bx(VC, 0x2a2d31, 0.4, 0.2, 0.014, 0.9, y0 + 0.11, SZ - 0.41);
+  /* console: mugs, clipboard, a binder stand, pen pot */
+  var cy0 = 0.765; mug(-0.62, cy0, CZ + 0.3, 0xf0efe8); mug(0.62, cy0, CZ + 0.36, 0x3d6b4f); clipb(0.5, cy0, CZ + 0.12, -0.25);
+  Bx(VC, 0x2a2d31, 0.3, 0.014, 0.22, -1.25, cy0 + 0.007, CZ - 0.25); for (bi = 0; bi < 4; bi++) binder(-1.36 + bi * 0.075, cy0 + 0.014, CZ - 0.25, 0.065, 0.28, 0.19, BC[bi], BC[(bi + 3) % 6]);
+  Cy(VC, 0x2a2d31, 0.03, 0.03, 0.09, -0.35, cy0 + 0.045, CZ - 0.38, 0, 0, 0, 12); [0x1b4fa0, 0xc0261c, 0x111111].forEach(function (c, i) { Cy(VC, c, 0.004, 0.004, 0.14, -0.365 + i * 0.012, cy0 + 0.1, CZ - 0.38, 0, 0, (i - 1) * 0.12, 6); });
+  /* ---- the operator area is carpeted tile; the rest of the room stays vinyl ---- */
+  (function () { var R = BR - 1.6, pts = [], k, a; for (k = 0; k <= 72; k++) { a = -2.2 + 4.4 * k / 72; pts.push(new THREE.Vector2(Math.sin(a) * R, -(BCZ - Math.cos(a) * R))); }
+    var cg = new THREE.ShapeGeometry(new THREE.Shape(pts)); cg.rotateX(-Math.PI / 2);
+    var ct = signTex(256, 256, function (g) { g.fillStyle = '#3e4856'; g.fillRect(0, 0, 256, 256); for (var t = 0; t < 4; t++) { g.fillStyle = ['rgba(255,255,255,.035)', 'rgba(0,0,0,.05)', 'rgba(255,255,255,.015)', 'rgba(0,0,0,.025)'][t]; g.fillRect((t % 2) * 128, (t >> 1) * 128, 128, 128); }
+      speck(g, 256, 256, 9000, 0.12); g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = 2; g.strokeRect(0, 0, 256, 256); g.beginPath(); g.moveTo(128, 0); g.lineTo(128, 256); g.moveTo(0, 128); g.lineTo(256, 128); g.stroke(); });
+    ct.wrapS = ct.wrapT = THREE.RepeatWrapping; ct.anisotropy = 16;
+    var cm = new THREE.Mesh(cg, new THREE.MeshStandardMaterial({ map: ct, roughness: 0.97, metalness: 0, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 })); cm.position.y = 0.0014; noC(cm);
+    /* aluminium transition strip round the carpet */
+    for (k = 0; k < 72; k++) { var a0 = -2.2 + 4.4 * k / 72, a1 = -2.2 + 4.4 * (k + 1) / 72, x0 = Math.sin(a0) * R, z0 = BCZ - Math.cos(a0) * R, x1 = Math.sin(a1) * R, z1 = BCZ - Math.cos(a1) * R; P(GC, new THREE.BoxGeometry(0.05, 0.008, Math.hypot(x1 - x0, z1 - z0) + 0.01), 0xb9bec3, (x0 + x1) / 2, 0.004, (z0 + z1) / 2, 0, Math.atan2(x1 - x0, z1 - z0), 0); }
+    var xe = Math.sin(2.2) * R, ze = BCZ - Math.cos(2.2) * R; Bx(GC, 0xb9bec3, 2 * xe, 0.008, 0.05, 0, 0.004, ze); })();
+  /* ---- ceiling: PA speakers, smoke detectors, CCTV domes, fire sounders ---- */
+  [[-5.4, -2.1], [5.4, -2.1], [-5.4, 7.5], [5.4, 7.5], [-1.8, 2.7], [1.8, 2.7], [-9, 3.3], [9, 3.3]].forEach(function (q) { Cy(VC, 0xe4e5e1, 0.12, 0.12, 0.012, q[0], CH - 0.006, q[1], 0, 0, 0, 20); Cy(VC, 0x3a3d40, 0.095, 0.095, 0.014, q[0], CH - 0.008, q[1], 0, 0, 0, 16); Cy(VC, 0x23262a, 0.03, 0.05, 0.016, q[0], CH - 0.012, q[1], 0, 0, 0, 10); });
+  [[-1.8, -2.1], [1.8, -2.1], [-5.4, 2.7], [5.4, 2.7], [-1.8, 7.5], [1.8, 7.5], [-9, -2.1], [9, -2.1], [-9, 7.5], [9, 5.1], [-3.6, -6.9], [3.6, -6.9]].forEach(function (q) { Cy(VC, 0xf1f1ec, 0.06, 0.065, 0.028, q[0], CH - 0.014, q[1], 0, 0, 0, 16); Cy(VC, 0xe2e3de, 0.035, 0.035, 0.012, q[0], CH - 0.034, q[1], 0, 0, 0, 12); Cy(VC, 0xc83a2a, 0.006, 0.006, 0.004, q[0] + 0.05, CH - 0.03, q[1], 0, 0, 0, 6); });
+  [[-10.2, 9.9], [10.2, -7.0], [0, 10.6], [-10.4, -7.4]].forEach(function (q) { Cy(VC, 0xe7e8e4, 0.1, 0.1, 0.04, q[0], CH - 0.02, q[1], 0, 0, 0, 20); P(GC, new THREE.SphereGeometry(0.085, 14, 8, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), 0x0d0e10, q[0], CH - 0.04, q[1]); P(GC, new THREE.SphereGeometry(0.02, 8, 6), 0x2a3c55, q[0] + 0.03, CH - 0.075, q[1] + 0.02); });
+  [[-RX + 0.08, 3.5, 4.4], [-RX + 0.08, 3.5, -1.0], [10.9, 3.5, ZB + 0.08]].forEach(function (q) { Bx(VC, 0xb8261e, 0.07, 0.1, 0.1, q[0], q[1], q[2]); Cy(GC, 0xe9ece6, 0.04, 0.04, 0.05, q[0] + (q[0] < 0 ? 0.05 : -0.05), q[1], q[2], 0, 0, Math.PI / 2, 14); });
+  [[-RX + 0.05, 3.3, -8.6], [RX - 0.08, 3.0, 11.1], [0, 3.4, ZB + 0.07], [-8, 3.0, ZF - 0.07]].forEach(function (q) { Bx(VC, 0xe8e9e5, 0.06, 0.1, 0.22, q[0], q[1], q[2]); [-0.06, 0.06].forEach(function (dz) { Cy(GC, 0xf4f6f0, 0.035, 0.035, 0.05, q[0], q[1], q[2] + dz, Math.PI / 2, 0, 0, 12); }); });
+  /* ---- west wall: extinguisher cabinet, call point, evacuation plan, notice board, first aid, clock, trend recorders, procedure rack ---- */
+  Bx(VC, 0x8a1810, 0.14, 0.74, 0.4, -RX + 0.07, 1.1, -2.2); PA(aq(0.36, 0.72, CELL.ext), -RX + 0.142, 1.1, -2.2, 0, Math.PI / 2, 0);
+  Bx(VC, 0xc0261c, 0.05, 0.09, 0.09, WX + 0.025, 1.38, -1.45); Bx(VC, 0xe8eae6, 0.006, 0.05, 0.05, WX + 0.053, 1.38, -1.45); Bx(VC, 0xc0261c, 0.012, 0.06, 0.06, WX + 0.006, 1.28, -1.45);
+  Bx(VC, 0x2b3139, 0.01, 0.5, 0.66, WX + 0.002, 1.65, -0.35); PA(aq(0.62, 0.465, CELL.evac), WX + 0.012, 1.65, -0.35, 0, Math.PI / 2, 0);
+  Bx(VC, 0x6e5636, 0.03, 0.74, 1.06, WX + 0.012, 1.7, 1.7); PA(aq(0.98, 0.7, CELL.note), WX + 0.0275, 1.7, 1.7, 0, Math.PI / 2, 0);
+  Bx(VC, 0x17844a, 0.12, 0.45, 0.45, -RX + 0.06, 1.35, 3.1); PA(aq(0.4, 0.4, CELL.aid), -RX + 0.122, 1.38, 3.1, 0, Math.PI / 2, 0);
+  Cy(VC, 0x14171a, 0.25, 0.25, 0.04, WX + 0.02, 3.1, 0.9, 0, 0, Math.PI / 2, 28);
+  var clk = widget({ cw: 256, ch: 256, w: 0.44, h: 0.44, rough: 0.3, key: function () { return Math.floor(D.clock); }, draw: function (g) { var c = 128, t = D.clock, hh = (t / 3600) % 12, mm = (t / 60) % 60, ss = t % 60, i, a; g.clearRect(0, 0, 256, 256); g.fillStyle = '#f4f3ee'; g.beginPath(); g.arc(c, c, 126, 0, 6.3); g.fill(); g.strokeStyle = '#16181a'; g.lineCap = 'round';
+    for (i = 0; i < 60; i++) { a = i / 60 * 6.2832; var l = i % 5 ? 6 : 16; g.lineWidth = i % 5 ? 2 : 5; g.beginPath(); g.moveTo(c + Math.sin(a) * (118 - l), c - Math.cos(a) * (118 - l)); g.lineTo(c + Math.sin(a) * 118, c - Math.cos(a) * 118); g.stroke(); }
+    for (i = 1; i <= 12; i++) { a = i / 12 * 6.2832; ctext(g, String(i), c + Math.sin(a) * 84, c - Math.cos(a) * 84, 30, '#16181a', 'center', 40, '700'); }
+    var hand = function (an, len, w, col, tail) { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); g.moveTo(c - Math.sin(an) * tail, c + Math.cos(an) * tail); g.lineTo(c + Math.sin(an) * len, c - Math.cos(an) * len); g.stroke(); };
+    hand(hh / 12 * 6.2832, 62, 9, '#16181a', 12); hand(mm / 60 * 6.2832, 92, 6, '#16181a', 14); hand(ss / 60 * 6.2832, 100, 2.5, '#c8281c', 24); g.fillStyle = '#c8281c'; g.beginPath(); g.arc(c, c, 7, 0, 6.3); g.fill(); } });
+  clk.m.position.set(WX + 0.045, 3.1, 0.9); clk.m.rotation.y = Math.PI / 2; noC(clk.m); hit(clk.m, { tip: function () { return 'Control room wall clock (station time ' + clockStr(D.clock) + ')'; } });
+  /* two chart recorders in a wall cabinet: paper window with three pen traces, pen carriages and a fan-fold paper tray */
+  [-4.5, -3.3].forEach(function (z) { Bx(VC, 0x56677a, 0.2, 0.62, 1.0, -RX + 0.1, 1.05, z); Bx(VC, 0x14171a, 0.02, 0.5, 0.88, WX + 0.2, 1.05, z); PA(aq(0.8, 0.4, CELL.chart), WX + 0.215, 1.1, z, 0, Math.PI / 2, 0);
+    Bx(GC, 0xc9ccd0, 0.012, 0.44, 0.02, WX + 0.22, 1.1, z + 0.2); Bx(VC, 0x1b4fa0, 0.02, 0.016, 0.014, WX + 0.226, 1.16, z + 0.2); Bx(VC, 0xc0261c, 0.02, 0.016, 0.014, WX + 0.226, 1.11, z + 0.2); Bx(VC, 0x1c7a40, 0.02, 0.016, 0.014, WX + 0.226, 1.03, z + 0.2);
+    Bx(VC, 0xf4f3ec, 0.22, 0.05, 0.8, -RX + 0.14, 0.7, z); for (var f = -3; f <= 3; f++) Bx(VC, 0xdcdacf, 0.224, 0.052, 0.003, -RX + 0.14, 0.7, z + f * 0.12); });
+  PA(aq(0.9, 0.15, CELL.hdr), WX + 0.02, 1.95, 5.6, 0, Math.PI / 2, 0);
+  Bx(VC, 0x2a2d31, 0.26, 0.04, 1.34, -RX + 0.14, 1.12, 5.6); Bx(VC, 0x2a2d31, 0.26, 0.04, 1.34, -RX + 0.14, 1.52, 5.6); Bx(VC, 0x2a2d31, 0.03, 0.8, 1.34, -RX + 0.03, 1.5, 5.6);
+  [1.14, 1.54].forEach(function (yy, ri) { for (var q = 0; q < 16; q++) { var zz = 5.6 - 0.62 + q * 0.0775, ci = ri ? [0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 2, 2, 2, 3, 3, 3][q] : [3, 3, 3, 4, 4, 4, 4, 5, 5, 0, 0, 1, 1, 1, 2, 2][q], bh = 0.3 - (q % 3) * 0.012, bw = 0.07; Bx(VC, BC[ci], 0.22, bh, bw, -RX + 0.14, yy + 0.02 + bh / 2, zz); Bx(VC, 0xf2f0e8, 0.004, bh * 0.55, bw * 0.62, -RX + 0.252, yy + 0.02 + bh * 0.5, zz); Bx(VC, BC[(ci + 2) % 6], 0.014, 0.016, bw * 0.5, -RX + 0.24, yy + 0.02 + bh + 0.007, zz); } });
+  /* sockets on the west wall; light switch and door release by the exit */
+  [-6.2, 6.9, -0.9].forEach(function (zz) { Bx(VC, 0xf0f0ec, 0.012, 0.085, 0.085, -RX + 0.006, 0.4, zz); Bx(VC, 0x25282c, 0.006, 0.02, 0.03, -RX + 0.013, 0.412, zz); Bx(VC, 0x25282c, 0.006, 0.02, 0.03, -RX + 0.013, 0.388, zz); });
+  Bx(VC, 0xf0f0ec, 0.012, 0.08, 0.05, RX - 0.066, 1.25, 10.98); Bx(VC, 0x25282c, 0.008, 0.03, 0.02, RX - 0.072, 1.25, 10.98);
+  Bx(VC, 0x1f8a46, 0.03, 0.09, 0.09, RX - 0.075, 1.12, 11.2); Bx(VC, 0xe8eae6, 0.006, 0.055, 0.055, RX - 0.093, 1.12, 11.2); Bx(VC, 0xc0261c, 0.03, 0.09, 0.09, RX - 0.075, 1.32, 11.2); Bx(VC, 0xe8eae6, 0.006, 0.055, 0.055, RX - 0.093, 1.32, 11.2);
+  /* ---- printers: large-format plotter and the fan-fold alarm printer, against the front wall ---- */
+  var plx = 7.75, plz = ZF - 0.5;
+  [-0.42, 0.42].forEach(function (k) { Bx(VC, 0x2a2d31, 0.045, 0.78, 0.5, plx + k, 0.39, plz); Bx(VC, 0x2a2d31, 0.06, 0.03, 0.62, plx + k, 0.015, plz); }); Bx(VC, 0x2a2d31, 0.8, 0.03, 0.04, plx, 0.45, plz + 0.2); Bx(VC, 0x2a2d31, 0.8, 0.03, 0.04, plx, 0.45, plz - 0.2);
+  Bx(GC, 0xdcdedb, 1.12, 0.17, 0.44, plx, 0.865, plz); Bx(GC, 0xb8bcc0, 1.12, 0.05, 0.46, plx, 0.97, plz); Bx(GC, 0x2a2d31, 0.9, 0.06, 0.01, plx, 0.8, plz - 0.225); Bx(VC, 0x111111, 0.14, 0.01, 0.08, plx + 0.4, 0.935, plz - 0.19, 0, -0.5); Bx(VC, 0x2f9a58, 0.016, 0.016, 0.003, plx + 0.36, 0.935, plz - 0.236);
+  Bx(VC, 0xf6f5f0, 0.84, 0.004, 0.42, plx, 0.62, plz - 0.38, 0, -0.62); Bx(VC, 0x2b6cb0, 0.5, 0.0045, 0.12, plx - 0.1, 0.62, plz - 0.38, 0, -0.62); Bx(VC, 0x3a4048, 0.9, 0.18, 0.015, plx, 0.4, plz - 0.5); Bx(VC, 0x3a4048, 0.9, 0.015, 0.34, plx, 0.31, plz - 0.33);
+  var plh = invis(1.2, 1.0, 0.7); plh.position.set(plx, 0.5, plz - 0.2); scene.add(plh); hit(plh, { tip: 'Plotter: large-format drawings, P&IDs and trend plots' });
+  var apx = 5.55, apz = ZF - 0.42;
+  [-0.22, 0.22].forEach(function (k) { Bx(VC, 0x2a2d31, 0.04, 0.7, 0.4, apx + k, 0.35, apz); }); Bx(VC, 0x2a2d31, 0.5, 0.03, 0.4, apx, 0.5, apz); Bx(VC, 0xf0f5ea, 0.34, 0.2, 0.26, apx, 0.23, apz); for (bi = 0; bi < 6; bi++) Bx(VC, 0xcfe3c8, 0.342, 0.012, 0.262, apx, 0.15 + bi * 0.03, apz);
+  Bx(GC, 0xd2d5d1, 0.56, 0.12, 0.38, apx, 0.8, apz); Bx(GC, 0x2a2d31, 0.4, 0.045, 0.02, apx, 0.8, apz - 0.2); Bx(GC, 0x2a2d31, 0.56, 0.015, 0.38, apx, 0.866, apz); Bx(VC, 0xf0f5ea, 0.42, 0.003, 0.3, apx, 0.99, apz + 0.15, 0, 0.3); Bx(VC, 0xcfe3c8, 0.4, 0.0032, 0.1, apx, 0.99, apz + 0.15, 0, 0.3); Bx(VC, 0xf0f5ea, 0.42, 0.003, 0.24, apx, 0.74, apz - 0.28, 0, -0.5);
+  var aph = invis(0.7, 1.1, 0.5); aph.position.set(apx, 0.55, apz - 0.1); scene.add(aph); hit(aph, { tip: 'Alarm printer: every alarm time-stamped on fan-fold paper' });
+  /* ---- a hung running-man exit sign by the door ---- */
+  (function () { var et = signTex(512, 128, function (g) { g.fillStyle = '#0a8a3a'; g.fillRect(0, 0, 512, 128); g.strokeStyle = '#fff'; g.lineWidth = 5; g.strokeRect(5, 5, 502, 118); g.fillStyle = '#fff'; g.lineCap = 'round'; g.lineWidth = 9; g.beginPath(); g.arc(78, 34, 9, 0, 6.3); g.fill(); g.beginPath(); g.moveTo(66, 52); g.lineTo(88, 58); g.lineTo(80, 80); g.lineTo(94, 104); g.moveTo(80, 80); g.lineTo(62, 96); g.moveTo(66, 52); g.lineTo(46, 66); g.moveTo(88, 58); g.lineTo(108, 50); g.stroke();
+      ctext(g, 'EXIT', 276, 66, 74, '#fff', 'center', 220, '900'); g.fillStyle = '#fff'; g.fillRect(396, 56, 70, 18); g.beginPath(); g.moveTo(488, 65); g.lineTo(458, 38); g.lineTo(458, 92); g.fill(); });
+    var e0 = new THREE.PlaneGeometry(0.5, 0.125), e1 = new THREE.PlaneGeometry(0.5, 0.125); e0.translate(0, 0, 0.026); e1.rotateY(Math.PI); e1.translate(0, 0, -0.026);
+    var em = new THREE.Mesh(mergeG([e0, e1]), new THREE.MeshBasicMaterial({ map: et, toneMapped: false })); em.position.set(RX - 1.3, CH - 0.5, 9.9); em.rotation.y = -Math.PI / 2; noC(em);
+    Bx(VC, 0x14171a, 0.5, 0.125, 0.05, RX - 1.3, CH - 0.5, 9.9, -Math.PI / 2); Cy(VC, 0x2a2d31, 0.008, 0.008, 0.43, RX - 1.3, CH - 0.215, 9.9); })();
+  /* ---- bookshelf: a label on every binder spine ---- */
+  for (var r = 0; r < 4; r++) for (var i = 0; i < 18; i++) { var bh = 0.32 + 0.05 * Math.abs(Math.sin(r * 7.1 + i * 2.3)), wx = -8.2 - (-0.92 + i * 0.106), wz = ZF - 0.25 - 0.211, by = 0.12 + r * 0.46 + bh * 0.55; Bx(VC, (r + i) % 5 === 0 ? 0xe9d98a : 0xf2f0e8, 0.06, bh * 0.45, 0.004, wx, by, wz); Bx(VC, 0x14171a, 0.05, 0.006, 0.0045, wx, by + 0.02, wz); }
+  /* ---- one mesh per material ---- */
+  var vm = new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.62, metalness: 0.04 }), gm = new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.3, metalness: 0.35 });
+  if (VC.length) noC(new THREE.Mesh(mergeCol(VC), vm)); if (GC.length) noC(new THREE.Mesh(mergeCol(GC), gm));
+  if (AQ.length) noC(new THREE.Mesh(mergeG(AQ), new THREE.MeshStandardMaterial({ map: atl, roughness: 0.5, metalness: 0 })));
 }
 
 /* ================================================================ realism pass (high graphics) ================================================================
@@ -3684,7 +3834,7 @@ var FEEL = { t: 0, chatT: 20, keyT: 5, flT: 8, lights: null, people: null, hand:
   chatter: function () { var c = AUD.ctx; if (!c) return; var t = c.currentTime + 0.02; AUD.noise(t, 0.08, 1400, 1, 0.12); AUD.tone(t, 1750, 0.06, 'sine', 0.04); var n = 3 + Math.floor(Math.random() * 5);
     for (var i = 0; i < n; i++) { var st = t + 0.12 + i * 0.22 + Math.random() * 0.08; AUD.noise(st, 0.12 + Math.random() * 0.1, 700 + Math.random() * 900, 4, 0.06); AUD.tone(st, 140 + Math.random() * 80, 0.14, 'sawtooth', 0.012); } AUD.noise(t + 0.2 + n * 0.22, 0.1, 1600, 1, 0.1); },
   keys: function () { var c = AUD.ctx; if (!c) return; var t = c.currentTime, n = 4 + Math.floor(Math.random() * 10); for (var i = 0; i < n; i++) AUD.noise(t + i * (0.07 + Math.random() * 0.09), 0.012, 3000 + Math.random() * 1500, 2, 0.05); },
-  build: function () { if (FEEL.lights || !R3) return; var sc = R3.scene; FEEL.lights = []; sc.traverse(function (o) { if (o.isLight) FEEL.lights.push([o, o.intensity]); }); FEEL.exp0 = R3.ren.toneMappingExposure;
+  build: function () { if (FEEL.lights || !R3) return; var sc = R3.scene; FEEL.lights = []; sc.traverse(function (o) { if (o.isLight && !o.userData.noFeel) FEEL.lights.push([o, o.intensity]); }); FEEL.exp0 = R3.ren.toneMappingExposure;
     var mk = function (g, col, x, y, z, ry) { var m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: col, roughness: 0.8 })); m.position.set(x, y, z); m.rotation.y = ry || 0; sc.add(m); return m; };
     var tex = function (w, h, draw) { var cv = document.createElement('canvas'); cv.width = w; cv.height = h; draw(cv.getContext('2d')); var t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t; };
     var plane = function (w, h, t, x, y, z, ry, rz) { var m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: t, roughness: 0.9, transparent: true })); m.position.set(x, y, z); m.rotation.y = ry || 0; m.rotation.z = rz || 0; sc.add(m); return m; };
@@ -4953,10 +5103,74 @@ function addHall(scene) { var cz = HALL.cz, cw = HALL.cw, hx = HALL.hx, hw = HAL
   [0.7, -0.7].forEach(function (dz) { box(hw - 2, 0.05, 0.4, galv, hmx, 4.5, cz + (hd / 2 - 0.25) * Math.sign(dz), scene); box(0.4, 0.05, hd - 2, galv, hx - hw + 0.25, 4.5, cz, scene); });
   for (k = 0; k < 6; k++) { var cab2 = cyl(0.025, 0.025, hw - 2, new THREE.MeshStandardMaterial({ color: [0x2b2b2b, 0x8a1c1c, 0x1c3f8a, 0x2b2b2b, 0xb38f00, 0x2b2b2b][k], roughness: 0.6 }), 6); cab2.rotation.z = Math.PI / 2; cab2.position.set(hmx, 4.54, cz - hd / 2 + 0.1 + k * 0.05); cab2.userData.noColl = true; scene.add(cab2); }
   box(0.3, 0.5, 0.15, yel, hx - 3, 1.2, cz - hd / 2 + 0.1, scene); var dr = cyl(0.04, 0.04, 1.6, stl, 8); dr.position.set(hx - 1.5, 0.8, cz - 3.0); dr.userData.noColl = true; scene.add(dr);
-  addSurrounds(scene); addPersonnelLift(scene); addWorkshopAndVehicles(scene); addHallFX(scene); hallDetail(scene); addLink(scene); addTurbine(scene); try { addKit(scene); } catch (e) { try { console.error(e); } catch (x) {} } try { addLoops(scene); } catch (e) { try { console.error(e); } catch (x) {} } if (HALL.fx && HALL.fx.beacon && HALL.craneBeacon) HALL.fx.beacon.position.set(HALL.craneBeacon[0], HALL.craneBeacon[1], HALL.craneBeacon[2]); try { hallMaterialPass(scene); } catch (e) { try { console.error(e); } catch (x) {} } }
+  addSurrounds(scene); addPersonnelLift(scene); addWorkshopAndVehicles(scene); addHallFX(scene); hallDetail(scene); addLink(scene); addTurbine(scene); try { addKit(scene); } catch (e) { try { console.error(e); } catch (x) {} } try { addLoops(scene); } catch (e) { try { console.error(e); } catch (x) {} } if (HALL.fx && HALL.fx.beacon && HALL.craneBeacon) HALL.fx.beacon.position.set(HALL.craneBeacon[0], HALL.craneBeacon[1], HALL.craneBeacon[2]); try { addHallDetail2(scene); } catch (e) { try { console.error(e); } catch (x) {} } try { hallMaterialPass(scene); } catch (e) { try { console.error(e); } catch (x) {} } }
 /* material pass for the hall and the corridors: untextured metals and paints get two small shared roughness maps (brushed stainless / lagging seams, and orange-peel painted steel),
    so highlights break up the way real surfaces do. Each material is touched once; maps are shared; nothing is added per frame. */
 var HMAT = { steel: null, paint: null, done: [] };
+/* ================================================================ hall detail pass 2 ================================================================
+   Small hardware on the loops, in the hall and in the corridor, all merged per material (one mesh each, no hooks, no per-frame work):
+   RCP motor fins/terminal box/air cooler/oil lift pipework, SG manways, handholes and cladding bands, loop pipe bands, whip restraints with snubbers,
+   instrument tubing racks, pressuriser heater bosses/manway/spray line/PORV block valves/relief tank, fuel transfer canal with upender and tube,
+   caged ladder, personnel airlock, area monitors, barriers, corridor pipe bands, chain wheel valve and cable tray rungs. */
+function addHallDetail2(scene) { var cz = HALL.cz, hx = HALL.hx, hw = HALL.hw, hd = HALL.hd, vx = HALL.vx, k, PI = Math.PI, V3 = THREE.Vector3, UY = new V3(0, 1, 0), UZ = new V3(0, 0, 1), M4 = new THREE.Matrix4(), QQ = new THREE.Quaternion(), EU = new THREE.Euler(), ONE = new V3(1, 1, 1);
+  var mt = function (c, r, m) { return new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m || 0 }); };
+  var MATS = { steel: mt(0xa9b0b5, 0.4, 0.6), cla: mt(0xc9ced3, 0.35, 0.8), blue: mt(0x2f5f8f, 0.45, 0.5), dark: mt(0x2a2e33, 0.7, 0.2), red: mt(0xb8261e, 0.5), yel: mt(0xe3b51f, 0.5, 0.1), ss: mt(0xc4c9cc, 0.28, 0.85), mag: mt(0xb0197a, 0.5), grn: mt(0x2f7d46, 0.5), wht: mt(0xe6e8ea, 0.5), air: mt(0x7d8a86, 0.55, 0.2), gblu: mt(0x2b5fb3, 0.5), grey: mt(0x8a8f94, 0.45, 0.4), lampG: new THREE.MeshBasicMaterial({ color: 0x35e070 }), lampR: new THREE.MeshBasicMaterial({ color: 0xff3324 }), cab: mt(0x222222, 0.6) };
+  var L = {}, lst = function (n) { return L[n] || (L[n] = []); };
+  var gp = function (n, g, x, y, z, rx, ry, rz) { if (rx || ry || rz) { EU.set(rx || 0, ry || 0, rz || 0); QQ.setFromEuler(EU); } else QQ.identity(); M4.compose(new V3(x, y, z), QQ, ONE); g.applyMatrix4(M4); lst(n).push(g); };
+  var gb = function (n, w, h, d, x, y, z, rx, ry, rz) { gp(n, new THREE.BoxGeometry(w, h, d), x, y, z, rx, ry, rz); };
+  var gseg = function (n, ax, ay, az, bx, by, bz, r, sg) { var A = new V3(ax, ay, az), B = new V3(bx, by, bz), D = B.clone().sub(A), Ln = D.length(); if (Ln < 1e-3) return; var g = new THREE.CylinderGeometry(r, r, Ln, sg || 8); QQ.setFromUnitVectors(UY, D.normalize()); M4.compose(A.add(B).multiplyScalar(0.5), QQ, ONE); g.applyMatrix4(M4); lst(n).push(g); };
+  var gtor = function (n, r, tube, x, y, z, dx, dy, dz, rs, ts) { var g = new THREE.TorusGeometry(r, tube, rs || 4, ts || 16); QQ.setFromUnitVectors(UZ, new V3(dx, dy, dz).normalize()); M4.compose(new V3(x, y, z), QQ, ONE); g.applyMatrix4(M4); lst(n).push(g); };
+  var gband = function (n, ax, ay, az, bx, by, bz, r, step, tube) { var D = new V3(bx - ax, by - ay, bz - az), Ln = D.length(), dr = D.clone().normalize(); for (var t = step * 0.5; t < Ln; t += step) gtor(n, r, tube, ax + dr.x * t, ay + dr.y * t, az + dr.z * t, dr.x, dr.y, dr.z); };
+  var flush = function () { Object.keys(L).forEach(function (n) { var m = new THREE.Mesh(mergeG(L[n]), MATS[n]); m.userData.noColl = true; scene.add(m); }); L = {}; };
+  var sgs = [[hx - hw + 4.8, cz - 6.0], [hx - hw + 4.8, cz + 6.0], [hx - 4.8, cz - 6.0], [hx - 4.8, cz + 6.0]];
+  sgs.forEach(function (p, i) { var x = p[0], z = p[1], dx = x - vx, dz = z - cz, d = Math.hypot(dx, dz), ux = dx / d, uz = dz / d, nx = -uz, nz = ux, sg = Math.sign(dx) * Math.sign(dz), hs = -sg, cs = sg, ah = HALL.nozA ? HALL.nozA[2 * i] : Math.atan2(dz, dx) - 0.2 * sg, ac = HALL.nozA ? HALL.nozA[2 * i + 1] : Math.atan2(dz, dx) + 0.2 * sg,
+      rx = x - ux * 1.5 + nx * cs * 1.55, rz = z - uz * 1.5 + nz * cs * 1.55, Hx = vx + Math.cos(ah) * 3.7, Hz = cz + Math.sin(ah) * 3.7, Cx = vx + Math.cos(ac) * 3.7, Cz = cz + Math.sin(ac) * 3.7,
+      ix = x - ux * 1.3 + nx * hs * 0.7, iz = z - uz * 1.3 + nz * hs * 0.7, ox = x - ux * 1.3 + nx * cs * 0.7, oz = z - uz * 1.3 + nz * cs * 0.7, ex = ix - ux * 1.5, ez = iz - uz * 1.5, dxp = rx - ux * 0.9, dzp = rz - uz * 0.9;
+    /* RCP motor: cooling fins round the stator and upper housing, terminal box, air cooler, oil lift pipework to a floor skid */
+    for (k = 0; k < 28; k++) { var a = k / 28 * PI * 2; gb('blue', 0.035, 1.3, 0.17, rx + Math.cos(a) * 1.03, -6.6, rz + Math.sin(a) * 1.03, 0, PI / 2 - a, 0); gb('blue', 0.035, 0.75, 0.15, rx + Math.cos(a) * 1.02, -5.45, rz + Math.sin(a) * 1.02, 0, PI / 2 - a, 0); }
+    var a0 = Math.atan2(nz * cs, nx * cs), ca = Math.cos(a0), sa = Math.sin(a0); gb('grey', 0.5, 0.42, 0.42, rx + ca * 1.2, -6.2, rz + sa * 1.2, 0, PI / 2 - a0, 0); gb('yel', 0.52, 0.05, 0.44, rx + ca * 1.2, -5.97, rz + sa * 1.2, 0, PI / 2 - a0, 0); gseg('dark', rx + ca * 1.2, -6.4, rz + sa * 1.2, rx + ca * 1.7, -7.8, rz + sa * 1.7, 0.04);
+    gb('grey', 0.6, 0.95, 0.6, rx - ca * 1.3, -6.5, rz - sa * 1.3, 0, PI / 2 - a0, 0); for (k = -2; k <= 2; k++) gb('steel', 0.62, 0.03, 0.62, rx - ca * 1.3, -6.5 + k * 0.17, rz - sa * 1.3, 0, PI / 2 - a0, 0);
+    var ao = a0 + 2.2, co = Math.cos(ao), so = Math.sin(ao), sx = rx + co * 1.0, sz = rz + so * 1.0; gseg('steel', sx, -5.6, sz, sx, -8.4, sz, 0.035); gseg('steel', sx, -8.4, sz, rx + co * 1.9, -8.4, rz + so * 1.9, 0.035); gseg('steel', rx + co * 1.9, -8.4, rz + so * 1.9, rx + co * 1.9, -11.1, rz + so * 1.9, 0.035); gb('red', 0.6, 0.5, 0.45, rx + co * 1.9, -11.35, rz + so * 1.9, 0, PI / 2 - ao, 0); gseg('steel', sx, -7.15, sz, sx, -6.85, sz, 0.09);
+    /* loop pipe cladding bands */ gband('cla', Hx, -7.4, Hz, ex, -7.4, ez, 0.46, 1.5, 0.03); gband('cla', ex, -7.4, ez, ix, -10.9, iz, 0.46, 1.5, 0.03); gband('cla', ox, -10.9, oz, rx, -10.9, rz, 0.46, 1.5, 0.03); gband('cla', dxp, -9.6, dzp, Cx, -7.4, Cz, 0.43, 1.5, 0.03);
+    /* whip restraint (U frame with two hydraulic snubbers) on the hot leg and the crossover */
+    [[Hx, -7.4, Hz, ex, ez], [ox, -10.9, oz, rx, rz]].forEach(function (q) { var ddx = q[3] - q[0], ddz = q[4] - q[2], dl = Math.hypot(ddx, ddz) || 1; ddx /= dl; ddz /= dl; var mx = (q[0] + q[3]) / 2, mz = (q[2] + q[4]) / 2, th = Math.atan2(-ddx, -ddz), px2 = -ddz, pz2 = ddx, yc = q[1], top = yc + 0.8;
+      [-1, 1].forEach(function (s) { gb('steel', 0.22, top + 11.6, 0.22, mx + px2 * s * 0.85, (top - 11.6) / 2, mz + pz2 * s * 0.85); gseg('yel', mx + px2 * s * 0.85, yc, mz + pz2 * s * 0.85, mx + px2 * s * 0.52, yc, mz + pz2 * s * 0.52, 0.07); }); gb('steel', 1.9, 0.2, 0.32, mx, top, mz, 0, th, 0); gb('steel', 1.9, 0.2, 0.32, mx, yc - 0.8, mz, 0, th, 0); });
+    /* steam generator: cladding bands, manway cover with bolt ring, handholes */
+    for (k = 0; k < 5; k++) gp('cla', new THREE.TorusGeometry(1.47, 0.03, 4, 28), x, -10.2 + k * 0.7, z, PI / 2, 0, 0); for (k = 0; k < 4; k++) gp('cla', new THREE.TorusGeometry(1.83, 0.03, 4, 28), x, -5.5 + k * 0.7, z, PI / 2, 0, 0);
+    var am = Math.atan2(cz - z, vx - x) + 0.6, cm = Math.cos(am), sm = Math.sin(am); gseg('steel', x + cm * 1.4, -8.2, z + sm * 1.4, x + cm * 1.64, -8.2, z + sm * 1.64, 0.34, 16); gtor('steel', 0.28, 0.03, x + cm * 1.65, -8.2, z + sm * 1.65, cm, 0, sm, 4, 16); gseg('steel', x + cm * 1.64, -8.2, z + sm * 1.64, x + cm * 1.8, -8.2, z + sm * 1.8, 0.05);
+    for (k = 0; k < 6; k++) { var hb = am + 1.1 + k * 0.85, ch = Math.cos(hb), sh = Math.sin(hb); gseg('steel', x + ch * 1.4, -9.4 + (k % 2) * 0.5, z + sh * 1.4, x + ch * 1.6, -9.4 + (k % 2) * 0.5, z + sh * 1.6, 0.09, 10); }
+    /* instrument tubing rack on the outer wall of the compartment */
+    var fxs = Math.sign(vx - x), xw = x - fxs * 2.27, tc = ['cab', 'steel', 'steel', 'dark', 'steel', 'steel']; gb('steel', 0.05, 2.2, 0.05, xw, -9.0, z - 1.8); gb('steel', 0.05, 2.2, 0.05, xw, -9.0, z + 1.8);
+    for (k = 0; k < 6; k++) gseg(tc[k], xw - fxs * 0.04, -10.0 + (k % 3) * 0.12, z - 1.8, xw - fxs * 0.04, -10.0 + (k % 3) * 0.12, z + 1.8, 0.012, 5); for (k = 0; k < 3; k++) { gb('yel', 0.14, 0.2, 0.16, xw - fxs * 0.15, -9.3 + k * 0.45, z - 0.7 + k * 0.7); gb('dark', 0.02, 0.1, 0.1, xw - fxs * 0.23, -9.3 + k * 0.45, z - 0.7 + k * 0.7); }
+  });
+  /* pressuriser: heater bosses and conduit at the bottom, manway on the dome, insulation bands, block valves on the PORV header, spray line with its control valve, relief tank */
+  var px = vx, pz = cz - 7.0;
+  for (k = 0; k < 16; k++) { var pa = k / 16 * PI * 2; gseg('steel', px + Math.cos(pa) * 1.05, -11.0, pz + Math.sin(pa) * 1.05, px + Math.cos(pa) * 1.3, -11.0, pz + Math.sin(pa) * 1.3, 0.07); }
+  gp('steel', new THREE.TorusGeometry(1.1, 0.04, 4, 28), px, -10.6, pz, PI / 2, 0, 0); gb('grey', 0.55, 0.5, 0.4, px, -10.9, pz + 1.55); gseg('dark', px, -11.0, pz + 1.1, px, -10.9, pz + 1.4, 0.05); for (k = 0; k < 6; k++) gp('cla', new THREE.TorusGeometry(1.07, 0.03, 4, 24), px, -10.3 + k * 1.3, pz, PI / 2, 0, 0);
+  gseg('steel', px, -2.4, pz, px, -2.2, pz, 0.32, 16); gtor('steel', 0.27, 0.03, px, -2.2, pz, 0, 1, 0, 4, 16);
+  [-0.9, -1.6].forEach(function (dz2) { gp('red', new THREE.SphereGeometry(0.17, 10, 8), px, -1.4, pz + dz2); gseg('red', px, -1.3, pz + dz2, px, -0.9, pz + dz2, 0.025); gp('red', new THREE.TorusGeometry(0.1, 0.015, 4, 12), px, -0.9, pz + dz2, PI / 2, 0, 0); });
+  gseg('steel', px + 0.8, -1.8, pz + 0.6, px + 0.8, -1.4, pz + 0.6, 0.08); gseg('steel', px + 0.8, -1.4, pz + 0.6, px + 0.8, -1.4, pz + 1.25, 0.08); gseg('steel', px + 0.8, -1.4, pz + 1.25, px + 0.8, -4.6, pz + 1.25, 0.08); gp('red', new THREE.SphereGeometry(0.2, 10, 8), px + 0.8, -4.9, pz + 1.25); gseg('red', px + 0.8, -4.9, pz + 1.25, px + 0.8, -4.3, pz + 1.25, 0.14); gseg('steel', px + 0.8, -5.2, pz + 1.25, px + 0.8, -5.9, pz + 1.25, 0.08);
+  var tkz = pz - 4.4, tky = -10.2; gseg('steel', px - 1.8, tky, tkz, px + 1.8, tky, tkz, 1.0, 20); gp('steel', new THREE.SphereGeometry(1.0, 14, 8), px - 1.8, tky, tkz); gp('steel', new THREE.SphereGeometry(1.0, 14, 8), px + 1.8, tky, tkz); for (k = 0; k < 4; k++) gp('cla', new THREE.TorusGeometry(1.03, 0.03, 4, 24), px - 1.2 + k * 0.8, tky, tkz, 0, PI / 2, 0); gseg('steel', px, tky + 1.0, tkz, px, tky + 1.5, tkz, 0.2); gseg('steel', px, -10.65, pz - 2.35, px, tky + 1.0, tkz, 0.14);
+  flush();
+  /* hall: fuel transfer canal with upender and tube, barrier rope, caged ladder, personnel airlock, area monitors */
+  var cx0 = vx + 4.4, cx1 = hx - 1.5, cZ = cz + 2.2, cLn = cx1 - cx0, cMx = (cx0 + cx1) / 2;
+  gb('ss', cLn, 0.05, 0.08, cMx, 0.025, cZ - 0.5); gb('ss', cLn, 0.05, 0.08, cMx, 0.025, cZ + 0.5); gb('ss', 0.08, 0.05, 1.08, cx1, 0.025, cZ); gb('dark', cLn, 0.02, 1.0, cMx, 0.01, cZ);
+  gb('steel', 0.12, 1.5, 0.12, cx1 - 0.7, 0.75, cZ - 0.68); gb('steel', 0.12, 1.5, 0.12, cx1 - 0.7, 0.75, cZ + 0.68); gseg('steel', cx1 - 0.7, 1.4, cZ - 0.7, cx1 - 0.7, 1.4, cZ + 0.7, 0.05); gb('steel', 0.3, 1.6, 0.3, cx1 - 0.7, 0.8, cZ, 0, 0, 0.55); gb('yel', 0.34, 0.12, 0.34, cx1 - 0.35, 1.35, cZ, 0, 0, 0.55); gseg('steel', cx1 - 1.3, 0.25, cZ + 0.45, cx1 - 0.85, 1.2, cZ + 0.6, 0.04);
+  gseg('steel', cx1, 0.18, cZ, hx, 0.18, cZ, 0.13, 14); gb('red', 0.3, 0.42, 0.34, hx - 0.5, 0.4, cZ); gseg('red', hx - 0.5, 0.6, cZ, hx - 0.5, 0.95, cZ, 0.02); gp('red', new THREE.TorusGeometry(0.15, 0.02, 5, 14), hx - 0.5, 0.95, cZ, PI / 2, 0, 0); gtor('steel', 0.17, 0.03, hx - 0.22, 0.18, cZ, 1, 0, 0, 5, 14);
+  for (k = 0; k < 4; k++) { var bxp = cx0 + 0.4 + k * (cx1 - cx0 - 0.4) / 3; [-1, 1].forEach(function (s) { var bz = cZ + s * 1.2; gseg('ss', bxp, 0, bz, bxp, 0.95, bz, 0.025); gseg('ss', bxp, 0.01, bz, bxp, 0.04, bz, 0.14, 14); if (k < 3) { var nx2 = cx0 + 0.4 + (k + 1) * (cx1 - cx0 - 0.4) / 3; gseg(k % 2 ? 'mag' : 'yel', bxp, 0.88, bz, nx2, 0.8, bz, 0.012, 5); } }); }
+  var lxw = hx - hw + 0.12, lz0 = cz + 7.3; gb('steel', 0.04, 6.4, 0.05, lxw, 3.2, lz0 - 0.2); gb('steel', 0.04, 6.4, 0.05, lxw, 3.2, lz0 + 0.2); for (k = 0; k < 21; k++) gb('steel', 0.03, 0.03, 0.4, lxw, 0.25 + k * 0.3, lz0); for (k = 0; k < 9; k++) gp('steel', new THREE.TorusGeometry(0.42, 0.012, 4, 16), lxw + 0.1, 2.4 + k * 0.45, lz0, PI / 2, 0, 0); for (k = 0; k < 6; k++) { var la = k / 6 * PI * 2; gseg('steel', lxw + 0.1 + Math.cos(la) * 0.42, 2.4, lz0 + Math.sin(la) * 0.42, lxw + 0.1 + Math.cos(la) * 0.42, 6.0, lz0 + Math.sin(la) * 0.42, 0.01, 4); }
+  var ax = hx - 12, z0 = cz + hd / 2; gb('air', 2.4, 2.8, 0.9, ax, 1.4, z0 - 0.45); gb('yel', 2.4, 0.12, 0.92, ax, 2.84, z0 - 0.45); gb('dark', 2.5, 0.1, 1.0, ax, 0.05, z0 - 0.45); gp('steel', new THREE.CylinderGeometry(0.55, 0.55, 0.1, 24), ax, 1.15, z0 - 0.93, PI / 2, 0, 0); gtor('steel', 0.6, 0.04, ax, 1.15, z0 - 0.96, 0, 0, 1, 5, 24); gtor('red', 0.22, 0.02, ax, 1.15, z0 - 1.02, 0, 0, 1, 4, 14); gseg('red', ax - 0.22, 1.15, z0 - 1.02, ax + 0.22, 1.15, z0 - 1.02, 0.015, 4); gseg('red', ax, 0.93, z0 - 1.02, ax, 1.37, z0 - 1.02, 0.015, 4); gp('dark', new THREE.CylinderGeometry(0.12, 0.12, 0.03, 14), ax, 1.62, z0 - 0.99, PI / 2, 0, 0);
+  gp('lampG', new THREE.SphereGeometry(0.06, 8, 6), ax - 0.9, 2.2, z0 - 0.93); gp('lampR', new THREE.SphereGeometry(0.06, 8, 6), ax + 0.9, 2.2, z0 - 0.93);
+  [[hx - hw + 0.1, cz + 2.5, 0], [-36, z0 - 0.08, 1], [-38, cz - hd / 2 + 0.08, 2]].forEach(function (q) { var al = q[2] === 0, o = q[2] === 1 ? -0.075 : q[2] === 2 ? 0.075 : 0; gb('yel', al ? 0.14 : 0.22, 0.3, al ? 0.22 : 0.14, q[0], 1.8, q[1]); gb('dark', al ? 0.02 : 0.16, 0.12, al ? 0.16 : 0.02, q[0] + (al ? 0.075 : 0), 1.84, q[1] + o); gp('lampG', new THREE.SphereGeometry(0.025, 6, 5), q[0] + (al ? 0.075 : -0.05), 1.73, q[1] + (al ? 0.05 : o)); });
+  var sgm = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.5), new THREE.MeshBasicMaterial({ map: signTex(360, 200, function (g, w, h) { g.fillStyle = '#1d3f7a'; g.fillRect(0, 0, w, h); ctext(g, 'PERSONNEL AIRLOCK', w / 2, 70, 42, '#fff', 'center', w - 20); ctext(g, 'ONE DOOR OPEN AT A TIME', w / 2, 130, 28, '#ffd400', 'center', w - 20); ctext(g, 'INTERLOCK ACTIVE', w / 2, 170, 24, '#fff', 'center', w - 20); }) })); sgm.position.set(ax, 2.38, z0 - 0.91); sgm.rotation.y = PI; sgm.userData.noColl = true; scene.add(sgm);
+  var tsg = new THREE.Mesh(new THREE.PlaneGeometry(0.6, 0.32), new THREE.MeshBasicMaterial({ map: signTex(300, 160, function (g, w, h) { g.fillStyle = '#ffd400'; g.fillRect(0, 0, w, h); g.fillStyle = '#111'; g.fillRect(0, 0, w, 8); g.fillRect(0, h - 8, w, 8); ctext(g, 'FUEL TRANSFER TUBE', w / 2, 52, 28, '#111', 'center', w - 16); ctext(g, 'GATE VALVE CLOSED', w / 2, 92, 24, '#111', 'center', w - 16); ctext(g, 'NO ENTRY BEYOND ROPE', w / 2, 128, 20, '#b0197a', 'center', w - 16); }) })); tsg.position.set(hx - 0.04, 1.45, cZ); tsg.rotation.y = -PI / 2; tsg.userData.noColl = true; scene.add(tsg);
+  var wat = new THREE.Mesh(new THREE.PlaneGeometry(cLn - 0.1, 0.92), new THREE.MeshStandardMaterial({ color: 0x3a8ae0, emissive: 0x1e5fcf, emissiveIntensity: 0.2, transparent: true, opacity: 0.55, roughness: 0.08, depthWrite: false })); wat.rotation.x = -PI / 2; wat.position.set(cMx, 0.2, cZ); wat.userData.noColl = true; scene.add(wat);
+  /* corridor: colour bands on the right-hand pipes, a chain-wheel valve, rungs and side rails on the left cable tray */
+  var cl0 = -RX, cl1 = hx, cmx = (cl0 + cl1) / 2, CLn = cl0 - cl1, zL = cz - HALL.cw / 2, zR = cz + HALL.cw / 2;
+  [[0.06, 2.42, 'yel'], [0.05, 2.57, 'wht'], [0.035, 2.69, 'gblu']].forEach(function (q) { for (var j = 0; j < 7; j++) { var bx = cl1 + 0.6 + j * (CLn - 1.2) / 6; gp(q[2], new THREE.TorusGeometry(q[0] + 0.006, 0.012, 4, 14), bx, q[1], zR - 0.16, 0, PI / 2, 0); gp('dark', new THREE.TorusGeometry(q[0] + 0.006, 0.006, 4, 12), bx + 0.05, q[1], zR - 0.16, 0, PI / 2, 0); } });
+  var vxp = cmx + 2.6, vzp = zR - 0.16; gb('grn', 0.2, 0.18, 0.18, vxp, 2.42, vzp); gseg('steel', vxp, 2.42, vzp, vxp, 2.42, vzp - 0.4, 0.015, 6); gtor('red', 0.14, 0.014, vxp, 2.42, vzp - 0.42, 0, 0, 1, 5, 18); for (k = 0; k < 14; k++) gb('dark', 0.012, 0.03, 0.012, vxp + 0.1, 2.28 - k * 0.05, vzp - 0.46 + (k % 2) * 0.012); gseg('dark', vxp + 0.1, 2.27, vzp - 0.46, vxp + 0.1, 1.6, vzp - 0.46, 0.003, 3);
+  for (k = 0; k < Math.floor(CLn / 0.3); k++) gb('steel', 0.02, 0.02, 0.32, cl1 + 0.15 + k * 0.3, 2.61, zL + 0.3); gb('steel', CLn, 0.05, 0.015, cmx, 2.64, zL + 0.14); gb('steel', CLn, 0.05, 0.015, cmx, 2.64, zL + 0.46);
+  flush(); }
 function hallMaterialPass(scene) { var cz = HALL.cz, hx = HALL.hx, hw = HALL.hw, hd = HALL.hd, x0 = hx - hw - 3, x1 = -RX + 1, z0 = cz - hd / 2 - 2, z1 = cz + hd / 2 + 2, v = new THREE.Vector3(), seed = 5, rnd = function () { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }, i;
   if (!HMAT.steel) { var mk = function (draw) { var c = CV(128, 128), g = c.getContext('2d'); draw(g); var t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; };
     HMAT.steel = mk(function (g) { g.fillStyle = '#d8d8d8'; g.fillRect(0, 0, 128, 128); for (i = 0; i < 700; i++) { var l = 150 + Math.round(rnd() * 105); g.fillStyle = 'rgba(' + l + ',' + l + ',' + l + ',.55)'; g.fillRect(rnd() * 128, rnd() * 128, 10 + rnd() * 60, 1); } for (i = 0; i < 40; i++) { g.fillStyle = 'rgba(120,120,120,.35)'; g.fillRect(rnd() * 128, rnd() * 128, 2 + rnd() * 6, 2 + rnd() * 4); } g.fillStyle = 'rgba(110,110,110,.5)'; g.fillRect(0, 62, 128, 2); }); /* grain, a few smears, a cladding seam */
@@ -8346,7 +8560,8 @@ function vanLightsTick(dt) {
 }
 /* loss of power in the control room: the ceiling lights follow the unit boards (full on offsite or generator power, about half on the diesels only, flickering off when the boards are lost),
    while battery lamps and the exit sign over the door stay lit as long as a DC supply holds. Uses the room's existing lights only (no new ones). */
-function roomPowerTick(dt) {
+var EMW = null; /* warm emergency colour, made on first use (THREE is not loaded when this file is parsed) */
+function roomPowerTick(dt) { if (!EMW) EMW = new THREE.Color(1.0, 0.55, 0.3);
   var p = (typeof S !== 'undefined' && S) ? S.p : null, x = p && p.x, H = (typeof R3 !== 'undefined' && R3) ? R3.hemiL : null, sp = R3 && R3.roomSpots; if (!x || !x.el || !H || !sp || !(dt > 0) || !R3.scene) return; dt = Math.min(dt, 0.1);
   var E = EXT.rp, el = x.el, i;
   if (!E) { var lm = new THREE.MeshBasicMaterial({ color: 0x23272b }), xm = new THREE.MeshBasicMaterial({ map: signTex(240, 80, function (g, w, h) { g.fillStyle = '#0c5a2c'; g.fillRect(0, 0, w, h); g.strokeStyle = '#fff'; g.lineWidth = 4; g.strokeRect(4, 4, w - 8, h - 8); ctext(g, 'EXIT', w / 2, h / 2 + 4, h * 0.55, '#fff', 'center', w - 20, '900'); }), color: 0xffffff });
@@ -8361,16 +8576,24 @@ function roomPowerTick(dt) {
   var fk = 1; if (E.fl > 0) { E.fl -= dt; E.ft -= dt; if (E.ft <= 0) { E.ft = 0.05 + Math.random() * 0.1; E.fv = 0.2 + Math.random() * 0.8; } fk = E.fv; }
   var k = E.k * fk, em = dcOk ? clamp((0.6 - E.k) / 0.5, 0, 1) : 0; E.hk += ((inRoom ? Math.max(k, 0.06) : 1) - E.hk) * Math.min(1, dt * 5); E.dirty = E.k < 0.998 || E.hk < 0.998;
   H.intensity = 0.72 * E.hk; if (R3.sun) R3.sun.intensity = 1.25 * E.hk; MAT.lightP.color.setScalar(1.6 * k);
-  for (i = 0; i < sp.length; i++) { var s = sp[i]; s.l.intensity = s.i * (s.em ? Math.max(k, 0.22 * em) : k); }
+  for (i = 0; i < sp.length; i++) { var s = sp[i]; s.l.intensity = s.i * (s.em ? Math.max(k, 0.22 * em) : k); if (!s.c0) s.c0 = s.l.color.clone(); s.l.color.copy(s.c0).lerp(EMW, 0.8 * em); }
+  R3.emK = em; if (R3.elamps) for (i = 0; i < R3.elamps.length; i++) R3.elamps[i].intensity = 22 * em * (0.92 + 0.08 * Math.sin(EXT.t * 3 + i));
   E.lm.color.setScalar(em > 0.02 ? 0.14 + 1.3 * em : 0.14); E.xm.color.setScalar(dcOk ? 1 : 0.12);
 }
 /* alarm lighting: while unacknowledged alarms are sounding (or several are lit) the control room's sky light takes a faint amber tint that breathes slowly, on top of the red pulse after a trip. Colour only, no new lights. */
 var ATINT = { k: 0, base: null, a: null };
-function roomAlarmTint(dt) {
+function roomAlarmTint(dt) { if (!EMW) EMW = new THREE.Color(1.0, 0.55, 0.3);
   var H = (typeof R3 !== 'undefined' && R3) ? R3.hemiL : null; if (!H || !(dt > 0) || typeof ANN === 'undefined' || !ANN) return; if (!ATINT.base) { ATINT.base = H.color.clone(); ATINT.a = new THREE.Color(1.0, 0.6, 0.3); }
   var un = 0, on = 0, i, t; for (i = 0; i < ANN.length; i++) { t = ANN[i]; if (t.k === 'status') continue; if (t.st === 'alert') un++; if (t.was) on++; }
   var tgt = (CAM.x > -RX && CAM.x < RX && CAM.z > ZB && CAM.z < ZF) ? (un > 0 ? clamp(0.3 + un / 8, 0.3, 0.8) : on >= 4 ? 0.25 : 0) : 0; ATINT.k += (tgt - ATINT.k) * Math.min(1, dt * (tgt > ATINT.k ? 2 : 0.8));
-  if (ATINT.k < 0.004 && !ATINT.on) return; ATINT.on = ATINT.k >= 0.004; var m = ATINT.k * (0.22 + 0.06 * Math.sin(EXT.t * 2.2)); H.color.copy(ATINT.base).lerp(ATINT.a, m);
+  /* daylight through the windows lifts the room a touch; at night the sky light cools slightly; emergency mode turns it amber */
+  ATINT.dt = (ATINT.dt || 0) - dt; if (ATINT.dt <= 0) { ATINT.dt = 1; try { ATINT.day = clamp(sunNow().el * 3 + 0.15, 0, 1); } catch (e) { ATINT.day = 1; } }
+  var dy = ATINT.day == null ? 1 : ATINT.day, ek = R3.emK || 0, g, gi;
+  if (!ATINT.nc) ATINT.nc = new THREE.Color(0.62, 0.72, 1.0);
+  if (R3.glow) { var gm = ATINT.k * 0.9 + ek * 0.7; for (gi = 0; gi < R3.glow.length; gi++) { g = R3.glow[gi]; g.l.color.copy(g.c).lerp(ek > 0.3 ? EMW : ATINT.a, Math.min(1, gm)); } }
+  var nk = ATINT.k * (0.22 + 0.06 * Math.sin(EXT.t * 2.2)), dk = (1 - dy) * 0.22;
+  if (ATINT.k < 0.004 && !ATINT.on && dk < 0.003 && ek < 0.01 && !ATINT.dd) return; ATINT.on = ATINT.k >= 0.004; ATINT.dd = dk >= 0.003 || ek >= 0.01;
+  H.color.copy(ATINT.base).lerp(ATINT.nc, dk).lerp(EMW, 0.55 * ek).lerp(ATINT.a, nk);
 }
 /* warm light shafts through the control room window while the low morning sun is in the east: five soft additive shafts (two crossed slabs each) that follow the sun's direction, fade with elevation and cloud,
    and only exist while you are standing in the room. No lights, no shadow cost; skipped in lite. */
@@ -10831,8 +11054,11 @@ function init(prog, done) {
   if (hi) { try { realism(scene); } catch (e) { try { console.error(e); } catch (x) {} } }
   if (!lite) { try { gritScene(scene); } catch (e) { try { console.error(e); } catch (x) {} } }
   if (!lite) { try { photoScene(scene, hi); } catch (e) { try { console.error(e); } catch (x) {} } } try { TEXPACK.load(); } catch (e) {} try { photoScene2(scene, hi, lite); } catch (e) { try { console.error(e); } catch (x) {} } try { photoScene3(scene, hi, lite); } catch (e) { try { console.error(e); } catch (x) {} } try { WORLD.apply(); } catch (e) { try { console.error(e); } catch (x) {} } try { WIN.build(scene, hi, lite); } catch (e) { try { console.error(e); } catch (x) {} } try { MD.run(scene); } catch (e) { try { console.error(e); } catch (x) {} } try { WND.init(); } catch (e) { try { console.error(e); } catch (x) {} } try { ENV.apply(); } catch (e) { try { console.error(e); } catch (x) {} }
+  if (hi) { try { /* annunciator/screen glow on the board face (cool for screens, amber for alarm tiles) and two warm battery lamps for the emergency mode; high tier only, small and distance-limited */
+    R3.glow = []; [[-72, 0x7ab8ff], [-36, 0xffb05a], [0, 0x7ab8ff], [36, 0xffb05a], [72, 0x7ab8ff]].forEach(function (q) { var a = q[0] * Math.PI / 180, gl = new THREE.PointLight(q[1], 2.4, 4.6, 2); gl.position.set(Math.sin(a) * 8.1, 1.9, BCZ - Math.cos(a) * 8.1); gl.userData.noColl = true; scene.add(gl); R3.glow.push({ l: gl, c: new THREE.Color(q[1]) }); });
+    R3.elamps = []; [[-5.4, -5.5], [5.4, 8.5]].forEach(function (q) { var el = new THREE.PointLight(0xff9a5a, 0, 11, 1.6); el.position.set(q[0], CH - 0.35, q[1]); el.userData.noFeel = 1; el.userData.noColl = true; scene.add(el); R3.elamps.push(el); }); } catch (e) {} }
   if (lite) { ren.toneMapping = THREE.NoToneMapping; try { liteScene(scene); } catch (e) { try { console.error(e); } catch (x) {} } }
-  if (hi && !BDP.on) { ren.shadowMap.enabled = true; ren.shadowMap.type = THREE.PCFSoftShadowMap; var sn = R3.sun, sc = sn.shadow.camera; sn.castShadow = true; sn.shadow.mapSize.set(4096, 4096); sc.left = -14; sc.right = 14; sc.top = 14; sc.bottom = -14; sc.near = 1; sc.far = 40; sc.updateProjectionMatrix(); sn.shadow.bias = -0.0004; sn.shadow.normalBias = 0.04; sn.shadow.radius = 5;
+  if (hi && !BDP.on) { ren.shadowMap.enabled = true; ren.shadowMap.type = THREE.PCFSoftShadowMap; var sn = R3.sun, sc = sn.shadow.camera; sn.castShadow = true; sn.target.position.set(0, 0, RZC); sn.shadow.mapSize.set(PHONE ? 2048 : 4096, PHONE ? 2048 : 4096); sc.left = -13.5; sc.right = 13.5; sc.top = 13; sc.bottom = -13; sc.near = 6; sc.far = 32; sc.updateProjectionMatrix(); sn.shadow.bias = -0.0004; sn.shadow.normalBias = 0.04; sn.shadow.radius = 5;
     scene.traverse(function (o) { if (!o.isMesh || !o.material || o.material.isMeshBasicMaterial) return; o.receiveShadow = true; var gt = o.geometry.type; if (gt !== 'PlaneGeometry' && gt !== 'RingGeometry' && !o.material.transparent) o.castShadow = true; }); }
   });
   add('Wiring up the controls', function () {
