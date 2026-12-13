@@ -5,7 +5,7 @@ var GO_MATHQ=/calculat|work out|how (much|many|far|long)|what is the (value|ener
 function goMathy(arr){var n=arr.filter(function(o){return /\d/.test(symTxt(String(o)))}).length;return n*2>arr.length}
 function goStrip(h){var d=document.createElement('div');d.innerHTML=h;[].forEach.call(d.querySelectorAll('.eq,.key,.fx,.krow,table.calc,.worked'),function(x){x.remove()});
  [].forEach.call(d.querySelectorAll('p,li'),function(x){var t=x.textContent;if(!/=/.test(t))return;if((t.match(/[=×÷√²³⁻]/g)||[]).length>=3&&t.length<80){x.remove();return}
-  var ss=t.split(/(?<=[.;:!?])\s+/),keep=ss.filter(function(z){return !(/=/.test(z)&&(/\d/.test(z)||(z.match(/[×÷\/√²³⁻^−₀₁₂₃₄₅₆₇₈₉]/g)||[]).length>=2))});
+  var ss=t.replace(/([.;:!?])\s+/g,'$1\u0001').split('\u0001'),keep=ss.filter(function(z){return !(/=/.test(z)&&(/\d/.test(z)||(z.match(/[×÷\/√²³⁻^−₀₁₂₃₄₅₆₇₈₉]/g)||[]).length>=2))});
   if(keep.length===ss.length)return;if(!keep.length||keep.join(' ').trim().length<15){x.remove();return}x.textContent=keep.join(' ')});return d.innerHTML}
 function goCards(l,ui){var out=[],nT=0;l.cards.forEach(function(c){
   if(c.t==='T'&&c.h){var h=goStrip(c.h);if(symTxt(h).length<40)return;out.push({t:'T',h:h,_auto:1,_key:null});nT++}

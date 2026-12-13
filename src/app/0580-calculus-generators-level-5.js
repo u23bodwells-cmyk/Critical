@@ -193,8 +193,12 @@ WIDGETS.riemann=function(box,par){var f=par.f,a=par.a,b=par.b,exact=par.exact,n=
  return {check:function(){return ok?{ok:true}:{ok:false,msg:'Use at least '+(par.goalN||30)+' strips.'}},lock:function(){}}};
 
 /* ---- turn a generator into a fixed card for follow-ups and tests ---- */
-function GN(skill){var q=CGEN[skill]();if(q.o)return Q(q.p,q.o,0,q.e);
- var k=q.b.length>1?cR(0,q.b.length-1):0,bb=q.b[k],ask=q.b.length>1?' <i>What is the '+bb.label+'?</i>':'';
+var GN_SEEN=[];
+function GN(skill){var q,k,tries=0,key;
+ do{q=CGEN[skill]();k=!q.o&&q.b.length>1?cR(0,q.b.length-1):0;key=skill+'|'+q.p+'|'+k;tries++}while(GN_SEEN.indexOf(key)>=0&&tries<40);
+ GN_SEEN.push(key);if(GN_SEEN.length>60)GN_SEEN.shift();
+ if(q.o)return Q(q.p,q.o,0,q.e);
+ var bb=q.b[k],ask=q.b.length>1?' <i>What is the '+bb.label+'?</i>':'';
  var tmpl=q.b.length>1?'<div class="small" style="margin-top:6px">Answer in the form: '+q.b.map(function(x,i){return x.pre+(x.sup?'<sup>▢</sup>':'▢')+x.post}).join('')+'</div>':'';
  return N(q.p+tmpl+ask,bb.a,bb.tol==null?0.005:bb.tol,'',q.e)}
 

@@ -57,6 +57,7 @@ function finishFollow(){P.finished=true;lcount();P.quiet=true;$('pBar').style.wi
 /* ----- unit tests ----- */
 function testCards(ui){var u=UNITS[ui],pool=shuffle(TESTS[u.id]).slice(0,TEST_POOL_N).map(function(c){return Object.assign({},c)}),extra=[];
  u.lessons.forEach(function(l){l.cards.concat(FOLLOW[l.id]||[]).forEach(function(c){if(c.t==='Q'||c.t==='N'||c.t==='O'){var cc=Object.assign({},c);cc._lid=l.id;extra.push(cc)}})});
+ var seenQ={};pool=pool.filter(function(c){var k=String(c.p).replace(/\s+/g,' ').trim();if(seenQ[k])return false;seenQ[k]=1;return true});extra=extra.filter(function(c){var k=String(c.p).replace(/\s+/g,' ').trim();if(seenQ[k])return false;seenQ[k]=1;return true});
  return shuffle(pool.concat(shuffle(extra).slice(0,TEST_N-pool.length)))}
 function startTest(ui){if(!testOpen(ui)){toast(LOCK,'Unit test locked',unitNeeds(ui)?'Pass your follow-up first.':'Finish every lesson in this unit first.');return}
  var u=UNITS[ui];P={mode:'test',ui:ui,cards:testCards(ui),i:0,xp:0,right:0,asked:0,title:uLabel(ui)+' test',color:u.color,unit:uLabel(ui)+' test',answers:[],t0:Date.now(),combo:0,best:0,cbonus:0,mistakes:0,fixed:0,newBadges:[],levelUp:null};openPlayer();startTimer()}

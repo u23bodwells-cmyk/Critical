@@ -541,7 +541,7 @@ function BADGES(){var dc=doneCount('all'),st=S.st,a=[
  bdg('fu10','➕','Extra mile','Complete 10 follow-up practices',function(){var n=0;for(var k in S.fu)if(S.fu[k].n)n++;return [n,10]},'#378ADD'),
  bdg('test1','📝','Test passed','Pass a unit test',function(){var n=0;for(var k in S.tests)if(S.tests[k].passed)n++;return [n,1]},'#7F77DD'),
  bdg('test100','🥇','Full marks','Score 100% on a unit test',function(){var b=0;for(var k in S.tests)b=Math.max(b,S.tests[k].best||0);return [b===100?1:0,1]},'#EF9F27'),
- bdg('testall','🎖️','Fully qualified','Pass all 10 unit tests',function(){var n=0;for(var k in S.tests)if(S.tests[k].passed)n++;return [n,UNITS.length]},'#534AB7'),
+ bdg('testall','🎖️','Fully qualified','Pass every unit test',function(){var n=0,t=0;UNITS.forEach(function(u){if(TESTS[u.id]){t++;if(S.tests[u.id]&&S.tests[u.id].passed)n++}});return [n,Math.max(1,t)]},'#534AB7'),
  bdg('m1','🎛️','First criticality','Pass control room mission 1',function(){return [S.missions.m1?1:0,1]},'#D85A30'),
  bdg('m2','📈','Power ascension','Pass control room mission 2',function(){return [S.missions.m2?1:0,1]},'#D85A30'),
  bdg('m3','🧪','Xenon tamer','Pass control room mission 3',function(){return [S.missions.m3?1:0,1]},'#D85A30'),
@@ -824,6 +824,7 @@ function finishFollow(){P.finished=true;lcount();P.quiet=true;$('pBar').style.wi
 /* ----- unit tests ----- */
 function testCards(ui){var u=UNITS[ui],pool=shuffle(TESTS[u.id]).slice(0,TEST_POOL_N).map(function(c){return Object.assign({},c)}),extra=[];
  u.lessons.forEach(function(l){l.cards.concat(FOLLOW[l.id]||[]).forEach(function(c){if(c.t==='Q'||c.t==='N'||c.t==='O'){var cc=Object.assign({},c);cc._lid=l.id;extra.push(cc)}})});
+ var seenQ={};pool=pool.filter(function(c){var k=String(c.p).replace(/\s+/g,' ').trim();if(seenQ[k])return false;seenQ[k]=1;return true});extra=extra.filter(function(c){var k=String(c.p).replace(/\s+/g,' ').trim();if(seenQ[k])return false;seenQ[k]=1;return true});
  return shuffle(pool.concat(shuffle(extra).slice(0,TEST_N-pool.length)))}
 function startTest(ui){if(!testOpen(ui)){toast(LOCK,'Unit test locked',unitNeeds(ui)?'Pass your follow-up first.':'Finish every lesson in this unit first.');return}
  var u=UNITS[ui];P={mode:'test',ui:ui,cards:testCards(ui),i:0,xp:0,right:0,asked:0,title:uLabel(ui)+' test',color:u.color,unit:uLabel(ui)+' test',answers:[],t0:Date.now(),combo:0,best:0,cbonus:0,mistakes:0,fixed:0,newBadges:[],levelUp:null};openPlayer();startTimer()}
@@ -908,7 +909,7 @@ function cleanState(s){
  KEEP_FIELDS.forEach(function(k){var v=s[k];if(v!==undefined&&v!==null&&/^(object|string|number|boolean)$/.test(typeof v)){try{o[k]=JSON.parse(JSON.stringify(v))}catch(e){}}});
  var uids={};UNITS.forEach(function(u){uids[u.id]=1});o.tests={};if(s.tests&&typeof s.tests==='object')for(var tk in s.tests){var tv=s.tests[tk];if(uids[tk]&&tv&&typeof tv==='object')o.tests[tk]={best:num(tv.best,0,100)||0,passed:!!tv.passed,n:num(tv.n,0,1e5)||0,last:(typeof tv.last==='string'&&dre.test(tv.last))?tv.last:'',lastPct:num(tv.lastPct,0,100)||0}}
  return o}
-var KEEP_FIELDS=['mode','gsub','lvl','lvlOpen','lvtests','seenGcse','seenCalc','seenTheory','plView','exam','plan','habits','dayplan','lacc','hardOff','dayNudge','qsets','lday','pdays','rw','shift','mys'];
+var KEEP_FIELDS=['mode','gsub','lvl','lvlOpen','lvtests','seenGcse','seenCalc','seenTheory','plView','exam','plan','habits','dayplan','lacc','hardOff','dayNudge','qsets','lday','pdays','rw','shift','mys','rev','others','asub','seenQm','seenAlevel','pathGoal','pathLog','pathWk'];
 var EXTRA_KEYS={plant:'critical_plant',pslots:'critical_plant_slots',study:'critical_study',shift:'shift-ready-v1',apt:'aptitude-v1',notes:'critical_notes',act:'critical_act',loot:'critical_loot',arena:'critical_arena',lx:'critical_lx',paper:'paperdesk.v1'};
 function readExtras(){var o={};for(var k in EXTRA_KEYS){try{var v=JSON.parse(localStorage.getItem(EXTRA_KEYS[k])||'null');if(v&&typeof v==='object')o[k]=v}catch(e){}}if(o.study)o.study=Object.assign({},o.study,{run:null});return o}
 function writeExtras(x){if(!x)return;for(var k in EXTRA_KEYS)if(x[k]&&typeof x[k]==='object'){var v=x[k];
@@ -1125,5 +1126,4 @@ WIDGETS.poisson=function(box){var ms=[4,25,100,400,2500],m=25,data=[],cv=canvas(
  onDraw(draw);draw();return {}};
 
 WIDGETS.efficiency=function(box){var st,th=slider(box,'Thermal power',1000,5000,10,3000,function(v){return v+' MWth'},function(){upd()}),ef=slider(box,'Efficiency',25,45,0.5,30,function(v){return v.toFixed(1)+'%'},function(){upd()});st=stats(box,[['e','Electrical output'],['w','Heat to cooling water']]);
- function upd(){var e=th.get()*ef.get()/100;st.e.textContent=Math.round(e)+' MWe';st.w.textContent=Math.round(th.get()-e)+' MW'}upd();
- return {check:function(){var e=th.get()*ef.get()/100;if(Math.abs(th.get()-4590)>50)return {ok:false,msg:'Set the thermal power to about 4590 MWth first.'};return Math.abs(e-1630)<=30?{ok:true,msg:'Efficiency ≈ '+ef.get().toFixed(1)+'%.'}:{ok:false,msg:'That gives '+Math.round(e)+' MWe. Adjust the efficiency to get about
+ function upd(){var e=th.get()*ef.get()/100;st.e.textContent=Math.rou

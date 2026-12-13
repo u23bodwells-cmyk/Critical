@@ -674,10 +674,10 @@ function quizHTML(){var q=Q.items[Q.i],m=MODES[Q.mode],sec=SECS[q.sec];
   if(Q.shown){var ok=Q.picks[Q.i]===q.ans;
     h+='<div class="fb '+(ok?"ok":"no")+'"><h3>'+(ok?"Correct. +5 XP":"Not quite")+'</h3><div class="expl">'+q.exp+'</div><div id="xbox"></div><div class="btnrow"><button class="btn primary" data-act="next">'+(Q.i+1<Q.items.length?"Next question":"See results")+'</button><button class="btn" data-act="explain" data-i="'+Q.i+'">Explain more</button></div></div>';}
   return h+'</section>';}
-function pick(k){var q=Q.items[Q.i];if(Q.shown)return;Q.picks[Q.i]=k;var ok=k===q.ans,st=S.sec[q.sec];
+function pick(k){var q=Q.items[Q.i];if(Q.shown||Q.done||Q.picks[Q.i]!=null)return;Q.picks[Q.i]=k;var ok=k===q.ans,st=S.sec[q.sec];
   if(MODES[Q.mode].fb){st.n++;if(ok){st.c++;Q.xp+=5;addXP(5);}save();Q.shown=true;render();}
   else{var b=document.querySelector('[data-act="pick"][data-k="'+k+'"]');if(b)b.classList.add("sel");setTimeout(function(){next();},180);}}
-function next(){Q.shown=false;quitArmed=false;if(Q.i+1>=Q.items.length){finish(false);return;}Q.i++;render();window.scrollTo(0,0);}
+function next(){if(!Q||Q.done)return;Q.shown=false;quitArmed=false;if(Q.i+1>=Q.items.length){finish(false);return;}Q.i++;render();window.scrollTo(0,0);}
 function finish(timeUp){if(!Q||Q.done)return;Q.done=true;Q.ms=Date.now()-Q.start;var right=0,bySec={};
   Q.items.forEach(function(q,i){var ok=Q.picks[i]===q.ans;if(ok)right++;bySec[q.sec]=bySec[q.sec]||{n:0,c:0};bySec[q.sec].n++;if(ok)bySec[q.sec].c++;
     if(!MODES[Q.mode].fb&&Q.picks[i]!=null){S.sec[q.sec].n++;if(ok)S.sec[q.sec].c++;}});

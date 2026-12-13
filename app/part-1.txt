@@ -1,4 +1,5 @@
- 1630 MWe.'}},lock:function(){th.input.disabled=true;ef.input.disabled=true}}};
+nd(e)+' MWe';st.w.textContent=Math.round(th.get()-e)+' MW'}upd();
+ return {check:function(){var e=th.get()*ef.get()/100;if(Math.abs(th.get()-4590)>50)return {ok:false,msg:'Set the thermal power to about 4590 MWth first.'};return Math.abs(e-1630)<=30?{ok:true,msg:'Efficiency ≈ '+ef.get().toFixed(1)+'%.'}:{ok:false,msg:'That gives '+Math.round(e)+' MWe. Adjust the efficiency to get about 1630 MWe.'}},lock:function(){th.input.disabled=true;ef.input.disabled=true}}};
 
 WIDGETS.collision=function(box){var NUC=[['Hydrogen-1 (in water)',1],['Deuterium (heavy water)',2],['Beryllium-9',9],['Carbon-12 (graphite)',12],['Oxygen-16',16],['Uranium-238',238]],k=5,t=0,cv=canvas(box,150);var s=select(box,'Target nucleus',NUC.map(function(n){return n[0]}),function(i){k=i;t=0;upd()});s.value=5;var st=stats(box,[['k','Energy the neutron keeps'],['l','Energy lost in one collision']]);
  function upd(){var A=NUC[k][1],f=Math.pow((A-1)/(A+1),2);st.k.textContent=(f*100).toFixed(1)+'%';st.l.textContent=((1-f)*100).toFixed(1)+'%'}upd();
@@ -78,9 +79,9 @@ WIDGETS.sixFactor=function(box){var F=[['ε','Fast fission',1,1.1,0.001,1.03],['
   var k=kk();st.k.textContent=k.toFixed(4);st.s.textContent=Math.abs(k-1)<=0.005?'Critical':k<1?'Subcritical':'Supercritical'}
  onDraw(draw);draw();return {check:function(){var k=kk();return Math.abs(k-1)<=0.005?{ok:true,msg:'k = '+k.toFixed(4)+'.'}:{ok:false,msg:'k = '+k.toFixed(4)+'. Get it within 0.005 of 1.'}},lock:function(){sl.forEach(function(s){s.input.disabled=true})}}};
 
-WIDGETS.thermalise=function(box){var MOD=[['Light water',[[1,0.91],[16,0.09]]],['Heavy water',[[2,0.64],[16,0.36]]],['Graphite',[[12,1]]]],mi=0,cv=canvas(box,200),path=null,shown=0,results={};var s=select(box,'Moderator',MOD.map(function(m){return m[0]}),function(i){mi=i;path=null;draw()});var r=row(box);btn(r,'Fire a neutron',fire,'pri');var st=stats(box,[['c','Collisions (this neutron)'],['a','Average so far']]);
- function fire(){var E=2e6,p=[E],nuc=MOD[mi][1];while(E>0.025&&p.length<2000){var A=nuc[0][0],u=Math.random(),acc=0;for(var i=0;i<nuc.length;i++){acc+=nuc[i][1];if(u<=acc){A=nuc[i][0];break}}var al=Math.pow((A-1)/(A+1),2);E=E*(al+(1-al)*Math.random());p.push(Math.max(E,0.01))}path=p;shown=0;var k=MOD[mi][0];(results[k]=results[k]||[]).push(p.length-1);st.c.textContent='–';
-  var start=performance.now(),dur=2200;anim(cv,function(){shown=Math.min(path.length,Math.ceil((performance.now()-start)/dur*path.length));draw();if(shown>=path.length){var a=results[k];st.c.textContent=path.length-1;st.a.textContent=(a.reduce(function(x,y){return x+y},0)/a.length).toFixed(1)+' ('+a.length+' fired)';return false}})}
+WIDGETS.thermalise=function(box){var MOD=[['Light water',[[1,0.91],[16,0.09]]],['Heavy water',[[2,0.64],[16,0.36]]],['Graphite',[[12,1]]]],mi=0,cv=canvas(box,200),path=null,shown=0,results={},firing=false;var s=select(box,'Moderator',MOD.map(function(m){return m[0]}),function(i){mi=i;path=null;draw()});var r=row(box);btn(r,'Fire a neutron',fire,'pri');var st=stats(box,[['c','Collisions (this neutron)'],['a','Average so far']]);
+ function fire(){if(firing)return;firing=true;var E=2e6,p=[E],nuc=MOD[mi][1];while(E>0.025&&p.length<2000){var A=nuc[0][0],u=Math.random(),acc=0;for(var i=0;i<nuc.length;i++){acc+=nuc[i][1];if(u<=acc){A=nuc[i][0];break}}var al=Math.pow((A-1)/(A+1),2);E=E*(al+(1-al)*Math.random());p.push(Math.max(E,0.01))}path=p;shown=0;var k=MOD[mi][0];(results[k]=results[k]||[]).push(p.length-1);st.c.textContent='–';
+  var start=performance.now(),dur=2200;anim(cv,function(){if(!path){firing=false;return false}shown=Math.min(path.length,Math.ceil((performance.now()-start)/dur*path.length));draw();if(shown>=path.length){var a=results[k];st.c.textContent=path.length-1;st.a.textContent=(a.reduce(function(x,y){return x+y},0)/a.length).toFixed(1)+' ('+a.length+' fired)';firing=false;return false}})}
  function draw(){var P=plot(cv,{x:[0,Math.max(25,path?path.length:25)],y:[0.01,1e7],ylog:true,xl:'collision number',yl:'energy (eV)'});P.hline(0.025,cssv('--teal'));P.text('thermal',1,0.05,cssv('--teal'));if(path){P.pts(path.slice(0,shown).map(function(e,i){return [i,e]}),cssv('--accent'),2);if(shown)P.dot(shown-1,path[shown-1],cssv('--coral'),5)}else P.text('Press "Fire a neutron"',2,1e3,cssv('--muted'),'left','14px system-ui')}
  onDraw(draw);draw();return {}};
 
@@ -100,7 +101,7 @@ WIDGETS.reactivityBalance=function(box){var EV=[['Withdraw control rods',250],['
  return {check:function(){var t=tot();if(t[1]<2)return {ok:false,msg:'Pick at least two events.'};return t[0]===0?{ok:true}:{ok:false,msg:'The total is '+t[0]+' pcm. Balance the positives and negatives.'}}}};
 
 WIDGETS.approachCrit=function(box){var xc=0.55+Math.random()*0.2,x=0,pts=[],CR0=100;function F(v){return v-Math.sin(2*Math.PI*v)/(2*Math.PI)}function rho(v){return -1200*(F(xc)-F(v))}var r0=rho(0),t0=0;
- var cv=canvas(box,240),r=row(box);btn(r,'Withdraw 10%',function(){mv(0.1)});btn(r,'Withdraw 5%',function(){mv(0.05)});btn(r,'Withdraw 2%',function(){mv(0.02)});btn(r,'Insert 10%',function(){mv(-0.1)});var r2=row(box);btn(r2,'Record 1/M point',rec,'pri');btn(r2,'Start again',function(){x=0;pts=[];sup=false;draw()});
+ var cv=canvas(box,240),r=row(box);btn(r,'Withdraw 10%',function(){mv(0.1)});btn(r,'Withdraw 5%',function(){mv(0.05)});btn(r,'Withdraw 2%',function(){mv(0.02)});btn(r,'Insert 10%',function(){mv(-0.1)});var r2=row(box);btn(r2,'Record 1/M point',rec,'pri');btn(r2,'Start again',function(){x=0;pts=[];sup=false;cr=count();m.set('');draw()});
  var st=stats(box,[['x','Rod position (withdrawn)'],['c','Count rate (10 s average)'],['m','Latest 1/M'],['p','Predicted critical position']]),r3=row(box);r3.innerHTML='<span class="small">Your prediction of the critical position:</span><input type="number" step="1" style="width:90px"><span class="small">%</span>';var inp=r3.querySelector('input'),m=msg(box),sup=false,cr=CR0;
  function mv(d){x=Math.max(0,Math.min(1,+(x+d).toFixed(3)));if(x>=xc){sup=true;m.set('The count rate is rising and won\'t level off: the reactor is supercritical! Real operators would stop and insert rods. Use your 1/M plot to make a prediction.',false)}else m.set('');cr=count();draw()}
  function count(){if(x>=xc)return 1e6;var mean=CR0*r0/rho(x);return Math.max(1,poissonSample(mean*10)/10)}
@@ -145,7 +146,7 @@ WIDGETS.reactivityBudget=function(box){var cv=canvas(box,230),s=slider(box,'Time
   st.e.textContent=Math.round(q.ex)+' pcm';st.b.textContent=Math.round(q.b/10)+' ppm'}
  onDraw(draw);draw();return {check:function(){var q=parts(s.get());return q.b/10<=5?{ok:true,msg:'Boron has reached about zero at '+s.get().toFixed(1)+' months: end of cycle.'}:{ok:false,msg:'There\'s still '+Math.round(q.b/10)+' ppm of boron. Keep moving through the cycle.'}},lock:function(){s.input.disabled=true}}};
 
-WIDGETS.delayedVsPrompt=function(box){var cv=canvas(box,240),mode=1,t=0,run=false,r=row(box);var b1=btn(r,'With delayed neutrons',function(){mode=1;b1.classList.add('on');b2.classList.remove('on');t=0;draw()},'on'),b2=btn(r,'Prompt neutrons only',function(){mode=0;b2.classList.add('on');b1.classList.remove('on');t=0;draw()});var r2=row(box);btn(r2,'Add +100 pcm and watch 10 s',function(){t=0;run=true;var st0=performance.now();anim(cv,function(){t=Math.min(10,(performance.now()-st0)/400);draw();if(t>=10){run=false;return false}})},'pri');var m=msg(box);
+WIDGETS.delayedVsPrompt=function(box){var cv=canvas(box,240),mode=1,t=0,run=false,gen=0,r=row(box);var b1=btn(r,'With delayed neutrons',function(){gen++;mode=1;b1.classList.add('on');b2.classList.remove('on');t=0;draw()},'on'),b2=btn(r,'Prompt neutrons only',function(){gen++;mode=0;b2.classList.add('on');b1.classList.remove('on');t=0;draw()});var r2=row(box);btn(r2,'Add +100 pcm and watch 10 s',function(){t=0;run=true;var my=++gen,st0=performance.now();anim(cv,function(){if(my!==gen)return false;t=Math.min(10,(performance.now()-st0)/400);draw();if(t>=10){run=false;return false}})},'pri');var m=msg(box);
  function P(tt){return mode?1.18*Math.exp(tt/69):Math.exp(tt/0.02)}
  function draw(){var Pp=plot(cv,{x:[0,10],y:[0.5,1e6],ylog:true,xl:'time (s)',yl:'power (× start)'});Pp.fn(function(x){return x<=t?P(x):NaN},mode?cssv('--accent'):cssv('--coral'),3,null,600);
   if(t>0)m.set(mode?'With delayed neutrons: a small prompt jump (×1.18), then power rises gently on a 69 s period. After 10 s it\'s only ×'+P(Math.min(t,10)).toFixed(2)+'.':(t>0.28?'Prompt only: power is off the top of the chart (×1,000,000) after just 0.28 s. Totally uncontrollable.':'Watch…'),mode?true:false);else m.set('')}
@@ -309,7 +310,7 @@ WIDGETS.joules=function(box){var EX=[[1,'Lifting an apple 1 metre up'],[100,'A 1
  i=0,cv=canvas(box,170),s=slider(box,'Example',0,EX.length-1,1,0,function(v){return (v+1)+' of '+EX.length},function(v){i=v;upd()}),out=el('div','jbig',null,box);
  function upd(){var e=EX[i];out.innerHTML='<div class="jval">'+(e[0]<1e9?commas(e[0]):sciH(e[0]))+' J</div><div class="jdesc">'+e[1]+'</div>';draw()}
  function draw(){var g=prep(cv),c=g.c,W=g.W,H=g.H,n=EX.length,bw=(W-20)/n,mx=17;c.font='11px system-ui';
-  EX.forEach(function(e,k){var h=(Math.log10(e[0])+0.6)/(mx+0.6)*(H-34),x=10+k*bw+bw*0.18,w=bw*0.64;c.fillStyle=k===i?cssv('--accent'):cssv('--soft2');c.beginPath();c.roundRect(x,H-18-h,w,h,4);c.fill();
+  EX.forEach(function(e,k){var h=(Math.log10(e[0])+0.6)/(mx+0.6)*(H-34),x=10+k*bw+bw*0.18,w=bw*0.64;c.fillStyle=k===i?cssv('--accent'):cssv('--soft2');c.beginPath();if(c.roundRect)c.roundRect(x,H-18-h,w,h,4);else c.rect(x,H-18-h,w,h);c.fill();
    c.fillStyle=k===i?cssv('--accent'):cssv('--faint');c.textAlign='center';c.fillText('10'+sup(Math.round(Math.log10(e[0]))),x+w/2,H-4)});
   c.textAlign='left';c.fillStyle=cssv('--muted');c.fillText('Each bar is 10, 100, 1000… times taller in energy than it looks: a log scale',10,12)}
  function sup(n){return String(n).split('').map(function(d){return '⁰¹²³⁴⁵⁶⁷⁸⁹'[+d]}).join('')}
@@ -509,7 +510,7 @@ WIDGETS.bounceDemo=function(box){var T=[['Heavy nucleus (like uranium)',238],['H
 /* ---- control rods: raise, lower, hold, trip ---- */
 WIDGETS.rodBank=function(box){var cv=canvas(box,230),r=row(box),bOut=btn(r,'▲ Withdraw',function(){mv(-8)}),bIn=btn(r,'▼ Insert',function(){mv(8)}),bTrip=btn(r,'TRIP',function(){trip(false)}),m=msg(box),tick=el('div','shtick',null,box);
  bTrip.classList.add('tripbtn');var CRIT=50,ins=CRIT,P=50,hist=[],tq=0,tripped=false,auto=false,fall=0,reset=0,steadyT=0,done={};
- function mv(d){if(tripped)return;ins=Math.max(0,Math.min(100,ins+d))}
+ function mv(d){if(tripped)return;ins=Math.max(0,Math.min(100,ins+d));if(Math.abs(ins-CRIT)<4)ins=CRIT}
  function trip(a){if(tripped)return;tripped=true;auto=a;fall=0;reset=0;if(!a&&done.up&&done.down&&done.hold)done.trip=1}
  function show(){var L=[['up','Make power rise'],['down','Make it fall'],['hold','Hold it steady for 5 s'],['trip','Then trip the reactor']];tick.innerHTML=L.map(function(x){return '<span class="'+(done[x[0]]?'ok':'')+'">'+(done[x[0]]?'✓ ':'')+x[1]+'</span>'}).join('')}
  anim(cv,function(dt){var g=prep(cv),c=g.c,W=g.W,H=g.H;
@@ -986,6 +987,7 @@ function lvtCards(m,lv){var us=goalUnits(m,lv),per=us.length>=8?3:5,out=[];
   u.lessons.forEach(function(l){l.cards.forEach(function(c){if(c.t==='Q'||c.t==='N'){var cc=Object.assign({},c);cc._lid=l.id;ex.push(cc)}})});
   var pick=shuffle(pool).slice(0,per-1).concat(shuffle(ex).slice(0,1));if(pick.length<per)pick=pick.concat(shuffle(ex).slice(1,1+per-pick.length));
   pick.forEach(function(c){var cc=Object.assign({},c);cc._u=ui;out.push(cc)})});
+ var seenQ={};out=out.filter(function(c){var k=String(c.p).replace(/\s+/g,' ').trim();if(seenQ[k])return false;seenQ[k]=1;return true});
  return shuffle(out)}
 function lvtMins(n){return Math.max(20,Math.round(n*1.1/5)*5)}
 function startLevelTest(m,lv){if(!lvtOpen(m,lv)){toast(LOCK,'Level test locked','Finish every lesson in Level '+lv+' first.');return}
@@ -1247,11 +1249,4 @@ var CALC=(function(){
  '.calcgrid .eq{background:var(--accent);color:var(--on-accent,#fff);font-size:24px;grid-column:span 2}.calcgrid .clr{color:var(--bad,#c33);font-size:15px}.calcgrid .sh{color:var(--accent);font-size:12px;font-weight:800;letter-spacing:.02em}.calcsheet.shon .sh{background:var(--accent);color:var(--on-accent,#fff)}'+
  '.calcgrid .hs .km{display:block;padding-top:9px}.calcgrid .ks{position:absolute;left:0;right:0;top:3px;font-size:9.5px;font-weight:700;color:var(--accent);white-space:nowrap}.calcsheet.shon .hs{border-color:var(--accent)}.calcsheet.shon .hs .km{opacity:.35;font-size:.8em}.calcsheet.shon .hs .ks{font-size:12px}'+
  '.calcgrid button sup{font-size:.6em}.kfr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:.9;font-size:.85em}.kfr>i{font-style:normal;line-height:0}.kfr>i:first-child{border-bottom:1.5px solid currentColor;padding-bottom:2px;margin-bottom:2px}.kbx{display:inline-block;width:.5em;height:.62em;border:1.5px solid currentColor;border-radius:2px;vertical-align:middle;box-sizing:border-box;opacity:.85}sup .kbx,.ks .kbx{border-width:1px}'+
- '.calchist{margin-top:8px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:thin}.calchist:empty{display:none}.chl{display:flex;flex:none;align-items:stretch;border:1px solid var(--line);border-radius:10px;overflow:hidden}.chl button{font-family:var(--mono);font-size:14px;border:0;background:none;color:var(--muted);min-height:40px;padding:2px 8px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;touch-action:manipulation}.chl .che{max-width:190px;text-align:left}.chl .cha{max-width:120px;color:var(--text);font-weight:700;background:var(--soft)}'+
- '.calcpill{font-size:16px}';document.head.appendChild(css);
- var BX='<i class="kbx"></i>',KF='<span class="kfr"><i>'+BX+'</i><i>'+BX+'</i></span>';
- /* [label, key, class, shift label, shift key] */
- var KFN=[['SHIFT','SHIFT','sh'],['◀','L','nav'],['▲','U','nav'],['▼','D','nav'],['▶','R','nav'],['S⇔D','SD','fn','a b/c','MIX'],
-  [KF,'FRAC','fn'],['√'+BX,'SQRT','fn','ⁿ√'+BX,'ROOT'],['x²','SQ','fn','x³','CUBE'],['x<sup>'+BX+'</sup>','POW','fn'],['(','(','fn'],[')',')','fn'],
-  ['sin','sin(','fn','sin⁻¹','asin('],['cos','cos(','fn','cos⁻¹','acos('],['tan','tan(','fn','tan⁻¹','atan('],['ln','ln(','fn','eˣ','EXP'],['log','log(','fn','10ˣ','TENX'],['x⁻¹','INV','fn']];
- v
+ '.calchist{margin-top:8px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:thin}.calchist:empty{display:none}.chl{display:flex;flex:none;align-items:stretch;border:1px solid var(--line);border-radius:10px;overflow:hidden}.chl button{font-family:var(--mono);font-size:14px;border:0;background:none;color:var(--muted);min-height:40px;padding:2px 8px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;touch-action:manipulation}.chl .che{max-width:190px;text-align:le
