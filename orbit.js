@@ -216,12 +216,12 @@ var DEBRIS_FS = [
 'void main() { vec2 d = gl_PointCoord - 0.5; float q = dot(d, d) * 4.0; if (q > 1.0) discard; gl_FragColor = vec4(vC.rgb, vC.a * smoothstep(1.0, 0.2, q)); }'
 ].join('\n');
 var COMET_VS = [
-'attribute vec4 aOrb; attribute vec3 aRot; attribute vec2 aIdx;',
+'attribute vec4 aOrb; attribute vec3 aRot; attribute vec2 aIdx; attribute float aSide;',
 'uniform float uTime, uPR, uN, uCount, uHead; uniform vec2 uRes;',
 'varying vec4 vC;',
 'vec3 fxComet(float k) {',
 '  float a = aOrb.x, e = aOrb.y;',
-'  float M = aOrb.z + uTime * 0.05 * pow(a, -1.5) * a - k * 0.006;',
+'  float M = aOrb.z + uTime * 0.05 * pow(a, -1.5) * a - k * 1.25 / uN;',
 '  float E = M; for (int i = 0; i < 4; i++) E = M + e * sin(E);',
 '  vec3 p = vec3(a * (cos(E) - e), 0.0, a * sqrt(1.0 - e * e) * sin(E));',
 '  float cw = cos(aRot.z), sw = sin(aRot.z); p = vec3(p.x * cw - p.z * sw, 0.0, p.x * sw + p.z * cw);',
@@ -234,11 +234,12 @@ OCC,
 '  if (aIdx.y >= uCount || k >= uN) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); gl_PointSize = 0.0; vC = vec4(0.0); return; }',
 '  vec4 mv = viewMatrix * vec4(fxComet(k), 1.0); vec4 cp = projectionMatrix * mv;',
 '  vec4 cq = projectionMatrix * viewMatrix * vec4(fxComet(k + 1.0), 1.0);',
-'  float sp = length((cp.xy / cp.w - cq.xy / cq.w) * uRes * 0.5);',
-'  float size = max(mix(4.0, 0.6, f) * uPR, min(sp * 1.3, 8.0 * uPR));',
-'  vC = vec4(mix(vec3(1.0, 0.97, 0.94), vec3(0.8, 0.85, 1.0), f), pow(1.0 - f, 1.6) * holeVis(mv.xyz));',
-'  if (uHead > 0.5) { size = 14.0 * uPR; vC.a *= 0.5; }',
-'  gl_Position = cp; gl_PointSize = size;',
+'  vec2 dr = (cq.xy / cq.w - cp.xy / cp.w) * uRes; dr = dr / max(length(dr), 1e-4);',
+'  float size = mix(4.0, 0.6, f) * uPR;',
+'  vC = vec4(mix(vec3(1.0, 0.97, 0.94), vec3(0.8, 0.85, 1.0), f), pow(1.0 - f, 1.3) * holeVis(mv.xyz));',
+'  if (uHead > 0.5) { size = 14.0 * uPR; vC.a *= 0.5; gl_PointSize = size; gl_Position = cp; return; }',
+'  gl_Position = cp; gl_Position.xy += vec2(-dr.y, dr.x) * aSide * size * 0.5 / uRes * 2.0 * cp.w;',
+'  gl_PointSize = 1.0;',
 '}'
 ].join('\n');
 var BEAD_VS = [
@@ -255,6 +256,7 @@ OCC, FX_ORBIT_GLSL, (typeof THREAD_GLSL === 'string' ? THREAD_GLSL : FX_THREAD_G
 '  vC = vec4(1.0, 0.92, 0.8, 0.5 * aX.x * sin(3.14159 * t) * holeVis(mv.xyz));',
 '}'
 ].join('\n');
+var COMET_FS = 'varying vec4 vC; void main() { gl_FragColor = vC; }';
 var FX_PT_FS = 'varying vec4 vC; void main() { vec2 d = gl_PointCoord - 0.5; float q = dot(d, d) * 4.0; if (q > 1.0) discard; gl_FragColor = vec4(vC.rgb, vC.a * smoothstep(1.0, 0.1, q)); }';
 
 /* ---------------------------------------------------------------- three.js loading ---------------------------------------------------------------- */
@@ -502,6 +504,16 @@ function mount(container, opts) {
     for (var k in attrs) g.setAttribute(k, new THREE.BufferAttribute(attrs[k][0], attrs[k][1]));
     var m = new THREE.Points(g, mat); m.frustumCulled = false; m.renderOrder = order; A.main.add(m); return m;
   }
+  function fxRibbon(NC, NS, cA, cU) {
+    var n = NC * NS, g = new THREE.BufferGeometry(), ix = [], j, k, v, side = new Float32Array(n * 2);
+    var at = {}; for (var nm in cA) { var src = cA[nm], w = src[1], arr = new Float32Array(n * 2 * w); for (v = 0; v < n * 2; v++) for (k = 0; k < w; k++) arr[v * w + k] = src[0][(v >> 1) * w + k]; at[nm] = [arr, w]; }
+    for (v = 0; v < n * 2; v++) side[v] = v & 1 ? 1 : -1;
+    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 6), 3)); g.setAttribute('aSide', new THREE.BufferAttribute(side, 1));
+    for (nm in at) g.setAttribute(nm, new THREE.BufferAttribute(at[nm][0], at[nm][1]));
+    for (j = 0; j < NC; j++) for (k = 0; k < NS - 1; k++) { var a = (j * NS + k) * 2; ix.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+    g.setIndex(ix);
+    var m = new THREE.Mesh(g, fxMat(COMET_VS, COMET_FS, cU)); m.material.side = THREE.DoubleSide; m.frustumCulled = false; m.renderOrder = 6; A.main.add(m); return m;
+  }
   function buildFx() {
     if (mode !== 'webgl' || !A || FX) return;
     var r = rng(79), i, k, j, ND = 9000, NC = 6, NS = 64;
@@ -516,6 +528,7 @@ function mount(container, opts) {
     var cA = mk(NC * NS), hA = mk(NC);
     for (j = 0; j < NC; j++) {
       var a = 9 + r() * 7, e = 0.6 + r() * 0.25, M0 = r() * 6.2832, rx = r() * 6.2832, ry = (r() - 0.5) * 1.6, rz = r() * 6.2832;
+      if (j < 2) { a = 9 + j * 0.8; e = 0.6; M0 = 0.35; rx = j ? 5.1 : 2.3; ry = j ? -0.5 : 0.45; rz = 0; }
       for (k = 0; k <= NS; k++) {
         if (k === NS && false) break;
         var tg = k < NS ? cA : null, ii = j * NS + k; if (!tg) break;
@@ -523,7 +536,7 @@ function mount(container, opts) {
       }
       hA.aOrb[0].set([a, e, M0, 0], j * 4); hA.aRot[0].set([rx, ry, rz], j * 3); hA.aIdx[0].set([0, j], j * 2);
     }
-    var comets = fxPts(NC * NS, cA, fxMat(COMET_VS, FX_PT_FS, cU), 6), heads = fxPts(NC, hA, fxMat(COMET_VS, FX_PT_FS, hU), 6);
+    var comets = fxRibbon(NC, NS, cA, cU), heads = fxPts(NC, hA, fxMat(COMET_VS, FX_PT_FS, hU), 6);
     FX = { debris: debris, comets: comets, heads: heads, dU: dU, cU: cU, hU: hU, NS: NS, NC: NC, beads: null, nb: 0, bcap: 0, lv: -1, av: -1 };
   }
   function fxBeads(cap) {
