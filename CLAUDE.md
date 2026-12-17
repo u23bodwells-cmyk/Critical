@@ -38,6 +38,9 @@ If something edited `critical.src.html` directly, `tools/build.py` refuses to ov
 `python3 tools/srcsplit.py` to copy those edits into `src/`, then build. `python3 tools/build.py --check`
 just checks the two are in step.
 
+The build also rewrites the lesson list (`var D` and `var LVL`) between the `LESSON_IDS` markers in
+`index.html`, so `index.html` is committed with the rest.
+
 Adding a file: create it (it must end with a newline), add it to `src/manifest.json` at the right
 position with a `marker` (its first line, or the start of it), then build.
 
