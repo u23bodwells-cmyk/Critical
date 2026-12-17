@@ -92,7 +92,7 @@ var BG_VS = [
 '  vec2 nn = hn + d / len * nl / vec2(uAspect, 1.0);',
 '  gl_Position = vec4(nn * cp.w, cp.z, cp.w);',
 '  float big = step(0.97, aB);',
-'  gl_PointSize = max(1.0, mix(0.9 + aB * 1.5, 3.0 + (aB - 0.97) / 0.03 * 2.0, big) * uPR);',
+'  gl_PointSize = max(1.0, mix(0.9 + aB * 1.5, 3.0 + (aB - 0.97) / 0.03 * 7.0, big) * uPR);',
 '  vB = aB; vCol = aCol;',
 '  vTw = 1.0 + 0.3 * sin(uTime * (1.0 + aTw * 3.0) + aTw * 40.0) * aB;',
 '}',
@@ -120,7 +120,7 @@ var BH_FS = [
 '#endif',
 'precision highp float;',
 'uniform vec3 uCam, uRight, uUp, uFwd; uniform float uTanV, uAspect, uTime, uPxW, uLens, uExposure; uniform vec2 uRes;',
-'const float RI = ' + RI.toFixed(2) + ', RO = 3.6, PI = 3.14159265;',
+'const float RI = ' + RI.toFixed(2) + ', RO = 4.4, PI = 3.14159265;',
 'float h21(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }',
 'float h11(float x) { return fract(sin(x * 127.1) * 43758.5453); }',
 'float h31(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }',
@@ -149,11 +149,12 @@ var BH_FS = [
 '  return 0.62 * vnP(vec2(a * 36.0, R * 26.0), 36.0) + 0.38 * vnP(vec2(a * 110.0, R * 70.0 + 7.0), 110.0); }',
 'vec4 disc(vec2 xz, float t, vec3 vd) {',
 '  float R = length(xz);',
-'  float inner = smoothstep(RI - 0.06, RI + 0.08, R), outer = 1.0 - smoothstep(RO * 0.6, RO, R);',
+'  float inner = smoothstep(RI - 0.06, RI + 0.08, R), outer = 1.0 - smoothstep(RO * 0.4, RO, R); outer *= outer;',
 '  float rr = R * 40.0;',
-'  float n = 0.55 * vn1(rr) + 0.30 * vn1(rr * 2.7 + 3.1);',
+'  float fw = fwidth(rr); float f1 = 1.0 - smoothstep(0.25, 0.8, fw), f2 = 1.0 - smoothstep(0.1, 0.4, fw);',
+'  float n = 0.55 * mix(0.5, vn1(rr), 1.0 - smoothstep(0.6, 1.5, fw)) + 0.30 * mix(0.5, vn1(rr * 2.7 + 3.1), f1);',
 '#if Q < 2',
-'  n += 0.15 * vn1(rr * 7.3);',
+'  n += 0.15 * mix(0.5, vn1(rr * 7.3), f2);',
 '#else',
 '  n += 0.15 * 0.5;',
 '#endif',
@@ -165,7 +166,7 @@ var BH_FS = [
 '  sn = 0.5 + (sn - 0.5) / max(sqrt(w0 * w0 + w1 * w1), 0.7);',
 '  float streak = smoothstep(0.2, 0.85, sn);',
 '  float dens = rings * (0.55 + 0.45 * streak);',
-'  float prof = pow(RI / R, 2.2);',
+'  float prof = pow(RI / R, 1.7);',
 '  vec3 vel = normalize(vec3(-xz.y, 0.0, xz.x));',
 '  float beta = 0.5 / sqrt(R);',
 '  float D = 1.0 / (1.0 - beta * dot(vel, vd));',
@@ -190,12 +191,12 @@ var BH_FS = [
 '    float bd = dot(dir, Nb) / 0.32; float band = exp(-bd * bd);',
 '    float neb = band * (0.35 + 0.65 * f) + 0.15 * f * f;',
 '    float m2 = vn3(dir * 3.7 + 11.0);',
-'    col += mix(vec3(0.16, 0.11, 0.08), vec3(0.05, 0.07, 0.12), m2) * neb * 3.2;',
+'    col += mix(vec3(0.16, 0.11, 0.08), vec3(0.05, 0.07, 0.12), m2) * neb * 6.4;',
 '  }',
 '  if (!cap && abs(rd2.y) > 1e-4) {',
 '    float t2 = -q.y / rd2.y;',
 '    if (t2 > 0.0) { vec3 h = q + rd2 * t2; float R = length(h.xz);',
-'      if (R > RI - 0.08 && R < RO) { vec4 dc = disc(h.xz, uTime, -rd2); col += dc.rgb * dc.a; } }',
+'      if (R > RI - 0.08 && R < RO) { vec4 dc = disc(h.xz, uTime, -rd2); col += dc.rgb * dc.a * 0.75 * exp(-(b - 1.0) * 1.2); } }',
 '  }',
 '  col += vec3(0.91, 0.50, 0.18) * 0.12 * exp(-(b - 1.0) * 3.0) * smoothstep(0.98, 1.1, b) * 0.6;',
 '  vec3 qn = q / max(b, 1e-4);',
@@ -205,14 +206,15 @@ var BH_FS = [
 '  float ring = 2.2 * exp(-ex * ex) + 0.25 * exp(-pow((b - 1.05) / 0.05, 2.0));',
 '  vec3 base = col * smoothstep(1.0 - pw, 1.0 + pw, b);',
 '  col = base + vec3(1.0, 0.93, 0.80) * ring * bo;',
+'  { vec3 qn2 = q / max(b, 1e-4); float ll = clamp(dot(qn2, normalize(-uRight - uUp)) * 0.5 + 0.5, 0.0, 1.0); col += vec3(1.0, 0.62, 0.28) * 0.35 * ll * ll * exp(-abs(b - 1.0) * 14.0) * step(b, 1.0); }',
 '  {',
 '    vec3 ax = vec3(0.0, 1.0, 0.0); float B = dot(rd, ax), dd = dot(rd, ro), e = ro.y; float den = 1.0 - B * B;',
 '    if (abs(B) < 0.999) {',
 '      float s = (e - B * dd) / den, tj = (B * e - dd) / den;',
 '      if (tj > 0.0 && !(cap && tj > tc)) {',
-'        float dj = length(ro + rd * tj - ax * s); float w = 0.012 + 0.006 * abs(s);',
+'        float dj = length(ro + rd * tj - ax * s); float w = 0.016 + 0.008 * abs(s);',
 '        float I = exp(-pow(dj / w, 2.0)) * smoothstep(1.05, 1.6, abs(s)) * exp(-abs(s) / 14.0) * (0.75 + 0.25 * vn1(abs(s) * 3.0 - uTime * 4.0));',
-'        col += vec3(0.55, 0.72, 1.0) * 0.9 * I;',
+'        float gl = exp(-pow(dj / (w * 5.0), 2.0)) * smoothstep(1.05, 1.6, abs(s)) * exp(-abs(s) / 14.0); col += vec3(0.55, 0.72, 1.0) * (0.3 * I + 0.1 * gl);',
 '      }',
 '    }',
 '  }',
@@ -363,7 +365,7 @@ function mount(container, opts) {
       renderer.autoClear = false; renderer.setClearColor(0x000000, 1);
       var main = new THREE.Scene(), bhs = new THREE.Scene(), cps = new THREE.Scene(), oc = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), cam = new THREE.PerspectiveCamera(40, 1, 0.1, 300);
       var quad = new THREE.PlaneGeometry(2, 2), qvs = 'void main() { gl_Position = vec4(position.xy, 0.0, 1.0); }';
-      var bhU = { uCam: { value: new THREE.Vector3() }, uRight: { value: new THREE.Vector3() }, uUp: { value: new THREE.Vector3() }, uFwd: { value: new THREE.Vector3() }, uTanV: { value: 0.36 }, uAspect: { value: 1 }, uTime: { value: 0 }, uPxW: { value: 0.003 }, uLens: { value: 0.42 }, uExposure: { value: 1.1 }, uRes: { value: new THREE.Vector2(1, 1) } };
+      var bhU = { uCam: { value: new THREE.Vector3() }, uRight: { value: new THREE.Vector3() }, uUp: { value: new THREE.Vector3() }, uFwd: { value: new THREE.Vector3() }, uTanV: { value: 0.36 }, uAspect: { value: 1 }, uTime: { value: 0 }, uPxW: { value: 0.003 }, uLens: { value: 0.27 }, uExposure: { value: 1.1 }, uRes: { value: new THREE.Vector2(1, 1) } };
       bhMat = new THREE.ShaderMaterial({ uniforms: bhU, vertexShader: qvs, fragmentShader: BH_FS, depthTest: false, depthWrite: false }); bhMat.defines = { Q: tier() };
       var bhm = new THREE.Mesh(quad, bhMat);
       bhm.frustumCulled = false; bhs.add(bhm);
@@ -376,7 +378,7 @@ function mount(container, opts) {
       var ud = common(); ud.uDust = { value: 1 }; ud.uNext = { value: calm ? 0 : 1 };
       var ub = common();
       var mats = { star: mkMat(STAR_VS, STAR_FS, us), dust: mkMat(STAR_VS, STAR_FS, ud), bg: mkMat(BG_VS, BG_FS, ub) };
-      var BGN = 2400, bgPos = new Float32Array(BGN * 3), bgB = new Float32Array(BGN), bgC = new Float32Array(BGN), bgT = new Float32Array(BGN), r1 = rng(78);
+      var BGN = 4000, bgPos = new Float32Array(BGN * 3), bgB = new Float32Array(BGN), bgC = new Float32Array(BGN), bgT = new Float32Array(BGN), r1 = rng(78);
       for (var si = 0; si < BGN; si++) { var su = r1() * 2 - 1, sph = r1() * Math.PI * 2, ssq = Math.sqrt(1 - su * su); bgPos[si * 3] = ssq * Math.cos(sph) * 90; bgPos[si * 3 + 1] = su * 90; bgPos[si * 3 + 2] = ssq * Math.sin(sph) * 90;
         var sr = r1(); bgB[si] = sr < 0.03 ? 0.97 + 0.03 * r1() : Math.pow(r1(), 3) * 0.95; bgC[si] = r1() < 0.35 ? 1 : r1() * 0.3; bgT[si] = r1(); }
       bgGeo = new THREE.BufferGeometry(); bgGeo.setAttribute('position', new THREE.BufferAttribute(bgPos, 3)); bgGeo.setAttribute('aB', new THREE.BufferAttribute(bgB, 1)); bgGeo.setAttribute('aCol', new THREE.BufferAttribute(bgC, 1)); bgGeo.setAttribute('aTw', new THREE.BufferAttribute(bgT, 1));
@@ -408,7 +410,7 @@ function mount(container, opts) {
     if (mode === 'webgl' && A) {
       var dpr = Math.min(window.devicePixelRatio || 1, 1.5) * (tier() >= 2 ? 0.7 : 1);
       if (bhMat && bhMat.defines.Q !== tier()) { bhMat.defines.Q = tier(); bhMat.needsUpdate = true; }
-      if (bgGeo) bgGeo.setDrawRange(0, [2400, 1500, 900][Math.min(tier(), 2)]);
+      if (bgGeo) bgGeo.setDrawRange(0, [4000, 2500, 1500][Math.min(tier(), 2)]);
       renderer.setPixelRatio(dpr); renderer.setSize(w, h, false);
       var bw = Math.max(2, Math.round(w * dpr)), bh = Math.max(2, Math.round(h * dpr));
       if (A.rt) { A.rt.dispose(); A.rt = null; }
