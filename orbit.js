@@ -16,7 +16,7 @@ function rng(seed) { var a = seed >>> 0; return function () { a = (a + 0x6D2B79F
 function bandBase(i) { return i < BASES.length ? BASES[i] : 3.0 + 0.8 * i; }
 /* The one orbit formula. The vertex shader below is a line-for-line copy; picking uses this. */
 function orbR(base, s, seed) { var r = base + (s - 0.5) * 0.7 + seed * 0.16, w = clamp(1 - s / 0.15, 0, 1); return r + (SINK_R - r) * w; }
-function orbPos(r, ph, inc, t) { var a = ph + t * K_ORB * Math.pow(r, -1.5), z = r * Math.sin(a); return [r * Math.cos(a), z * Math.sin(inc), z * Math.cos(inc)]; }
+function orbPos(r, base, ph, inc, t) { var a = ph + t * K_ORB * Math.pow(base, -1.5), z = r * Math.sin(a); return [r * Math.cos(a), z * Math.sin(inc), z * Math.cos(inc)]; }
 
 /* ---------------------------------------------------------------- shaders ---------------------------------------------------------------- */
 var OCC = [
@@ -31,17 +31,17 @@ var OCC = [
 
 var ORBIT_GLSL = [
 'float orbR(float base, float s, float seed) { float r = base + (s - 0.5) * 0.7 + seed * 0.16; float w = clamp(1.0 - s / 0.15, 0.0, 1.0); return r + (' + SINK_R.toFixed(2) + ' - r) * w; }',
-'vec3 orbPos(float r, float ph, float inc, float t) { float a = ph + t * ' + K_ORB.toFixed(3) + ' * pow(r, -1.5); float z = r * sin(a); return vec3(r * cos(a), z * sin(inc), z * cos(inc)); }'
+'vec3 orbPos(float r, float base, float ph, float inc, float t) { float a = ph + t * ' + K_ORB.toFixed(3) + ' * pow(base, -1.5); float z = r * sin(a); return vec3(r * cos(a), z * sin(inc), z * cos(inc)); }'
 ].join('\n');
 
 var STAR_VS = [
-'attribute float aRadius, aPhase, aInc, aStr, aSel, aDim, aSeed;',
+'attribute float aRadius, aPhase, aInc, aStr, aSel, aDim, aSeed, aRecent;',
 'uniform float uTime, uPR, uDist, uNext, uDust;',
 'varying vec4 vC; varying float vS;',
 OCC, ORBIT_GLSL,
 'void main() {',
 '  float r = orbR(aRadius, aStr, aSeed);',
-'  vec3 P = orbPos(r, aPhase, aInc, uTime);',
+'  vec3 P = orbPos(r, aRadius, aPhase, aInc, uTime);',
 '  vec4 mv = viewMatrix * vec4(P, 1.0);',
 '  float vis = holeVis(mv.xyz);',
 '  float s = clamp(aStr, 0.0, 1.0);',
@@ -54,11 +54,15 @@ OCC, ORBIT_GLSL,
 '    if (nx > 0.5 && uNext < 0.5) alpha = 0.95;',
 '    vS = 0.0;',
 '  } else {',
-'    vec3 cRed = vec3(0.353, 0.102, 0.055), cMid = vec3(0.72, 0.36, 0.12), cAmb = vec3(0.91, 0.64, 0.24);',
-'    col = s < 0.5 ? mix(cRed, cMid, s / 0.5) : mix(cMid, cAmb, (s - 0.5) / 0.5);',
-'    size = (4.6 + 9.5 * s) * persp * (1.0 + aSel * 0.45);',
-'    alpha = (0.6 + 0.4 * s) * (0.92 + 0.08 * sin(uTime * 1.3 + aPhase * 7.0));',
+'    vec3 cRed = vec3(0.353, 0.102, 0.055);',
+'    col = mix(cRed, vec3(1.0, 0.93, 0.85), smoothstep(0.3, 0.9, s));',
+'    float pulse = 0.5 + 0.5 * sin(uTime * 3.0);',
+'    size = (4.6 + 9.5 * s) * persp * (1.0 + aSel * 0.45) * (1.0 + aRecent * 0.3 * pulse);',
+'    alpha = (0.6 + 0.4 * s) * (0.92 + 0.08 * sin(uTime * 1.3 + aPhase * 7.0)) * (1.0 + aRecent * 0.6 * pulse);',
 '    vS = s;',
+'#ifdef GLOW',
+'    size *= 3.2; alpha *= 0.35 * s * s;',
+'#endif',
 '  }',
 '  gl_Position = projectionMatrix * mv;',
 '  gl_PointSize = max(1.5, size * uPR);',
@@ -70,6 +74,12 @@ var STAR_FS = [
 'void main() {',
 '  vec2 d = gl_PointCoord - 0.5; float q = dot(d, d) * 4.0;',
 '  if (q > 1.0) discard;',
+'#ifdef GLOW',
+'  float g = exp(-q * 2.0) * (1.0 - smoothstep(0.55, 1.0, q));',
+'  float sp = (exp(-abs(d.x) * 70.0) * exp(-abs(d.y) * 5.0) + exp(-abs(d.y) * 70.0) * exp(-abs(d.x) * 5.0)) * smoothstep(0.88, 0.97, vS);',
+'  gl_FragColor = vec4(mix(vC.rgb, vec3(1.0, 0.94, 0.85), 0.5), vC.a * (g + sp * 1.6));',
+'  return;',
+'#endif',
 '  float core, halo;',
 '  if (uDust > 0.5) { core = smoothstep(1.0, 0.25, q); halo = 0.0; }',
 '  else { core = exp(-q * 11.0); halo = exp(-q * 3.2) * 0.42; }',
@@ -78,6 +88,25 @@ var STAR_FS = [
 '  gl_FragColor = vec4(c, a);',
 '}'
 ].join('\n');
+
+var THREAD_GLSL = 'vec3 threadPos(vec3 PA, vec3 PB, float t) { return mix(PA, PB, t) + normalize(PA + PB + 1e-4) * sin(3.14159 * t) * 0.12 * length(PB - PA); }';
+var THREAD_VS = [
+'attribute vec4 aA, aB; attribute vec2 aDimAB; attribute float aSA, aSB, aT, aKind;',
+'uniform float uSeg, uAlpha;',
+'uniform float uTime;',
+'varying float vA;',
+OCC, ORBIT_GLSL, THREAD_GLSL,
+'void main() {',
+'  vec3 PA = orbPos(orbR(aA.x, aSA, aA.w), aA.x, aA.y, aA.z, uTime);',
+'  vec3 PB = orbPos(orbR(aB.x, aSB, aB.w), aB.x, aB.y, aB.z, uTime);',
+'  vec3 P = threadPos(PA, PB, min(aT / uSeg, 1.0));',
+'  vec4 mv = viewMatrix * vec4(P, 1.0);',
+'  gl_Position = projectionMatrix * mv;',
+'  float dim = min(aDimAB.x, aDimAB.y);',
+'  vA = uAlpha * min(clamp(aSA, 0.0, 1.0), clamp(aSB, 0.0, 1.0)) * dim * (aKind > 0.5 ? 0.6 : 1.0) * holeVis(mv.xyz);',
+'}'
+].join('\n');
+var THREAD_FS = 'varying float vA; void main() { gl_FragColor = vec4(1.0, 0.92, 0.8, vA); }';
 
 var BG_VS = [
 'attribute float aB; uniform float uPR, uAspect, uTanV; varying float vB;',
@@ -201,21 +230,22 @@ function mount(container, opts) {
   var coarse = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
   var lowCpu = (navigator.hardwareConcurrency || 4) <= 4;
   var S = { yaw: 0.55, pitch: 0.26, dist: 11, distT: 11, tgt: [0, 0, 0], time: 0, vy: 0, vp: 0, idle: 0, sel: null, selBlend: 0, selK: null, selFrom: 0, tween: null, w: 1, h: 1,
-    stars: [], dust: [], byLid: {}, filt: { subject: null, ids: null }, strTween: null, hoverLid: null, dragging: false, fresh: true, quality: 0, slowFor: 0, lastSelPos: null, dirty: false };
+    stars: [], dust: [], byLid: {}, filt: { subject: null, ids: null }, strTween: null, hoverLid: null, dragging: false, fresh: true, quality: 0, slowFor: 0, lastSelPos: null, dirty: false,
+    links: [], groups: [], linkVer: 0, attrVer: 0, focusG: null };
   var paused = false, inView = true, pageVis = !document.hidden, destroyed = false, raf = 0, lastT = 0, mode = '2d';
   var handle = {};
   var canvas, renderer;
+  var tierB = function () { return typeof tier === 'function' ? tier() : Math.max(S.quality, (coarse || lowCpu) ? 1 : 0); };
   var overlay, xh, labelEls = [], g2 = null;
   var bgDirs = [], r0 = rng(77);
   for (var bi = 0; bi < 600; bi++) { var u = r0() * 2 - 1, ph = r0() * Math.PI * 2, sq = Math.sqrt(1 - u * u); bgDirs.push([sq * Math.cos(ph), u, sq * Math.sin(ph), Math.pow(r0(), 3)]); }
-  function defaults() { var land = (container.clientWidth || 1) / (container.clientHeight || 1) >= 0.8; S.dist = S.distT = land ? 11 : 13; S.yaw = 0.55; S.pitch = 0.26; S.tgt = [0, 0, 0]; }
+  function defaults() { var land = (container.clientWidth || 1) / (container.clientHeight || 1) >= 0.8; S.dist = S.distT = land ? 11 : 13; S.yaw = 0.55; S.pitch = 0.30; S.tgt = [0, 0, 0]; }
   if (getComputedStyle(container).position === 'static') container.style.position = 'relative';
   container.style.overflow = 'hidden'; container.style.background = '#000';
   overlay = document.createElement('div'); overlay.style.cssText = 'position:absolute;inset:0;pointer-events:none;overflow:hidden;font:500 10px/1 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.09em;text-transform:uppercase';
   xh = document.createElement('div'); xh.style.cssText = 'position:absolute;left:0;top:0;width:44px;height:44px;margin:-22px 0 0 -22px;display:none;will-change:transform';
   xh.innerHTML = '<svg width="44" height="44" viewBox="0 0 44 44" fill="none" stroke="' + AMBER + '" stroke-width="1.25" stroke-linecap="square"><circle cx="22" cy="22" r="11"/><path d="M22 2v12M22 30v12M2 22h12M30 22h12"/></svg>';
   overlay.appendChild(xh);
-  subjects.forEach(function (n) { var e = document.createElement('div'); e.textContent = n; e.style.cssText = 'position:absolute;left:0;top:0;color:#7d838b;white-space:nowrap;will-change:transform;transition:color .2s'; overlay.appendChild(e); labelEls.push(e); });
 
   /* ---- camera maths (also drives the THREE camera, so picking matches the shader exactly) ---- */
   function norm(v) { var l = Math.sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; }
@@ -239,49 +269,104 @@ function mount(container, opts) {
     var ang = Math.acos(clamp(dot(v, hv) / (Math.sqrt(dot(v, v)) * hd), -1, 1));
     return ang < Math.asin(Math.min(1 / hd, 0.999)) * 1.03;
   }
-  function starPos(s, t) { return orbPos(orbR(s.base, s.str, s.seed), s.phase, s.inc, t); }
+  function starPos(s, t) { return orbPos(orbR(s.base, s.str, s.seed), s.base, s.phase, s.inc, t); }
 
   /* ---- data ---- */
   var A = null;
-  function subjIdx(n) { var i = subjects.indexOf(n); return i < 0 ? 0 : i; }
+  function gauss(h) { return (h() + h() + h() + h() - 2) * 1.732; }
   function setData(d) {
     d = d || {};
     var st = d.stars || [], du = d.dust || [];
-    S.stars = st.map(function (o) {
-      var h = rng(hashStr(o.lid)), si = subjIdx(o.subject);
-      return { lid: o.lid, subject: o.subject, title: o.title, si: si, base: bandBase(si), str: clamp(o.strength == null ? 0.5 : o.strength, 0, 1), phase: h() * 6.2832, inc: (h() - 0.5) * 0.4, seed: h() * 2 - 1, dim: 1, lit: 1, next: !!o.next };
+    var gl = (d.groups && d.groups.length ? d.groups : subjects.map(function (n) { return { id: n, name: n }; })).map(function (g) { return { id: g.id, name: g.name }; });
+    var gidx = {}; gl.forEach(function (g, i) { gidx[g.id] = i; });
+    var gOf = function (o) { var id = o.group != null ? o.group : o.subject; if (gidx[id] == null) { gidx[id] = gl.length; gl.push({ id: id, name: String(id) }); } return gidx[id]; };
+    var sg = st.map(gOf), dg = du.map(gOf), G = Math.max(1, gl.length);
+    var GP = gl.map(function (g, gi) { var h = rng(hashStr('g' + g.id)); return { phi: gi / G * 6.2832 + 0.4 * h(), base: 4.2 + 2.4 * ((gi * 0.618) % 1), inc: (((gi * 0.37) % 1) - 0.5) * 1.0 }; });
+    S.stars = st.map(function (o, k) {
+      var h = rng(hashStr(o.lid)), gi = sg[k], P = GP[gi];
+      return { lid: o.lid, subject: o.subject, title: o.title, si: gi, gi: gi, base: P.base, str: clamp(o.strength == null ? 0.5 : o.strength, 0, 1), phase: P.phi + gauss(h) * 0.32, inc: P.inc + gauss(h) * 0.22, seed: h() * 2 - 1, dim: 1, lit: 1, next: !!o.next, recent: clamp(o.recent || 0, 0, 1) };
     });
-    S.dust = du.map(function (o) {
-      var h = rng(hashStr('d' + o.lid)), si = subjIdx(o.subject);
-      return { lid: o.lid, subject: o.subject, si: si, base: bandBase(si), str: 0.5, phase: h() * 6.2832, inc: (h() - 0.5) * 0.12, seed: (h() * 2 - 1) * 2.5, dim: 1, lit: 1, next: !!o.next };
+    S.dust = du.map(function (o, k) {
+      var h = rng(hashStr('d' + o.lid)), gi = dg[k], P = GP[gi];
+      return { lid: o.lid, subject: o.subject, si: gi, gi: gi, base: P.base, str: 0.5, phase: P.phi + gauss(h) * 0.55, inc: P.inc + gauss(h) * 0.3, seed: (h() * 2 - 1) * 2.5, dim: 1, lit: 1, next: !!o.next, recent: 0 };
     });
     S.byLid = {}; S.stars.forEach(function (s) { S.byLid[s.lid] = s; });
+    S.groups = gl.map(function (g, gi) { return { id: g.id, name: g.name, n: 0, gi: gi }; });
+    S.stars.forEach(function (s) { S.groups[s.gi].n++; });
+    S.links = [];
+    (d.links || []).forEach(function (l) { var a = S.byLid[l[0]], b = S.byLid[l[1]]; if (a && b && a !== b) S.links.push({ a: a, b: b, kind: l[2] || 'u' }); });
+    S.linkVer++;
     S.strTween = null;
     if (S.sel && !S.byLid[S.sel]) S.sel = null;
-    applyFilter(true); buildPoints(); labelAria();
+    if (S.focusG != null && !S.groups.some(function (g) { return g.id === S.focusG; })) S.focusG = null;
+    buildLabels(); applyFilter(true); buildPoints(); labelAria();
+  }
+  function buildLabels() {
+    labelEls.forEach(function (e) { if (e && e.parentNode) e.parentNode.removeChild(e); }); labelEls = [];
+    S.groups.forEach(function (g) {
+      if (!g.n) { labelEls.push(null); return; }
+      var e = document.createElement('div');
+      e.style.cssText = 'position:absolute;left:0;top:0;display:none;text-align:center;white-space:nowrap;pointer-events:auto;cursor:pointer;will-change:transform;font:700 12px/1.25 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:0;text-transform:none;color:#e8e6e1;text-shadow:0 0 6px #000,0 0 2px #000;padding:2px 4px';
+      var a = document.createElement('div'); a.textContent = g.name; var b = document.createElement('div'); b.textContent = g.n + (g.n === 1 ? ' lesson' : ' lessons'); b.style.cssText = 'font:400 10px/1.3 system-ui,-apple-system,"Segoe UI",sans-serif;color:#8a8f96';
+      e.appendChild(a); e.appendChild(b);
+      e.addEventListener('click', function (ev) { ev.stopPropagation(); flyTo(g.id); if (opts.onGroup) opts.onGroup(g.id); wake(); });
+      overlay.appendChild(e); labelEls.push(e);
+    });
   }
   function labelAria() {
     var f = S.stars.filter(function (s) { return s.str < 0.35; }).length;
     if (canvas) canvas.setAttribute('aria-label', 'Orbit: ' + S.stars.length + ' lessons in orbit as stars, ' + f + ' fading. Arrow keys move between stars, Enter opens one, Escape closes.');
   }
   function buildGeo(n) {
-    var geo = new THREE.BufferGeometry(), a = { aRadius: new Float32Array(n), aPhase: new Float32Array(n), aInc: new Float32Array(n), aStr: new Float32Array(n), aSel: new Float32Array(n), aDim: new Float32Array(n), aSeed: new Float32Array(n) };
+    var geo = new THREE.BufferGeometry(), a = { aRadius: new Float32Array(n), aPhase: new Float32Array(n), aInc: new Float32Array(n), aStr: new Float32Array(n), aSel: new Float32Array(n), aDim: new Float32Array(n), aSeed: new Float32Array(n), aRecent: new Float32Array(n) };
     geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
     for (var k in a) geo.setAttribute(k, new THREE.BufferAttribute(a[k], 1));
     geo.attrs = a; return geo;
   }
   function fillGeo(geo, list, dust) {
     var a = geo.attrs;
-    for (var i = 0; i < list.length; i++) { var s = list[i]; a.aRadius[i] = s.base; a.aPhase[i] = s.phase; a.aInc[i] = s.inc; a.aStr[i] = s.str; a.aSeed[i] = s.seed; a.aDim[i] = s.dim; a.aSel[i] = dust ? (s.next ? 1 : 0) : (s.lid === S.sel ? 1 : 0); }
+    for (var i = 0; i < list.length; i++) { var s = list[i]; a.aRadius[i] = s.base; a.aPhase[i] = s.phase; a.aInc[i] = s.inc; a.aStr[i] = s.str; a.aSeed[i] = s.seed; a.aRecent[i] = s.recent || 0; a.aDim[i] = s.dim; a.aSel[i] = dust ? (s.next ? 1 : 0) : (s.lid === S.sel ? 1 : 0); }
   }
   function buildPoints() {
     if (mode !== 'webgl' || !A) return;
-    ['stars', 'dust'].forEach(function (k) { if (A[k]) { A.main.remove(A[k]); A[k].geometry.dispose(); A[k] = null; } });
+    ['stars', 'dust', 'glow'].forEach(function (k) { if (A[k]) { A.main.remove(A[k]); if (k !== 'glow') A[k].geometry.dispose(); A[k] = null; } });
     var mk = function (list, dust, order) {
       var geo = buildGeo(list.length); fillGeo(geo, list, dust);
       var m = new THREE.Points(geo, A.mats[dust ? 'dust' : 'star']); m.frustumCulled = false; m.renderOrder = order; A.main.add(m); return m;
     };
     A.dust = mk(S.dust, true, 3); A.stars = mk(S.stars, false, 5);
+    A.glow = new THREE.Points(A.stars.geometry, A.mats.glow); A.glow.frustumCulled = false; A.glow.renderOrder = 4; A.main.add(A.glow);
+    buildThreads();
+  }
+  function segN() { var t = tierB(); return t >= 2 ? 1 : t >= 1 ? 4 : 6; }
+  function buildThreads() {
+    if (mode !== 'webgl' || !A) return;
+    if (A.thr) { A.main.remove(A.thr); A.thr.geometry.dispose(); A.thr = null; }
+    var L = S.links, seg = segN(), nv = L.length * seg * 2; A.thrSeg = seg; A.ut.uSeg.value = seg; S.linkVer++;
+    if (!nv) return;
+    var geo = new THREE.BufferGeometry(), at = { aA: new Float32Array(nv * 4), aB: new Float32Array(nv * 4), aDimAB: new Float32Array(nv * 2), aSA: new Float32Array(nv), aSB: new Float32Array(nv), aT: new Float32Array(nv), aKind: new Float32Array(nv) };
+    geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(nv * 3), 3));
+    var sizes = { aA: 4, aB: 4, aDimAB: 2, aSA: 1, aSB: 1, aT: 1, aKind: 1 };
+    for (var k in at) geo.setAttribute(k, new THREE.BufferAttribute(at[k], sizes[k]));
+    var v = 0;
+    for (var i = 0; i < L.length; i++) {
+      var a = L[i].a, b = L[i].b, kd = L[i].kind === 'x' ? 1 : 0;
+      for (var j = 0; j < seg; j++) for (var e = 0; e < 2; e++, v++) {
+        at.aA.set([a.base, a.phase, a.inc, a.seed], v * 4); at.aB.set([b.base, b.phase, b.inc, b.seed], v * 4); at.aT[v] = j + e; at.aKind[v] = kd;
+      }
+    }
+    geo.attrs = at; geo.seg = seg;
+    A.thr = new THREE.LineSegments(geo, A.mats.thr); A.thr.frustumCulled = false; A.thr.renderOrder = 3; A.main.add(A.thr);
+    syncThreads();
+  }
+  function syncThreads() {
+    if (!A || !A.thr) return;
+    var g = A.thr.geometry, at = g.attrs, seg = g.seg, L = S.links, v = 0;
+    for (var i = 0; i < L.length; i++) {
+      var a = L[i].a, b = L[i].b;
+      for (var n = seg * 2; n > 0; n--, v++) { at.aSA[v] = a.str; at.aSB[v] = b.str; at.aDimAB[v * 2] = a.dim; at.aDimAB[v * 2 + 1] = b.dim; }
+    }
+    ['aSA', 'aSB', 'aDimAB'].forEach(function (k) { g.getAttribute(k).needsUpdate = true; });
   }
   function syncAttrs(which) {
     if (mode !== 'webgl' || !A) return;
@@ -289,13 +374,12 @@ function mount(container, opts) {
     var a = m.geometry.attrs;
     for (var i = 0; i < list.length; i++) { a.aStr[i] = list[i].str; a.aDim[i] = list[i].dim; if (which === 'stars') a.aSel[i] = list[i].lid === S.sel ? 1 : 0; }
     m.geometry.getAttribute('aStr').needsUpdate = true; m.geometry.getAttribute('aDim').needsUpdate = true; m.geometry.getAttribute('aSel').needsUpdate = true;
+    S.attrVer++; if (which === 'stars') syncThreads();
   }
   function applyFilter(instant) {
     var f = S.filt;
     S.stars.forEach(function (s) { s.lit = (!f.subject || s.subject === f.subject) && (!f.ids || f.ids.has(s.lid)) ? 1 : 0; if (instant || calm) s.dim = s.lit ? 1 : 0.15; });
     S.dust.forEach(function (s) { s.lit = (!f.subject || s.subject === f.subject) && !f.ids ? 1 : 0; if (instant || calm) s.dim = s.lit ? 1 : 0.15; });
-    labelEls.forEach(function (e, i) { e.style.color = f.subject && subjects[i] === f.subject ? AMBER : '#7d838b'; });
-    if (A && A.rings) A.rings.forEach(function (r, i) { r.material.uniforms.uA.value = f.subject ? (subjects[i] === f.subject ? 0.28 : 0.04) : 0.10; });
     syncAttrs('stars'); syncAttrs('dust');
   }
 
@@ -326,20 +410,14 @@ function mount(container, opts) {
       var mkMat = function (vs, fs, u) { return new THREE.ShaderMaterial({ uniforms: u, vertexShader: vs, fragmentShader: fs, transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending }); };
       var us = common(); us.uDust = { value: 0 }; us.uNext = { value: calm ? 0 : 1 };
       var ud = common(); ud.uDust = { value: 1 }; ud.uNext = { value: calm ? 0 : 1 };
-      var ub = common();
-      var mats = { star: mkMat(STAR_VS, STAR_FS, us), dust: mkMat(STAR_VS, STAR_FS, ud), bg: mkMat(BG_VS, BG_FS, ub) };
+      var ub = common(); var ut = common(); ut.uSeg = { value: 6 }; ut.uAlpha = { value: 0.1 };
+      var mats = { star: mkMat(STAR_VS, STAR_FS, us), dust: mkMat(STAR_VS, STAR_FS, ud), bg: mkMat(BG_VS, BG_FS, ub), thr: mkMat(THREAD_VS, THREAD_FS, ut) };
+      mats.glow = mkMat(STAR_VS, STAR_FS, us); mats.glow.defines = { GLOW: '' };
       var bgPos = new Float32Array(1800), bgB = new Float32Array(600);
       bgDirs.forEach(function (d, i) { bgPos[i * 3] = d[0] * 90; bgPos[i * 3 + 1] = d[1] * 90; bgPos[i * 3 + 2] = d[2] * 90; bgB[i] = d[3]; });
       var bgGeo = new THREE.BufferGeometry(); bgGeo.setAttribute('position', new THREE.BufferAttribute(bgPos, 3)); bgGeo.setAttribute('aB', new THREE.BufferAttribute(bgB, 1));
       var bg = new THREE.Points(bgGeo, mats.bg); bg.frustumCulled = false; bg.renderOrder = 1; main.add(bg);
-      var rings = [];
-      for (var i = 0; i < subjects.length; i++) {
-        var N = 220, ang = new Float32Array(N + 1), pos = new Float32Array((N + 1) * 3);
-        for (var j = 0; j <= N; j++) ang[j] = j / N * Math.PI * 2;
-        var g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('aAng', new THREE.BufferAttribute(ang, 1));
-        var ln = new THREE.Line(g, mkMat(RING_VS, RING_FS, { uR: { value: bandBase(i) }, uA: { value: 0.10 } })); ln.frustumCulled = false; ln.renderOrder = 2; main.add(ln); rings.push(ln);
-      }
-      A = { main: main, bhs: bhs, cps: cps, oc: oc, cam: cam, bhU: bhU, cU: cU, mats: mats, rings: rings, rt: null, us: us, ud: ud, ub: ub, stars: null, dust: null };
+      A = { main: main, bhs: bhs, cps: cps, oc: oc, cam: cam, bhU: bhU, cU: cU, mats: mats, rt: null, us: us, ud: ud, ub: ub, ut: ut, stars: null, dust: null, glow: null, thr: null, thrSeg: 0 };
       canvas.addEventListener('webglcontextlost', function (e) { e.preventDefault(); toFallback(); });
       mode = 'webgl'; handle.mode = mode; buildPoints(); applyFilter(true); resize(); return true;
     } catch (e) { try { if (renderer) renderer.dispose(); } catch (x) {} renderer = null; A = null; return false; }
@@ -372,6 +450,7 @@ function mount(container, opts) {
   function select(lid) {
     lid = lid && S.byLid[lid] ? lid : null;
     S.sel = lid; syncAttrs('stars'); S.selFrom = S.selBlend; S.selK = 0;
+    if (lid) S.focusG = null;
     if (lid) S.distT = Math.min(S.distT, 9.5);
     if (calm) { S.selBlend = lid ? 1 : 0; S.selK = null; S.dist = S.distT; }
     S.dirty = true; schedule();
@@ -379,11 +458,27 @@ function mount(container, opts) {
   function resetCam() {
     var d = S.w / S.h >= 0.8 ? 11 : 13;
     S.sel = null; syncAttrs('stars'); S.selFrom = S.selBlend; S.selK = 0; S.vy = S.vp = 0;
-    if (calm) { S.yaw = 0.55; S.pitch = 0.26; S.dist = S.distT = d; S.selBlend = 0; S.selK = null; }
-    else S.tween = { k: 0, yaw: S.yaw, pitch: S.pitch, dist: S.dist, ty: 0.55, tp: 0.26, td: d };
+    S.focusG = null;
+    if (calm) { S.yaw = 0.55; S.pitch = 0.30; S.dist = S.distT = d; S.selBlend = 0; S.selK = null; S.tgt = [0, 0, 0]; }
+    else S.tween = { k: 0, yaw: S.yaw, pitch: S.pitch, dist: S.dist, ty: 0.55, tp: 0.30, td: d, tg0: S.tgt.slice(), tg1: [0, 0, 0] };
     S.distT = d; S.dirty = true; schedule();
   }
 
+  function groupCentroid(gid, t) {
+    var c = [0, 0, 0], n = 0;
+    for (var i = 0; i < S.stars.length; i++) { var s = S.stars[i]; if (S.groups[s.gi].id !== gid) continue; var P = starPos(s, t); c[0] += P[0]; c[1] += P[1]; c[2] += P[2]; n++; }
+    return n ? [c[0] / n, c[1] / n, c[2] / n] : null;
+  }
+  function focusTgt(gid) { var c = groupCentroid(gid, S.time); return c ? [c[0] * 0.6, c[1] * 0.6, c[2] * 0.6] : null; }
+  function flyTo(gid) {
+    var c = groupCentroid(gid, S.time); if (!c) return;
+    if (S.sel) select(null);
+    S.lastSelPos = null; S.selBlend = 0; S.selK = null; S.vy = S.vp = 0;
+    S.focusG = gid; S.distT = 8; var ty = Math.atan2(c[0], c[2]);
+    if (calm) { S.yaw = ty; S.pitch = 0.30; S.dist = 8; S.tgt = focusTgt(gid); }
+    else S.tween = { k: 0, yaw: S.yaw, pitch: S.pitch, dist: S.dist, ty: ty, tp: 0.30, td: 8, tg0: S.tgt.slice() };
+    S.dirty = true; schedule();
+  }
   function step(dt) {
     var dt60 = dt * 60;
     if (!calm) S.time += dt;
@@ -392,6 +487,8 @@ function mount(container, opts) {
       var T = S.tween; T.k = Math.min(1, T.k + dt / 0.7); var e = easeIO(T.k);
       var dy = ((T.ty - T.yaw + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
       S.yaw = T.yaw + dy * e; S.pitch = T.pitch + (T.tp - T.pitch) * e; S.dist = T.dist + (T.td - T.dist) * e;
+      var tg1 = S.focusG != null ? focusTgt(S.focusG) : T.tg1;
+      if (T.tg0 && tg1) S.tgt = [T.tg0[0] + (tg1[0] - T.tg0[0]) * e, T.tg0[1] + (tg1[1] - T.tg0[1]) * e, T.tg0[2] + (tg1[2] - T.tg0[2]) * e];
       if (T.k >= 1) S.tween = null;
     } else if (!S.dragging) {
       if (!calm) {
@@ -403,6 +500,7 @@ function mount(container, opts) {
     S.pitch = clamp(S.pitch, 0.1396, 1.2217); S.distT = clamp(S.distT, 6, 18); S.dist = clamp(S.dist, 6, 18);
     var want = S.sel ? 1 : 0;
     if (calm) S.selBlend = want; else if (S.selK != null) { S.selK = Math.min(1, S.selK + dt / 0.6); S.selBlend = S.selFrom + (want - S.selFrom) * easeIO(S.selK); if (S.selK >= 1) S.selK = null; }
+    if (S.focusG != null && !S.tween) { var ft = focusTgt(S.focusG); if (ft) S.tgt = ft; }
     var ls = S.sel ? S.byLid[S.sel] : null;
     if (ls) S.lastSelPos = starPos(ls, S.time);
     if (S.lastSelPos) { var b = S.selBlend * 0.42; S.tgt = [S.lastSelPos[0] * b, S.lastSelPos[1] * b, S.lastSelPos[2] * b]; if (!want && S.selBlend <= 0.001) { S.lastSelPos = null; S.tgt = [0, 0, 0]; } }
@@ -417,15 +515,18 @@ function mount(container, opts) {
     }
   }
   function dimsMoving() { var L = S.stars, i; for (i = 0; i < L.length; i++) if (Math.abs(L[i].dim - (L[i].lit ? 1 : 0.15)) > 0.003) return true; L = S.dust; for (i = 0; i < L.length; i++) if (Math.abs(L[i].dim - (L[i].lit ? 1 : 0.15)) > 0.003) return true; return false; }
-  function needsFrame() { return !calm || S.dragging || !!S.tween || S.selK != null || !!S.strTween || S.dirty || (S.dist - S.distT) > 0.01; }
+  function needsFrame() { return !calm || S.focusG != null || S.dragging || !!S.tween || S.selK != null || !!S.strTween || S.dirty || (S.dist - S.distT) > 0.01; }
 
   /* ---- drawing ---- */
   function updateOverlay(c) {
-    var i, W = S.w, rxz = norm([c.right[0], 0, c.right[2]]);
+    var i, W = S.w, H = S.h, cs = S.groups.map(function () { return [0, 0, 0, 0]; });
+    for (i = 0; i < S.stars.length; i++) { var st = S.stars[i]; if (!st.lit) continue; var SP = starPos(st, S.time), q = cs[st.gi]; q[0] += SP[0]; q[1] += SP[1]; q[2] += SP[2]; q[3]++; }
     for (i = 0; i < labelEls.length; i++) {
-      var r = bandBase(i), p = proj([rxz[0] * r, 0, rxz[2] * r], c), e = labelEls[i];
-      if (!p || p[0] < 4 || p[0] > W - 40) { e.style.display = 'none'; continue; }
-      e.style.display = ''; e.style.transform = 'translate(' + (p[0] + 5).toFixed(1) + 'px,' + (p[1] + (i % 2 ? 4 : -13)).toFixed(1) + 'px)';
+      var e = labelEls[i]; if (!e) continue; var m = cs[i];
+      if (!m[3]) { e.style.display = 'none'; continue; }
+      var C3 = [m[0] / m[3], m[1] / m[3], m[2] / m[3]], p = proj(C3, c);
+      if (!p || p[0] < 0 || p[0] > W || p[1] < 0 || p[1] > H || occluded(C3, c)) { e.style.display = 'none'; continue; }
+      e.style.display = ''; e.style.transform = 'translate(' + p[0].toFixed(1) + 'px,' + (p[1] - 18).toFixed(1) + 'px) translate(-50%,-50%)';
     }
     var ls = S.sel ? S.byLid[S.sel] : null;
     if (ls) { var P = starPos(ls, S.time), q = proj(P, c); if (q && !occluded(P, c)) { xh.style.display = 'block'; xh.style.transform = 'translate(' + q[0].toFixed(1) + 'px,' + q[1].toFixed(1) + 'px)'; } else xh.style.display = 'none'; }
@@ -438,7 +539,9 @@ function mount(container, opts) {
     U.uCam.value.set(c.C[0], c.C[1], c.C[2]); U.uRight.value.set(c.right[0], c.right[1], c.right[2]); U.uUp.value.set(c.up[0], c.up[1], c.up[2]); U.uFwd.value.set(c.fwd[0], c.fwd[1], c.fwd[2]);
     U.uTanV.value = c.tanV; U.uAspect.value = c.aspect; U.uTime.value = S.time; U.uPxW.value = 2 * c.tanV * c.hd / S.h * 1.2;
     var pr = renderer.getPixelRatio();
-    [A.us, A.ud, A.ub].forEach(function (u) { u.uTime.value = S.time; u.uPR.value = pr; u.uDist.value = c.hd; u.uAspect.value = c.aspect; u.uTanV.value = c.tanV; });
+    if (A.thr && A.thrSeg !== segN()) buildThreads();
+    if (A.glow) A.glow.visible = tierB() < 2;
+    [A.us, A.ud, A.ub, A.ut].forEach(function (u) { u.uTime.value = S.time; u.uPR.value = pr; u.uDist.value = c.hd; u.uAspect.value = c.aspect; u.uTanV.value = c.tanV; });
     renderer.setRenderTarget(null); renderer.clear();
     if (A.rt) { renderer.setRenderTarget(A.rt); renderer.render(A.bhs, A.oc); renderer.setRenderTarget(null); renderer.render(A.cps, A.oc); }
     else renderer.render(A.bhs, A.oc);
@@ -451,7 +554,6 @@ function mount(container, opts) {
     var o = proj([0, 0, 0], c); if (!o) return;
     var u = 1 / Math.sqrt(Math.max(c.hd * c.hd - 1, 0.5)) / c.tanV * H / 2, sinP = Math.abs(c.C[1]) / c.hd, sq = Math.max(0.08, sinP);
     var band = function (r, a) { g.strokeStyle = 'rgba(232,163,61,' + a + ')'; g.lineWidth = 1; g.beginPath(); var first = true; for (var k = 0; k <= 120; k++) { var an = k / 120 * 6.2832, q = proj([r * Math.cos(an), 0, r * Math.sin(an)], c); if (!q) { first = true; continue; } if (first) { g.moveTo(q[0], q[1]); first = false; } else g.lineTo(q[0], q[1]); } g.stroke(); };
-    for (i = 0; i < subjects.length; i++) band(bandBase(i), S.filt.subject ? (subjects[i] === S.filt.subject ? 0.3 : 0.04) : 0.11);
     var ringGrad = function (r0, r1) { var gr = g.createRadialGradient(0, 0, r0, 0, 0, r1); gr.addColorStop(0, 'rgba(255,238,205,0.95)'); gr.addColorStop(0.18, 'rgba(232,163,61,0.85)'); gr.addColorStop(0.6, 'rgba(122,46,18,0.45)'); gr.addColorStop(1, 'rgba(122,46,18,0)'); return gr; };
     g.save(); g.translate(o[0], o[1]);
     if (sinP < 0.8) { g.save(); g.globalAlpha = 1 - sstep(0.5, 0.8, sinP); g.fillStyle = ringGrad(1.0 * u, 2.1 * u); g.beginPath(); g.arc(0, 0, 2.1 * u, Math.PI, 0); g.arc(0, 0, 1.0 * u, 0, Math.PI, true); g.closePath(); g.fill(); g.restore(); }
@@ -472,6 +574,9 @@ function mount(container, opts) {
         g.fillStyle = gr; g.fillRect(q[0] - rad * 2.2, q[1] - rad * 2.2, rad * 4.4, rad * 4.4);
       }
     };
+    g.strokeStyle = 'rgba(255,235,205,0.06)'; g.lineWidth = 1; g.beginPath();
+    for (i = 0; i < S.links.length; i++) { var la = S.links[i], pa = proj(starPos(la.a, S.time), c), pb = proj(starPos(la.b, S.time), c); if (pa && pb) { g.moveTo(pa[0], pa[1]); g.lineTo(pb[0], pb[1]); } }
+    g.stroke();
     draw(S.dust, true); draw(S.stars, false);
   }
   function render() {
@@ -584,6 +689,10 @@ function mount(container, opts) {
     if (!calm) { items.forEach(function (it) { it.s.str = it.from; }); S.strTween = { k: 0, items: items, dur: Math.max(0.05, (ms || 1200) / 1000) }; syncAttrs('stars'); }
     labelAria(); wake();
   };
+  handle.zoom = function (f) { S.distT = clamp(S.distT * f, 6, 18); if (calm) S.dist = S.distT; S.idle = 0; wake(); };
+  handle.reset = function () { resetCam(); S.focusG = null; wake(); };
+  handle.flyTo = function (gid) { flyTo(gid); wake(); };
+  handle.stats = function () { return { stars: S.stars.length, groups: S.groups.filter(function (g) { return g.n > 0; }).length, links: S.links.length }; };
   handle.resize = function () { resize(); wake(); };
   handle.pause = function () { paused = true; if (raf) { cancelAnimationFrame(raf); raf = 0; } };
   handle.resume = function () { paused = false; lastT = 0; schedule(); };
