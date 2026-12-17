@@ -1,4 +1,8 @@
- = 2k sin(θ/2)</li><li><b>Range of the force</b> 1/μ</li><li><b>Resonance (Breit–Wigner)</b> σ(E) ∝ 1/[(E − E₀)² + Γ²/4]</li></ul>`},
+Γ = 3.82 × 10⁷ s⁻¹, so the <b>lifetime</b> is τ = 1/Γ = <b>26</b> ns. The lab\'s <b>measured</b> decay curve <b>fits</b> τ ≈ 26 ns, so theory and <b>data</b> agree.</p>'}
+ ]},
+ /* ---------------- DAY 2 ---------------- */
+ {t:'The reactor next door',sub:'Cross sections in barns, the Born approximation, and the resonance that keeps a reactor steady',mins:50,cards:[
+  {k:'T',h:`<h2>Exhibit B: the reactor next door</h2><p>Chapter 2. Lab B sits 200 m from the university's research reactor. The second examiner asks: could stray neutrons cause false clicks, and could the reactor ever run away?</p><ul class="cfdata"><li><b>Cross section σ</b> the effective target area for one process</li><li><b>Barn</b> 1 b = 10<sup>−28</sup> m²</li><li><b>Beam hitting a thin layer</b> fraction = (nuclei per m²) × σ</li><li><b>Angular spread</b> dσ/dΩ = |f(θ)|²</li><li><b>Born, screened (Yukawa) force</b> dσ/dΩ ∝ 1/(μ² + q²)²</li><li><b>Momentum transfer</b> q = 2k sin(θ/2)</li><li><b>Range of the force</b> 1/μ</li><li><b>Resonance (Breit–Wigner)</b> σ(E) ∝ 1/[(E − E₀)² + Γ²/4]</li></ul>`},
   {k:'think',p:'The reactor\'s U-235 has a fission cross section of 585 barns for slow neutrons. What does that mean?',o:[
    ['Each nucleus acts like a target of area 585 × 10<sup>−28</sup> m² for causing fission: the bigger the cross section, the more likely a passing neutron is to cause one.',1,'A cross section is an effective area for one particular process. The same nucleus has different cross sections for scattering, capture and fission, and they change with energy.'],
    ['The nucleus is physically 585 barns across.',0,'A barn is an area, not a length, and it\'s an effective area for one process, not the nucleus\'s real size.'],
@@ -1176,11 +1180,29 @@ function qk3Start(){var cs=qk3Cards();if(cs.length<3)return false;if(document.qu
 function qk3Offer(more){var b=$('pBody');if(!b||b.querySelector('.qk3')||qk3Cards().length<3)return;var d=el('div','qk3',(more?'<p>Nice run. Another 3? About a minute.</p>':'<p>On a roll? Keep going: 3 quick cards, about 1 min.</p>')+'<button type="button" class="wbtn pri" id="qk3Go">'+(more?'3 more →':'Keep going →')+'</button>',b);d.querySelector('button').onclick=function(){qk3Start()}}
 var finish_fm=finish;finish=function(){var was=typeof P!=='undefined'&&P&&P.mode==='lesson'&&!P.finished,r=finish_fm.apply(this,arguments);if(was)try{if(P&&P.finished&&P.mode==='lesson')qk3Offer(false)}catch(e){}return r};
 (function(){if(typeof ONE==='undefined'||!ONE.finish)return;var f=ONE.finish;ONE.finish=function(){var q=typeof P!=='undefined'&&P&&P.qk3,r=f.apply(this,arguments);if(q)try{var h=document.querySelector('#pBody .done-screen h2');if(h)h.textContent=P.right>=P.cards.length?'3 for 3! 🎉':'3 more done 🎉';var om=$('oneMore');if(om)om.closest('.dblock').remove();qk3Offer(true)}catch(e){}return r}})();
-UNITS.forEach(function(u){u.lessons.forEach(function(l){l.cards.forEach(function(c){if(c.t==='W'&&c.w==='calcDrill'&&c.par&&!c.par.rule&&c.e)c.par.rule=c.e})})});
-/* XP earned in other Critical apps (Chain) waits in critical_xp_inbox as {days:{'YYYY-MM-DD':xp}} until Critical is open, then lands here as normal XP on the day it was earned, so it counts for the streak, daily goal and season pass */
-(function(){var K='critical_xp_inbox';function take(){var o=null;try{o=JSON.parse(localStorage.getItem(K)||'null')}catch(e){}if(!o||!o.days)return;try{localStorage.removeItem(K)}catch(e){}
-  var t=today(),tot=0;Object.keys(o.days).sort().forEach(function(d){var n=Math.round(+o.days[d]||0);if(n<=0||!/^\d{4}-\d{2}-\d{2}$/.test(d)||d>t)return;tot+=n;if(d===t)addXP(n);else{S.xp+=n;S.hist[d]=(S.hist[d]||0)+n;pruneHist();save();updHeader()}});
-  if(tot){try{checkBadges()}catch(e){}try{toast('📱','+'+tot.toLocaleString('en-GB')+' XP from Chain','Your scrolling counts towards your season pass','quest')}catch(e){}}}
- setTimeout(take,1200);document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(take,300)});addEventListener('storage',function(e){if(e.key===K)setTimeout(take,100)})})();
-checkBadges(true);quests();updHeader();showPage('learn');
-})();
+/* ===== Control-room look: tokens, header, learn page ===== */
+/* Dark-only, flat, one amber accent. Everything is scoped to html.ctl, so Report, Legacy and Classic are untouched. */
+(function(){
+ var R=document.documentElement;
+ function ctl(){return R.classList.contains('ctl')}
+ var FF=function(f,w,file){return '@font-face{font-family:"'+f+'";font-weight:'+w+';font-style:normal;font-display:swap;src:url(vendor/fonts/'+file+'-'+w+'-normal.woff2) format("woff2")}'};
+ var fonts=[400,500,600,700].map(function(w){return FF('IBM Plex Sans',w,'ibm-plex-sans-latin')}).join('')+[400,500,600].map(function(w){return FF('IBM Plex Mono',w,'ibm-plex-mono-latin')}).join('');
+ var K='html.ctl';
+ var css=fonts+
+ /* ---- tokens ---- */
+ K+'[data-theme]{color-scheme:dark;--bg:#0d0e10;--panel:#141619;--soft:#1b1e22;--soft2:#22262b;--line:#262a30;--line2:#3a4049;--text:#e4e2dc;--muted:#9c9a93;--faint:#6a6964;'+
+ '--accent:#e8a33d;--amber:#e8a33d;--gold:#e8a33d;--glow:#e8a33d;--glow2:#e8a33d;--eyebrow:#e8a33d;--accent-h:#f2b65a;--accent-bg:#2a2112;--accent-text:#f0c27a;--on-accent:#16110a;'+
+ '--good:#5cc074;--good-bg:#11231a;--good-line:#2d6a3e;--green:#5cc074;--bad:#ec6a5e;--bad-bg:#2a1413;--bad-line:#7a2e29;--red:#ec6a5e;--hot:#ec6a5e;'+
+ '--warn:#d8c06a;--warn-bg:#252110;--warn-line:#5e5320;--teal:#5aa49c;--teal-bg:#11211f;--blue:#7aa2d6;--coral:#d08a6a;'+
+ '--shadow:none;--nsh:none;--np:var(--panel);--nglass:var(--panel);--rtile:var(--panel);--rtile2:var(--panel);--nedge:transparent;--gridc:transparent;--rbg:var(--bg);--cfc:#e8a33d;'+
+ '--sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;--display:var(--sans);--mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace;--ease:cubic-bezier(.2,.8,.2,1);--spring:var(--ease)}'+
+ /* ---- global ---- */
+ K+' body{background:var(--bg);background-image:none;font-family:var(--sans)}'+
+ K+' body::before{display:none}'+
+ K+' #neoBg{display:none!important}'+
+ K+' ::selection{background:#e8a33d40}'+
+ K+' :focus-visible{outline:2px solid var(--accent);outline-offset:2px}'+
+ K+' :is(.big,.ghost,.pill,.tab,.msb,.lvb,.gsb,.unit,.lnode){transition:color .15s,border-color .15s,background-color .15s}'+
+ K+' :is(h1,h2,h3,.brand>span,.mcard h2,.done-screen h2){font-family:var(--sans);letter-spacing:-.01em}'+
+ K+' :is(.stat b,.dstat b){font-family:var(--mono);font-weight:500;font-variant-numeric:tabular-nums}'+
+ K+' :is(.nextup .nk,.mkick,.sec-h,.pkick){font-family:var(--mono);font-weight:500;font-siz
