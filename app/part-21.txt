@@ -1,4 +1,4 @@
-f)return;var ui=+f.dataset.u,u=UNITS[ui];if(!u)return;
+;if(!u)return;
   var hasD=u.lessons.some(function(l){return l.cards.some(isDrill)});if(!hasD&&!(typeof EXQ!=='undefined'&&EXQ[u.id]&&EXQ[u.id].length))return;var dn=u.lessons.some(function(l){return S.done[l.id]}),got=u.lessons.filter(function(l){return md[l.id]}).length,gold=u.lessons.filter(function(l){return md[l.id]===3}).length;
   var row=document.createElement('div');row.className='umix';row.innerHTML='<span class="umm" title="Lessons you have mastered">🏅 '+got+'/'+u.lessons.length+' mastered'+(gold?' · '+gold+' 🥇':'')+'</span><button type="button" class="wbtn" data-a="mix"'+(dn?'':' disabled title="Finish a lesson in this unit first"')+'>🔀 Mixed practice</button><button type="button" class="wbtn" data-a="exam"'+(dn?'':' disabled title="Finish a lesson in this unit first"')+'>'+(trk(ui)==='qm'?'📝 Problem sheet':'📝 Exam-style')+'</button>';
   var up=un.querySelector('.uprog');(up||un.querySelector('.uhead')).insertAdjacentElement('afterend',row);
@@ -1016,4 +1016,6 @@ function ghRun(ui,tag,ghost){var u=UNITS[ui],pool=ghostPool(ui),order=shuffle(po
    (!prev?'<p class="ghm">Next time you take this test, this attempt races you as a ghost mouse. Try it again after you\'ve done the lessons!</p>':'')+
    '<p class="ghm">+'+(score*2+(beat?15:0))+' XP'+(beat?' (including 15 for beating your ghost)':'')+'</p></div>'+
    '<div class="ghcard"><h2>Question by question'+(prev?' (last time → now)':'')+'</h2>'+rows+'</div><div class="ghbtns"><button type="button" class="ghgo" id="ghAgain">Race again</button><button type="button" class="ghgo alt" data-a="x2">Done</button></div></div>';
-  ghWire();ghEl.querySelector('#ghAgain').onclick=function(){ghStart(ui)};ghEl.querySelector('[data-a=x2]').onclick=ghClose;try{if(beat)confetti()
+  ghWire();ghEl.querySelector('#ghAgain').onclick=function(){ghStart(ui)};ghEl.querySelector('[data-a=x2]').onclick=ghClose;try{if(beat)confetti()}catch(e){}}
+ show()}
+/* the button sits
