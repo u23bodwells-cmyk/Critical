@@ -1,4 +1,11 @@
-ar KN=[['π','π','fn'],['e','e','fn'],['n!','!','fn'],['(−)','NEG','fn'],['Ans','Ans','fn'],
+width:190px;text-align:left}.chl .cha{max-width:120px;color:var(--text);font-weight:700;background:var(--soft)}'+
+ '.calcpill{font-size:16px}';document.head.appendChild(css);
+ var BX='<i class="kbx"></i>',KF='<span class="kfr"><i>'+BX+'</i><i>'+BX+'</i></span>';
+ /* [label, key, class, shift label, shift key] */
+ var KFN=[['SHIFT','SHIFT','sh'],['◀','L','nav'],['▲','U','nav'],['▼','D','nav'],['▶','R','nav'],['S⇔D','SD','fn','a b/c','MIX'],
+  [KF,'FRAC','fn'],['√'+BX,'SQRT','fn','ⁿ√'+BX,'ROOT'],['x²','SQ','fn','x³','CUBE'],['x<sup>'+BX+'</sup>','POW','fn'],['(','(','fn'],[')',')','fn'],
+  ['sin','sin(','fn','sin⁻¹','asin('],['cos','cos(','fn','cos⁻¹','acos('],['tan','tan(','fn','tan⁻¹','atan('],['ln','ln(','fn','eˣ','EXP'],['log','log(','fn','10ˣ','TENX'],['x⁻¹','INV','fn']];
+ var KN=[['π','π','fn'],['e','e','fn'],['n!','!','fn'],['(−)','NEG','fn'],['Ans','Ans','fn'],
   ['7','7'],['8','8'],['9','9'],['DEL','DEL','clr'],['AC','AC','clr'],
   ['4','4'],['5','5'],['6','6'],['×','×','op'],['÷','÷','op'],
   ['1','1'],['2','2'],['3','3'],['+','+','op'],['−','−','op'],
@@ -1136,10 +1143,4 @@ var PLAN=(function(){
   info.skip=P1.skip.map(function(f){return f.l});info.skipK=P1.skip.map(function(f){return f.k});
   var all=P1.out.concat(X).sort(function(a,b){return a.m-b.m}),R=[],end=A;
   all.forEach(function(r){if(r.m-end>=10&&r.m>A)R.push([end,'Free time','free']);R.push([r.m,r.l,r.k]);end=Math.max(end,r.k==='sleep'?r.m:r.e)});
-  info.shift=A-T[0].m;info.rows=R;return info}
- function nowRow(){if(todayI()>4)return -1;var R=sched().rows,m=nowMin(),k=-1;for(var i=0;i<R.length;i++)if(R[i][0]<=m)k=i;return k}
- var view=(S.plView==='day'||S.plView==='hab'||S.plView==='tst'||S.plView==='smt')?S.plView:'plan',editing=null;
- function setView(v){view=v;S.plView=v;save();editing=null;paint()}
- [].forEach.call(sh.querySelectorAll('.plseg button'),function(b){b.onclick=function(){setView(b.dataset.v)}});
- function paintDay(){var D2=$q('.pldv'),SC=sched(),R=SC.rows,t=todayI(),school=t<5,k=nowRow(),L=$q('.pldl'),now=$q('[data-k=now]'),A=$q('[data-k=dacts]'),hm=homeGet();L.innerHTML='';A.innerHTML='';
-  if(editing){now.innerHTML='<b>Edit your usual school day</b>Change any time or name. Rows sort themselves by time when y
+  inf

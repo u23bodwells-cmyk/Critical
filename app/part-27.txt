@@ -1,4 +1,97 @@
-</b> function), and a probability growing linearly in t means a <b>constant rate</b>.</p><p>Summing over the photon states gives <b>Fermi\'s golden rule</b>, Γ = (2π/ħ)|V<sub>fi</sub>|²ρ, the <b>matrix element</b> squared times the <b>density of states</b>. With |V| = 10⁻⁶ eV and ρ = 4000 per eV, Γ = 3.82 × 10⁷ s⁻¹, so the <b>lifetime</b> is τ = 1/Γ = <b>26</b> ns. The lab\'s <b>measured</b> decay curve <b>fits</b> τ ≈ 26 ns, so theory and <b>data</b> agree.</p>'}
+|f(θ)|², the Born approximation with q = 2k sin(θ/2) and the Yukawa form 1/(μ² + q²)² (μ → 0 is
+   Rutherford, k ≪ μ is s-wave), Breit–Wigner resonances 1/[(E − E₀)² + Γ²/4] and Doppler feedback; the adiabatic theorem
+   (slow compared with ħ/gap), the Berry phase γ = −Ω/2 (π round the equator) and Aharonov–Bohm; the path integral
+   K = Σe^(iS/ħ) with S = ∫(KE − PE)dt, stationary phase, δS = 0, Euler–Lagrange → Newton, imaginary time ħ/(k_B T) and
+   lattice QCD; CHSH S = E(a,b) − E(a,b′) + E(a′,b) + E(a′,b′), the local bound |S| ≤ 2, the singlet E = −cos(a − b) and
+   2√2; partial traces, ρ_A = ½I for a Bell state, S = −Tr(ρ ln ρ) = ln 2 = 1 bit; Hawking radiation, unitarity, the Page
+   curve and S = A/(4l_P²) with l_P = 1.6e-35 m; Lagrangian densities, Klein–Gordon, Noether's theorem, ω_k = √(k² + m²),
+   Ĥ = Σħω(â†â + ½), bosons and fermions, gauge invariance with D = ∂ + iqA and the massless photon, SU(3) × SU(2) × U(1).
+   Earlier levels: (1 + cos φ)/2, Tr(ρ²) purity, ½ħω zero-point energy, and Bell's hidden instructions P(same) = θ/180°.
+   Constants: ħ = 6.58e-16 eV s (problem sheet) = 1.05e-34 J s, h = 6.63e-34 J s, e = 1.6e-19 C, mₑ = 9.11e-31 kg.
+   Given in the cards because the lessons don't teach them: survivors fall as N₀e^(−t/τ) with τ = 1/Γ; the fraction of a
+   beam hitting a thin layer is (nuclei per m²) × σ; the U-238 resonance data and its 7000 b peak; a loop at angle θ from
+   z encloses Ω = 2π(1 − cos θ); k_B = 1.38e-23 J/K; a Sun-mass black hole's horizon radius is 3.0 km, and the radius grows
+   in step with the mass; a|00⟩ + b|11⟩ traces down to ρ_A = diag(|a|², |b|²); nats ÷ ln 2 = bits; a noisy
+   source with visibility V gives E = −V cos θ; the pion's mass is found from data, not quoted. */
+(function(){
+ var TX='fill="#bfe3ff" font-size="12" font-family="ui-monospace,monospace"';
+ function svg(inner){return '<svg viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg">'+inner+'</svg>'}
+ function curve(f,x0,x1,col,dash,w){var d='';for(var i=0;i<=120;i++){var u=i/120,p=f(u);d+=(i?'L':'M')+(x0+(x1-x0)*u).toFixed(1)+' '+p.toFixed(1)}return '<path d="'+d+'" stroke="'+(col||'#e8f4ff')+'" stroke-width="'+(w||3)+'" fill="none" stroke-linecap="round"'+(dash?' stroke-dasharray="5 4"':'')+'/>'}
+ function arr(x1,y1,x2,y2,col,lab,lx,ly){var a=Math.atan2(y2-y1,x2-x1),h=9;return '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+col+'" stroke-width="2.5"/><path d="M'+x2+' '+y2+' L'+(x2-h*Math.cos(a-0.4)).toFixed(1)+' '+(y2-h*Math.sin(a-0.4)).toFixed(1)+' L'+(x2-h*Math.cos(a+0.4)).toFixed(1)+' '+(y2-h*Math.sin(a+0.4)).toFixed(1)+'Z" fill="'+col+'"/>'+(lab?'<text x="'+lx+'" y="'+ly+'" '+TX+' fill="'+col+'">'+lab+'</text>':'')}
+ function axes(xl,yl){return '<line x1="30" y1="180" x2="306" y2="180" stroke="#5fd4ff" stroke-width="1.5"/><line x1="30" y1="12" x2="30" y2="180" stroke="#5fd4ff" stroke-width="1.5"/><text x="300" y="196" '+TX+' text-anchor="end">'+xl+'</text><text x="36" y="22" '+TX+'>'+yl+'</text>'}
+ function pk(w,t){return Math.abs(w)<1e-9?t*t:4*Math.pow(Math.sin(w*t/2),2)/(w*w)}
+ function bw(E,E0,G){return (G*G/4)/((E-E0)*(E-E0)+G*G/4)}
+ /* Day 1: atoms still excited after a laser pulse, N = 1000 e^(−t/26.2 ns), with counting noise */
+ var D1=[[0,1021],[10,681],[20,467],[30,324],[40,215],[50,145],[60,101],[70,73],[80,47],[90,34],[100,25]];
+ /* Day 2: U-238 capture cross section (barns) near its lowest resonance, E₀ = 6.67 eV, Γ = 0.15 eV (measured at room temperature), peak 7000 b */
+ var D2=[[6.3,301],[6.45,714],[6.53,1557],[6.58,2847],[6.62,4751],[6.65,6569],[6.67,6959],[6.69,6525],[6.72,4743],[6.76,2906],[6.81,1579],[6.89,730],[7.05,308]];
+ /* Day 6: energy against momentum for particles in a detector (MeV), E = √(p² + m²) with m = 139.6 MeV */
+ var D6=[[0,138],[50,148],[100,171.8],[150,204.7],[200,245.1],[250,286.2],[300,332.2],[350,375.6],[400,423.3],[450,473.7],[500,520]];
+ /* Day 7: the lab's measured correlation against the angle between analysers, E = −0.92 cos(θ − 4°), plus noise */
+ var D7=[[0,-0.912],[30,-0.848],[60,-0.476],[90,-0.083],[120,0.389],[150,0.749],[180,0.883],[210,0.833],[240,0.502],[270,0.039],[300,-0.437],[330,-0.752],[360,-0.91]];
+ function ent(p){return p<=0||p>=1?0:-(p*Math.log(p)+(1-p)*Math.log(1-p))}
+ var gV=function(V){return V.G?V.G.v:3.82},tV=function(V){return V.tau?V.tau.v:26.2},mV=function(V){return V.m?V.m.v:139.6},vV=function(V){return V.V?V.V.v:0.92};
+
+CASE({id:'qm7',track:'qm',level:7,code:'QM-07',title:'Not Locally Real',
+ tagline:'Your PhD thesis claims the universe is not locally real: a Bell test between two labs 1.3 km apart beat the limit that every local theory has to obey. Before the examiners call you Doctor, you must defend every chapter, from the atoms that make the pairs to the fields they\'re made of. Then run the test live in front of them.',
+ teaser:'Your Level 7 goal, and the last case of all: a 7-day PhD defence. Predict how long the source atoms glow with Fermi\'s golden rule, show a reactor steadies itself, flip a spin\'s sign with geometry alone, add up every path a particle can take, count entanglement in bits, weigh a particle from its energies, and finish by running a live 3D Bell test that beats the limit of every local theory.',
+ badge:{name:'Dr. Quantum',icon:'🎓'},
+ clues:['Γ = (2π/ħ)|V|²ρ. Day 1: predict how long the source atoms glow, then check it against the data.',
+  'Cross sections are target areas in barns. Day 2: show why the reactor next door steadies itself.',
+  'A slow loop leaves a phase of −Ω/2. Day 3: turn a spin upside down using geometry alone.',
+  'Every path counts, as an arrow e^(iS/ħ). Day 4: add up the paths a particle could take.',
+  'δS = 0 gives Newton\'s second law. Day 4: show why a tennis ball takes only one path.',
+  'Imaginary time turns quantum mechanics into heat. Day 4: find the lab\'s thermal time.',
+  'Local theories obey |S| ≤ 2. Day 7: beat it live with entangled pairs.',
+  'S = −Tr(ρ ln ρ). Day 5: count the entanglement in the experiment\'s pairs, in bits.',
+  'Black hole entropy grows with area, not volume. Day 5: count a black hole\'s information.',
+  'Every symmetry gives a conservation law. Day 6: defend why energy and charge are conserved.',
+  'Each field mode is an oscillator, and E = √(p² + m²). Day 6: weigh a particle from its energies.',
+  'Local phase symmetry forces the photon into existence. Day 6: prove it has to be massless.'],
+ promise:['Predict how long the source atoms glow from Fermi\'s golden rule, and confirm it from data','Show why a reactor steadies itself, and why a spin carried round a loop comes back with its sign flipped','Derive Newton\'s second law from Feynman\'s sum over every path','Count the entanglement in a pair in bits, count a black hole\'s information and prove the photon must be massless','Run a live Bell test and beat the local limit of 2 with |S| = 2√2'],
+ intro:'<p>Your thesis says the universe is not locally real: entangled pairs from labs 1.3 km apart beat the limit <b>every local theory</b> must obey.</p><p>The examiners will test it chapter by chapter, then watch the Bell test run live.</p><p class="cfsmall">About 6 to 8 hours; Day 7 is the longest. This is the last case file in the course.</p>',
+ video:{yt:'qJZ1Ez28C-A',title:'The Strangest Implication of Quantum Mechanics',by:'Veritasium',
+  intro:'Before the defence, watch Veritasium ask whether light really takes every possible path at once. It\'s Feynman\'s sum over histories from this level, starting from Planck\'s quantum of action. On Day 4 you\'ll add up the arrows for every path yourself and show why a thrown ball still follows just one.',
+  watch:['What is the "quantum of action", and what does Planck\'s constant have to do with it?','In Feynman\'s way of doing quantum mechanics, which paths does light take, and what does each one contribute?','Why do most of the paths cancel out, and which ones are left?','What experiment shows that light really does use the paths that seem "wrong"?'],
+  reflect:['In your own words, how can "every path at once" still give the single straight line you see a beam of light take?','Why does the size of the action compared with ħ decide whether something behaves classically or quantum mechanically?']},
+ days:[
+ /* ---------------- DAY 1 ---------------- */
+ {t:'The atom that keeps time',sub:'Derive Fermi\'s golden rule, predict how long the source atoms stay excited, then measure it',mins:45,cards:[
+  {k:'T',h:`<h2>Exhibit A: the source</h2><p>Chapter 1. In each lab a laser excites a single atom, which decays by sending out a photon entangled with its spin. The thesis says the excited state lasts <b>26 ns</b>. The first examiner: "Where does that number come from?" Your theory chapter uses Fermi's golden rule:</p><div class="eq">Γ = (2π/ħ) |V<sub>fi</sub>|² ρ(E<sub>f</sub>), &nbsp; ħ = 6.58 × 10<sup>−16</sup> eV s</div><ul class="cfdata"><li><b>Decay</b> a constant rate Γ leaves N = N₀e<sup>−t/τ</sup> still excited</li><li><b>Lifetime</b> τ = 1/Γ</li><li><b>Lab data</b> 1000 atoms excited, then counted:</li></ul><table class="cftab"><tr><th>Time after the pulse (ns)</th><td>0</td><td>10</td><td>20</td><td>30</td><td>40</td><td>50</td><td>60</td><td>70</td><td>80</td><td>90</td><td>100</td></tr><tr><th>Still excited</th><td>1021</td><td>681</td><td>467</td><td>324</td><td>215</td><td>145</td><td>101</td><td>73</td><td>47</td><td>34</td><td>25</td></tr></table>`},
+  {k:'think',p:'To first order, the chance of having decayed grows in proportion to the time t. Why does that give a constant decay rate?',o:[
+   ['A rate is the probability per second, d(probability)/dt, and a straight line has a constant slope. So each excited atom has the same chance of decaying in every nanosecond.',1,'Exactly the step at the end of the golden rule derivation: P ∝ t means a fixed number of transitions per second.'],
+   ['Because the push from the light is small.',0,'A small push is why first order works. It doesn\'t by itself make the rate constant.'],
+   ['Because energy is conserved.',0,'Energy conservation picks out which final states count (the delta function). The constant rate comes from P growing linearly with t.'],
+   ['Because all the atoms are identical.',0,'Identical atoms share the same rate, but that rate is constant because each atom\'s probability grows linearly.']]},
+  {k:'calc',p:'For the atom\'s decay, the matrix element is |V<sub>fi</sub>| = 1.0 × 10<sup>−6</sup> eV and the density of final photon states is ρ = 4.0 × 10<sup>3</sup> per eV. What is the decay rate Γ? Give it × 10<sup>7</sup> s<sup>−1</sup>.',a:3.82,tol:0.02,u:'× 10⁷ s⁻¹',save:['G','Decay rate from the golden rule','× 10⁷ s⁻¹'],
+   hints:['|V<sub>fi</sub>|² = 1.0 × 10⁻¹² eV².','2π × 1.0 × 10⁻¹² × 4.0 × 10³ = 2.51 × 10⁻⁸ eV. Now divide by ħ in eV s.'],e:'Γ = 2.51 × 10⁻⁸ ÷ 6.58 × 10⁻¹⁶ = 3.82 × 10⁷ s⁻¹. Each excited atom has about a 3.8% chance of decaying in every nanosecond.'},
+  {k:'calc',p:'What lifetime τ = 1/Γ does the golden rule predict? Give it in nanoseconds.',a:function(V){return 100/gV(V)},tol:0.02,u:'ns',save:['tauGR','Lifetime from the golden rule','ns'],hints:['τ = 1 ÷ (3.82 × 10⁷) seconds.'],e:'τ = 1 ÷ 3.82 × 10⁷ = 2.62 × 10⁻⁸ s = 26.2 ns. That\'s the number in the thesis.'},
+  {k:'fit',tag:'DATA',p:'Now the measurement. Fit N = N₀e<sup>−t/τ</sup> to the lab\'s counts. Find the starting count N₀ and the lifetime τ.',
+   par:[['N0','starting count N₀',500,1500,10,800,0],['tau','lifetime τ',5,60,0.1,15,1,'ns']],
+   f:function(x,P){return P.N0*Math.exp(-x/P.tau)},data:D1,x0:0,x1:100,y0:0,y1:1100,xl:'time after the pulse (ns)',yl:'atoms still excited',tol:0.02,
+   save:[['tau','Measured lifetime τ','ns']],
+   hints:['At t = 0 the count is about 1000.','After one lifetime the count falls to 1/e ≈ 37% of the start, about 370. Where does the data reach 370?'],
+   e:'N₀ ≈ 1000 and τ ≈ 26 ns, matching the 26.2 ns from the golden rule. Your theory chapter and the lab agree.'},
+  {k:'derive',tag:'PROOF',p:'The examiner wants the golden rule derived, not quoted. Put the derivation in order, starting from first-order perturbation theory.',
+   lines:[['c<sub>f</sub>(t) = (1/iħ) ∫₀ᵗ V<sub>fi</sub> e<sup>iω<sub>fi</sub>t′</sup> dt′','start'],['|c<sub>f</sub>|² = |V<sub>fi</sub>|² × 4sin²(ω<sub>fi</sub>t/2) ÷ (ħ²ω<sub>fi</sub>²)','Do the integral for a constant V switched on at t = 0, then take the size squared'],['For long times, 4sin²(ω<sub>fi</sub>t/2) ÷ ω<sub>fi</sub>² → 2πt δ(ω<sub>fi</sub>)','The peak grows as t² and narrows as 1/t, so its area grows as t'],['Summing over final states with density ρ: P = (2π/ħ)|V<sub>fi</sub>|²ρ t','The delta function picks out the states with the right energy'],['Γ = dP/dt = (2π/ħ)|V<sub>fi</sub>|²ρ','A probability growing linearly in t is a constant rate']],
+   extra:['Square each matrix element separately and add','Energy doesn\'t have to be conserved at long times','Set t = 0 first'],
+   e:'Fermi\'s golden rule. The same few lines give beta decay rates, photon absorption and neutron capture.'},
+  {k:'plot',tag:'EXPLORE',p:'For a constant push, the chance of having jumped is proportional to 4sin²(ω<sub>fi</sub>t/2) ÷ ω<sub>fi</sub>². The orange curve is it at time t; the dashed curve is at t = 1. Make t bigger. What happens to the height of the peak, its width and its area?',
+   par:[['t','time t',0.5,4,0.1,1,1]],f:function(x,P){return pk(x,P.t)},f2:function(x){return pk(x,1)},
+   read:function(P){return '<div class="cfreadg"><span>Peak height <b>'+(P.t*P.t).toFixed(2)+'</b></span><span>First zeros at ω = <b>±'+(2*Math.PI/P.t).toFixed(2)+'</b></span><span>Area under the peak <b>'+(2*Math.PI*P.t).toFixed(2)+'</b></span></div>'},x0:-12,x1:12,y0:0,y1:17,xl:'ω_fi (how far from energy-conserving)',yl:'|c_f|² (relative)'},
+  {k:'calc',p:'You double the time t. By what factor does the <b>area</b> under the peak grow?',a:2,tol:0.01,u:'',hints:['The height grows as t² and the width shrinks as 1/t.'],e:'t² × 1/t = t, so doubling t doubles the area. An area growing in step with t is a probability growing in step with t: a constant rate.'},
+  {k:'choice',p:'For long times, what happens to transitions that don\'t conserve energy (ω<sub>fi</sub> far from 0)?',o:['They stay small and keep oscillating: they never build up','They grow as t², faster than the rest','They reach a probability of 1','They become the most likely transitions'],a:0,
+   why:{1:'Only the peak at ω<sub>fi</sub> ≈ 0 grows as t². Away from it the curve is trapped below 4/ω<sub>fi</sub>².',2:'A probability that stays bounded by 4/ω<sub>fi</sub>² can\'t climb to 1.',3:'They\'re the least likely: they don\'t conserve energy.'},
+   e:'sin²(ω<sub>fi</sub>t/2) ÷ ω<sub>fi</sub>² stays below 4/ω<sub>fi</sub>² for ever. Only energy-conserving jumps keep growing, which is why the photon carries away exactly the energy gap.'},
+  {k:'calc',p:'A next-generation lab puts each atom between two mirrors, which doubles the density of final photon states ρ. What lifetime does the golden rule now predict, in ns?',a:function(V){return (V.tauGR?V.tauGR.v:26.18)/2},tol:0.02,u:'ns',hints:['Γ is proportional to ρ, and τ = 1/Γ.'],e:'Doubling ρ doubles Γ, so τ halves to about 13.1 ns. Faster atoms mean more entangled pairs every second.'},
+  {k:'calc',p:'Use your measured lifetime. What fraction of the atoms are still excited 100 ns after the pulse?',a:function(V){return Math.exp(-100/tV(V))},tol:0.03,u:'',hints:['N/N₀ = e<sup>−t/τ</sup> with t = 100 ns.'],e:'e<sup>−100/26.2</sup> = e<sup>−3.8</sup> ≈ 0.022, about 2%. That\'s why the lab waits about 100 ns before trying again: by then nearly every atom has decayed.'},
+  {k:'draw',tag:'SKETCH',p:'Sketch |c<sub>f</sub>|² against ω<sub>fi</sub> at an early time, and again at twice that time, on the same axes.',guide:'axes',ax:['ω_fi','|c_f|²'],
+   look:[['curve',2,'Two peaks drawn'],['up',1,'A rising side'],['strokes',2,'Both times shown']],
+   model:svg(axes('ω_fi','|c_f|²')+'<line x1="168" y1="180" x2="168" y2="14" stroke="#5fd4ff" stroke-width="1" stroke-dasharray="3 4"/>'+curve(function(u){return 180-37*pk((u-0.5)*20,1)},30,306,'#5fd4ff',1,2)+curve(function(u){return 180-37*pk((u-0.5)*20,2)},30,306,'#ffb547')+'<text x="182" y="36" '+TX+' fill="#ffb547">2t: 4× taller</text><text x="210" y="150" '+TX+' fill="#5fd4ff">t</text>'),
+   tips:['Both peaks sit at ω<sub>fi</sub> = 0: the energy-conserving jump.','Twice the time: four times taller and half as wide, so twice the area.','Small wiggles either side never grow: those jumps don\'t conserve energy.']},
+  {k:'explain',tag:'THEORY',title:'Where the 26 ns comes from',p:'Answer the first examiner. Explain where the source\'s 26 ns lifetime comes from: the perturbation, the growing peak, Fermi\'s golden rule and the measurement that checks it.',min:80,
+   c:[['A small time-dependent push gives a first-order amplitude',['perturbation','first order','first-order','amplitude','push'],{all:['small|little|gentle|weak|slight','push|perturbation|nudge|force|field|kick|disturbance','amplitude|chance|probability|first order|change']}],['For a constant push the peak grows as t² and narrows as 1/t',['t²','narrow','sin²','1/t','taller'],{all:['peak|height|tall|taller|grows|grow','square|squared|t²|t2|time squared|narrow|narrower|thinner']}],['Its area grows as t: energy is conserved and the rate is constant',['area','linear','constant rate','energy is conserved','delta'],{all:['area|total|overall','linear|grows|steady|constant|proportional|in time|with time']}],['Fermi\'s golden rule: rate = (2π/ħ) × matrix element squared × density of states',['golden rule','density of states','2π/ħ','matrix element'],{all:['rate|transition rate|how fast|speed','matrix element|coupling|overlap|density of states|number of states|states available']}],['Lifetime = 1/rate: 26 ns from theory',['26','lifetime','3.82'],{all:['lifetime|life|lives|how long|time','1/rate|one over|inverse|reciprocal|1 over|divided']}],['The measured decay agrees',['measured','agree','fit','data'],{all:['measured|measurement|data|experiment|lab','agree|agrees|match|matches|fit|fits|same|consistent|confirm|confirms']}]],
+   model:'<p>The laser leaves the atom in an excited state, and the electromagnetic field gives it a small <b>perturbation</b>. To <b>first order</b>, the <b>amplitude</b> to have jumped to a final state is c<sub>f</sub> = (1/iħ)∫V<sub>fi</sub>e<sup>iωt′</sup>dt′. For a constant push, |c<sub>f</sub>|² is a peak at ω = 0 that grows as <b>t²</b> and <b>narrows</b> as 1/t, so its <b>area</b> grows in step with t. In the long run only energy-conserving jumps survive (a <b>delta</b> function), and a probability growing linearly in t means a <b>constant rate</b>.</p><p>Summing over the photon states gives <b>Fermi\'s golden rule</b>, Γ = (2π/ħ)|V<sub>fi</sub>|²ρ, the <b>matrix element</b> squared times the <b>density of states</b>. With |V| = 10⁻⁶ eV and ρ = 4000 per eV, Γ = 3.82 × 10⁷ s⁻¹, so the <b>lifetime</b> is τ = 1/Γ = <b>26</b> ns. The lab\'s <b>measured</b> decay curve <b>fits</b> τ ≈ 26 ns, so theory and <b>data</b> agree.</p>'}
  ]},
  /* ---------------- DAY 2 ---------------- */
  {t:'The reactor next door',sub:'Cross sections in barns, the Born approximation, and the resonance that keeps a reactor steady',mins:50,cards:[
@@ -1073,134 +1166,4 @@ try{window.OPENQ=OPENQ}catch(_){}
  '.gd{margin-top:6px;border:1.5px dashed var(--line);border-radius:14px;padding:12px 14px;background:color-mix(in srgb,var(--panel) 92%,var(--glow,#0a9fd0) 8%)}'+
  '.gdhd{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);font-weight:600}.gdhd .gddots{display:flex;gap:4px;margin-left:auto}.gddots i{width:18px;height:6px;border-radius:4px;background:var(--line)}.gddots i.on{background:var(--good-line)}.gddots i.now{background:var(--amber)}'+
  '.gddone{margin:8px 0 0;padding:0;list-style:none;font-size:15px}.gddone li{padding:3px 0;color:var(--muted)}.gddone li b{color:var(--good)}'+
- '.gdask{font-size:17px;margin:10px 0 6px;line-height:1.5}.gdline{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:20px}.gdline input{width:110px;font-size:20px;padding:9px 10px;border-radius:12px;border:2px solid var(--line)}'+
- '.gdline input.ok{border-color:var(--good-line)}.gdline input.meh{border-color:var(--amber)}.gdopts{display:flex;flex-direction:column;gap:8px}.gdopts .opt{text-align:left}'+
- '.gdbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.gdfb{min-height:1.4em;margin:8px 0 0;font-size:15px}.gdfb.ok{color:var(--good)}.gdfb.meh{color:var(--warn,#b26b00)}'+
- '.gdwhy{margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--warn-bg,#fff6e0);font-size:14.5px;line-height:1.5}.gdwhy .eq{margin:6px 0}'+
- '.gdwin{text-align:center;padding:14px 6px 6px}.gdwin .gdbig{font-size:40px;line-height:1}.gdwin b{display:block;font-size:20px;margin:6px 0 2px}.gdwin span{color:var(--muted);font-size:14.5px}'+
- '.gdoffer{margin-top:8px;padding:10px 12px;border-radius:12px;background:var(--warn-bg,#fff6e0);border:1.5px solid var(--amber);font-size:15px;line-height:1.5}'+
- '.opt.gdpick{outline:3px solid var(--good-line);outline-offset:2px}'+
- '.opt.gdout{opacity:.35}details.gdx{margin-top:6px}details.gdx summary{cursor:pointer;font-weight:600;color:var(--muted)}'+
- '@media (prefers-reduced-motion:no-preference){.gdwin .gdbig{animation:cdPop .5s ease-out}.gdstep{animation:gdIn .25s ease-out}}@keyframes gdIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}';
- document.head.appendChild(css)})();
-/* what "kind" a question is, so similar ones count together */
-function gdKind(q){if(!q)return '';if(q._k)return q._k;if(q.kind)return q.kind;var d=document.createElement('div');d.innerHTML=q.p||'';return 'p|'+d.textContent.replace(/[−\-]?\d[\d.,]*(e[−\-]?\d+)?/g,'#').replace(/\s+/g,' ').slice(0,120)}
-function gdOK(raw,a,tol){var v=parseNum(raw);if(isNaN(v))return {nan:true};tol=tol==null?0.01:tol;return {ok:a===0?Math.abs(v)<1e-9:Math.abs(v-a)<=Math.abs(a)*(tol+1e-9),v:v}}
-function gdSents(e){var d=String(e||'');return d.split(/\.\s+(?=[A-Z(<])/).map(function(x,i,a){return x+(i<a.length-1?'.':'')}).filter(function(x){return x.replace(/<[^>]+>/g,'').trim()})}
-/* the steps for a question: from the formula (q.gd), or built from the options / the worked explanation */
-function gdPlan(q){if(q.gd&&q.gd.length)return q.gd;
- var st=gdSents(q.e),hint=st.length>1?st[0]:(st[0]||'Take it one small step at a time.');
- if(q.o){var w=q.o.length>1?1+Math.floor(Math.random()*(q.o.length-1)):-1,o=[q.o[0]];if(w>0)o.push(q.o[w]);return [{ask:'Let\'s narrow it down to two. One of these is right.',opts:o,a:0,why:hint}]}
- var out=[],half=Math.max(1,Math.floor(st.length/2));
- if(st.length>=2)out.push({ask:'<b>Here\'s how to start:</b><ol class="cdsteps">'+st.slice(0,half).map(function(x){return '<li>'+x+'</li>'}).join('')+'</ol>',info:true});
- (q.b||[]).forEach(function(bb,i){out.push({ask:i===0?(st.length>=2?'Now you finish it off.':'Have a go, one box at a time.'):'And the next part.',pre:bb.pre||'',post:bb.post||'',a:bb.a,tol:bb.tol==null?0.01:Math.max(bb.tol,0.005),why:st.length>=2?st.slice(half).join(' '):hint})});
- return out}
-/* run guided mode inside host. o.onDone() is called once the last step is right. */
-function gdRun(host,q,o){o=o||{};var plan=gdPlan(q),i=0,tries=0,total=plan.length;host.innerHTML='';
- var box=el('div','gd',null,host),hd=el('div','gdhd',null,box),dn=el('ol','gddone',null,box),stp=el('div','gdstep',null,box);
- function head(){hd.innerHTML='🪜 Step by step <span class="gdn">'+Math.min(i+1,total)+' of '+total+'</span><span class="gddots">'+plan.map(function(_,k){return '<i class="'+(k<i?'on':k===i?'now':'')+'"></i>'}).join('')+'</span>'}
- function T(f){try{f()}catch(e){}}
- function why(s){return s.why?'<div class="gdwhy"><b>💡 Why:</b> '+s.why+'</div>':''}
- function ok(s,shown){T(function(){sfx('right')});dn.insertAdjacentHTML('beforeend','<li>✓ '+(shown||'')+'</li>');i++;tries=0;if(i>=total)win();else setTimeout(step,450)}
- function step(){var s=plan[i];head();stp.innerHTML='';stp.className='gdstep';void stp.offsetWidth;
-  T(function(){stp.scrollIntoView({block:'nearest',behavior:'smooth'})});
-  el('div','gdask',s.ask,stp);var fb=el('p','gdfb',null,stp),wb=el('div','',null,stp);
-  if(s.info){var bb=el('div','gdbtns',null,stp);var g=btn(bb,'Got it →',function(){ok(s,'Plan')},'pri');stp.insertBefore(bb,fb);T(function(){g.focus({preventScroll:true})});return}
-  if(s.opts){var oc=el('div','gdopts',null,stp);stp.insertBefore(oc,fb);var bs=[];shuffle(s.opts.map(function(_,k){return k})).forEach(function(k){var b=el('button','opt',s.opts[k],oc);bs.push(b);b.onclick=function(){if(b.disabled)return;
-    if(k===s.a){b.classList.add('right');bs.forEach(function(x){x.disabled=true});fb.className='gdfb ok';fb.innerHTML='Yes, that\'s the one.';ok(s,'Picked the right one')}
-    else{tries++;b.disabled=true;b.classList.add('wrong');fb.className='gdfb meh';fb.innerHTML='Not that one. That\'s fine: now you know which it is.';wb.innerHTML=why(s);var left=bs.filter(function(x){return !x.disabled});if(left.length===1)left[0].classList.add('gdpick')}}});return}
-  var ln=el('div','gdline',null,stp);stp.insertBefore(ln,fb);if(s.pre)el('span','',s.pre,ln);var inp=el('input','numin',null,ln);inp.type='text';inp.setAttribute('inputmode','decimal');inp.setAttribute('autocomplete','off');inp.setAttribute('aria-label','Step '+(i+1)+' answer');if(s.post)el('span','',s.post,ln);
-  var bb2=el('div','gdbtns',null,stp);stp.insertBefore(bb2,fb);var cb=btn(bb2,'Check',chk,'pri'),hb=btn(bb2,'💡 Hint',function(){wb.innerHTML=why(s);hb.style.display='none'});if(!s.why)hb.style.display='none';
-  inp.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();e.stopPropagation();chk()}};T(function(){inp.focus({preventScroll:true})});
-  function chk(){var r=gdOK(inp.value,s.a,s.tol);if(r.nan){fb.className='gdfb meh';fb.innerHTML='Type a number here, like 25 or 0.5.';return}
-   if(r.ok){inp.disabled=true;inp.className='numin ok';cb.disabled=true;hb.style.display='none';fb.className='gdfb ok';fb.innerHTML='✓ '+(r.tip||'Yes!');ok(s,(s.pre||'')+'<b>'+(typeof fxN==='function'?fxN(s.a):s.a)+'</b>'+(s.post||''));return}
-   tries++;inp.className='numin meh';var sl='';T(function(){sl=r.near||numSlip(r.v,s.a)});
-   if(tries>=3){fb.className='gdfb meh';fb.innerHTML='Here it is: <b>'+(typeof fxN==='function'?fxN(s.a):s.a)+'</b>. Type it in and carry on. Seeing it worked out is how this sticks.';wb.innerHTML=why(s);hb.style.display='none'}
-   else if(tries===2){fb.className='gdfb meh';fb.innerHTML=(sl?sl+' ':'Not yet. ')+'Here\'s the reason for this step: have another go with it.';wb.innerHTML=why(s);hb.style.display='none'}
-   else{fb.className='gdfb meh';fb.innerHTML=sl||'Not quite yet. Tap <b>💡 Hint</b> for the reason behind this step.'}
-   T(function(){inp.select()})}}
- function win(){head();stp.innerHTML='<div class="gdwin"><div class="gdbig">🎉</div><b>You did it!</b><span>'+(o.winMsg||'Every step, done by you. That\'s exactly how it works.')+'</span></div>';T(function(){sfx('done')});T(function(){stp.scrollIntoView({block:'center',behavior:'smooth'})});
-  T(function(){var r=box.getBoundingClientRect();if(window.NEO&&NEO.burst)NEO.burst(r.left+r.width/2,r.top+30,{n:24})});if(o.onDone)T(o.onDone)}
- step();return {plan:plan}}
-/* ---------- forgiving marking and flow ----------
-   Number answers: "n = 5", "5.0", "5 eV", "1/4", "3×10⁻⁵", "3e-5", "1,500" all read as numbers. Too many digits is
-   never wrong (with a tip on rounding). A sign slip, a power of ten, or a rounding slip gets "Nearly!" and doesn't
-   count on the first go. Also: tap anywhere to continue after a right answer, long explanations folded behind
-   "Why?" once you've got it right, and "3 quick cards" at the end of a lesson. */
-var NUM_SUP={'⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9','⁻':'-','⁺':'+'};
-/* the number part of what was typed, tidied: no "n =", no unit, plain e-notation */
-function numClean(s){var t=String(s==null?'':s).trim().replace(/[−–]/g,'-').replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺]+/g,function(m){return '^'+m.split('').map(function(c){return NUM_SUP[c]}).join('')});
- if(/=/.test(t))t=t.replace(/^[^=]{0,15}=\s*/,'');t=t.replace(/^(about|around|roughly|approx\.?|≈|~)\s*/i,'');
- if(/^[-+]?\d{1,3}(,\d{3})+(\.\d+)?/.test(t))t=t.replace(/,(?=\d{3})/g,'');else if(/^[-+]?\d+,\d+$/.test(t))t=t.replace(',','.');
- var fr=t.match(/^([-+]?\d*\.?\d+)\s*\/\s*(\d*\.?\d+)\s*$/);if(fr)return {frac:+fr[2]?(+fr[1])/(+fr[2]):NaN,m:''};
- var m=t.match(/^([-+]?(?:\d+\.?\d*|\.\d+))(?:\s*(?:[x×*·]\s*10\s*(?:\^|\*\*)?\s*\(?([-+]?\d+)\)?|[eE]([-+]?\d+)))?(.*)$/);if(!m)return null;
- var rest=m[4].trim();if(rest&&/^[-+*\/^.\d]/.test(rest))return null;var ex=m[2]!=null?m[2]:m[3]!=null?m[3]:null;return {m:m[1],ex:ex,v:Number(m[1])*(ex!=null?Math.pow(10,+ex):1)}}
-function numLoose(s){var c=numClean(s);if(!c)return NaN;return c.frac!=null?c.frac:c.v}
-var parseNum_fm=parseNum;parseNum=function(s){var r=parseNum_fm(s);if(!isNaN(r))return r;return numLoose(s)};
-/* how precise the question asks for: "(3 s.f.)", "2 decimal places", "nearest penny" ... */
-function numPrec(p){var t=String(p||'').replace(/<[^>]+>/g,' '),m=t.match(/(\d+)\s*(?:s\.\s?f\.?|sf\b|sig\.?\s*figs?|significant\s+fig)/i);if(m)return {sf:+m[1],stated:1};
- m=t.match(/(\d+)\s*(?:d\.\s?p\.?|dp\b|decimal\s+places?)/i);if(m)return {dp:+m[1],stated:1};if(/nearest (penny|cent|pence)/i.test(t))return {dp:2,stated:1};if(/nearest (whole number|integer)/i.test(t))return {dp:0,stated:1};return null}
-function numSig(x){if(!x||!isFinite(x))return 0;var s=Math.abs(x).toPrecision(12).replace(/e.*$/,'').replace('.','').replace(/^0+/,'').replace(/0+$/,'');return s.length}
-function numTyped(raw){var c=numClean(raw);if(!c||c.frac!=null)return null;var m=c.m.replace(/^[-+]/,''),parts=m.split('.'),ip=parts[0]||'',fp=parts[1]||'',all=(ip+fp).replace(/^0+/,'');if(!fp)all=all.replace(/0+$/,'');return {sf:all.length||1,dp:fp.length}}
-function numRnd(v,pr){if(pr.sf)return Number(Number(v).toPrecision(pr.sf));var f=Math.pow(10,pr.dp);return Math.round(v*f)/f}
-function numShow(v,pr){var s=pr.sf?Number(v).toPrecision(pr.sf):Number(v).toFixed(pr.dp);if(/e/.test(s))s=String(numRnd(v,pr));return s.replace(/^-/,'−')}
-function numPrecTxt(pr){return pr.sf?pr.sf+' significant figure'+(pr.sf===1?'':'s'):pr.dp===0?'a whole number':pr.dp+' decimal place'+(pr.dp===1?'':'s')}
-function numSfWhat(pr){return pr.sf?'Count '+pr.sf+' digit'+(pr.sf===1?'':'s')+' from the first non-zero digit, then look at the next digit: 5 or more rounds up.':pr.dp===0?'Look at the first digit after the point: 5 or more rounds up.':'Keep '+pr.dp+' digit'+(pr.dp===1?'':'s')+' after the point, then look at the next digit: 5 or more rounds up.'}
-/* judge a typed number. o.prompt: the question (for the precision asked); o.nearUsed: a "Nearly!" was already given.
-   Returns {ok, v, tip} or {ok:false, near:'message'} or {nan:true}. */
-function numJudge(raw,a,tol,o){o=o||{};var v=parseNum(raw);if(isNaN(v)||!isFinite(a))return {nan:isNaN(v),ok:false,v:v};tol=tol==null?0.01:tol;
- var eq=function(x,y){return Math.abs(x-y)<=Math.max(Math.abs(y)*1e-9,1e-12)},within=a===0?Math.abs(v)<=(tol||1e-9):Math.abs(v-a)<=Math.abs(a)*(tol+1e-9);
- var st=numPrec(o.prompt),pr=st||(Math.abs(a-Math.round(a))>1e-9&&numSig(a)>=3?{sf:numSig(a)}:null),ty=numTyped(raw);
- var more=pr&&ty&&(pr.sf?ty.sf>pr.sf:ty.dp>pr.dp),fewer=pr&&ty&&(pr.sf?ty.sf<pr.sf:ty.dp<pr.dp),rOK=pr&&a!==0&&eq(numRnd(v,pr),numRnd(a,pr));
- var tipMore=pr?'Next time round it to '+(pr.sf?pr.sf+' s.f.':pr.dp===0?'a whole number':pr.dp+' d.p.')+': '+numShow(v,pr):'';
- if(eq(v,a))return {ok:true,v:v};
- if(rOK)return {ok:true,v:v,tip:more?tipMore:''};
- if(within){if(st&&!o.nearUsed&&(fewer||(ty&&!more)))return {ok:false,v:v,near:'Round to '+numPrecTxt(pr)+'. '+numSfWhat(pr)};
-  return {ok:true,v:v,tip:more?tipMore:pr?'The full answer is '+numShow(a,pr)+(pr.sf?' ('+pr.sf+' s.f.)':'')+'.':''}}
- if(!o.nearUsed&&a!==0&&v!==0){var t2=Math.max(tol,0.005),nr=function(x){return Math.abs(x-a)<=Math.abs(a)*(t2+1e-9)||(pr&&eq(numRnd(x,pr),numRnd(a,pr)))};
-  if(nr(-v))return {ok:false,v:v,near:'Check the sign: should the answer be positive or negative?'};
-  for(var k=1;k<=12;k++)if(nr(v*Math.pow(10,k))||nr(v/Math.pow(10,k)))return {ok:false,v:v,near:'Your digits look right. Check the power of ten'+(/[x×]\s*10|e[-+]?\d/i.test(String(raw))?'':' (or the units)')+'.'};
-  if(st&&Math.abs(v-a)<=Math.max(Math.abs(a)*0.03,1.01*(pr.sf?Math.pow(10,Math.floor(Math.log10(Math.abs(a)))-pr.sf+1):Math.pow(10,-pr.dp))))return {ok:false,v:v,near:'Round to '+numPrecTxt(pr)+'. '+numSfWhat(pr)}}
- return {ok:false,v:v}}
-/* other checkers that only have the number: accept a value that rounds to the answer */
-var numOK_fm=numOK;numOK=function(c,v){return numOK_fm(c,v)||numJudge(String(v),c.a,c.tol==null?0.02:c.tol,{prompt:c.p,nearUsed:1}).ok};
-/* ---- flow in the lesson player ---- */
-(function(){var css=document.createElement('style');css.textContent='.pfoot.ok{cursor:pointer}.fmtip{margin-top:4px;font-size:14.5px;color:var(--muted)}.fmnear{color:var(--warn,#b26b00)}details.gdx.fmwhy summary{font-size:14px}'+
- '.cdcard.mdc.cdwait{animation:fmWait .32s ease-in-out}.cdcard.mdc.cdwait .cdbox,.cdcard.mdc.cdwait .opt.sel{box-shadow:0 0 0 4px color-mix(in srgb,var(--glow,#0a9fd0) 35%,transparent)}@keyframes fmWait{30%{transform:scale(1.012)}100%{transform:none}}'+
- '.mdchip.mdauto{cursor:pointer;border:0;font:inherit}.mdchip.mdauto:not(.on){opacity:.6}.cdsur{animation:cdPop .5s ease-out}'+
- '.qk3{margin-top:14px;text-align:center}.qk3 .wbtn{font-size:16px;padding:12px 18px}.qk3 p{margin:0 0 8px;color:var(--muted);font-size:14.5px}';document.head.appendChild(css)})();
-/* long explanations after a right answer fold away behind "Why?" (still one tap away) */
-var foot_fm=foot;foot=function(st,head,body){try{if(st==='ok'&&body&&body.indexOf('<details')<0){var d=document.createElement('div');d.innerHTML=body;if(d.textContent.length>170)body='<details class="gdx fmwhy"><summary>Why?</summary>'+body+'</details>'}}catch(e){}return foot_fm.apply(this,arguments.length>2?[st,head,body].concat([].slice.call(arguments,3)):[st,head,body])};
-/* after a right answer, tap anywhere on the feedback bar (or press Enter) to go on */
-(function(){var f=$('pFoot');if(!f)return;f.addEventListener('click',function(e){if(!P||!f.classList.contains('ok'))return;if(e.target.closest('button,a,input,details,summary,select,textarea,label'))return;var b=$('pBtn');if(b&&!b.disabled&&P.onMain)P.onMain()})})();
-/* the end of a lesson: "Keep going? 3 quick cards" from lessons you've already done (easy wins) */
-function qk3Cards(){var cs=[];try{UNITS.forEach(function(u,ui){u.lessons.forEach(function(l){if(!S.done[l.id])return;l.cards.forEach(function(x,ci){if(x.t==='Q'&&x.o&&typeof x.a==='number'&&!S.wrong[l.id+'#'+ci])cs.push(Object.assign({},x,{_key:l.id+'#'+ci,_src:u.title+' · '+l.title}))})})})}catch(e){}return shuffle(cs).slice(0,3)}
-function qk3Start(){var cs=qk3Cards();if(cs.length<3)return false;if(document.querySelector('#player.open'))closePlayer();
- P={mode:'one',qk3:1,cards:cs,i:0,xp:0,right:0,asked:0,title:'3 quick cards',color:'#534AB7',unit:'3 quick cards',combo:0,best:0,cbonus:0,mistakes:0,fixed:0,newBadges:[],levelUp:null};openPlayer();return true}
-function qk3Offer(more){var b=$('pBody');if(!b||b.querySelector('.qk3')||qk3Cards().length<3)return;var d=el('div','qk3',(more?'<p>Nice run. Another 3? About a minute.</p>':'<p>On a roll? Keep going: 3 quick cards, about 1 min.</p>')+'<button type="button" class="wbtn pri" id="qk3Go">'+(more?'3 more →':'Keep going →')+'</button>',b);d.querySelector('button').onclick=function(){qk3Start()}}
-var finish_fm=finish;finish=function(){var was=typeof P!=='undefined'&&P&&P.mode==='lesson'&&!P.finished,r=finish_fm.apply(this,arguments);if(was)try{if(P&&P.finished&&P.mode==='lesson')qk3Offer(false)}catch(e){}return r};
-(function(){if(typeof ONE==='undefined'||!ONE.finish)return;var f=ONE.finish;ONE.finish=function(){var q=typeof P!=='undefined'&&P&&P.qk3,r=f.apply(this,arguments);if(q)try{var h=document.querySelector('#pBody .done-screen h2');if(h)h.textContent=P.right>=P.cards.length?'3 for 3! 🎉':'3 more done 🎉';var om=$('oneMore');if(om)om.closest('.dblock').remove();qk3Offer(true)}catch(e){}return r}})();
-/* ===== Control-room look: tokens, header, learn page ===== */
-/* Dark-only, flat, one amber accent. Everything is scoped to html.ctl, so Report, Legacy and Classic are untouched. */
-(function(){
- var R=document.documentElement;
- function ctl(){return R.classList.contains('ctl')}
- var FF=function(f,w,file){return '@font-face{font-family:"'+f+'";font-weight:'+w+';font-style:normal;font-display:swap;src:url(vendor/fonts/'+file+'-'+w+'-normal.woff2) format("woff2")}'};
- var fonts=[400,500,600,700].map(function(w){return FF('IBM Plex Sans',w,'ibm-plex-sans-latin')}).join('')+[400,500,600].map(function(w){return FF('IBM Plex Mono',w,'ibm-plex-mono-latin')}).join('');
- var K='html.ctl';
- var css=fonts+
- /* ---- tokens ---- */
- K+'[data-theme]{color-scheme:dark;--bg:#0d0e10;--panel:#141619;--soft:#1b1e22;--soft2:#22262b;--line:#262a30;--line2:#3a4049;--text:#e4e2dc;--muted:#9c9a93;--faint:#6a6964;'+
- '--accent:#e8a33d;--amber:#e8a33d;--gold:#e8a33d;--glow:#e8a33d;--glow2:#e8a33d;--eyebrow:#e8a33d;--accent-h:#f2b65a;--accent-bg:#2a2112;--accent-text:#f0c27a;--on-accent:#16110a;'+
- '--good:#5cc074;--good-bg:#11231a;--good-line:#2d6a3e;--green:#5cc074;--bad:#ec6a5e;--bad-bg:#2a1413;--bad-line:#7a2e29;--red:#ec6a5e;--hot:#ec6a5e;'+
- '--warn:#d8c06a;--warn-bg:#252110;--warn-line:#5e5320;--teal:#5aa49c;--teal-bg:#11211f;--blue:#7aa2d6;--coral:#d08a6a;'+
- '--shadow:none;--nsh:none;--np:var(--panel);--nglass:var(--panel);--rtile:var(--panel);--rtile2:var(--panel);--nedge:transparent;--gridc:transparent;--rbg:var(--bg);--cfc:#e8a33d;'+
- '--sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;--display:var(--sans);--mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace;--ease:cubic-bezier(.2,.8,.2,1);--spring:var(--ease)}'+
- /* ---- global ---- */
- K+' body{background:var(--bg);background-image:none;font-family:var(--sans)}'+
- K+' body::before{display:none}'+
- K+' #neoBg{display:none!important}'+
- K+' ::selection{background:#e8a33d40}'+
- K+' :focus-visible{outline:2px solid var(--accent);outline-offset:2px}'+
- K+' :is(.big,.ghost,.pill,.tab,.msb,.lvb,.gsb,.unit,.lnode){transition:color .15s,border-color .15s,background-color .15s}'+
- K+
+ '.gdask{font-siz

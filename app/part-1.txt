@@ -1,4 +1,8 @@
- 1630 MWe.'}},lock:function(){th.input.disabled=true;ef.input.disabled=true}}};
+raw);draw();return {}};
+
+WIDGETS.efficiency=function(box){var st,th=slider(box,'Thermal power',1000,5000,10,3000,function(v){return v+' MWth'},function(){upd()}),ef=slider(box,'Efficiency',25,45,0.5,30,function(v){return v.toFixed(1)+'%'},function(){upd()});st=stats(box,[['e','Electrical output'],['w','Heat to cooling water']]);
+ function upd(){var e=th.get()*ef.get()/100;st.e.textContent=Math.round(e)+' MWe';st.w.textContent=Math.round(th.get()-e)+' MW'}upd();
+ return {check:function(){var e=th.get()*ef.get()/100;if(Math.abs(th.get()-4590)>50)return {ok:false,msg:'Set the thermal power to about 4590 MWth first.'};return Math.abs(e-1630)<=30?{ok:true,msg:'Efficiency ≈ '+ef.get().toFixed(1)+'%.'}:{ok:false,msg:'That gives '+Math.round(e)+' MWe. Adjust the efficiency to get about 1630 MWe.'}},lock:function(){th.input.disabled=true;ef.input.disabled=true}}};
 
 WIDGETS.collision=function(box){var NUC=[['Hydrogen-1 (in water)',1],['Deuterium (heavy water)',2],['Beryllium-9',9],['Carbon-12 (graphite)',12],['Oxygen-16',16],['Uranium-238',238]],k=5,t=0,cv=canvas(box,150);var s=select(box,'Target nucleus',NUC.map(function(n){return n[0]}),function(i){k=i;t=0;upd()});s.value=5;var st=stats(box,[['k','Energy the neutron keeps'],['l','Energy lost in one collision']]);
  function upd(){var A=NUC[k][1],f=Math.pow((A-1)/(A+1),2);st.k.textContent=(f*100).toFixed(1)+'%';st.l.textContent=((1-f)*100).toFixed(1)+'%'}upd();
@@ -1247,11 +1251,4 @@ var CALC=(function(){
  '.calcgrid .eq{background:var(--accent);color:var(--on-accent,#fff);font-size:24px;grid-column:span 2}.calcgrid .clr{color:var(--bad,#c33);font-size:15px}.calcgrid .sh{color:var(--accent);font-size:12px;font-weight:800;letter-spacing:.02em}.calcsheet.shon .sh{background:var(--accent);color:var(--on-accent,#fff)}'+
  '.calcgrid .hs .km{display:block;padding-top:9px}.calcgrid .ks{position:absolute;left:0;right:0;top:3px;font-size:9.5px;font-weight:700;color:var(--accent);white-space:nowrap}.calcsheet.shon .hs{border-color:var(--accent)}.calcsheet.shon .hs .km{opacity:.35;font-size:.8em}.calcsheet.shon .hs .ks{font-size:12px}'+
  '.calcgrid button sup{font-size:.6em}.kfr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:.9;font-size:.85em}.kfr>i{font-style:normal;line-height:0}.kfr>i:first-child{border-bottom:1.5px solid currentColor;padding-bottom:2px;margin-bottom:2px}.kbx{display:inline-block;width:.5em;height:.62em;border:1.5px solid currentColor;border-radius:2px;vertical-align:middle;box-sizing:border-box;opacity:.85}sup .kbx,.ks .kbx{border-width:1px}'+
- '.calchist{margin-top:8px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:thin}.calchist:empty{display:none}.chl{display:flex;flex:none;align-items:stretch;border:1px solid var(--line);border-radius:10px;overflow:hidden}.chl button{font-family:var(--mono);font-size:14px;border:0;background:none;color:var(--muted);min-height:40px;padding:2px 8px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;touch-action:manipulation}.chl .che{max-width:190px;text-align:left}.chl .cha{max-width:120px;color:var(--text);font-weight:700;background:var(--soft)}'+
- '.calcpill{font-size:16px}';document.head.appendChild(css);
- var BX='<i class="kbx"></i>',KF='<span class="kfr"><i>'+BX+'</i><i>'+BX+'</i></span>';
- /* [label, key, class, shift label, shift key] */
- var KFN=[['SHIFT','SHIFT','sh'],['◀','L','nav'],['▲','U','nav'],['▼','D','nav'],['▶','R','nav'],['S⇔D','SD','fn','a b/c','MIX'],
-  [KF,'FRAC','fn'],['√'+BX,'SQRT','fn','ⁿ√'+BX,'ROOT'],['x²','SQ','fn','x³','CUBE'],['x<sup>'+BX+'</sup>','POW','fn'],['(','(','fn'],[')',')','fn'],
-  ['sin','sin(','fn','sin⁻¹','asin('],['cos','cos(','fn','cos⁻¹','acos('],['tan','tan(','fn','tan⁻¹','atan('],['ln','ln(','fn','eˣ','EXP'],['log','log(','fn','10ˣ','TENX'],['x⁻¹','INV','fn']];
- v
+ '.calchist{margin-top:8px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:thin}.calchist:empty{display:none}.chl{display:flex;flex:none;align-items:stretch;border:1px solid var(--line);border-radius:10px;overflow:hidden}.chl button{font-family:var(--mono);font-size:14px;border:0;background:none;color:var(--muted);min-height:40px;padding:2px 8px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;touch-action:manipulation}.chl .che{max-

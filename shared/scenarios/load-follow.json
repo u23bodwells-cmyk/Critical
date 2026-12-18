@@ -3,6 +3,7 @@
   "intro": "The plant makes 900 MW of electricity, with rod control in manual. After one minute the turbine is asked for 1,000 MW. Nobody touches the rods.",
   "start": { "powerMW": 900, "rodMode": "MAN" }, "seed": 1, "dt": 0.1, "duration": 900,
   "record": { "every": 5, "signals": ["core.power", "turbine.output", "rcs.tavg", "core.rho.water", "core.rho.fuel", "rods.position"] },
+  "chart": [{"signals":["core.power"]},{"signals":["turbine.output"]},{"signals":["rcs.tavg"]}],
   "events": [{ "at": 60, "do": "setLoad", "mw": 1000 }],
   "predict": { "question": "The turbine takes more steam, and the rods do not move. What does reactor power do?",
     "options": ["Stays the same: only rods change power", "Rises to follow the turbine", "Falls", "The reactor trips"], "answer": 1,

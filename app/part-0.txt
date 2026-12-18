@@ -909,7 +909,7 @@ function cleanState(s){
  var uids={};UNITS.forEach(function(u){uids[u.id]=1});o.tests={};if(s.tests&&typeof s.tests==='object')for(var tk in s.tests){var tv=s.tests[tk];if(uids[tk]&&tv&&typeof tv==='object')o.tests[tk]={best:num(tv.best,0,100)||0,passed:!!tv.passed,n:num(tv.n,0,1e5)||0,last:(typeof tv.last==='string'&&dre.test(tv.last))?tv.last:'',lastPct:num(tv.lastPct,0,100)||0}}
  return o}
 var KEEP_FIELDS=['mode','gsub','lvl','lvlOpen','lvtests','seenGcse','seenCalc','seenTheory','plView','exam','plan','habits','dayplan','lacc','hardOff','dayNudge','qsets','lday','pdays','rw','shift','mys'];
-var EXTRA_KEYS={plant:'critical_plant',pslots:'critical_plant_slots',study:'critical_study',shift:'shift-ready-v1',apt:'aptitude-v1',notes:'critical_notes',act:'critical_act',loot:'critical_loot',arena:'critical_arena',lx:'critical_lx',paper:'paperdesk.v1'};
+var EXTRA_KEYS={plant:'critical_plant',pslots:'critical_plant_slots',study:'critical_study',shift:'shift-ready-v1',apt:'aptitude-v1',notes:'critical_notes',act:'critical_act',loot:'critical_loot',arena:'critical_arena',lx:'critical_lx',paper:'paperdesk.v1',scn:'critical_scenarios'};
 function readExtras(){var o={};for(var k in EXTRA_KEYS){try{var v=JSON.parse(localStorage.getItem(EXTRA_KEYS[k])||'null');if(v&&typeof v==='object')o[k]=v}catch(e){}}if(o.study)o.study=Object.assign({},o.study,{run:null});return o}
 function writeExtras(x){if(!x)return;for(var k in EXTRA_KEYS)if(x[k]&&typeof x[k]==='object'){var v=x[k];
   /* the running study timer belongs to this device: keep it whatever comes in from sync */
@@ -967,11 +967,15 @@ function mergeExtras(A,B){A=A||{};B=B||{};var o={};
     (reactor state, log, checklist) now comes from whichever copy saved its shift most recently, and progress keeps the higher XP */
  if(A.plant||B.plant){var pa=A.plant||{},pb=B.plant||{},base=Object.assign({},((pa.at||0)>=(pb.at||0))?pa:pb),sh=((pa.pAt||(pa.p?1:0))>=(pb.pAt||(pb.p?1:0)))?pa:pb;
   ['v','p','pAt','ms','st','log','shiftUsed','cam'].forEach(function(k){if(sh[k]!==undefined)base[k]=sh[k];else delete base[k]});
-  if(pa.prog&&pb.prog)base.prog=((pa.prog.xp||0)>=(pb.prog.xp||0))?pa.prog:pb.prog;o.plant=base}
+  if(pa.prog&&pb.prog)base.prog=((pa.prog.xp||0)>=(pb.prog.xp||0))?pa.prog:pb.prog;
+  /* fault explanations: keep every one from both devices */
+  if(pa.explain||pb.explain){var ex={},el2=[];(pa.explain||[]).concat(pb.explain||[]).forEach(function(q){if(!q)return;var key=q.id+'|'+q.t+'|'+(q.text||'').length;if(!ex[key]){ex[key]=1;el2.push(q)}});el2.sort(function(a,b){return a.t<b.t?-1:a.t>b.t?1:0});base.explain=el2.slice(-60)}o.plant=base}
  if(A.pslots||B.pslots){var pa=Array.isArray(A.pslots)?A.pslots:[],pb=Array.isArray(B.pslots)?B.pslots:[];o.pslots=[0,1,2].map(function(i){var a=pa[i],b=pb[i];if(!a)return b||null;if(!b)return a;return ((a.d&&a.d.at)||0)>=((b.d&&b.d.at)||0)?a:b})}
  if(A.study||B.study){var sa=(A.study&&A.study.sessions)||[],sb=(B.study&&B.study.sessions)||[],seen={},ss=[];sa.concat(sb).forEach(function(x){if(!x)return;var k=x.c||JSON.stringify(x);if(seen[k]==null){seen[k]=ss.length;ss.push(x)}else if((+x.m||0)>(+ss[seen[k]].m||0))ss[seen[k]]=x});
   o.study=Object.assign({},B.study||{},A.study||{},{sessions:ss})}
  ['shift','apt'].forEach(function(k){if(A[k]||B[k])o[k]=gmerge(A[k],B[k])});
+ /* simulator experiments: keep every attempt from both devices */
+ if(A.scn||B.scn){var sn={},sl=[];((A.scn&&A.scn.attempts)||[]).concat((B.scn&&B.scn.attempts)||[]).forEach(function(q){if(!q||!q.id)return;var key=q.id+'|'+q.at;if(!sn[key]){sn[key]=1;sl.push(q)}});sl.sort(function(a,b){return a.at<b.at?-1:a.at>b.at?1:0});o.scn={v:1,attempts:sl.slice(-200),at:Math.max((A.scn&&A.scn.at)||0,(B.scn&&B.scn.at)||0)}}
  /* notes: keep the newest copy of each note, highlight and flashcard (deletes win if they're newer) */
  /* activity log: each device keeps its own counts, so take the bigger number for each device, day and subject */
  if(A.act||B.act){var ad={};[A.act,B.act].forEach(function(X){var d=(X&&X.d)||{};for(var dv in d)for(var dy in d[dv])for(var t in d[dv][dy]){var v=d[dv][dy][t]||[],o2=((ad[dv]=ad[dv]||{})[dy]=ad[dv][dy]||{}),w=o2[t]=o2[t]||[0,0,0];for(var i=0;i<Math.max(3,v.length);i++)w[i]=Math.max(w[i]||0,+v[i]||0)}});o.act={v:1,d:ad}}
@@ -1122,8 +1126,4 @@ WIDGETS.poisson=function(box){var ms=[4,25,100,400,2500],m=25,data=[],cv=canvas(
  function draw(){var lo=Math.max(0,m-4*Math.sqrt(m)),hi=m+4*Math.sqrt(m)+1,P=plot(cv,{x:[lo,hi],y:[0,1],yticks:[],xl:'counts in 1 second',pad:{l:14,r:14,t:10,b:34}});if(!data.length){P.text('Press Count',(lo+hi)/2,0.5,cssv('--muted'),'center','15px system-ui');['mn','sd','rt','rel'].forEach(function(k){st[k].textContent='–'});return}
   var nb=20,bw=(hi-lo)/nb,b=new Array(nb).fill(0);data.forEach(function(v){var k=Math.floor((v-lo)/bw);if(k>=0&&k<nb)b[k]++});var mx=Math.max.apply(null,b);P.c.fillStyle=cssv('--accent');b.forEach(function(v,k){var x0=P.X(lo+k*bw),x1=P.X(lo+(k+1)*bw);P.c.fillRect(x0+1,P.Y(v/mx*0.9),x1-x0-2,P.Y(0)-P.Y(v/mx*0.9))});
   var mean=data.reduce(function(a,b){return a+b},0)/data.length,sd=Math.sqrt(data.reduce(function(a,b){return a+(b-mean)*(b-mean)},0)/(data.length-1));P.vline(m,cssv('--coral'));st.mn.textContent=mean.toFixed(1);st.sd.textContent=sd.toFixed(1);st.rt.textContent=Math.sqrt(m).toFixed(1);st.rel.textContent=(100*sd/mean).toFixed(0)+'%'}
- onDraw(draw);draw();return {}};
-
-WIDGETS.efficiency=function(box){var st,th=slider(box,'Thermal power',1000,5000,10,3000,function(v){return v+' MWth'},function(){upd()}),ef=slider(box,'Efficiency',25,45,0.5,30,function(v){return v.toFixed(1)+'%'},function(){upd()});st=stats(box,[['e','Electrical output'],['w','Heat to cooling water']]);
- function upd(){var e=th.get()*ef.get()/100;st.e.textContent=Math.round(e)+' MWe';st.w.textContent=Math.round(th.get()-e)+' MW'}upd();
- return {check:function(){var e=th.get()*ef.get()/100;if(Math.abs(th.get()-4590)>50)return {ok:false,msg:'Set the thermal power to about 4590 MWth first.'};return Math.abs(e-1630)<=30?{ok:true,msg:'Efficiency ≈ '+ef.get().toFixed(1)+'%.'}:{ok:false,msg:'That gives '+Math.round(e)+' MWe. Adjust the efficiency to get about
+ onDraw(d

@@ -1,4 +1,8 @@
-;
+g.moveTo(ox-(p.x-ox)*3,oy-(p.y-oy)*3);g.lineTo(p.x,p.y);g.stroke()}
+    else if(st==='flake'){g.save();g.translate(p.x,p.y);g.rotate(p.rot);g.lineWidth=1.6;g.lineCap='round';for(var k=0;k<3;k++){g.rotate(1.047);g.beginPath();g.moveTo(-p.s,0);g.lineTo(p.s,0);g.stroke()}g.restore()}
+    else if(st==='bubble'){g.lineWidth=1.8;g.beginPath();g.arc(p.x,p.y,p.s,0,6.283);g.stroke();g.globalAlpha*=.6;g.fillStyle='#ffffff';g.beginPath();g.arc(p.x-p.s*.35,p.y-p.s*.35,p.s*.22,0,6.283);g.fill()}
+    else if(st==='digit'){g.save();g.translate(p.x,p.y);g.rotate(p.rot);g.font='800 '+Math.round(p.s)+'px ui-monospace,Menlo,Consolas,monospace';g.textAlign='center';g.textBaseline='middle';g.shadowColor=p.c;g.shadowBlur=8;g.fillText(p.ch,0,0);g.restore()}
+    else if(st==='heart')heart(p.x,p.y,p.s);
     else if(st==='chain'){g.shadowColor=p.c;g.shadowBlur=10;g.beginPath();g.arc(p.x,p.y,3.4,0,6.283);g.fill();g.shadowBlur=0;
      if(p.gen<3&&t-p.t0>=p.split&&!p.did){p.did=1;p.dead=1;var kids=p.gen===0?3:2;for(var q=0;q<kids;q++){var aa=Math.atan2(p.vy,p.vx)+R(-1.3,1.3),ss=R(220,320);born.push({x:p.x,y:p.y,vx:Math.cos(aa)*ss,vy:Math.sin(aa)*ss,drag:1.4,life:.9,gen:p.gen+1,split:.18,t0:t,c:col(),rot:0,vr:0,flash:t})}}
      if(p.flash!=null&&t-p.flash<.12){g.globalAlpha=1-(t-p.flash)/.12;g.fillStyle='#ffffff';g.beginPath();g.arc(ox,oy,9,0,6.283);g.fill()}}
@@ -426,6 +430,129 @@ var PLANT=(function(){
  return {open:open}})();
 try{window.PLANT_OPEN=PLANT.open}catch(e){}
 /* ===== plant end ===== */
+/* ===== simulator experiments start ===== */
+/* Simulator experiments: the shared scenarios (shared/scenarios/*.json) run on the reference reactor model (core/plant-model.js,
+   copied from Critical Point's plant.js) right here in the browser. Five steps: predict, watch it run, notice what happened,
+   explain it in your own words, then go to the lesson. Attempts are kept in localStorage 'critical_scenarios' and travel with
+   save/sync (EXTRA_KEYS.scn). Opens from the card on Learn, or from a link ending #scn or #scn=<id>. */
+var SCN=(function(){
+ var KEY='critical_scenarios',LIB=null,SIG=null,CON=null,LIST=null,SC={},sh=null,box=null,run=null,raf=0;
+ function E(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+ function store(){var s=null;try{s=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}return s&&Array.isArray(s.attempts)?s:{v:1,attempts:[]}}
+ function keep(a){var s=store();s.attempts=s.attempts.concat([a]).slice(-200);s.at=Date.now();try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}}
+ function best(id){var b=null;store().attempts.forEach(function(a){if(a.id===id&&(b===null||a.pts>b))b=a.pts});return b}
+ function ver(){try{return String(APPV).split(' ')[0]}catch(e){return ''}}
+ function script(src){return new Promise(function(res,rej){var s=document.createElement('script');s.src=src+'?v='+encodeURIComponent(ver());s.onload=res;s.onerror=function(){s.remove();rej(new Error(src))};document.head.appendChild(s)})}
+ function json(u){return fetch(u+'?v='+encodeURIComponent(ver())).then(function(r){if(!r.ok)throw new Error(u);return r.json()})}
+ function load(){if(LIB)return LIB;
+  LIB=Promise.all([window.CRIT_MODEL?0:script('core/plant-model.js'),window.CritRunner?0:script('shared/runner.js'),json('shared/signals.json'),json('shared/concepts.json'),json('shared/scenarios/index.json')])
+   .then(function(r){SIG=r[2];CON=r[3];LIST=r[4].scenarios;return Promise.all(LIST.map(function(id){return json('shared/scenarios/'+id+'.json').then(function(s){SC[id]=s})}))})
+   .catch(function(e){LIB=null;throw e});return LIB}
+ function sig(id){return SIG.signals.filter(function(s){return s.id===id})[0]||{name:id,unit:''}}
+ function cname(id){var c=CON.concepts.filter(function(k){return k.id===id})[0];return c?c.name:id}
+ function fmt(v){if(!isFinite(v))return '–';var a=Math.abs(v);return a!==0&&(a<0.01||a>=1e5)?v.toExponential(2):a>=100?Math.round(v).toLocaleString('en-GB'):(+v.toPrecision(3)).toString()}
+ function hms(t){t=Math.round(t);return t<120?t+' s':t<7200?Math.round(t/60)+' min':(t/3600).toFixed(1)+' h'}
+
+ /* ---------- the sheet ---------- */
+ var css=document.createElement('style');css.textContent=
+  '.scnsheet{position:fixed;inset:0;z-index:3001;display:none;background:rgba(0,0,0,.45);align-items:flex-end;justify-content:center}.scnsheet.open{display:flex}'+
+  '.scnbox{width:min(720px,100%);max-height:min(94vh,100%);overflow:auto;background:var(--panel);color:var(--text);border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));box-sizing:border-box}'+
+  '@media(min-width:760px){.scnsheet{align-items:center}.scnbox{border-radius:18px}}'+
+  '.scnhd{display:flex;align-items:center;gap:8px;margin-bottom:6px}.scnhd b{flex:1;font-size:17px}.scnx{font:inherit;border:1px solid var(--line);background:none;color:var(--text);border-radius:10px;padding:6px 10px;cursor:pointer}'+
+  '.scnmut{color:var(--muted);font-size:13px}.scnlist{display:flex;flex-direction:column;gap:8px}.scnit{all:unset;box-sizing:border-box;cursor:pointer;display:block;border:1px solid var(--line);border-radius:14px;padding:12px}.scnit:focus-visible,.scnit:hover{border-color:var(--accent)}'+
+  '.scnit b{display:block}.scnit span{display:block;font-size:13px;color:var(--muted);margin-top:2px}.scnit em{font-style:normal;font-size:12px;font-weight:800;color:var(--accent)}'+
+  '.scnstep{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:14px 0 6px}'+
+  '.scnopt{display:block;width:100%;text-align:left;font:inherit;border:1px solid var(--line);background:none;color:var(--text);border-radius:12px;padding:10px 12px;margin:6px 0;cursor:pointer}.scnopt[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}'+
+  '.scngo{font:inherit;font-weight:800;border:0;border-radius:12px;padding:10px 16px;margin:8px 8px 0 0;cursor:pointer;background:var(--accent);color:var(--on-accent,#fff)}.scngo.alt{background:none;color:var(--text);border:1px solid var(--line)}.scngo:disabled{opacity:.5;cursor:default}'+
+  '.scnpanel{margin:8px 0}.scnpanel h4{margin:0 0 2px;font-size:13px}.scnpanel canvas{display:block;width:100%;height:110px;touch-action:none}'+
+  '.scnread{font-family:var(--mono,ui-monospace,monospace);font-size:12px;color:var(--muted);min-height:1.4em}'+
+  '.scnchk{list-style:none;padding:0;margin:0}.scnchk li{padding:6px 0;border-top:1px solid var(--line);font-size:14px;display:flex;gap:8px}.scnchk li b{font-family:var(--mono,monospace);font-weight:700;margin-left:auto;white-space:nowrap}'+
+  '.scnok{color:var(--good,#1a7f37);font-weight:800}.scnno{color:var(--bad,#c33);font-weight:800}'+
+  '.scnta{width:100%;box-sizing:border-box;font:inherit;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--bg);color:var(--text)}'+
+  '.scntab{width:100%;border-collapse:collapse;font-size:12px;font-family:var(--mono,monospace)}.scntab td,.scntab th{border-top:1px solid var(--line);padding:3px 6px;text-align:right}';
+ document.head.appendChild(css);
+ function ensure(){if(sh)return;sh=el('div','scnsheet');sh.innerHTML='<div class="scnbox" role="dialog" aria-modal="true" aria-label="Simulator experiments"><div class="scnhd"><b>🔬 Simulator experiments</b><button class="scnx" type="button" aria-label="Close">✕</button></div><div class="scnbody"></div></div>';
+  document.body.appendChild(sh);box=sh.querySelector('.scnbody');sh.querySelector('.scnx').onclick=close;sh.addEventListener('click',function(e){if(e.target===sh)close()});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&sh.classList.contains('open')){e.stopPropagation();close()}},true)}
+ function close(){stop();if(sh)sh.classList.remove('open')}
+ function stop(){if(raf)cancelAnimationFrame(raf);raf=0;run=null}
+ function open(id){ensure();sh.classList.add('open');box.innerHTML='<p class="scnmut">Loading the reactor model…</p>';
+  load().then(function(){if(id&&SC[id])show(id);else list()}).catch(function(){box.innerHTML='<p>The simulator files could not be loaded. Check your connection, then try again.</p><button class="scngo" type="button">Try again</button>';box.querySelector('button').onclick=function(){open(id)}})}
+
+ /* ---------- the list ---------- */
+ function list(){stop();
+  box.innerHTML='<p class="scnmut">Each one runs the same reactor model as Critical Point. Predict first, watch it run, then explain what happened.</p><div class="scnlist">'+LIST.map(function(id){var s=SC[id],b=best(id);
+   return '<button class="scnit" type="button" data-id="'+E(id)+'"><b>'+E(s.title)+'</b><span>'+E(s.concepts.map(cname).join(' · '))+'</span>'+(b!==null?'<em>Best explanation '+b+'/3</em>':'')+'</button>'}).join('')+'</div>';
+  [].forEach.call(box.querySelectorAll('.scnit'),function(b){b.onclick=function(){show(b.dataset.id)}})}
+
+ /* ---------- one scenario: predict ---------- */
+ function show(id){stop();var s=SC[id],pick=null;box.scrollTop=0;
+  box.innerHTML='<h3 style="margin:4px 0">'+E(s.title)+'</h3><p>'+E(s.intro)+'</p><div class="scnstep">1 · Predict</div><p><b>'+E(s.predict.question)+'</b></p>'+
+   s.predict.options.map(function(o,i){return '<button class="scnopt" type="button" aria-pressed="false" data-i="'+i+'">'+E(o)+'</button>'}).join('')+
+   '<button class="scngo" type="button" data-a="run" disabled>Run it</button><button class="scngo alt" type="button" data-a="back">All experiments</button>';
+  [].forEach.call(box.querySelectorAll('.scnopt'),function(b){b.onclick=function(){pick=+b.dataset.i;[].forEach.call(box.querySelectorAll('.scnopt'),function(o){o.setAttribute('aria-pressed',String(o===b))});box.querySelector('[data-a=run]').disabled=false}});
+  box.querySelector('[data-a=back]').onclick=list;box.querySelector('[data-a=run]').onclick=function(){watch(id,pick)}}
+
+ /* ---------- watch it run: small multiples, one reading per panel, drawn as the model runs ---------- */
+ function watch(id,pick){var s=SC[id];
+  box.innerHTML='<h3 style="margin:4px 0">'+E(s.title)+'</h3><div class="scnstep">2 · Watch</div><p class="scnmut scnclock">Starting…</p>'+
+   s.chart.map(function(pn,i){var g=sig(pn.signals[0]);return '<div class="scnpanel"><h4>'+E(g.name)+' <span class="scnmut">('+E(g.unit)+(pn.log?', log scale':'')+')</span></h4><canvas data-p="'+i+'" role="img" aria-label="'+E(g.name)+' against time"></canvas></div>'}).join('')+
+   '<div class="scnread" aria-live="off"></div><div class="scnafter"></div>';
+  run=CritRunner.start(CRIT_MODEL,s,SIG);var R=run,per=Math.max(1,Math.ceil(R.steps/360)) /* about six seconds whatever the scenario's length */,hover=null;
+  var cvs=[].slice.call(box.querySelectorAll('canvas'));
+  function draw(){var o=R.out,n=o.times.length;if(!n)return;var T=s.duration,st=getComputedStyle(document.body),ink=st.getPropertyValue('--muted')||'#888',line=st.getPropertyValue('--line')||'#ccc',dark=document.documentElement.getAttribute('data-theme')==='dark'||(!document.documentElement.getAttribute('data-theme')&&matchMedia('(prefers-color-scheme: dark)').matches),col=dark?'#3987e5':'#2a78d6';
+   cvs.forEach(function(c){var pn=s.chart[+c.dataset.p],ys=o.series[pn.signals[0]],dpr=window.devicePixelRatio||1,W=c.clientWidth,H=c.clientHeight;if(!W)return;c.width=W*dpr;c.height=H*dpr;var g=c.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
+    var tf=function(v){return pn.log?Math.log10(Math.max(v,1e-12)):v},lo=Infinity,hi=-Infinity;ys.forEach(function(v){if(isFinite(v)){lo=Math.min(lo,tf(v));hi=Math.max(hi,tf(v))}});if(!isFinite(lo))return;if(hi-lo<1e-9){hi+=0.5;lo-=0.5}var pad=(hi-lo)*0.08;lo-=pad;hi+=pad;
+    var L=46,R2=8,Tp=6,B=16,X=function(t){return L+(W-L-R2)*t/T},Y=function(v){return Tp+(H-Tp-B)*(1-(tf(v)-lo)/(hi-lo))};
+    g.strokeStyle=line;g.lineWidth=1;g.beginPath();g.moveTo(L,H-B+0.5);g.lineTo(W-R2,H-B+0.5);g.stroke();
+    g.fillStyle=ink;g.font='11px system-ui,sans-serif';g.textAlign='right';var lab=function(v){return fmt(pn.log?Math.pow(10,v):v)};g.fillText(lab(hi-pad),L-4,Tp+9);g.fillText(lab(lo+pad),L-4,H-B-2);
+    g.textAlign='left';g.fillText('0',L,H-3);g.textAlign='right';g.fillText(hms(T),W-R2,H-3);
+    s.events.forEach(function(e){var x=X(e.at);g.strokeStyle=ink;g.setLineDash([3,3]);g.beginPath();g.moveTo(x+0.5,Tp);g.lineTo(x+0.5,H-B);g.stroke();g.setLineDash([])});
+    g.strokeStyle=col;g.lineWidth=2;g.lineJoin='round';g.beginPath();var on=false;for(var i=0;i<n;i++){var v=ys[i];if(!isFinite(v)||(pn.log&&v<=0)){on=false;continue}var x=X(o.times[i]),y=Y(v);if(on)g.lineTo(x,y);else g.moveTo(x,y);on=true}g.stroke();
+    if(hover!==null&&hover<n){var hx=X(o.times[hover]);g.strokeStyle=ink;g.lineWidth=1;g.beginPath();g.moveTo(hx+0.5,Tp);g.lineTo(hx+0.5,H-B);g.stroke();var hv=ys[hover];if(isFinite(hv)&&!(pn.log&&hv<=0)){g.fillStyle=col;g.beginPath();g.arc(hx,Y(hv),4,0,7);g.fill()}}});
+   box.querySelector('.scnclock').textContent=R.result?'Finished: '+hms(T)+' of plant time.':'Plant time '+hms(o.times[n-1])+' of '+hms(T)}
+  function readout(){var rd=box.querySelector('.scnread');if(hover===null){rd.textContent='';return}var o=R.out;rd.textContent='at '+hms(o.times[hover])+': '+s.chart.map(function(pn){var g=sig(pn.signals[0]);return g.name+' '+fmt(o.series[pn.signals[0]][hover])+' '+g.unit}).join(' · ')}
+  cvs.forEach(function(c){c.addEventListener('pointermove',function(e){var o=R.out;if(!o.times.length)return;var r=c.getBoundingClientRect(),t=(e.clientX-r.left-46)/(r.width-54)*s.duration,k=0;o.times.forEach(function(x,j){if(Math.abs(x-t)<Math.abs(o.times[k]-t))k=j});hover=k;draw();readout()});c.addEventListener('pointerleave',function(){hover=null;draw();readout()})});
+  /* paced by the clock, not by frames (browsers slow frames down in the background): catch up to where ~6 s of real time
+     should have got to, within a 40 ms budget per frame so the page stays responsive */
+  var t0=performance.now();
+  function frame(){if(run!==R)return;var now=performance.now(),want=Math.min(1,(now-t0)/6000),done=!!R.result;while(!done&&R.done()<want&&performance.now()-now<40)done=R.step(per);draw();if(done){raf=0;notice(id,pick,R.result)}else raf=requestAnimationFrame(frame)}
+  raf=requestAnimationFrame(frame)}
+
+ /* ---------- notice, explain, link ---------- */
+ function notice(id,pick,res){var s=SC[id],ok=pick===s.predict.answer,a=box.querySelector('.scnafter');
+  a.innerHTML='<details><summary class="scnmut">Show the numbers as a table</summary>'+table(s,res)+'</details>'+
+   '<div class="scnstep">3 · Notice</div><p><span class="'+(ok?'scnok">✓ Your prediction was right.':'scnno">✗ Not what you predicted.')+'</span> You chose “'+E(s.predict.options[pick])+'”.</p><p>'+E(s.predict.why)+'</p>'+
+   '<ul class="scnchk">'+res.checks.map(function(c){var spec=s.success.filter(function(k){return k.id===c.id})[0],g=sig(spec.signal);return '<li><span class="'+(c.pass?'scnok">✓':'scnno">✗')+'</span><span>'+E(c.label)+'</span><b>'+fmt(c.value)+' '+E(spec.stat==='timeOfMax'||spec.stat==='timeOfMin'||spec.stat==='period'?'s':g.unit)+'</b></li>'}).join('')+
+   (s.measured||[]).map(function(m){return '<li><span>·</span><span>'+E(m.label)+'</span><b>'+fmt(CritRunner.evalSpec(res,m))+'</b></li>'}).join('')+'</ul>'+
+   '<div class="scnstep">4 · Explain</div><p><b>'+E(s.debrief.question)+'</b></p><textarea class="scnta" rows="4" aria-label="Your explanation"></textarea><button class="scngo" type="button" data-a="chk">Check my explanation</button><div class="scnrub"></div>';
+  a.querySelector('[data-a=chk]').onclick=function(){var tx=a.querySelector('textarea').value.trim();this.disabled=true;
+   a.querySelector('.scnrub').innerHTML='<p>Which of these is closest to what you wrote?</p>'+s.debrief.rubric.map(function(r){return '<button class="scnopt" type="button" data-p="'+r.points+'"><b>'+r.points+'/3</b> · '+E(r.answer)+'</button>'}).join('');
+   [].forEach.call(a.querySelectorAll('.scnrub .scnopt'),function(b){b.onclick=function(){var pts=+b.dataset.p;[].forEach.call(a.querySelectorAll('.scnrub .scnopt'),function(o){o.disabled=true;o.setAttribute('aria-pressed',String(o===b))});
+    keep({id:id,at:new Date().toISOString(),model:'plant.js '+ver(),seed:s.seed,pred:pick,predOk:ok,checks:res.checks.filter(function(c){return c.pass}).length+'/'+res.checks.length,text:tx.slice(0,2000),pts:pts});
+    try{addXP(5+pts*5)}catch(e){}link(id,pts)}})};
+  a.scrollIntoView({block:'nearest'})}
+ function table(s,res){var ids=s.chart.map(function(p){return p.signals[0]}),n=res.times.length,stp=Math.max(1,Math.ceil(n/40)),rows='';
+  for(var i=0;i<n;i+=stp)rows+='<tr><td>'+hms(res.times[i])+'</td>'+ids.map(function(g){return '<td>'+fmt(res.series[g][i])+'</td>'}).join('')+'</tr>';
+  return '<table class="scntab"><tr><th>time</th>'+ids.map(function(g){var q=sig(g);return '<th>'+E(q.name)+' ('+E(q.unit)+')</th>'}).join('')+'</tr>'+rows+'</table>'}
+ function link(id,pts){var s=SC[id],a=box.querySelector('.scnafter'),d=el('div');
+  d.innerHTML='<p>'+(pts>=2?'Good explanation. ':'')+'Saved. </p><div class="scnstep">5 · Learn more</div>'+s.lessons.map(function(l){var ui=-1;UNITS.forEach(function(u,i){if(u.id===l.unit)ui=i});return ui<0?'':'<button class="scngo alt" type="button" data-u="'+ui+'">📘 '+E(UNITS[ui].title)+'</button>'}).join('')+
+   '<div><button class="scngo" type="button" data-a="again">Try again</button><button class="scngo alt" type="button" data-a="list">All experiments</button></div>';
+  a.appendChild(d);d.querySelector('[data-a=again]').onclick=function(){show(id)};d.querySelector('[data-a=list]').onclick=list;
+  [].forEach.call(d.querySelectorAll('[data-u]'),function(b){b.onclick=function(){var ui=+b.dataset.u,u=UNITS[ui],li=0;u.lessons.some(function(l,k){if(!S.done[l.id]){li=k;return true}return false});close();try{startLesson(ui,li)}catch(e){}}});
+  d.scrollIntoView({block:'nearest'})}
+
+ /* ---------- the card on Learn, and #scn links ---------- */
+ function card(){var pg=$('page-learn');if(!pg)return;var p=$('player');if(p&&p.classList.contains('open'))return;var old=$('scnCard');if(old)old.remove();
+  var n=0,s=store();var seen={};s.attempts.forEach(function(a){seen[a.id]=1});n=Object.keys(seen).length;
+  var c=el('section','card arncard');c.id='scnCard';c.innerHTML='<div class="arnrow"><span class="arnic" aria-hidden="true">🔬</span><div class="arntx"><b>Simulator experiments'+(n?' <small class="arncoin">'+n+' tried</small>':'')+'</b><span>Seven short experiments on the real reactor model: a small push, decay heat, xenon, feedback, the biggest pipe break. Predict, watch, explain.</span></div><button type="button" class="xbtn arngo" id="scnGo">Open</button></div>';
+  var at=$('cpnCard')||$('arnCard')||pg.querySelector('.hero');if(at&&at.parentNode)at.parentNode.insertBefore(c,at.nextSibling);else pg.insertBefore(c,pg.firstChild);
+  c.querySelector('#scnGo').onclick=function(){open()}}
+ var rl=renderLearn;renderLearn=function(){var o=rl.apply(this,arguments);try{card()}catch(e){}return o};
+ var hm=/^#scn(?:=([a-z0-9-]+))?$/.exec(location.hash);if(hm){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}setTimeout(function(){open(hm[1])},700)}
+ return {open:open,close:close,_store:store}})();
+try{window.SCN_OPEN=SCN.open}catch(e){}
+/* ===== simulator experiments end ===== */
 /* ===== sounds start ===== */
 /* Sound engine: every sound is synthesised live (FM bells, filtered synths, noise), mixed through a compressor and a small reverb.
    Four packs to pick from in Settings. Right answers climb a scale as your combo grows, so a streak sounds like it's building. */
@@ -783,111 +910,4 @@ function qcBuild(c,pool,avoid){var d=document.createElement('div');d.innerHTML=c
   for(var j=0;j<ss.length;j++){if(ss[j].indexOf(term)>=0){sen=ss[j].trim();break}}
   if(!sen||sen.length<30||sen.length>200||!/^[A-Z0-9"“]/.test(sen)||!/[.!?"”]$/.test(sen))continue;
   var lo=sen.toLowerCase(),tl=term.toLowerCase();if(lo.split(tl).length!==2)continue;
-  var at=sen.indexOf(term),bef=sen.slice(0,at),aft=sen.slice(at+term.length);if(/^\s*\(/.test(aft)||/\(\s*$/.test(bef))continue;
-  if((bef+' '+aft).replace(/[^A-Za-z ]/g,' ').trim().split(/\s+/).filter(function(w){return w.length>1}).length<5)continue;
-  var start=at===0,low=!start&&/^[a-z]/.test(term),nw=term.split(' ').length,seen={},cand=[];
-  pool.forEach(function(x){var xl=x.t.toLowerCase();if(seen[xl]||xl===tl||lo.indexOf(xl)>=0||xl.indexOf(tl)>=0||tl.indexOf(xl)>=0)return;if(qcNum(x.t)!==qcNum(term)||x.t.split(' ').length!==nw||qcCls(x.t)!==qcCls(term))return;var r=x.t.length/term.length;if(r<0.45||r>2.2)return;seen[xl]=1;cand.push({t:x.t,s:(x.same?3:0)-Math.abs(x.t.length-term.length)/6})});
-  cand.sort(function(a,b){return b.s-a.s||(a.t<b.t?-1:a.t>b.t?1:0)});if(cand.length<2)continue;
-  var ds=cand.slice(0,3).map(function(x){return start?qcCase(x.t,true):x.t});
-  return {t:'Q',_auto:1,_term:term,p:'<div class="qckick">✏️ Quick check</div>Fill the gap:<div class="qcsen">'+qcEsc(bef)+'<span class="qcgap">______</span>'+qcEsc(aft)+'</div>',o:[qcEsc(term)].concat(ds.map(qcEsc)),a:0,e:qcEsc(bef)+'<b>'+qcEsc(term)+'</b>'+qcEsc(aft)}}
- return null}
-function qcAsks(c){return c&&c.t!=='T'}
-function qcText(h){var d=document.createElement('div');d.innerHTML=h;return d.textContent.replace(/\s+/g,' ').trim()}
-function playCards(l){if(l._play)return l._play;var cs=l.cards,out=[{t:'S'}],pool=qcPool(l),nx=0;
- /* predict first: the first multiple-choice question that comes after some teaching, asked as a guess up front */
- var pi=-1;for(var i=2;i<cs.length;i++){if(cs[i].t==='Q'&&cs[i].o&&typeof cs[i].a==='number'&&!/fromb|from earlier|remember/i.test(cs[i].p||'')&&cs.slice(0,i).some(function(c){return c.t==='T'})){pi=i;break}}
- if(pi>=2&&cs.length>=5){var pq=Object.assign({},cs[pi]);pq._pre=1;pq._auto=1;pq._key=null;pq._src0=cs[pi]._key||l.id+'#'+pi;out.push(pq)}
- cs.forEach(function(c,ci){var cc=Object.assign({},c);if(!cc._key)cc._key=l.id+'#'+ci;out.push(cc);
-  if(c.t!=='T'||ci===cs.length-1||/class="fromb"/.test(c.h||''))return;var nxc=cs[ci+1];if(qcAsks(nxc))return;var hq=typeof HANDQ!=='undefined'&&HANDQ[l.id+'#'+ci];if(hq){var hc=Object.assign({},hq);hc._auto=1;hc._key=null;out.push(hc);return}var hd=(c.h||'').match(/<h3[^>]*>([\s\S]*?)<\/h3>/i);if(hd&&QC_SKIP.test(hd[1]))return;
-  var q=null;try{q=qcBuild(c,pool)}catch(e){}if(q){q._key=null;out.push(q);return}
-  /* no gap to fill? then a few explain-it-back cards break up the reading */
-  if(nx<2&&qcText(c.h||'').length>=180){out.push({t:'X',h:c.h,_auto:1});nx++}});
- out.push({t:'Z'});l._play=out;return out}
-/* ===== learning extras: your own question at the start, explain-it-back, predict first, confidence, medals,
-   mixed and exam-style unit practice, spaced review of weak skills ===== */
-var LXK='critical_lx';
-function lxGet(){var o=null;try{o=JSON.parse(localStorage.getItem(LXK)||'null')}catch(e){}o=o&&typeof o==='object'?o:{};['myq','medal','weak','conf'].forEach(function(k){if(!o[k]||typeof o[k]!=='object'||Array.isArray(o[k]))o[k]={}});return o}
-function lxSet(o){try{localStorage.setItem(LXK,JSON.stringify(o))}catch(e){}try{SYNC.mark()}catch(e){}}
-function lxLid(){if(typeof P==='undefined'||!P)return null;if(P.mode==='lesson'&&UNITS[P.ui])return UNITS[P.ui].lessons[P.li].id;if(P.mode==='follow'&&P.fid)return P.fid;return null}
-function lxMedal(id,t){var x=lxGet();if((x.medal[id]||0)<t){x.medal[id]=t;lxSet(x)}}
-function lxAddD(d,n){var x=new Date(d+'T12:00:00');x.setDate(x.getDate()+n);return dstr(x)}
-/* weak skills: a miss brings the skill back tomorrow; each right answer in a weak-skills session doubles the gap, and after 16 days it's dropped */
-function lxWeak(k,ok,rev){var x=lxGet(),w=x.weak[k],t=today();
- if(!ok){x.weak[k]={n:((w&&w.n)||0)+1,iv:1,due:lxAddD(t,1),at:Date.now()};lxSet(x);return}
- if(w&&rev){var iv=Math.min(32,(w.iv||1)*2);if(iv>=16)delete x.weak[k];else x.weak[k]={n:w.n,iv:iv,due:lxAddD(t,iv),at:Date.now()};lxSet(x)}}
-function lxDue(){var x=lxGet(),t=today();return Object.keys(x.weak).filter(function(k){return typeof CGEN[k]==='function'&&x.weak[k].due<=t}).sort(function(a,b){return (x.weak[b].n||0)-(x.weak[a].n||0)})}
-/* common slips in a number answer, so a wrong answer says why it's wrong */
-function numSlip(v,a){if(!isFinite(v)||!isFinite(a)||a===0||v===0)return '';function nr(x,y){return Math.abs(x-y)<=Math.abs(y)*(0.015+1e-9)}
- if(nr(v,-a))return 'Right size, wrong sign: check whether the answer should be positive or negative.';
- for(var k=1;k<=12;k++)if(nr(v,a*Math.pow(10,k))||nr(v,a/Math.pow(10,k)))return 'Your digits are right, but it\'s out by a factor of 10'+(k>1?'<sup>'+k+'</sup>':'')+'. Check the units and the powers of ten.';
- if(nr(v,1/a))return 'That\'s the answer upside down: check which number divides which.';
- if(nr(v,a*a))return 'Looks like you squared it once too often.';
- if(v>0&&a>0&&nr(v*v,a))return 'That\'s the square root of the answer. Did you forget to square?';
- if(nr(v,a*2)||nr(v,a/2))return 'Out by a factor of 2: look for a ½ or a 2 in the formula.';
- return ''}
-
-/* ---- the start of every lesson: what it's called, what it's about, and a question of your own ---- */
-function rS(c,b){var u=UNITS[P.ui],l=u.lessons[P.li],hk=(typeof HOOKS!=='undefined'&&HOOKS[l.id])||'',old=lxGet().myq[l.id],tr=trk(P.ui),
-  ph=isQ(tr)?'e.g. How would this come up in an exam question?':'e.g. Why does this matter in a real power station?';
- var d=el('div','lsx',null,b);d.innerHTML='<div class="lsk">Lesson '+(P.li+1)+' of '+u.lessons.length+'</div><h2 class="lst">'+l.title+'</h2>'+(hk?'<p class="lsh">'+hk+'</p>':'')+
-  '<div class="lsbox"><label for="lsqIn"><b>❓ Before you start: what do you want to find out?</b></label><p class="small">Type one question about this topic. At the end of the lesson we\'ll check whether it got answered.</p><textarea id="lsqIn" rows="2" maxlength="300" placeholder="'+ph+'"></textarea></div>';
- var ta=d.querySelector('textarea');if(old&&!old.done)ta.value=old.q;
- function save(){var v=ta.value.trim();if(v.length<3)return;var x=lxGet();x.myq[l.id]={q:v.slice(0,300),t:l.title,d:today(),done:false,at:Date.now()};lxSet(x);P.myq=true;nextCard()}
- function upd(){mainBtn('Save my question and start',save,ta.value.trim().length<3)}
- ta.oninput=upd;ta.onkeydown=function(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();e.stopPropagation();save()}};upd();
- skipBtn(function(){P.myq=false;nextCard()},'Skip');setTimeout(function(){try{ta.focus({preventScroll:true})}catch(e){}},60)}
-/* ---- the end: did the lesson answer your question? ---- */
-function askAbout(q){var b=document.querySelector('#player.open .pask')||document.querySelector('.askpill');if(!b)return;b.click();setTimeout(function(){var t=document.querySelector('.asksheet textarea');if(t){t.value=q;try{t.focus()}catch(e){}}},150)}
-function rZ(c,b){var l=UNITS[P.ui].lessons[P.li],mq=lxGet().myq[l.id];if(!P.myq||!mq||mq.done){nextCard();return}
- var d=el('div','lsx',null,b);d.innerHTML='<div class="lsk">Your question</div><blockquote class="lsqq">'+qcEsc(mq.q)+'</blockquote><p class="lsz">Did this lesson answer it?</p>'+(document.querySelector('.pask')?'<div class="lsact"><button type="button" class="wbtn" id="lsAsk">💬 Ask about it now</button></div>':'')+'<p class="small">Not answered yet? It\'ll wait for you on the Review page, under Your questions.</p>';
- var ab=d.querySelector('#lsAsk');if(ab)ab.onclick=function(){askAbout(mq.q)};
- mainBtn('Yes, it did ✓',function(){var y=lxGet();if(y.myq[l.id]){y.myq[l.id].done=true;y.myq[l.id].at=Date.now();lxSet(y)}nextCard()});
- skipBtn(function(){try{toast('❓','Saved for later','It\'s on the Review page under Your questions')}catch(e){}nextCard()},'Not yet')}
-/* ---- explain it back: put a teach card into your own words, then compare ---- */
-function xModel(h){var d=document.createElement('div');d.innerHTML=h;var ps=[].slice.call(d.querySelectorAll('p,li')),p=ps.filter(function(x){return x.querySelector('b,strong')})[0]||ps[0];if(!p)return qcEsc(d.textContent.trim().slice(0,260));return p.innerHTML}
-function rX(c,b){var hd=(c.h.match(/<h3[^>]*>([\s\S]*?)<\/h3>/i)||[])[1]||'',hdt=hd.replace(/<[^>]+>/g,'').trim(),terms=qcTerms(c.h).filter(function(t,i,a){return a.indexOf(t)===i}).slice(0,6);
- var d=el('div','lsx xb',null,b);d.innerHTML='<div class="qckick">💬 Explain it back</div><p class="xq">In your own words, what did that card say'+(hdt?' about <b>'+qcEsc(hdt)+'</b>':'')+'? One or two sentences is plenty.</p><textarea rows="3" maxlength="500" placeholder="Explain it as if you were telling a friend…"></textarea><div class="xres" hidden></div>';
- var ta=d.querySelector('textarea'),res=d.querySelector('.xres');
- function words(){return ta.value.trim().split(/\s+/).filter(Boolean).length}
- function upd(){mainBtn('Compare with the card',reveal,words()<3)}
- function reveal(){if(words()<3)return;ta.disabled=true;skipBtn(null);var v=ta.value.toLowerCase(),hit=terms.filter(function(t){var tl=t.toLowerCase();return v.indexOf(tl)>=0||(tl.length>6&&v.indexOf(tl.slice(0,tl.length-2))>=0)});
-  res.hidden=false;res.innerHTML='<div class="xm"><b>The key idea</b><div>'+xModel(c.h)+'</div></div>'+(terms.length?'<p class="small">Key words: '+terms.map(function(t){var on=hit.indexOf(t)>=0;return '<span class="xk'+(on?' on':'')+'">'+(on?'✓ ':'')+qcEsc(t)+'</span>'}).join(' ')+'</p>':'')+'<details class="xagain"><summary>Show the whole card again</summary><div class="prose">'+c.h+'</div></details><p class="xrate">How close were you?</p><div class="xrb"><button type="button" class="wbtn" data-r="3">Spot on</button><button type="button" class="wbtn" data-r="2">Partly</button><button type="button" class="wbtn" data-r="1">Missed it</button></div>';
-  mainBtn('Continue',nextCard,true);
-  [].forEach.call(res.querySelectorAll('[data-r]'),function(x){x.onclick=function(){var rr=+x.dataset.r;[].forEach.call(res.querySelectorAll('[data-r]'),function(y){y.disabled=true;y.classList.toggle('pri',y===x)});if(rr>=2)try{award(rr===3?4:2)}catch(e){}
-   res.insertAdjacentHTML('beforeend','<p class="small">'+(rr===3?'Great. Explaining it yourself is one of the best ways to remember it.':rr===2?'Good start. Read the key idea once more before you go on.':'No problem. Open the card again above and have another read.')+'</p>');if(rr===1){var dt=res.querySelector('details');if(dt)dt.open=true}mainBtn('Continue',nextCard,false)}})}
- ta.oninput=upd;ta.onkeydown=function(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();e.stopPropagation();reveal()}};upd();skipBtn(nextCard,'Skip');setTimeout(function(){try{ta.focus({preventScroll:true})}catch(e){}},60)}
-/* ---- predict first: the lesson's first question as a no-penalty guess, before the teaching ---- */
-function rPre(c,b){var d=el('div','',null,b);d.innerHTML='<div class="qckick">🔮 Predict first</div><p class="small" style="margin:0 0 10px">Have a guess before you learn it. No score and no penalty: you\'ll find out during this lesson.</p><div class="qprompt">'+c.p+'</div>';var box=el('div','opts',null,b);
- shuffle(c.o.map(function(_,i){return i})).forEach(function(k){var o=el('button','opt',c.o[k],box);o.onclick=function(){[].forEach.call(box.children,function(x){x.disabled=true;x.classList.toggle('sel',x===o)});P.pre={src:c._src0,txt:c.o[k]};foot('','Guess saved','<div>Keep it in mind. The answer is coming up in this lesson.</div>');skipBtn(null);mainBtn('Continue',nextCard,false)}});
- mainBtn('Continue',nextCard,true);skipBtn(nextCard,'Skip')}
-var rQ0=rQ;rQ=function(c,b){if(c._pre)return rPre(c,b);var out=rQ0.apply(this,arguments);try{if(P&&P.pre&&c._key&&P.pre.src===c._key){var n=document.createElement('div');n.className='prenote';n.innerHTML='🔮 Earlier you guessed <b>'+P.pre.txt+'</b>. Let\'s see if you were right.';var pr=b.querySelector('.qprompt');if(pr)pr.parentNode.insertBefore(n,pr.nextSibling);else b.appendChild(n)}}catch(e){}return out};
-/* ---- new card types in the player ---- */
-var showCard0=showCard;showCard=function(){var c=P&&P.cards[P.i];if(c&&(c.t==='S'||c.t==='Z'||c.t==='X'||c.t==='E')){DRAWS=[];$('pBar').style.width=(P.i/P.cards.length*100)+'%';$('pXP').textContent=P.xp?'+'+P.xp+' XP':'';var b=$('pBody');b.innerHTML='';$('pScroll').scrollTop=0;foot('','','');skipBtn(null);P.st={tries:0};P.hintFn=P.hintCan=null;P.rtSrc=null;$('pFoot').style.display='';
-  var k=document.createElement('div');k.className='pkick';k.style.color=P.color;k.textContent=P.unit;b.appendChild(k);({S:rS,Z:rZ,X:rX,E:rE})[c.t](c,b);return}return showCard0.apply(this,arguments)};
-/* ---- how sure were you? a right answer you guessed comes back in Fix my mistakes ---- */
-function confChips(k){var fb=$('pFb'),ft=$('pFoot');if(!fb||!ft||!ft.classList.contains('ok')||fb.querySelector('.cfc'))return;var d=document.createElement('div');d.className='cfc';d.innerHTML='<span>How sure were you?</span><button type="button" data-c="g">Guessed</button><button type="button" data-c="f">Fairly sure</button><button type="button" data-c="c">Certain</button>';fb.appendChild(d);
- [].forEach.call(d.querySelectorAll('button'),function(x){x.onclick=function(e){e.stopPropagation();[].forEach.call(d.querySelectorAll('button'),function(y){y.disabled=true;y.classList.toggle('on',y===x)});if(x.dataset.c==='g'){S.wrong[k]=1;try{save()}catch(_){}var lx=lxGet();lx.conf[k]=1;lxSet(lx);d.insertAdjacentHTML('beforeend','<em>We\'ll bring this one back in Fix my mistakes.</em>')}}})}
-var grLX=gotRight;gotRight=function(c){var first=P&&P.st&&!P.st.tries,out=grLX.apply(this,arguments);try{if(first&&P&&(P.mode==='lesson'||P.mode==='review')&&c&&'QNO'.indexOf(c.t)>=0&&!c._auto){var k=cardKey(c);if(k)setTimeout(function(){confChips(k)},0)}}catch(e){}return out};
-
-/* ---- whole-unit practice: mixed (every skill, shuffled) and exam-style (marked parts) ---- */
-function isDrill(c){return c.t==='W'&&c.w==='calcDrill'}
-function unitSkills(ui,doneOnly){var sk={};UNITS[ui].lessons.forEach(function(l){if(doneOnly&&!S.done[l.id])return;l.cards.forEach(function(c){if(isDrill(c)&&c.par)[].concat(c.par.skill||[]).forEach(function(k){if(typeof CGEN[k]==='function')sk[k]=1})})});return Object.keys(sk)}
-function unitBank(ui,doneOnly){var out=[];UNITS[ui].lessons.forEach(function(l){if(doneOnly&&!S.done[l.id])return;l.cards.forEach(function(c){if(isDrill(c)&&c.par&&Array.isArray(c.par.bank))out=out.concat(c.par.bank)})});if(out.length<6)UNITS[ui].lessons.forEach(function(l){if(doneOnly&&!S.done[l.id])return;out=out.concat(conceptBank(l))});return out}
-function lxPlay(mode,ui,card,title){var u=ui!=null?UNITS[ui]:null;P={mode:mode,ui:ui,li:-1,cards:[card],i:0,xp:0,right:0,asked:0,title:title,color:u?u.color:'var(--accent)',unit:(u?u.title+' · ':'')+title,combo:0,best:0,cbonus:0,mistakes:0,fixed:0,newBadges:[],levelUp:null};openPlayer()}
-function startMix(ui){var sk=unitSkills(ui,true),bk=sk.length?null:unitBank(ui,true);if(!sk.length&&(!bk||bk.length<4)){toast('🔀','Not enough to mix yet','Finish more lessons in this unit first');return}
- lxPlay('mix',ui,W('calcDrill',{skill:sk.length?sk:undefined,bank:bk||undefined,need:Math.min(8,Math.max(5,sk.length+3)),title:UNITS[ui].title,mix:true,noEx:true},'<b>Mixed practice.</b> Every skill from this unit, shuffled, so you have to work out which method each question needs.'),'Mixed practice')}
-function startExam(ui){var sk=unitSkills(ui,true),bk=sk.length?null:unitBank(ui,true);if(!sk.length&&(!bk||bk.length<4)){toast('📝','Not enough for an exam set yet','Finish more lessons in this unit first');return}
- lxPlay('exam',ui,W('examSet',{skill:sk.length?sk:undefined,bank:bk||undefined,n:5,title:UNITS[ui].title},'<b>Exam-style set.</b> Five parts worth 2 marks each. A method hint costs a mark. Mark scheme after every part.'),'Exam-style set')}
-function startWeak(){var due=lxDue().slice(0,6);if(!due.length){toast('🧠','Nothing due today','Weak skills come back after a day or more');return}var ui=null;
- UNITS.some(function(u,i){return u.lessons.some(function(l){return l.cards.some(function(c){if(isDrill(c)&&c.par&&[].concat(c.par.skill||[]).indexOf(due[0])>=0){ui=i;return true}return false})})});
- lxPlay('weak',ui,W('calcDrill',{skill:due,need:Math.min(8,3+due.length),title:due.length+' skill'+(due.length>1?'s':'')+' due',noEx:true},'<b>Weak skills.</b> Skills you slipped up on before. Each one you get right comes back after a longer gap.'),'Weak skills')}
-var finLX=finish;finish=function(){if(P&&(P.mode==='mix'||P.mode==='weak'||P.mode==='exam')){P.finished=true;$('pBar').style.width='100%';var b=$('pBody');
-  b.innerHTML='<div class="lsx" style="text-align:center"><div style="font-size:52px;line-height:1.2">'+(P.mode==='exam'?'📝':P.mode==='weak'?'🧠':'🔀')+'</div><h2 class="lst">'+(P.mode==='weak'?'Weak skills practised':P.mode==='exam'?'Exam-style set done':'Mixed practice done')+'</h2><p class="lsh">'+(P.mode==='weak'?'The ones you got right will come back after a longer gap.':'Nice work. Come back to it whenever you like.')+'</p></div>';
-  foot('','','');skipBtn(null);mainBtn('Done',function(){closePlayer()});return}return finLX.apply(this,arguments)};
-/* ---- the lesson map: medals on lessons, mastery count and unit practice buttons ---- */
-function decorLearn(){var pg=$('page-learn');if(!pg)return;var md=lxGet().medal;
- [].forEach.call(pg.querySelectorAll('.lnode[data-u][data-l]'),function(b){var u=UNITS[+b.dataset.u],l=u&&u.lessons[+b.dataset.l];if(!l)return;var t=md[l.id];if(t&&!b.querySelector('.lmed')){var s=document.createElement('span');s.className='lmed';s.title=['','Bronze','Silver','Gold'][t]+' mastery';s.textContent=['','🥉','🥈','🥇'][t];b.appendChild(s)}});
- [].forEach.call(pg.querySelectorAll('.unit'),function(un){if(un.querySelector('.umix'))return;var f=un.querySelector('.lnode[data-u]');if(!f)return;var ui=+f.dataset.u,u=UNITS[ui];if(!u)return;
-  var hasD=u.lessons.some(function(l){return l.cards.some(isDrill)});if(!hasD&&!(typeof EXQ!=='undefined'&&EXQ[u.id]&&EXQ[u.id].length))return;var dn=u.lessons.some(function(l){return S.done[l.id]}),got=u.lessons.filter(function(l){return md[l.id]}).length,gold=u.lessons.filter(function(l){return md[l.id]===3}).length;
-  var row=document.createElement('div');row.className='umix';row.innerHTML='<span class="umm" title="Lessons you have mastered">🏅 '+got+'/'+u.lessons.length+' mastered'+(gold?' · '+gold+' 🥇':'')+'</span><button type="button" class="wbtn" data-a="mix"'+(dn?'':' disabled title="Finish a lesson in this unit first"')+'>🔀 Mixed practice</button><button type="button" class="wbtn" data-a="exam"'+(dn?'':' disabled title="Finish a lesson in this unit first"')+'>'+(trk(ui)==='qm'?'📝 Problem sheet':'📝 Exam-style')+'</button>';
-  var up=un
+  var at=sen.indexOf(term),bef=sen.slice(0,at),

@@ -1,4 +1,109 @@
-he interference term 2ab cos φ',['2ab','cos','interference term','interference']],['|ψ|² = ψ*ψ turns an amplitude into a reading',['conjugate','ψ*ψ','|ψ|²','modulus','squared']],['Fitted a = 0.6 and b = 0.4',['0.6','0.4','360','160']]],
+long z</option><option value="-z">↓ down along z</option><option value="x">→ along x</option><option value="y">along y</option></select></label><label class="cfsl"><span>Field</span><select data-k="B"><option value="z">B along z · 64 MHz (the scanner)</option><option value="x">RF along x · 1 MHz (the radio pulse)</option></select></label></div>'+
+    '<div class="cfsl cfblt"><label><span>Wait for</span><b></b></label><input type="range" min="0" max="192" step="1"></div><div class="cfsgrow cfbl"><label class="cfsl"><span>Then measure along</span><select data-k="m"><option value="z">z (↑ or ↓)</option><option value="x">x (→ or ←)</option><option value="y">y</option></select></label><span></span></div><div class="cf3dbtns"><button type="button" class="cfbtn pri cfblf">⚡ Prepare, wait, measure 200 spins</button></div>';
+   var rg=ctl.querySelector('input'),bb=ctl.querySelector('.cfblt b');
+   /* the slider moves in 1/96ths of a turn, so quarter, sixth and half turns land exactly */
+   function per(){return 1000/L.f}
+   function range(){L.f=L.B==='z'?64:1;rg.value=24;upd()}
+   function upd(){L.t=+rg.value*per()/96;bb.textContent=(L.B==='z'?L.t.toFixed(2):L.t.toFixed(0))+' ns · turns '+degs(L).toFixed(0)+'°';S.set(L)}
+   [].forEach.call(ctl.querySelectorAll('select[data-k]'),function(s){s.value=L[s.dataset.k];s.onchange=function(){L[s.dataset.k]=s.value;if(s.dataset.k==='B')range();else S.set(L)}});
+   rg.oninput=upd;range();
+   ctl.querySelector('.cfblf').onclick=function(){if(S.busy())return;S.set(L);S.fire(200,function(r){var p=pPlus(L);S.say('<b>Done.</b> '+r.U+' of 200 came out '+NAMES[L.m][0]+'. The rule predicts '+Math.round(p*100)+'%: the spin ended '+Math.round(Math.acos(Math.max(-1,Math.min(1,2*p-1)))/D2R)+'° from the +'+AXL[L.m]+' axis, so P = cos²('+(Math.acos(Math.max(-1,Math.min(1,2*p-1)))/D2R/2).toFixed(0)+'°).')})};
+   return {}}
+  var s=card.shot,box=el('div','cfopts',null,ctl),sel=-1,fired=!!rec.ok,fb=el('div','cfexp',null,ctl),fb2=el('div','cf3dbtns','<button type="button" class="cfbtn pri cffire" disabled>🔒 Commit your prediction first</button>',ctl),fbtn=fb2.querySelector('button');S.set(s.cfg);
+  el('div','cfpt','YOUR PREDICTION',box);s.o.forEach(function(t,i){var b=el('button','cfopt',t,box);b.type='button';b.onclick=function(){if(fired)return;sel=i;[].forEach.call(box.querySelectorAll('.cfopt'),function(x){x.classList.toggle('sel',x===b)});fbtn.disabled=false;fbtn.textContent='⚡ Prepare, wait '+(+(+s.cfg.t).toFixed(2))+' ns, measure 200 spins'}});
+  if(fired){fbtn.disabled=false;fbtn.textContent='⚡ Run it again';box.querySelectorAll('.cfopt')[s.a].classList.add('good');fb.innerHTML=s.why}
+  var inst={manual:function(go){inst._go=go}};
+  fbtn.onclick=function(){if(S.busy()||(sel<0&&!fired))return;fbtn.disabled=true;S.set(s.cfg);S.fire(200,function(){fbtn.disabled=false;fbtn.textContent='⚡ Run it again';if(fired)return;fired=true;var ok=sel===s.a;if(!ok){rec.w=(rec.w||0)+1;save()}
+    [].forEach.call(box.querySelectorAll('.cfopt'),function(x,i){if(i===s.a)x.classList.add('good');else if(i===sel)x.classList.add('meh')});
+    fb.innerHTML=(ok?'<b>Your prediction was spot on.</b> ':'<b>Not what you predicted, and that\'s exactly why physicists run experiments.</b> ')+s.why+'<p class="cfsmall">With 200 spins the counts wobble by a few percent each run, like a real scanner\'s signal.</p>';if(inst._go)inst._go(ok?'<b>Prediction confirmed.</b>':'<b>Experiment done.</b> Now you know.')})};
+  return inst};
+ CF.bloch=bloch;CF.blochP=pPlus;
+ var css=document.createElement('style');css.textContent='.cfbl{grid-template-columns:1fr 1fr}.cfbl select{width:100%}@media (max-width:560px){.cfbl{grid-template-columns:1fr}}';document.head.appendChild(css);
+})();
+/* ===== Case file QM-03: The Spin That Keeps Time (the Quantum Level 3 project) ===== */
+/* Built from Quantum Level 3: complex numbers (|z|, e^(iθ), z*z = |z|²), amplitudes add then square
+   (P = |a|² + |b|² + 2|a||b|cos φ), plane waves (p = ħk, E = ħω, ω = ħk²/2m) and spreading packets,
+   operators (p̂ = −iħ d/dx), eigenvalues, ⟨A⟩ and ΔA = √(⟨A²⟩ − ⟨A⟩²), [x̂, p̂] = iħ and ΔAΔB ≥ ½|⟨[Â,B̂]⟩|,
+   the oscillator (Eₙ = (n + ½)ħω, ω = √(k/m), Hermite wavefunctions, 16% outside the turning points),
+   ladder operators (â†|n⟩ = √(n+1)|n+1⟩, â|n⟩ = √n|n−1⟩, N̂ = â†â), kets and P = |⟨a|ψ⟩|², Pauli
+   matrices, and time evolution e^(−iEt/ħ): a spin precesses at the Larmor frequency f = ΔE/h (MRI).
+   Constants: ħ = 1.05e-34 J s, h = 6.63e-34 J s, e = 1.6e-19 C, mₑ = 9.11e-31 kg, mₚ = 1.67e-27 kg. */
+(function(){
+ var AX='stroke="#5fd4ff" stroke-width="2" fill="none"',TX='fill="#bfe3ff" font-size="12" font-family="ui-monospace,monospace"';
+ function svg(inner){return '<svg viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg">'+inner+'</svg>'}
+ function curve(f,x0,x1,col,dash){var d='';for(var i=0;i<=120;i++){var u=i/120,p=f(u);d+=(i?'L':'M')+(x0+(x1-x0)*u).toFixed(1)+' '+p.toFixed(1)}return '<path d="'+d+'" stroke="'+(col||'#e8f4ff')+'" stroke-width="3" fill="none" stroke-linecap="round"'+(dash?' stroke-dasharray="5 4"':'')+'/>'}
+ function arr(x1,y1,x2,y2,col,lab,lx,ly){var a=Math.atan2(y2-y1,x2-x1),h=10;return '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+col+'" stroke-width="3"/><path d="M'+x2+' '+y2+' L'+(x2-h*Math.cos(a-0.4)).toFixed(1)+' '+(y2-h*Math.sin(a-0.4)).toFixed(1)+' L'+(x2-h*Math.cos(a+0.4)).toFixed(1)+' '+(y2-h*Math.sin(a+0.4)).toFixed(1)+'Z" fill="'+col+'"/>'+(lab?'<text x="'+lx+'" y="'+ly+'" '+TX+' fill="'+col+'">'+lab+'</text>':'')}
+ /* Day 1: the receiver's fringes, I = 1000|a + b e^(iφ)|² with a = 0.6, b = 0.4, plus counting noise */
+ var D1=[[0,993],[45,866],[90,512],[135,186],[180,44],[225,177],[270,529],[315,851],[360,1004]];
+ /* Day 4: measured vibrational levels of the molecule (eV), Eₙ = (n + ½)ħω with ħω = 0.358 eV */
+ var D4=[[0,0.181],[1,0.535],[2,0.897],[3,1.250],[4,1.614],[5,1.966]];
+ /* Day 6: tomography, the fraction "up along θ" for a spin at 106° in the x–z plane, 400 spins per angle */
+ var D6=[[0,0.355],[30,0.627],[60,0.840],[90,0.983],[120,0.978],[150,0.866],[180,0.633],[210,0.389],[240,0.150],[270,0.023],[300,0.017],[330,0.132]];
+ function psiN(n,x){var p0=Math.pow(Math.PI,-0.25)*Math.exp(-x*x/2);if(n===0)return p0;var p1=Math.SQRT2*x*p0;for(var k=2;k<=n;k++){var p2=Math.sqrt(2/k)*x*p1-Math.sqrt((k-1)/k)*p0;p0=p1;p1=p2}return p1}
+ function outside(n){var A=Math.sqrt(2*n+1),s=0,dx=0.002;for(var x=A;x<A+12;x+=dx){var p=psiN(n,x+dx/2);s+=p*p*dx}return 2*s}
+ var amp=function(V){var a=V.a?V.a.v:0.6,b=V.b?V.b.v:0.4;return [Math.max(a,b),Math.min(a,b)]},hwV=function(V){return V.hw?V.hw.v:0.358},fLV=function(V){return V.fL?V.fL.v:63.95};
+
+CASE({id:'qm3',track:'qm',level:3,code:'QM-03',title:'The Spin That Keeps Time',
+ tagline:'A hospital\'s new MRI scanner won\'t be switched on until a physicist signs off every part of it. Its signals, its electrons, its molecules, its radio waves and the protons ticking inside every patient all run on the mathematics of this level. Prove each one.',
+ teaser:'Your Level 3 goal: a 7-day investigation that signs off an MRI scanner. Pull hidden amplitudes out of an interference pattern, derive [x̂, p̂] = iħ, count the scanner\'s radio photons, rebuild a proton\'s spin from measurements, and finish by driving a live 3D spin through the scanner\'s magnetic field.',
+ badge:{name:"Spin Doctor",icon:"🧲"},
+ clues:["Arrows with a length and a phase. Day 1: add two of them and watch a signal cancel itself.",
+  "P = |a + b|², not |a|² + |b|². Day 1: fit a fringe pattern and find both hidden amplitudes.",
+  "p = ħk, and packets spread. Day 2: watch a single electron spread across a room.",
+  "p̂ = −iħ d/dx. Day 3: prove which states have a certain momentum.",
+  "⟨E⟩ is an average no single measurement ever gives. Day 3: find it, and its spread.",
+  "[x̂, p̂] = iħ. Day 3: derive it in four lines.",
+  "E = (n + ½)ħω. Day 4: read a molecule's zero-point energy off real data.",
+  "16% of the time it's where it can't be. Day 4: measure that yourself.",
+  "â† climbs one rung. Day 5: count the radio photons an MRI scanner fires.",
+  "P = |⟨a|ψ⟩|². Day 6: rebuild a proton's spin state from measurements.",
+  "Pauli matrices turn spin into 2 × 2 arithmetic. Day 6: predict measurements along x and z.",
+  "Spins precess at the Larmor frequency. Day 7: drive a live 3D proton spin in an MRI scanner."],
+ promise:["Pull two hidden amplitudes out of an interference pattern","Watch a single electron spread to the size of a room, and prove why","Derive [x̂, p̂] = iħ and read a molecule's zero-point energy off real data","Count the radio photons an MRI scanner fires, using ladder operators","Rebuild a proton's spin from measurements, then drive a live 3D spin through an MRI field"],
+ intro:'<p>The hospital\'s new MRI scanner needs its physics signed off before it scans anyone: the receiver, the beam next door, the vibrating molecules, the radio photons and the protons spinning inside you.</p><p>Over seven days you\'ll prove each part works, then run the scanner yourself.</p><p class="cfsmall">About 5 to 8 hours. Day 7, at the weekend, is the longest.</p>',
+ video:{yt:'cUzklzVXJwo',title:'How Imaginary Numbers Were Invented',by:'Veritasium',
+  intro:'Before the project, watch Veritasium tell the story of the square root of −1: a number mathematicians fought for centuries before admitting it was real enough. This level runs on it: every amplitude in your project is a complex number, and on Day 7 its phase is literally the angle of a spinning proton.',
+  watch:['Why did people first need square roots of negative numbers, even though they seemed impossible?','How did solving cubic equations force mathematicians to accept them?','What does multiplying by i do to a number, if you picture it as an arrow?','Where do complex numbers turn up in physics by the end of the video?'],
+  reflect:['In your own words, why did "imaginary" numbers end up being accepted, even before anyone could picture them?','Why might nature need numbers that carry a phase (an angle) as well as a size?']},
+ days:[
+ /* ---------------- DAY 1 ---------------- */
+ {t:'The signal that cancels itself',sub:'Add complex amplitudes, fit an interference pattern and find two hidden amplitudes',mins:45,cards:[
+  {k:'T',h:`<h2>Exhibit A: the receiver</h2><p>The scanner's receiver combines a radio signal arriving by two routes, A and B. An engineer delays route B, shifting its phase by φ, and logs the reading:</p><table class="cftab"><tr><th>Phase shift φ (°)</th><td>0</td><td>45</td><td>90</td><td>135</td><td>180</td><td>225</td><td>270</td><td>315</td><td>360</td></tr><tr><th>Reading</th><td>993</td><td>866</td><td>512</td><td>186</td><td>44</td><td>177</td><td>529</td><td>851</td><td>1004</td></tr></table><ul class="cfdata"><li><b>Route A alone</b> about 360</li><li><b>Route B alone</b> about 160</li></ul><p>At 180° the signal almost vanishes, though both routes are on. Today: explain the dip, and find the two amplitudes hidden in this table.</p>`},
+  {k:'think',p:'Route A alone gives 360 and route B alone gives 160, yet together they give almost nothing at 180°. What\'s the best explanation?',o:[
+   ['Each route has a complex amplitude. Amplitudes add first and are squared afterwards, so two amplitudes pointing opposite ways can cancel.',1,'That\'s the core rule of Level 3: P = |a + b|². Readings (probabilities) don\'t add; amplitudes do. Opposite phases subtract before you square.'],
+   ['The two signals use up each other\'s energy.',0,'Energy isn\'t destroyed at the dark point: it turns up at other phases, where the reading is bigger than 360 + 160.'],
+   ['The readings just add: 360 + 160 = 520, and the dip is noise.',0,'A dip from 520 to 44, repeated smoothly across the table, isn\'t noise. Simple adding can\'t give anything below 520 or above it.'],
+   ['Route B switches off when it\'s delayed.',0,'Then the reading would sit at 360, not swing from 44 to 1004.']]},
+  {k:'calc',p:'Warm-up with arrows. Route A has amplitude a = 0.6 and route B has amplitude b = 0.4i (an arrow of length 0.4 at 90°). What is |a + b|²?',a:0.52,tol:0.02,u:'',
+   hints:['a + b = 0.6 + 0.4i.','|z|² = (real part)² + (imaginary part)².'],e:'|0.6 + 0.4i|² = 0.36 + 0.16 = 0.52. At 90° the arrows are perpendicular, so the squares just add: no interference. That\'s why the reading at 90° (512) is close to 360 + 160 = 520.'},
+  {k:'fit',tag:'DATA',p:'The reading should follow I = 1000 × |a + b e<sup>iφ</sup>|² = 1000(a² + b² + 2ab cos φ). Find the two amplitude sizes a and b that fit the receiver\'s data.',
+   par:[['a','amplitude a (route A)',0,1,0.01,0.5,2],['b','amplitude b (route B)',0,1,0.01,0.2,2]],
+   f:function(x,P){return 1000*(P.a*P.a+P.b*P.b+2*P.a*P.b*Math.cos(x*Math.PI/180))},data:D1,x0:0,x1:360,y0:0,y1:1100,xl:'phase shift φ (°)',yl:'reading',tol:0.025,
+   save:[['a','Amplitude of route A',''],['b','Amplitude of route B','']],
+   hints:['At φ = 0 the arrows line up: 1000(a + b)² ≈ 1000, so a + b ≈ 1.','At φ = 180° they oppose: 1000(a − b)² ≈ 40, so a − b ≈ 0.2.'],
+   e:'a = 0.6 and b = 0.4. Check against the engineer: route A alone gives 1000 × 0.36 = 360 and route B alone 1000 × 0.16 = 160. Together they swing between 1000(0.6 + 0.4)² = 1000 and 1000(0.6 − 0.4)² = 40.'},
+  {k:'derive',tag:'PROOF',p:'Prove the interference formula. Show that |a + b e<sup>iφ</sup>|² = a² + b² + 2ab cos φ (a and b real).',
+   lines:[['|a + b e<sup>iφ</sup>|² = (a + b e<sup>iφ</sup>)* (a + b e<sup>iφ</sup>)','start'],['= (a + b e<sup>−iφ</sup>)(a + b e<sup>iφ</sup>)','The conjugate flips the sign of i'],['= a² + b² + ab(e<sup>iφ</sup> + e<sup>−iφ</sup>)','Multiply out, using e<sup>−iφ</sup>e<sup>iφ</sup> = 1'],['= a² + b² + 2ab cos φ','Euler: e<sup>iφ</sup> + e<sup>−iφ</sup> = 2cos φ']],
+   extra:['= a² + b², because probabilities add','Square each term separately','Set φ = 0 first'],
+   e:'The first two terms are what you\'d get with no interference. The extra 2ab cos φ is the interference term: positive near 0°, negative near 180°, zero at 90°.'},
+  {k:'calc',p:'The <b>visibility</b> of fringes is (I<sub>max</sub> − I<sub>min</sub>) ÷ (I<sub>max</sub> + I<sub>min</sub>) = 2ab ÷ (a² + b²). Using your fitted amplitudes, what is it?',a:function(V){var q=amp(V);return 2*q[0]*q[1]/(q[0]*q[0]+q[1]*q[1])},tol:0.03,u:'',save:['vis','Fringe visibility',''],
+   hints:['2 × 0.6 × 0.4 = 0.48.','a² + b² = 0.52.'],e:'0.48 ÷ 0.52 = 0.92. Perfect fringes (visibility 1) need equal amplitudes, so the dark points reach exactly zero.'},
+  {k:'plot',tag:'EXPLORE',p:'Change a, b and the phase. The orange curve is quantum (amplitudes add). The dashed line is what you\'d get if readings simply added. Where is quantum brighter? Darker? Can you make the dark point reach exactly zero?',
+   par:[['a','amplitude a',0,1,0.01,0.6,2],['b','amplitude b',0,1,0.01,0.4,2],['ph','phase φ',0,360,1,120,0,'°']],
+   f:function(x,P){return 1000*(P.a*P.a+P.b*P.b+2*P.a*P.b*Math.cos(x*Math.PI/180))},f2:function(x,P){return 1000*(P.a*P.a+P.b*P.b)},markX:function(P){return P.ph},markl:'φ',
+   read:function(P){var it=2000*P.a*P.b*Math.cos(P.ph*Math.PI/180);return '<div class="cfreadg"><span>No interference <b>'+Math.round(1000*(P.a*P.a+P.b*P.b))+'</b></span><span>Interference term <b>'+(it>=0?'+':'')+Math.round(it)+'</b></span><span>Quantum reading <b>'+Math.round(1000*(P.a*P.a+P.b*P.b)+it)+'</b></span></div>'},x0:0,x1:360,y0:0,y1:1100,xl:'phase shift φ (°)',yl:'reading'},
+  {k:'calc',p:'At what phase between 0° and 180° does the quantum reading equal the "no interference" reading exactly? Give it in degrees.',a:90,tol:0.01,u:'°',hints:['The interference term is 2ab cos φ.'],e:'When cos φ = 0, at φ = 90°. The arrows are at right angles, so the squares simply add, like Pythagoras.'},
+  {k:'choice',p:'The engineer wants the signal to vanish <i>completely</i> at 180°. What must be true?',o:['The two amplitudes must be equal in size','Route B must be switched off','The phase must be 0°','Both amplitudes must be bigger than 0.5'],a:0,
+   why:{1:'Then there\'s nothing to interfere with: the reading would be a flat 360.',2:'At 0° the arrows add: that\'s the brightest point.',3:'Size alone doesn\'t matter: a = 0.9 and b = 0.6 still leave (0.3)² behind.'},
+   e:'At 180° the reading is 1000(a − b)². It\'s zero only when a = b: equal arrows pointing opposite ways cancel exactly.'},
+  {k:'calc',p:'The engineer halves the amplitude of the weaker route. What is the new reading at 180°?',a:function(V){var q=amp(V);return 1000*Math.pow(q[0]-q[1]/2,2)},tol:0.03,u:'',
+   hints:['The weaker amplitude goes from 0.4 to 0.2.','At 180°: 1000(a − b)².'],e:'1000 × (0.6 − 0.2)² = 160. Weakening one route makes the dark point <i>brighter</i>: there\'s less left to cancel with. Classically, turning something down could never brighten anything.'},
+  {k:'draw',tag:'SKETCH',p:'Draw the amplitudes as arrows: a (length 0.6) along the horizontal axis, then b (length 0.4) starting from the tip of a at an angle of 120°, and finally the arrow for a + b. Its length squared is the reading.',guide:'grid',
+   look:[['strokes',3,'Three arrows drawn'],['up',1,'b tilted upwards'],['ink',2,'Arrows joined tip to tail']],
+   model:svg('<line x1="20" y1="160" x2="300" y2="160" stroke="#5fd4ff" stroke-width="1" stroke-dasharray="3 4"/>'+arr(40,160,220,160,'#e8f4ff','a = 0.6',110,180)+arr(220,160,160,56,'#ffb547','b = 0.4 at 120°',196,92)+arr(40,160,160,56,'#7ef9ff','a + b',62,96)),
+   tips:['Tip to tail: b starts where a ends.','At 120° the arrows partly oppose, so a + b is shorter than a alone: |a + b|² = 0.36 + 0.16 + 2(0.24)(−0.5) = 0.28, a reading of 280.','Quantum mechanics is arrow addition, then squaring.']},
+  {k:'explain',tag:'THEORY',title:'Amplitudes, not probabilities',p:'Explain why the receiver\'s reading can drop to almost nothing even though both routes carry a signal. Use complex amplitudes, the phase, the interference term and your fitted values.',min:70,
+   c:[['Each route has a complex amplitude (an arrow with a size and a phase)',['amplitude','arrow','complex'],{all:['route|path|way|each|every','amplitude|arrow|complex|phase|number']}],['Amplitudes add first, then you square',['add','sum','a + b','then square','squar'],{all:['add|adds|added|adding|sum|combine|together','then|before|first|after|square|squared|squaring']}],['The phase difference decides whether they reinforce or cancel',['phase','180','opposite','cancel'],{all:['phase|angle|direction|line up|lined up|point|opposite|out of step|in step','reinforce|cancel|cancels|add up|destructive|constructive|bright|dark']}],['The interference term 2ab cos φ',['2ab','cos','interference term','interference']],['|ψ|² = ψ*ψ turns an amplitude into a reading',['conjugate','ψ*ψ','|ψ|²','modulus','squared']],['Fitted a = 0.6 and b = 0.4',['0.6','0.4','360','160']]],
    model:'<p>Each route gives the signal a <b>complex amplitude</b>: an arrow with a size and a <b>phase</b>. Quantum mechanics says you <b>add the amplitudes first and square afterwards</b>: reading = |a + b e<sup>iφ</sup>|², where squaring means multiplying by the complex conjugate.</p><p>Multiplying out gives a² + b² + <b>2ab cos φ</b>. The first two terms are the separate readings (360 and 160, from a = 0.6 and b = 0.4). The last is the <b>interference term</b>. At 0° the arrows line up and the reading is 1000(1.0)² = 1000, more than the sum. At 180° they point opposite ways and nearly cancel: 1000(0.2)² = 40. At 90° the interference term vanishes. The dip can only reach zero if the two amplitudes are equal, which is why halving one route brightens the dark point.</p>'}
  ]},
  /* ---------------- DAY 2 ---------------- */
@@ -845,97 +950,4 @@ CASE({id:'qm4',track:'qm',level:4,code:'QM-04',title:'The Element That Wasn\'t',
  /* Day 6: the Casimir pressure, π²ħc/240d⁴ (130 kPa at 10 nm), plus 3% noise */
  var D6=[[10,134],[15,24.3],[20,8.04],[30,1.52],[40,0.496],[60,0.0995],[80,0.0321],[100,0.013]];
  var rV=function(V){return V.r?V.r.v:0.80},T1V=function(V){return V.T1?V.T1.v:50},T2V=function(V){return V.T2?V.T2.v:20},grV=function(V){return V.gr?V.gr.v:7.854},
-  nCV=function(V){return V.nC?V.nC.v:2},ACV=function(V){return V.AC?V.AC.v:3},m0V=function(V){return V.m0?V.m0.v:0.511},nKV=function(V){return V.nK?V.nK.v:4},P10V=function(V){return V.P10?V.P10.v:130};
- function purityTxt(r){return r>0.995?'pure':r<0.02?'completely mixed':'mixed'}
-
-CASE({id:'qm5',track:'qm',level:5,code:'QM-05',title:'The Frontier Proposal',
- tagline:'A new lab wants millions to build a quantum computer, an antimatter wing and a chip powered by empty space. The proposal makes seven bold claims. Some are true, some are wishful thinking. The review panel needs a physicist to test every one.',
- teaser:'Your Level 5 goal: a 7-day investigation that reviews a proposal for a lab at the frontier of physics. Catch a "perfect" qubit source making mixtures, measure how fast qubits forget, prove that a CNOT can\'t copy, check whether a machine can break RSA, weigh antimatter and fit the force of empty space, and finish by running a live two-qubit quantum processor.',
- badge:{name:"Frontier Physicist",icon:"🔭"},
- clues:["Coherences live off the diagonal of ρ. Day 1: catch a \"perfect\" qubit source making mixtures.",
-  "T₂ is how long a superposition survives. Day 2: measure it, and test a bold claim about it.",
-  "Decoherence makes things look classical, but it doesn't pick the outcome. Day 2: spot the flaw in the proposal.",
-  "H twice gives back |0⟩: two routes cancel. Day 3: prove that HZH acts like X.",
-  "A CNOT can't copy a superposition. Day 3: prove why the proposal's backup plan makes a Bell pair instead.",
-  "Grover takes √N steps, and one good qubit needs about 1000 noisy ones. Day 4: can this machine break RSA?",
-  "E² = (pc)² + (mc²)². Day 5: weigh a mystery particle from its cloud-chamber tracks.",
-  "Annihilation gives two 511 keV photons, back to back. Day 5: locate a positron from a timing gap.",
-  "Every loop costs a factor of α ≈ 1/137. Day 6: see why five loops give ten significant figures.",
-  "A particle is one quantum of a field. Day 6: count the energy in a Fock state.",
-  "Fewer modes fit between the plates. Day 6: fit the Casimir force of empty space.",
-  "Gravity and dark matter aren't in the Standard Model. Day 6: catch the proposal overreaching. Day 7: run the machine live."],
- promise:["Catch a \"perfect\" qubit source making mixtures, using density matrices and the Bloch ball","Measure how fast a quantum computer's qubits forget, and prove that a CNOT can't copy a qubit","Find out whether a 1000-qubit machine could really break the internet's encryption","Weigh antimatter from its tracks, and fit the force that empty space exerts on two plates","Run a live two-qubit quantum processor: superposition, entanglement and decoherence you can watch"],
- intro:'<p>The Frontier Lab wants a fortune to build a quantum computer, an antimatter wing with a positron source, and a "vacuum chip" whose plates are pushed together by nothing at all. Its proposal makes seven claims.</p><p>Over seven days, test each one with data, run the processor yourself and write the panel\'s verdict.</p><p class="cfsmall">About 6 to 8 hours in total. Day 7, on a weekend, is the longest.</p>',
- video:{yt:'-UrdExQW0cs',title:'What makes quantum computers SO powerful?',by:'Veritasium',
-  intro:'Before the project, watch Veritasium explain how a quantum computer could one day break the encryption that protects the internet, and why people are already preparing for it. Everything in it is in this level: superposition, interference, Shor\'s algorithm and why big error-free quantum computers are so hard to build. On Day 4 you\'ll check whether the proposal\'s machine is anywhere close.',
-  watch:['Why would anyone store encrypted messages today that they can\'t yet read?','What hard maths problem keeps RSA encryption safe, and why is it hard for ordinary computers?','How does the quantum computer use superposition and interference, rather than just trying every answer at once?','What is being done to protect our data before big quantum computers arrive?'],
-  reflect:['In your own words, why can\'t a quantum computer simply read out every answer in its superposition at once?','Why do you think building a quantum computer big enough to break RSA is so hard?']},
- days:[
- /* ---------------- DAY 1 ---------------- */
- {t:'The source that isn\'t pure',sub:'Density matrices, purity and the Bloch ball: is a "perfect" superposition really a mixture?',mins:45,cards:[
-  {k:'T',h:`<h2>Exhibit A: the qubit source</h2><p>The proposal opens boldly: <i>"Claim A: our source makes every qubit in the perfect superposition |+⟩ = (|0⟩ + |1⟩)/√2."</i></p><p>The panel's technician took 2000 qubits from the source and measured 1000 along z (the 0/1 basis) and 1000 along x (the +/− basis, |±⟩ = (|0⟩ ± |1⟩)/√2). A perfect |+⟩ would give + every time. What does the source really make?</p><table class="cftab"><tr><th>Measured along</th><th>Result</th><th>Count</th><th>Result</th><th>Count</th></tr><tr><th>z</th><td>0</td><td>503</td><td>1</td><td>497</td></tr><tr><th>x</th><td>+</td><td>902</td><td>−</td><td>98</td></tr></table>`},
-  {k:'think',p:'Along z the counts are 50/50, exactly what |+⟩ predicts. Why isn\'t that enough to back Claim A?',o:[
-   ['A 50/50 mixture of |0⟩ and |1⟩ also gives 50/50 along z. Only a measurement along x tells a superposition from a mixture, because only the superposition has coherences.',1,'Right. The diagonal of ρ (the populations) is the same for both. The off-diagonal coherences only show up when you measure along x.'],
-   ['It is enough: 50/50 along z proves it\'s a superposition.',0,'A noisy source that makes |0⟩ half the time and |1⟩ the other half gives 50/50 too, with no superposition at all.'],
-   ['The counts along z should be exactly 500 and 500, so the source is faulty.',0,'With 1000 qubits the counts wobble by about ±16. 503 and 497 are perfectly consistent with 50/50.'],
-   ['Measuring along z destroys the qubits, so the result means nothing.',0,'Each qubit is changed by the measurement, but the statistics of the results are exactly what you need.']]},
-  {k:'calc',p:'Warm-up. A faulty source makes |0⟩ 70% of the time and |1⟩ 30% of the time, at random. Its density matrix is ρ = 0.7|0⟩⟨0| + 0.3|1⟩⟨1| = (0.7 0 / 0 0.3). What is its purity Tr(ρ²)?',a:0.58,tol:0.01,u:'',
-   hints:['ρ² is diagonal too: square each diagonal entry.','Tr(ρ²) = 0.7² + 0.3².'],e:'Tr(ρ²) = 0.49 + 0.09 = 0.58, well below 1: a mixed state. With nothing off the diagonal, it can never interfere.'},
-  {k:'T',h:`<h3>From counts to a density matrix</h3><p>Every qubit state, pure or mixed, is a point in the <b>Bloch ball</b>. For a state in the x–z plane (all this source makes), its density matrix and its arrow (x, z) are:</p><div class="eq">ρ = ½ (1 + z &nbsp; x / x &nbsp; 1 − z), &nbsp; z = P(0) − P(1), &nbsp; x = P(+) − P(−)</div><ul class="cfdata"><li><b>Arrow length</b> r = √(x² + z²)</li><li><b>r = 1</b> on the surface: pure</li><li><b>r below 1</b> inside: mixed</li><li><b>r = 0</b> the centre: completely mixed, ρ = ½ × identity</li><li><b>Check</b> |+⟩: x = 1, z = 0, off-diagonal entries ½, as in the lesson</li></ul>`},
-  {k:'calc',p:'Use the technician\'s counts. What is the source\'s x = P(+) − P(−)?',a:0.804,tol:0.01,u:'',save:['x','Bloch x of the source, from the counts',''],
-   hints:['P(+) = 902 ÷ 1000.'],e:'x = 0.902 − 0.098 = 0.804, and z = 0.503 − 0.497 = 0.006, so the arrow lies almost exactly along x. The coherence (off-diagonal entry) is x/2 = 0.402, where a perfect |+⟩ has 0.5.'},
-  {k:'derive',tag:'PROOF',p:'Prove the purity rule for a qubit: Tr(ρ²) = ½(1 + x² + z²) = ½(1 + r²).',
-   lines:[['ρ = ½ (1 + z &nbsp; x / x &nbsp; 1 − z)','start'],['ρ² = ¼ ((1 + z)² + x² &nbsp; … / … &nbsp; x² + (1 − z)²)','Multiply the matrix by itself: row times column'],['Tr(ρ²) = ¼ [(1 + z)² + (1 − z)² + 2x²]','The trace adds the diagonal entries'],['= ¼ [2 + 2z² + 2x²] = ½(1 + r²)','(1 + z)² + (1 − z)² = 2 + 2z²']],
-   extra:['Square each entry of ρ separately','Off-diagonal entries never count','The trace of ρ² is the trace of ρ, squared'],
-   e:'So purity depends only on the arrow\'s length: 1 on the surface (r = 1), ½ at the centre (r = 0). Shortening the arrow and losing purity are the same thing.'},
-  {k:'fit',tag:'DATA',p:'<b>Phase sweep.</b> To be sure the arrow isn\'t tilted, the technician turns each qubit\'s phase by φ (a turn round z) before measuring along x, 1000 qubits per setting. The fraction "+" should be ½(1 + r cos(φ − φ₀)), where r is the arrow\'s length and φ₀ its direction round the equator. Find r and φ₀.',
-   par:[['r','arrow length r',0,1,0.01,0.5,2],['ph','direction φ₀',-90,90,1,40,0,'°']],
-   f:function(x,P){return 0.5*(1+P.r*Math.cos((x-P.ph)*Math.PI/180))},data:D1,x0:0,x1:330,y0:0,y1:1.1,xl:'phase turned φ (°)',yl:'fraction measured +',tol:0.025,
-   save:[['r','Length of the source\'s Bloch arrow','']],
-   hints:['The fraction peaks at φ = 0, so φ₀ is close to 0.','The peak is ½(1 + r) ≈ 0.9 and the dip ½(1 − r) ≈ 0.1.'],
-   e:'r = 0.80 and φ₀ = 0°. The arrow points along x, but it is only 80% as long as a pure state\'s: the source makes a mixed state.'},
-  {k:'calc',p:'Using your fitted length, what is the source\'s purity, Tr(ρ²) = ½(1 + r²)?',a:function(V){var r=rV(V);return 0.5*(1+r*r)},tol:0.02,u:'',save:['pur','Purity of the source',''],
-   e:'½(1 + 0.64) = 0.82. A perfect superposition has purity 1 and a coin-toss mixture ½. Claim A fails.'},
-  {k:'plot',tag:'EXPLORE',p:'Slide the arrow length r from 1 (a perfect superposition) down to 0 (a 50/50 mixture). The orange curve is the phase sweep; the dashed curve is what a perfect |+⟩ gives. Watch the coherence and the purity.',
-   par:[['r','arrow length r',0,1,0.01,0.8,2]],f:function(x,P){return 0.5*(1+P.r*Math.cos(x*Math.PI/180))},f2:function(x){return 0.5*(1+Math.cos(x*Math.PI/180))},
-   read:function(P){return '<div class="cfreadg"><span>Coherence (off-diagonal) <b>'+(P.r/2).toFixed(2)+'</b></span><span>Purity <b>'+(0.5*(1+P.r*P.r)).toFixed(2)+'</b></span><span>State <b>'+purityTxt(P.r)+'</b></span></div>'},x0:0,x1:360,y0:0,y1:1.1,xl:'phase turned φ (°)',yl:'fraction measured +'},
-  {k:'calc',p:'The panel suspects the source makes a perfect |+⟩ some of the time and a completely random qubit (ρ = ½ × identity) the rest. With a fraction p perfect, ρ = p|+⟩⟨+| + (1 − p)½I. Its off-diagonal entry is p/2, so x = p. What fraction p of the qubits come out perfect? Give it as a decimal.',a:function(V){return rV(V)},tol:0.02,u:'',
-   hints:['The arrow lies along x, so x = r.'],e:'p = r = 0.80: one qubit in five is scrambled by noise before it leaves the source. That\'s ρ = Σpᵢ|ψᵢ⟩⟨ψᵢ| at work.'},
-  {k:'choice',p:'Where is the source\'s state in the Bloch ball?',o:['Inside the ball, 0.8 of the way from the centre towards |+⟩','On the surface, at |+⟩','At the centre','At the top, |0⟩'],a:0,
-   why:{1:'Only pure states sit on the surface, and r = 0.8 < 1.',2:'The centre is the completely mixed state, r = 0: the x counts would then be 50/50.',3:'|0⟩ would give 0 every time along z, not 503 and 497.'},
-   e:'Mixing shortens the Bloch arrow. This source sits inside the ball on the x axis, at r = 0.8.'},
-  {k:'draw',tag:'SKETCH',p:'Sketch a slice through the Bloch ball (a circle) with |0⟩ at the top and |1⟩ at the bottom. Mark the perfect |+⟩, the 50/50 mixture, and the source\'s real state.',guide:'circle',
-   look:[['dots',2,'Points marked'],['h',1,'An arrow along x'],['strokes',3,'Several things drawn']],
-   model:svg(ballSvg(160,100,80)+'<text x="150" y="12" '+TX+'>|0⟩</text><text x="150" y="198" '+TX+'>|1⟩</text>'+dot(240,100,'#7ef9ff','|+⟩ (pure)',246,90)+dot(160,100,'#ff5fa2','50/50 mixture',96,122)+arr(160,100,224,100,'#ffb547')+dot(224,100,'#ffb547','',0,0)+'<text x="186" y="142" '+TX+' fill="#ffb547">source: r = 0.8</text>'),
-   tips:['Pure states live on the surface; the perfect |+⟩ is on the equator, on the x axis.','The 50/50 mixture is the centre: no arrow at all.','The source is on the way between: an arrow 0.8 long, still pointing along x.']},
-  {k:'explain',tag:'THEORY',title:'Superposition or mixture?',p:'Write the panel\'s verdict on Claim A. Explain the difference between a superposition and a mixture, how the counts and the phase sweep show which the source makes, and what its purity tells you.',min:80,
-   c:[['A superposition has off-diagonal coherences; a mixture has none',['coheren','off-diagonal'],{all:['superposition|pure|coherent','mixture|mixed|mix|ensemble|statistical|coin|random','coheren|off diagonal|phase|phases|interference|no']}],['Measuring along z can\'t tell them apart; measuring along x can',['along x','along z','+/−','x basis'],{all:['z|up down|one direction|same axis','x|other direction|different direction|sideways|another axis|other axis','tell|tells|distinguish|difference|apart|differ']}],['The density matrix describes pure and mixed states',['density matrix','matrix']],['The Bloch arrow is shorter than 1: r = 0.80',['0.80','0.8','shorter','length'],{all:['arrow|vector|bloch|length','shorter|less than 1|below 1|not 1|smaller|inside|shrunk']}],['Purity ½(1 + r²) = 0.82, below 1',['purity','0.82']],['Verdict: the source is mixed, about 80% perfect, so Claim A fails',['claim a','fails','false','mixed'],{all:['mixed|mixture|mix|imperfect|not pure|not perfect','claim|source|false|fails|wrong|80']}]],
-   model:'<p>A <b>superposition</b> like |+⟩ and a 50/50 <b>mixture</b> of |0⟩ and |1⟩ give the same results <b>along z</b>: the diagonal of the <b>density matrix</b> is ½ and ½ in both. The difference is off the diagonal: only the superposition has <b>coherences</b>, and they show up <b>along x</b>, where |+⟩ gives + every time and the mixture gives 50/50.</p><p>The source gave + 902 times out of 1000, so x = 0.804, and the phase sweep confirmed an arrow of <b>length r = 0.80</b>, pointing along x but <b>shorter</b> than a pure state\'s. That puts it inside the Bloch ball, with <b>purity</b> ½(1 + r²) = <b>0.82</b>. It behaves like a perfect |+⟩ 80% of the time and a random qubit 20% of the time. <b>Verdict: Claim A fails.</b> The source makes a mixed state.</p>'}
- ]},
- /* ---------------- DAY 2 ---------------- */
- {t:'The qubits that forget',sub:'Decoherence: measure T₁ and T₂, test the proposal\'s memory claim, and face the measurement problem',mins:50,cards:[
-  {k:'T',h:`<h2>Exhibit B: the processor's memory</h2><p><i>"Claim B: our qubits hold their superpositions for 100 µs, long enough for 5000 gates."</i></p><p>The panel ran the two standard tests on one of the processor's qubits. Today: measure T₁ and T₂, and put Claim B to the test.</p><ul class="cfdata"><li><b>Energy loss (T₁)</b> X gate to |1⟩, wait, see how often it's still |1⟩: <b>P(1) = e<sup>−t/T₁</sup></b></li><li><b>Loss of coherence (T₂)</b> H gate to |+⟩, wait, measure the sideways part of the Bloch arrow (its coherence): it fades as <b>e<sup>−t/T₂</sup></b></li></ul>`},
-  {k:'think',p:'Nothing touches the qubit while it waits. So why does its superposition fade?',o:[
-   ['Stray photons, vibrations and atoms keep interacting with it. Each leaves a record of the qubit\'s state in the environment, entangling the two, so the qubit\'s own coherences fade.',1,'That\'s decoherence: the environment is constantly "measuring" the qubit. Looked at on its own, its superposition turns into a mixture.'],
-   ['The qubit runs out of energy, like a battery.',0,'Losing energy is T₁. A superposition can lose its coherence (T₂) without any energy changing at all.'],
-   ['Superpositions have a fixed lifetime set by Planck\'s constant.',0,'There is no built-in lifetime: colder, better isolated qubits keep their coherence longer.'],
-   ['Someone in the lab is secretly measuring it.',0,'Nobody needs to: the environment does it automatically.']]},
-  {k:'calc',p:'Energy test: after a 40 µs wait, the qubit was still |1⟩ in 449 runs out of 1000. Use P(1) = e<sup>−t/T₁</sup> to find T₁, in µs.',a:-40/Math.log(0.449),tol:0.02,u:'µs',save:['T1','Energy relaxation time T₁','µs'],
-   hints:['Take logs: ln P(1) = −t/T₁.','T₁ = −40 ÷ ln(0.449).'],e:'ln 0.449 = −0.801, so T₁ = 40 ÷ 0.801 = 50 µs.'},
-  {k:'fit',tag:'DATA',p:'Coherence test: the sideways length of the arrow after each wait. Fit C = C₀e<sup>−t/T₂</sup>, where C₀ is the starting length, to find T₂.',
-   par:[['C0','starting length C₀',0.5,1.2,0.01,0.8,2],['T2','coherence time T₂',2,100,0.5,60,1,'µs']],
-   f:function(x,P){return P.C0*Math.exp(-x/P.T2)},data:D2,x0:0,x1:60,y0:0,y1:1.1,xl:'waiting time t (µs)',yl:'coherence (sideways length)',tol:0.02,
-   save:[['T2','Coherence time T₂','µs']],
-   hints:['At t = 0 the arrow is full length, so C₀ ≈ 1.','The coherence falls to 1/e ≈ 0.37 when t = T₂: read off when that happens.'],
-   e:'C₀ = 1 and T₂ = 20 µs: after 20 µs only 37% of the coherence is left.'},
-  {k:'calc',p:'The lesson says T₂ can never be more than 2T₁. What is T₂ ÷ T₁ for this processor?',a:function(V){return T2V(V)/T1V(V)},tol:0.03,u:'',
-   e:'20 ÷ 50 = 0.4, comfortably below 2. As usual, the coherence goes first: the superposition is lost long before the energy.'},
-  {k:'calc',p:'Claim B says superpositions last 100 µs. What fraction of the coherence is left after 100 µs?',a:function(V){return Math.exp(-100/T2V(V))},tol:0.03,u:'',
-   hints:['e<sup>−100/T₂</sup>.'],e:'e<sup>−100/20</sup> = e<sup>−5</sup> = 0.0067: less than 1% is left. By 100 µs the "superposition" is a mixture.'},
-  {k:'calc',p:'One gate takes 50 ns. How many gates fit into one coherence time T₂?',a:function(V){return T2V(V)*1000/50},tol:0.03,u:'gates',save:['ng','Gates per coherence time','gates'],
-   hints:['20 µs = 20 000 ns.'],e:'20 000 ns ÷ 50 ns = 400 gates, not 5000. Claim B overstates the machine more than tenfold.'},
-  {k:'plot',tag:'EXPLORE',p:'A qubit starts in |+⟩. The orange curve is its coherence; the dashed curve is P(0), which climbs from ½ towards 1 as energy leaks away. Change T₁ and T₂, and move the time marker. Which effect wins on this machine?',
-   par:[['T1','T₁',5,100,1,50,0,'µs'],['T2','T₂',2,100,1,20,0,'µs'],['t','time t',0,100,0.5,20,1,'µs']],
-   f:function(x,P){return Math.exp(-x/Math.min(P.T2,2*P.T1))},f2:function(x,P){return 1-0.5*Math.exp(-x/P.T1)},markX:function(P){return P.t},markl:'t',
-   read:function(P){var T2=Math.min(P.T2,2*P.T1),C=Math.exp(-P.t/T2),z=1-Math.exp(-P.t/P.T1);return '<div class="cfreadg"><span>Coherence <b>'+C.toFixed(2)+'</b></span><span>P(0) <b>'+((1+z)/2).toFixed(2)+'</b></span><span>Purity <b>'+(0.5*(1+C*C+z*z)).toFixed(2)+'</b></span>'+(P.T2>2*P.T1?'<span>T₂ capped at 2T₁ <b>'+T2+' µs</b></span>':'')+'</div>'},x0:0,x1:100,y0:0,y1:1.1,xl:'waiting time t (µs)',yl:'coherence / P(0)'},
-  {k:'derive',tag:'PROOF',p:'Explain decoherence step by step: how does a superposition become a mixture without
+  nCV=function(V){return V.nC?V.nC.v:2},ACV=function(V){return V.AC?V.AC.v:3},m0V=function(V){return V.m0?V.m0.v:0.511},nKV=function(V){return V.nK?V.nK.v:4},P10V=function(V){return V.

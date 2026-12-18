@@ -81,6 +81,7 @@
       if (c.stat === 'at' && !isNum(c.at)) errs.push(cw + ': stat "at" needs a time "at"');
       if (c.min == null && c.max == null && c.value == null) errs.push(cw + ': needs "min", "max" or (for measured) "value"');
     });
+    (sc.chart || []).forEach(function (pn, i) { if (!pn || !Array.isArray(pn.signals) || !pn.signals.length) return errs.push(w + ' chart panel #' + i + ': needs a list of signals'); if (pn.signals.length > 1) errs.push(w + ' chart panel #' + i + ': one signal per panel (two units on one axis mislead)'); pn.signals.forEach(function (g) { if (!sig[g]) errs.push(w + ' chart panel #' + i + ': unknown signal ' + JSON.stringify(g)); }); });
     var d = sc.debrief, pts = d && Array.isArray(d.rubric) ? d.rubric.map(function (r) { return r && r.points; }).join() : '';
     need(d && isStr(d.question) && pts === '0,1,2,3' && d.rubric.every(function (r) { return isStr(r.answer); }), '"debrief" needs a question and a "rubric" of four answers worth 0, 1, 2 and 3 points, in that order');
     need(Array.isArray(sc.lessons) && sc.lessons.length > 0 && sc.lessons.every(function (l) { return isStr(l.unit); }), '"lessons" must list units, each with a "unit" id');
@@ -170,10 +171,11 @@
     }
     p.sel = sc.start.rodMode || 'MAN'; // 'MAN': rods stay where the scenario puts them; 'AUTO': rod control follows temperature
     var byId = {}; signalsDoc.signals.forEach(function (s) { byId[s.id] = s; });
-    var wanted = {}; (sc.success || []).concat(sc.measured || []).forEach(function (c) { wanted[c.signal] = 1; }); (sc.record && sc.record.signals || []).forEach(function (s) { wanted[s] = 1; });
+    var wanted = {}; (sc.success || []).concat(sc.measured || []).forEach(function (c) { wanted[c.signal] = 1; }); (sc.record && sc.record.signals || []).forEach(function (s) { wanted[s] = 1; }); (sc.chart || []).forEach(function (pn) { pn.signals.forEach(function (s) { wanted[s] = 1; }); });
     var read = {}, out = { scenarioId: sc.id, schemaVersion: VERSION, seed: sc.seed, dt: dt, times: [], series: {}, events: [] };
     Object.keys(wanted).forEach(function (id) { if (!byId[id]) throw new Error('Scenario ' + sc.id + ' uses an unknown signal "' + id + '"'); read[id] = reader(byId[id], M); out.series[id] = []; });
     var due = opts.skipEvents ? [] : sc.events.slice().sort(function (a, b) { return a.at - b.at; }), jobs = [];
+    M.niTick(p, dt); // instruments read once before the first record, so meters do not start at 0
     function record(t) { out.times.push(t); Object.keys(read).forEach(function (id) { out.series[id].push(read[id](p)); }); }
     var i = 0, R = { out: out, steps: steps, result: null, plant: p, step: function (n) {
       for (var m = 0; m < n && R.result === null; m++, i++) {

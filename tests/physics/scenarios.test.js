@@ -8,12 +8,13 @@ const ROOT = path.resolve(__dirname, '..', '..'), SH = path.join(ROOT, 'shared')
 const CR = require(path.join(SH, 'runner.js')), make = require(path.join(ROOT, 'core', 'plant-model.js'));
 const read = f => JSON.parse(fs.readFileSync(f, 'utf8'));
 const signals = read(path.join(SH, 'signals.json')), concepts = read(path.join(SH, 'concepts.json'));
-const SC_DIR = path.join(SH, 'scenarios'), files = fs.readdirSync(SC_DIR).filter(f => f.endsWith('.json')).sort();
+const SC_DIR = path.join(SH, 'scenarios'), files = fs.readdirSync(SC_DIR).filter(f => f.endsWith('.json') && f !== 'index.json').sort();
 const scenarios = files.map(f => ({ file: f, sc: read(path.join(SC_DIR, f)) }));
 const ctx = { signals: signals.signals.map(s => s.id), concepts: concepts.concepts.map(c => c.id) };
 const lessonIds = new Set(); (function walk(d) { fs.readdirSync(d, { withFileTypes: true }).forEach(e => { const f = path.join(d, e.name); if (e.isDirectory()) walk(f); else if (f.endsWith('.js')) for (const m of fs.readFileSync(f, 'utf8').matchAll(/\bid:\s*['"]([\w-]+)['"]/g)) lessonIds.add(m[1]); }); })(path.join(ROOT, 'src', 'content'));
 
 test('signals.json and concepts.json are valid', () => { assert.deepStrictEqual(CR.validateSignals(signals), []); assert.deepStrictEqual(CR.validateConcepts(concepts), []); });
+test('index.json lists every scenario once', () => { const L = read(path.join(SC_DIR, 'index.json')).scenarios; assert.deepStrictEqual(L.slice().sort(), scenarios.map(x => x.sc.id).sort()); });
 test('there are seven scenarios', () => assert.strictEqual(scenarios.length, 7));
 test('a file with an unknown schemaVersion is refused', () => { assert.match(CR.validateSignals({ schemaVersion: 2, signals: [] })[0], /unknown schemaVersion 2/); assert.throws(() => CR.assertValid(CR.validateSignals({ schemaVersion: 2 }))); });
 test('the validator catches a broken scenario', () => { const bad = JSON.parse(JSON.stringify(scenarios[0].sc)); bad.events.push({ at: 1e9, do: 'explode' }); bad.success[0].signal = 'no.such'; bad.debrief.rubric.pop(); const e = CR.validateScenario(bad, ctx).join('\n'); ['"do" must be one of', 'unknown signal', 'rubric'].forEach(s => assert.ok(e.includes(s), 'should mention ' + s + ':\n' + e)); });
