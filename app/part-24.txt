@@ -1,4 +1,12 @@
-tom:1.5px solid #222}
+m:14px;margin-bottom:18px}.cfpj{font:600 10px ui-monospace,monospace;letter-spacing:.16em;color:#6b6450}
+.cfx .cfpaper h1{color:#111;font:700 30px/1.2 Georgia,serif;margin:8px 0 6px;letter-spacing:0;text-shadow:none;background:none;-webkit-text-fill-color:#111}
+.cfpau{font-style:italic;color:#555;margin:0}
+.cfx .cfpaper h2{font:700 19px Georgia,serif;color:#111;margin:26px 0 8px;letter-spacing:0;text-transform:none;text-shadow:none}.cfpaper h2 span{color:#8a7f60;margin-right:6px}
+.cfx .cfpaper h3{font:italic 700 16px Georgia,serif;color:#222;margin:16px 0 4px}
+.cfx .cfpaper p,.cfx .cfpaper li,.cfx .cfpaper td,.cfx .cfpaper th,.cfx .cfpaper div{color:#1d2130}.cfx .cfpaper b,.cfx .cfpaper strong{color:#111}.cfpaper p{margin:0 0 10px}
+.cfabs{background:#ece6d6;border-left:3px solid #8a7f60;padding:4px 18px 8px;margin:0 0 6px}.cfx .cfabs h2{font-size:13px;font-family:ui-monospace,monospace;letter-spacing:.16em;text-transform:uppercase;margin:8px 0 4px}
+.cfpm{padding-left:22px}.cfpm li{margin:5px 0}.cfx .cfpm span{color:#6b6450;font-size:13px}
+.cfptab{width:100%;border-collapse:collapse;font-size:14px;margin:6px 0 14px}.cfptab th{text-align:left;border-top:1.5px solid #222;border-bottom:1px solid #222;padding:6px 8px;font-weight:700}.cfptab td{border-bottom:1px solid #d8d1bd;padding:6px 8px;vertical-align:top}.cfptab tbody tr:last-child td{border-bottom:1.5px solid #222}
 .cfx .cfcap{font-size:13px;color:#444;margin:12px 0 2px}.cfx .cfpsrc{font-size:12px;color:#6b6450;font-style:italic;margin-top:-6px}
 .cfpaper .cfgal{margin-top:10px}.cfpaper .cfgal img{background:#0b1730;border:1px solid #c9c2ad;border-radius:2px}.cfx .cfpaper figcaption{font-size:13px;color:#444;margin-top:4px;text-align:left}
 .cfpintro p{margin:0 0 10px}
@@ -1016,10 +1024,4 @@ CASE({id:'qm3',track:'qm',level:3,code:'QM-03',title:'The Spin That Keeps Time',
    read:function(P){var it=2000*P.a*P.b*Math.cos(P.ph*Math.PI/180);return '<div class="cfreadg"><span>No interference <b>'+Math.round(1000*(P.a*P.a+P.b*P.b))+'</b></span><span>Interference term <b>'+(it>=0?'+':'')+Math.round(it)+'</b></span><span>Quantum reading <b>'+Math.round(1000*(P.a*P.a+P.b*P.b)+it)+'</b></span></div>'},x0:0,x1:360,y0:0,y1:1100,xl:'phase shift φ (°)',yl:'reading'},
   {k:'calc',p:'At what phase between 0° and 180° does the quantum reading equal the "no interference" reading exactly? Give it in degrees.',a:90,tol:0.01,u:'°',hints:['The interference term is 2ab cos φ.'],e:'When cos φ = 0, at φ = 90°. The arrows are at right angles, so the squares simply add, like Pythagoras.'},
   {k:'choice',p:'The engineer wants the signal to vanish <i>completely</i> at 180°. What must be true?',o:['The two amplitudes must be equal in size','Route B must be switched off','The phase must be 0°','Both amplitudes must be bigger than 0.5'],a:0,
-   why:{1:'Then there\'s nothing to interfere with: the reading would be a flat 360.',2:'At 0° the arrows add: that\'s the brightest point.',3:'Size alone doesn\'t matter: a = 0.9 and b = 0.6 still leave (0.3)² behind.'},
-   e:'At 180° the reading is 1000(a − b)². It\'s zero only when a = b: equal arrows pointing opposite ways cancel exactly.'},
-  {k:'calc',p:'The engineer halves the amplitude of the weaker route. What is the new reading at 180°?',a:function(V){var q=amp(V);return 1000*Math.pow(q[0]-q[1]/2,2)},tol:0.03,u:'',
-   hints:['The weaker amplitude goes from 0.4 to 0.2.','At 180°: 1000(a − b)².'],e:'1000 × (0.6 − 0.2)² = 160. Weakening one route makes the dark point <i>brighter</i>: there\'s less left to cancel with. Classically, turning something down could never brighten anything.'},
-  {k:'draw',tag:'SKETCH',p:'Draw the amplitudes as arrows: a (length 0.6) along the horizontal axis, then b (length 0.4) starting from the tip of a at an angle of 120°, and finally the arrow for a + b. Its length squared is the reading.',guide:'grid',
-   look:[['strokes',3,'Three arrows drawn'],['up',1,'b tilted upwards'],['ink',2,'Arrows joined tip to tail']],
-   model:svg('<line x1="20" y1="160" x2="300" y2="160" stroke="#5fd4ff" stroke-width="1" stroke-dasharray="3 4"/>'+arr(40,160,220,160,'#e8f4ff','a = 0.6',110,180)+arr(220,160,160,56,'#ffb547','b = 0.
+ 

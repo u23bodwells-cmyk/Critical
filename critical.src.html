@@ -6508,25 +6508,25 @@ var EXAM=(function(){
   if(c&&!c.end){var X=c.custom?null:SUBJ[c.s],started=!!c.start;
    h+='<div><h1>'+esc(short(c))+'</h1><p class="lead">'+(c.custom?'Custom timer':esc(X.full))+(c.custom?'':' · '+c.marks+' marks')+' · '+hm(c.mins*60000)+(c.extra?' + '+c.extra+' min extra':'')+'</p></div>';
    h+='<div class="card"><div class="exclock" id="exClock">'+hms(limit(c)-used(c))+'</div><p class="exsub">'+(started?(c.paused?'Paused':'Time remaining'):'Ready when you are')+'</p><div class="exbar"><i id="exBar" style="width:'+Math.min(100,used(c)/limit(c)*100)+'%"></i></div><p class="exnote" id="exPace">'+(started?'':c.custom?'':'About '+(c.mins/c.marks).toFixed(2).replace(/0$/,'')+' minutes per mark. Pressing Start opens the question paper in a new tab.')+'</p>'+
-    '<div class="exrow" style="margin-top:12px">'+(started?'<button class="exbtn alt" data-a="pause">'+(c.paused?'Resume':'Pause')+'</button><button class="exbtn alt" data-a="extra">+5 min</button><button class="exbtn" data-a="finish">Finish</button>':'<button class="exbtn" data-a="go">Start the timer</button><button class="exbtn alt" data-a="quit">Back</button>')+(c.custom?'':'<a class="exbtn alt" href="'+pdf(c.s,c.n,c.ser,'QP')+'" target="_blank" rel="noopener">Question paper ↗</a>')+'</div></div>';
-   h+='<div class="card"><h2 style="margin-top:0">Your answers</h2><p class="exnote">Type each answer next to its question number. Show your working for calculations. For diagrams and graphs, write on paper and tick the box below.</p><div class="exans" id="exAns"></div><div class="exrow" style="margin-top:10px"><button class="exbtn alt" data-a="part">+ Next part</button><button class="exbtn alt" data-a="q">+ Next question</button></div>'+
-    '<label class="exopt" style="margin-top:12px"><input type="checkbox" id="exPhotos"'+(c.photos?' checked':'')+'> Some answers are on paper (I\'ll send photos)</label></div>';
-   if(started)h+='<p class="exnote">The timer keeps going if you switch to the paper or close the app. <button class="exbtn alt" data-a="quit" style="padding:6px 10px;font-size:13px">Abandon this paper</button></p>';}
+    '<div class="exrow mt12">'+(started?'<button class="exbtn alt" data-a="pause">'+(c.paused?'Resume':'Pause')+'</button><button class="exbtn alt" data-a="extra">+5 min</button><button class="exbtn" data-a="finish">Finish</button>':'<button class="exbtn" data-a="go">Start the timer</button><button class="exbtn alt" data-a="quit">Back</button>')+(c.custom?'':'<a class="exbtn alt" href="'+pdf(c.s,c.n,c.ser,'QP')+'" target="_blank" rel="noopener">Question paper ↗</a>')+'</div></div>';
+   h+='<div class="card"><h2>Your answers</h2><p class="exnote">Type each answer next to its question number. Show your working for calculations. For diagrams and graphs, write on paper and tick the box below.</p><div class="exans" id="exAns"></div><div class="exrow mt10"><button class="exbtn alt" data-a="part">+ Next part</button><button class="exbtn alt" data-a="q">+ Next question</button></div>'+
+    '<label class="exopt mt12"><input type="checkbox" id="exPhotos"'+(c.photos?' checked':'')+'> Some answers are on paper (I\'ll send photos)</label></div>';
+   if(started)h+='<p class="exnote">The timer keeps going if you switch to the paper or close the app. <button class="exbtn alt exsm" data-a="quit">Abandon this paper</button></p>';}
   else if(c&&c.end){h+='<div><h1>Finished: '+esc(short(c))+'</h1><p class="lead">Time used: <b>'+hm(used(c))+'</b> of '+hm(limit(c))+(used(c)>limit(c)?' (over time)':'')+'.</p></div>';
    var txt=copyText(c),q=encodeURIComponent(txt);
-   h+='<div class="card"><h2 style="margin-top:0">Get it marked</h2><p class="exnote">Copy your answers and paste them into our chat. I\'ll open the official mark scheme and mark every question. If you wrote some answers on paper, send photos too.</p><div class="exrow" style="margin:10px 0"><button class="exbtn" data-a="copy">Copy for Claude</button>'+(q.length<7000?'<a class="exbtn alt" href="https://claude.ai/new?q='+q+'" target="_blank" rel="noopener">Open in a new Claude chat ↗</a>':'')+'</div><textarea class="exin excopy" id="exTxt" readonly>'+esc(txt)+'</textarea><p class="exnote" id="exMsg"></p></div>';
+   h+='<div class="card"><h2>Get it marked</h2><p class="exnote">Copy your answers and paste them into our chat. I\'ll open the official mark scheme and mark every question. If you wrote some answers on paper, send photos too.</p><div class="exrow my10"><button class="exbtn" data-a="copy">Copy for Claude</button>'+(q.length<7000?'<a class="exbtn alt" href="https://claude.ai/new?q='+q+'" target="_blank" rel="noopener">Open in a new Claude chat ↗</a>':'')+'</div><textarea class="exin excopy" id="exTxt" readonly>'+esc(txt)+'</textarea><p class="exnote" id="exMsg"></p></div>';
    var hh=E().hist.filter(function(x){return x.id===c.id})[0];
-   h+='<div class="card"><h2 style="margin-top:0">Once it\'s marked</h2><p class="exnote">Enter your score to track your progress.</p><div class="exrow" style="margin-top:8px"><input class="exin" id="exScore" type="number" min="0" max="'+(c.marks||200)+'" style="width:110px" placeholder="Score" value="'+(hh&&hh.score!=null?hh.score:'')+'">'+(c.marks?'<span>out of '+c.marks+'</span>':'')+'<button class="exbtn alt" data-a="score">Save score</button></div></div>';
+   h+='<div class="card"><h2>Once it\'s marked</h2><p class="exnote">Enter your score to track your progress.</p><div class="exrow mt8"><input class="exin exw110" id="exScore" type="number" min="0" max="'+(c.marks||200)+'" placeholder="Score" value="'+(hh&&hh.score!=null?hh.score:'')+'">'+(c.marks?'<span>out of '+c.marks+'</span>':'')+'<button class="exbtn alt" data-a="score">Save score</button></div></div>';
    h+='<div class="exrow"><button class="exbtn" data-a="quit">Start another paper</button></div>';}
   else{var X2=SUBJ[sel.s],P=X2.papers[sel.n-1],did={};E().hist.forEach(function(x){if(x.s===sel.s&&x.n===sel.n)did[x.ser]=x});
    h+='<div><h1>Exam practice</h1><p class="lead">Real past papers with a countdown timer. Do the paper, type your answers here, then send them to me and I\'ll mark them against the official mark scheme.</p></div>';
-   h+='<div class="card"><h2 style="margin-top:0">1. Subject</h2><div class="exchips">'+['gp','gc','gm'].map(function(s){return '<button class="exchip'+(s===sel.s?' on':'')+'" data-s="'+s+'">'+SUBJ[s].name+'<span>'+(s==='gm'?'Edexcel':'AQA')+' Higher</span></button>'}).join('')+'</div>'+
-    '<h2>2. Paper</h2><div class="exchips">'+X2.papers.map(function(p){return '<button class="exchip'+(p.n===sel.n?' on':'')+'" data-n="'+p.n+'">'+p.label+(p.now?'<i class="exnow">Year 10</i>':'')+'<span>'+p.sub+'</span></button>'}).join('')+'</div>'+
-    '<p class="exnote" style="margin-top:8px">'+P.mins+' minutes · '+P.marks+' marks'+(sel.s!=='gm'?(P.now?' · covers the topics you\'re doing in Year 10.':' · mostly Year 11 topics.'):' · each paper can test any topic, so some questions may be ones you haven\'t learned yet.')+'</p>'+
-    '<h2>3. Pick a paper</h2><div class="exser">'+X2.series.map(function(ser){var d=did[ser];return '<button data-ser="'+esc(ser)+'"'+(d?' class="did"':'')+'>'+ser+'<span>'+(d?(d.score!=null?'Scored '+d.score+'/'+d.marks:'Done'):(/2020|2021/.test(ser)?'Practice paper':'Start'))+'</span></button>'}).join('')+'</div>'+
-    '<p class="exnote" style="margin-top:10px">Papers from Physics &amp; Maths Tutor. June 2020 and 2021 papers weren\'t sat (exams were cancelled), but they\'re real papers. <a href="'+X2.list[sel.n-1]+'" target="_blank" rel="noopener">All '+X2.name+' '+P.label+' papers ↗</a></p></div>';
-   h+='<div class="card"><h2 style="margin-top:0">Just a timer</h2><p class="exnote">For topic questions or half a paper.</p><div class="exrow" style="margin-top:8px"><input class="exin" id="exWhat" maxlength="80" placeholder="What are you doing? e.g. Maths Genie: circle theorems" style="flex:1 1 220px"><input class="exin" id="exMins" type="number" min="5" max="180" value="30" style="width:84px" aria-label="Minutes"><span>min</span><button class="exbtn alt" data-a="custom">Set up</button></div></div>';
-   if(E().hist.length){h+='<div class="card"><h2 style="margin-top:0">Your papers</h2><div class="exhist">'+E().hist.slice(0,12).map(function(x){return '<div><span>'+esc(x.t)+'<br><span class="extag">'+new Date(x.d).toLocaleDateString('en-GB',{day:'numeric',month:'short'})+' · '+hm(x.used)+'</span></span><b>'+(x.score!=null?x.score+'/'+x.marks+' ('+Math.round(x.score/x.marks*100)+'%)':'–')+'</b></div>'}).join('')+'</div></div>'}}
+   h+='<div class="card"><h2>01 — Subject</h2><div class="exchips">'+['gp','gc','gm'].map(function(s){return '<button class="exchip'+(s===sel.s?' on':'')+'" data-s="'+s+'">'+SUBJ[s].name+'<span>'+(s==='gm'?'Edexcel':'AQA')+' Higher</span></button>'}).join('')+'</div>'+
+    '<h2>02 — Paper</h2><div class="exchips">'+X2.papers.map(function(p){return '<button class="exchip'+(p.n===sel.n?' on':'')+'" data-n="'+p.n+'">'+p.label+(p.now?'<i class="exnow">Year 10</i>':'')+'<span>'+p.sub+'</span></button>'}).join('')+'</div>'+
+    '<p class="exnote mt8">'+P.mins+' minutes · '+P.marks+' marks'+(sel.s!=='gm'?(P.now?' · covers the topics you\'re doing in Year 10.':' · mostly Year 11 topics.'):' · each paper can test any topic, so some questions may be ones you haven\'t learned yet.')+'</p>'+
+    '<h2>03 — Pick a paper</h2><div class="exser">'+X2.series.map(function(ser){var d=did[ser];return '<button data-ser="'+esc(ser)+'"'+(d?' class="did"':'')+'>'+ser+'<span>'+(d?(d.score!=null?'Scored '+d.score+'/'+d.marks:'Done'):(/2020|2021/.test(ser)?'Practice paper':'Start'))+'</span></button>'}).join('')+'</div>'+
+    '<p class="exnote mt10">Papers from Physics &amp; Maths Tutor. June 2020 and 2021 papers weren\'t sat (exams were cancelled), but they\'re real papers. <a href="'+X2.list[sel.n-1]+'" target="_blank" rel="noopener">All '+X2.name+' '+P.label+' papers ↗</a></p></div>';
+   h+='<div class="card"><h2>Just a timer</h2><p class="exnote">For topic questions or half a paper.</p><div class="exrow mt8"><input class="exin exgrow" id="exWhat" maxlength="80" placeholder="What are you doing? e.g. Maths Genie: circle theorems"><input class="exin exw84" id="exMins" type="number" min="5" max="180" value="30" aria-label="Minutes"><span>min</span><button class="exbtn alt" data-a="custom">Set up</button></div></div>';
+   if(E().hist.length){h+='<div class="card"><h2>Your papers</h2><div class="exhist">'+E().hist.slice(0,12).map(function(x){return '<div><span>'+esc(x.t)+'<br><span class="extag">'+new Date(x.d).toLocaleDateString('en-GB',{day:'numeric',month:'short'})+' · '+hm(x.used)+'</span></span><b>'+(x.score!=null?x.score+'/'+x.marks+' ('+Math.round(x.score/x.marks*100)+'%)':'–')+'</b></div>'}).join('')+'</div></div>'}}
   el.innerHTML=h+'</div>';wire(el)}
  function drawAns(){var c=C(),box=document.getElementById('exAns');if(!c||!box)return;box.innerHTML='';
   c.ans.forEach(function(r,i){var row=document.createElement('div');row.className='exa';row.innerHTML='<input aria-label="Question number" maxlength="12"><textarea aria-label="Answer" rows="1"></textarea><button type="button" aria-label="Remove">✕</button>';
@@ -17220,7 +17220,7 @@ function tlOpen(title,body){tlClose();tlEl=document.createElement('div');tlEl.cl
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&tlEl)tlClose()});
 function tlGloss(m){var G=glossBuild(),all=[];for(var k in G){var g=G[k];if(trk(g.ui)!==m)continue;var l=UNITS[g.ui].lessons[g.li];all.push({g:g,met:!!S.done[l.id]})}
  all.sort(function(a,b){return a.g.t.toLowerCase()<b.g.t.toLowerCase()?-1:1});
- tlOpen('📖 '+tlName(m)+' glossary',function(B){var met=all.filter(function(x){return x.met}).length;
+ tlOpen(tlName(m)+' glossary',function(B){var met=all.filter(function(x){return x.met}).length;
   B.innerHTML='<p class="tlnote">'+met+' of '+all.length+' key words met so far. Each one is explained in the words of the lesson it came from.</p><input type="search" class="tlq" placeholder="Search a word…" aria-label="Search the glossary"><label class="tlck"><input type="checkbox"> Show words from lessons you haven\'t done yet</label><div class="tllist"></div>';
   var q=B.querySelector('.tlq'),ck=B.querySelector('.tlck input'),L=B.querySelector('.tllist');
   function draw(){var s=q.value.trim().toLowerCase(),rows=all.filter(function(x){return (x.met||ck.checked)&&(!s||x.g.t.toLowerCase().indexOf(s)>=0||x.g.d.toLowerCase().indexOf(s)>=0)});
@@ -17229,17 +17229,17 @@ function tlGloss(m){var G=glossBuild(),all=[];for(var k in G){var g=G[k];if(trk(
     return h+'<div class="tlitem'+(x.met?'':' tlnew')+'"><b>'+tlEsc(x.g.t)+'</b>'+(x.met?'':' <span class="tltag">not met yet</span>')+'<p>'+tlEsc(x.g.d)+'</p><span class="tlsrc">From: '+tlEsc(UNITS[x.g.ui].title)+' · '+tlEsc(x.g.lt)+'</span></div>'}).join('')}
   q.oninput=draw;ck.onchange=draw;draw()})}
 function tlSheet(m){var mem={};try{mem=fxMem().eqs||{}}catch(e){}
- tlOpen('🧾 '+tlName(m)+' formula sheet',function(B,bar){var html='',n=0,ln=0,got=0;
+ tlOpen(tlName(m)+' formula sheet',function(B,bar){var html='',n=0,ln=0,got=0;
   tlUnits(m).forEach(function(ui){var u=UNITS[ui],part='';u.lessons.forEach(function(l){if(!S.done[l.id]){ln++;return}var eqs=[];try{eqs=fxLessonEqs(l,ui)}catch(e){}
-    eqs.forEach(function(q){var key=l.id+'#'+q.ci+'@'+q.k,e=mem[key],st=e&&e.b>=1?'<span class="tlok">✓ learnt</span>':e?'<span class="tlpr">🔁 practising</span>':'';if(e&&e.b>=1)got++;
+    eqs.forEach(function(q){var key=l.id+'#'+q.ci+'@'+q.k,e=mem[key],st=e&&e.b>=1?'<span class="tlok">LEARNT</span>':e?'<span class="tlpr">PRACTISING</span>':'';if(e&&e.b>=1)got++;
      var syms={};(q.an.idx&&q.an.idx.list||[]).forEach(function(a){syms[fxNorm(fxBase(a.h))]=1});var seen={},keys=[];
      q.rows.forEach(function(r){var s=fxNorm(fxBase(r.h));if(syms[s]&&!seen[s]&&keys.length<7){seen[s]=1;keys.push('<div class="tlkr"><span class="tlks">'+r.h+'</span><span>'+r.m+(r.u?' <i>('+r.u+')</i>':'')+'</span></div>')}});
      part+='<div class="tlf"><div class="tlfh"><span>'+tlEsc(l.title)+'</span>'+st+'</div><div class="eq" data-fx="1">'+fxR(q.an.tree)+'</div>'+(keys.length?'<div class="tlkey">'+keys.join('')+'</div>':'')+'</div>';n++})});
    if(part)html+='<h3 class="tlu">'+tlEsc(u.icon||'')+' '+tlEsc(u.title)+(u.level?' <small>Level '+u.level+'</small>':'')+'</h3>'+part});
   B.innerHTML='<p class="tlnote">'+(n?n+' formula'+(n===1?'':'s')+' from the lessons you\'ve done'+(got?', '+got+' learnt off by heart in Equations to remember':'')+'.':'No formulas yet.')+(ln?' More appear here as you finish lessons.':'')+'</p>'+(html||'<p class="tlnote">Finish a '+tlName(m)+' lesson with an equation in it and it goes on your sheet.</p>');
-  if(n){var pb=document.createElement('button');pb.type='button';pb.className='wbtn';pb.textContent='🖨 Print';pb.onclick=function(){document.body.classList.add('tlprint');setTimeout(function(){window.print();document.body.classList.remove('tlprint')},50)};bar.appendChild(pb)}})}
+  if(n){var pb=document.createElement('button');pb.type='button';pb.className='wbtn';pb.textContent='Print';pb.onclick=function(){document.body.classList.add('tlprint');setTimeout(function(){window.print();document.body.classList.remove('tlprint')},50)};bar.appendChild(pb)}})}
 var renderLearn_tl=renderLearn;renderLearn=function(){var out=renderLearn_tl.apply(this,arguments);try{var m=curMode(),pg=$('page-learn');if(!pg||!/^(qm|calc|theory|maths)$/.test(m))return out;var old=pg.querySelector('.tlrow');if(old)old.remove();
-  var row=document.createElement('div');row.className='tlrow';var bs=[['📖','Glossary',function(){tlGloss(m)}],['🧾','Formula sheet',function(){tlSheet(m)}]];TL_EXTRA.forEach(function(f){var b=f(m);if(b)bs.push(b)});
+  var row=document.createElement('div');row.className='tlrow';var bs=[['','Glossary',function(){tlGloss(m)}],['','Formula sheet',function(){tlSheet(m)}]];TL_EXTRA.forEach(function(f){var b=f(m);if(b)bs.push(b)});
   bs.forEach(function(b){var x=document.createElement('button');x.type='button';x.className='tlbtn';x.innerHTML='<span>'+b[0]+'</span>'+tlEsc(b[1]);x.onclick=b[2];row.appendChild(x)});
   var ug=pg.querySelector('.units');if(ug)ug.parentNode.insertBefore(row,ug);else pg.appendChild(row)}catch(e){if(window.console)console.error(e)}return out};
 (function(){var st=document.createElement('style');st.textContent=
@@ -23438,7 +23438,9 @@ var closePlayer_tts=closePlayer;closePlayer=function(){ttsStop();var bar=$('ttsB
  document.head.appendChild(st)})();
 
 /* ===== On the go: no-maths lessons you can pick and do anywhere (optional, doesn't affect the plan) ===== */
-var GO_SUBS=[['theory','⚛️','Nuclear theory'],['qm','🌊','Quantum physics'],['gp','🔭','GCSE Physics'],['gc','🧪','GCSE Chemistry'],['gcs','💻','GCSE Computer Science'],['ap','🚀','A-level Physics',1],['ac','⚗️','A-level Chemistry',1]];
+var GO_SUBS=[['theory','atom','Nuclear theory'],['qm','wave','Quantum physics'],['gp','scope','GCSE Physics'],['gc','flask','GCSE Chemistry'],['gcs','chip','GCSE Computer Science'],['ap','orbit','A-level Physics',1],['ac','flask','A-level Chemistry',1]];
+var GO_P={atom:'<circle cx="8" cy="8" r="1.4"/><ellipse cx="8" cy="8" rx="6.5" ry="2.6"/><ellipse cx="8" cy="8" rx="6.5" ry="2.6" transform="rotate(60 8 8)"/><ellipse cx="8" cy="8" rx="6.5" ry="2.6" transform="rotate(120 8 8)"/>',wave:'<path d="M1 8c2-6 3-6 4.5 0s2.500 6 4.500 0 3-6 5 0"/>',scope:'<circle cx="8" cy="8" r="5.5"/><path d="M8 2.500V5M8 11v2.500M2.500 8H5M11 8h2.500"/>',flask:'<path d="M6 2h4M6.500 2v4L2.500 13a1 1 0 0 0 .9 1.500h9.200a1 1 0 0 0 .9-1.500L9.500 6V2M4.500 10h7"/>',chip:'<rect x="4" y="4" width="8" height="8" rx="1"/><path d="M6.500 1.500V4M9.500 1.500V4M6.500 12v2.500M9.500 12v2.500M1.500 6.500H4M1.500 9.500H4M12 6.500h2.500M12 9.500h2.500"/>',orbit:'<circle cx="8" cy="8" r="2"/><circle cx="8" cy="8" r="6"/><circle cx="12.200" cy="3.800" r=".9"/>',car:'<path d="M2 11V8l1.500-3.500h9L14 8v3M2 11h12M4.500 11v2M11.500 11v2"/><circle cx="5" cy="8.500" r=".6"/><circle cx="11" cy="8.500" r=".6"/>',sound:'<path d="M2 6h2.500L8 3v10L4.500 10H2zM10.500 5.500a3.500 3.500 0 0 1 0 5M12.500 3.500a6 6 0 0 1 0 9"/>',text:'<path d="M2 13l3.500-10L9 13M3.200 9.500h4.600M11 13V7l2.500 0"/>',dice:'<rect x="2" y="2" width="12" height="12" rx="2"/><circle cx="5.500" cy="5.500" r=".8"/><circle cx="10.500" cy="10.500" r=".8"/><circle cx="8" cy="8" r=".8"/>',lock:'<rect x="3" y="7" width="10" height="7" rx="1"/><path d="M5 7V5a3 3 0 0 1 6 0v2"/>'};
+function goIco(n){return '<svg class="goic" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(GO_P[n]||'')+'</svg>'}
 var GO_W={matchPairs:1,sortIt:1,flipCards:1,tapLabels:1,journey:1};
 var GO_MATHQ=/calculat|work out|how (much|many|far|long)|what is the (value|energy|speed|wavelength|frequency|mass|power|current|resistance)|\d\s*[×x]\s*10|=\s*\?|to \d+ (s\.f|d\.p)|significant figures|rearrange/i;
 function goMathy(arr){var n=arr.filter(function(o){return /\d/.test(symTxt(String(o)))}).length;return n*2>arr.length}
@@ -23468,11 +23470,11 @@ function goNext(ui,li){var L=goList(trk(ui));for(var i=0;i<L.length;i++)if(L[i].
 var closePlayer_go=closePlayer;closePlayer=function(){document.body.classList.remove('gobig');var r=closePlayer_go.apply(this,arguments);try{if(typeof PAGE!=='undefined'&&PAGE==='go')goRender()}catch(e){}return r};
 function goRender(){var pg=$('page-go');if(!pg)return;var cur=S.goSub||'theory',subs=GO_SUBS.filter(function(s){return s[0]!=='gcs'||UNITS.some(function(u,ui){return trk(ui)==='gcs'})}),G=S.go||{};
  var sub=subs.filter(function(s){return s[0]===cur})[0]||subs[0];if(!goSubOpen(sub))sub=subs[0];cur=sub[0];var L=goList(cur),last=S.goLast,lastL=last&&UNITS[last.ui]?UNITS[last.ui].lessons[last.li]:null,nx=last?goNext(last.ui,last.li):null;
- var h='<div class="gohead"><h1>🚗 On the go</h1><p>No maths, no pressure. Pick any lesson and it teaches you, on your phone, wherever you are. It doesn\'t count towards your plan, so do it whenever you like.</p></div>'+
-  '<div class="goopts"><button type="button" class="goopt'+(S.goRead?' on':'')+'" data-o="read">🔊 Read it to me: <b>'+(S.goRead?'on':'off')+'</b></button><button type="button" class="goopt'+(S.goBig?' on':'')+'" data-o="big">🔠 Bigger text: <b>'+(S.goBig?'on':'off')+'</b></button></div>'+
+ var h='<div class="gohead"><div class="goeye">01 — ON THE GO</div><h1>On the go</h1><p>No maths, no pressure. Pick any lesson and it teaches you, on your phone, wherever you are. It doesn\'t count towards your plan, so do it whenever you like.</p></div>'+
+  '<div class="goopts"><button type="button" class="goopt'+(S.goRead?' on':'')+'" data-o="read">'+goIco('sound')+' Read it to me: <b>'+(S.goRead?'on':'off')+'</b></button><button type="button" class="goopt'+(S.goBig?' on':'')+'" data-o="big">'+goIco('text')+' Bigger text: <b>'+(S.goBig?'on':'off')+'</b></button></div>'+
   (lastL?'<div class="golast"><span>Last time: <b>'+tlEsc(lastL.title)+'</b></span>'+(nx?'<button type="button" class="wbtn pri" data-nx="1">Carry on: '+tlEsc(nx.t)+' →</button>':'')+'</div>':'')+
-  '<div class="gosubs">'+subs.map(function(s){var op=goSubOpen(s);return '<button type="button" class="gosub'+(s[0]===cur?' on':'')+(op?'':' lock')+'" data-s="'+s[0]+'"'+(op?'':' title="Unlocks when you finish GCSE"')+'><span>'+s[1]+'</span>'+tlEsc(s[2])+(op?'':' 🔒')+'</button>'}).join('')+'</div>'+
-  '<div class="gobar"><b>'+tlEsc(sub[2])+'</b><span>'+L.filter(function(x){return G[x.id]}).length+' of '+L.length+' done here</span><button type="button" class="wbtn" data-r="1">🎲 Surprise me</button></div>';
+  '<div class="gosubs">'+subs.map(function(s){var op=goSubOpen(s);return '<button type="button" class="gosub'+(s[0]===cur?' on':'')+(op?'':' lock')+'" data-s="'+s[0]+'"'+(op?'':' title="Unlocks when you finish GCSE"')+'><span>'+goIco(s[1])+'</span>'+tlEsc(s[2])+(op?'':goIco('lock'))+'</button>'}).join('')+'</div>'+
+  '<div class="gobar"><b>'+tlEsc(sub[2])+'</b><span>'+L.filter(function(x){return G[x.id]}).length+' of '+L.length+' done here</span><button type="button" class="wbtn" data-r="1">'+goIco('dice')+' Surprise me</button></div>';
  var byU={};L.forEach(function(x){(byU[x.ui]=byU[x.ui]||[]).push(x)});var lvs={};Object.keys(byU).forEach(function(ui){var lv=UNITS[ui].level||1;(lvs[lv]=lvs[lv]||[]).push(+ui)});
  h+=Object.keys(lvs).sort(function(a,b){return a-b}).map(function(lv,k){var us=lvs[lv],tot=0,dn=0;us.forEach(function(ui){byU[ui].forEach(function(x){tot++;if(G[x.id])dn++})});var nm='Level '+lv;try{nm=lvInfo(cur,+lv)[0]}catch(e){}
    return '<details class="golv"'+(k===0||(last&&us.indexOf(last.ui)>=0)?' open':'')+'><summary><b>Level '+lv+'</b> · '+tlEsc(nm)+'<span>'+dn+'/'+tot+'</span></summary>'+us.map(function(ui){var u=UNITS[ui];return '<div class="gou"><div class="gout">'+tlEsc(u.icon||'')+' '+tlEsc(u.title)+'</div>'+byU[ui].map(function(x){var d=G[x.id];return '<button type="button" class="gol'+(d?' done':'')+'" data-u="'+x.ui+'" data-l="'+x.li+'"><span class="golt">'+tlEsc(x.t)+'</span><span class="golm">'+(d?'✓ ':'')+'~'+x.min+' min</span></button>'}).join('')+'</div>'}).join('')+'</details>'}).join('');
@@ -30453,6 +30455,103 @@ var md=$('modal');if((md&&md.classList.contains('open'))||document.querySelector
 if(e.key==='Escape'){var p=$('player');if(p&&p.classList.contains('open')){e.preventDefault();$('pClose').click()}}
 else if(e.key==='?'){e.preventDefault();helpShow()}
 });
+})();
+/* ===== Console look: Exams, Reference and On the go tabs, plus the glossary overlay ===== */
+(function(){
+ if(document.getElementById('ctlPages'))return;
+ var E='html.ctl.ctl #page-exam ',F='html.ctl.ctl #page-ref ',G='html.ctl.ctl #page-go ',O='html.ctl.ctl .tlov ';
+ var MONO='var(--mono,"IBM Plex Mono",monospace)',HL='1px solid var(--hl,rgba(255,255,255,.07))',HL2='1px solid var(--hl2,rgba(255,255,255,.12))';
+ var S1='var(--s1,#111316)',S2='var(--s2,#171a1e)',S3='var(--s3,#1e2227)',S0='var(--s0,#0b0c0e)',R1='var(--r1,3px)',R2='var(--r2,6px)';
+ var T1='var(--t1,#ecebe8)',T2='var(--t2,#a7a9ad)',T3='var(--t3,#6e7177)',ACC='var(--acc,#f0a63a)',ACL='var(--acc-line,rgba(240,166,58,.45))',ACD='var(--acc-dim,rgba(240,166,58,.14))',ERR='var(--err,#ef6a5b)',OK='var(--ok,#5fc48a)';
+ var EYE='font:500 11px/1.2 '+MONO+';letter-spacing:.08em;text-transform:uppercase;color:'+T3;
+ var PANEL='background:'+S1+';border:'+HL+';border-radius:'+R2+';box-shadow:inset 0 1px 0 rgba(255,255,255,.04)';
+ var BTN='font:500 13px var(--sans,"IBM Plex Sans",sans-serif);background:transparent;color:'+T1+';border:'+HL2+';border-radius:'+R2+';box-shadow:none;cursor:pointer;transition:background var(--d1,120ms) var(--e-out,ease),transform var(--d1,120ms)';
+ var PRI='background:'+ACC+';border-color:'+ACC+';color:#1a1206;font-weight:600';
+ var css=[
+ /* panels and headings */
+ E+'.card,'+F+':is(.card,.fcard),'+G+':is(.golv,.golast){'+PANEL+';position:relative}',
+ E+'.exw{gap:12px;max-width:820px;margin:0}',
+ E+'.exw h1,'+F+'h1,'+G+'.gohead h1{font-size:var(--fs-xl,26px);letter-spacing:-.02em;font-weight:600;margin:4px 0}',
+ E+'.exw .lead,'+G+'.gohead p{color:'+T2+';font-size:var(--fs-md,15px);line-height:1.5}',
+ E+'.card h2,'+F+'.card h2{'+EYE+';margin:0 0 10px}',
+ E+'.card h2:not(:first-child){margin-top:18px}',
+ E+'.exnote{color:'+T2+';font-size:var(--fs-sm,13px)}',
+ /* classes that replaced inline styles in 0330 */
+ E+'.mt8{margin-top:8px}',E+'.mt10{margin-top:10px}',E+'.mt12{margin-top:12px}',E+'.my10{margin:10px 0}',
+ E+'.exgrow{flex:1 1 220px}',E+'.exsm{padding:6px 10px;font-size:13px}',E+'.exw110{width:110px}',E+'.exw84{width:84px}',
+ /* buttons */
+ E+'.exbtn{'+BTN+';padding:9px 14px;min-height:38px}',
+ E+'.exbtn:hover{background:'+S3+'}',
+ E+'.exbtn:active{transform:translateY(1px)}',
+ E+'.exbtn:not(.alt):not(.bad){'+PRI+'}',
+ E+'.exbtn:not(.alt):not(.bad):hover{background:#f5b65a}',
+ E+'.exbtn.bad{background:'+ERR+';border-color:'+ERR+';color:#1a0806}',
+ /* chips */
+ E+'.exchip,'+E+'.exser button{background:'+S2+';border:'+HL+';border-radius:'+R2+';color:'+T1+';font:500 14px var(--sans,sans-serif);padding:9px 12px;box-shadow:none;transition:background var(--d1,120ms) var(--e-out,ease)}',
+ E+'.exchip span,'+E+'.exser button span{font:400 11px '+MONO+';letter-spacing:.04em;color:'+T3+';margin-top:2px}',
+ E+'.exchip:hover,'+E+'.exser button:hover{background:'+S3+'}',
+ E+'.exchip.on{border-color:'+ACL+';background:'+ACD+'}',
+ E+'.exser button.did{border-color:rgba(95,196,138,.4)}',E+'.exser button.did span{color:'+OK+'}',
+ E+'.exnow{background:'+ACD+';color:'+ACC+';border:1px solid '+ACL+';border-radius:'+R1+';font:500 10px '+MONO+';letter-spacing:.08em;padding:1px 5px}',
+ /* clock and meter */
+ E+'.exclock{font:500 56px/1.05 '+MONO+';font-variant-numeric:tabular-nums;letter-spacing:-.02em;text-align:left;color:'+T1+'}',
+ E+'.exclock.warn{color:'+ACC+'}',E+'.exclock.over{color:'+ERR+'}',
+ E+'.exsub{text-align:left;'+EYE+';margin:6px 0 0}',
+ E+'.exbar{height:2px;background:var(--hl2,rgba(255,255,255,.12));border-radius:0;overflow:hidden;margin:14px 0 8px}',
+ E+'.exbar i,'+E+'.exbar i.warn{background:'+ACC+';border-radius:0;transition:width .5s linear}',
+ E+'.exbar i.over{background:'+ERR+'}',
+ /* inputs */
+ E+'.exin,'+E+'.exa input,'+E+'.exa textarea{background:'+S0+';border:'+HL2+';border-radius:'+R1+';color:'+T1+'}',
+ E+'.exa button{background:transparent;border:'+HL+';border-radius:'+R1+';color:'+T2+'}',
+ E+'.exhist div{border-top:'+HL+'}',E+'.exhist b,'+E+'.extag{font-family:'+MONO+';font-variant-numeric:tabular-nums}',
+ E+'a:not(.exbtn){color:'+ACC+'}',
+ /* Reference: CSS only */
+ F+'.card h2{margin-top:0}',F+'.note{color:'+T2+'}',
+ F+'.fgrid{gap:12px}',F+'.fcard h3{'+EYE+';margin:0 0 10px}',
+ F+'.f{font-variant-numeric:tabular-nums}',F+'.d{color:'+T2+'}',
+ F+'.search{background:'+S0+';border:'+HL2+';border-radius:'+R1+';color:'+T1+'}',
+ F+'dl.gl dt{color:'+T1+';font-weight:600}',F+'dl.gl dd{color:'+T2+'}',
+ /* On the go */
+ G+'.goeye{'+EYE+';margin-top:4px}',
+ G+'.goic{width:16px;height:16px;flex:none;display:inline-block;vertical-align:-3px;margin-right:6px}',
+ G+'.gosub .goic{margin:0}',G+'.gosub span{font-size:0;display:inline-flex}',
+ G+'.goopt,'+G+'.gosub,'+G+'.wbtn,'+G+'.gol{'+BTN+';background:'+S1+'}',
+ G+'.goopt{padding:11px 12px}',
+ G+'.goopt.on{background:'+ACD+';border-color:'+ACL+'}',
+ G+'.gosub{border-radius:'+R2+';padding:9px 12px;gap:8px}',
+ G+'.gosub.on{'+PRI+'}',
+ G+'.gosub.lock{opacity:.6}',
+ G+'.wbtn.pri{'+PRI+'}',
+ G+'.golast{border-left:2px solid '+ACC+'}',
+ G+'.gobar b{'+EYE+';color:'+T1+'}',G+'.gobar span{font:400 12px '+MONO+';font-variant-numeric:tabular-nums;color:'+T3+'}',
+ G+'.golv{padding:4px 14px}',G+'.golv summary{font:500 13px '+MONO+';letter-spacing:.04em}',
+ G+'.gou{border-top:'+HL+'}',G+'.gout{'+EYE+'}',
+ G+'.gol{background:'+S0+';padding:12px;min-height:48px;text-align:left}',
+ G+'.gol:hover,'+G+'.goopt:hover,'+G+'.gosub:not(.on):hover{background:'+S3+'}',
+ G+'.golt{font-weight:500}',G+'.golm{font:400 11px '+MONO+';color:'+T3+';font-variant-numeric:tabular-nums}',
+ G+'.gol.done{border-color:rgba(95,196,138,.35)}',G+'.gol.done .golm{color:'+OK+';font-weight:500}',
+ G+'.gol:active,'+G+'.goopt:active{transform:translateY(1px)}',
+ /* glossary overlay */
+ O.trim()+'{background:'+S0+';color:'+T1+'}',
+ O+'.tlbar{background:'+S0+';border-bottom:'+HL+';padding:6px 0 10px}',
+ O+'.tlbar b{'+EYE+';color:'+T1+'}',
+ O+'.wbtn{'+BTN+';padding:7px 12px}',O+'.wbtn:hover{background:'+S3+'}',
+ O+'.tlnote,'+O+'.tlck{color:'+T2+'}',
+ O+'.tlq{background:'+S1+';border:'+HL2+';border-radius:'+R1+';color:'+T1+'}',
+ O+'.tlitem,'+O+'.tlf{'+PANEL+'}',
+ O+'.tlletter{font:500 11px '+MONO+';letter-spacing:.08em;color:'+ACC+'}',
+ O+'.tltag{font:500 10px '+MONO+';letter-spacing:.06em;text-transform:uppercase;border-radius:'+R1+';color:'+T3+'}',
+ O+'.tlsrc{font:400 11px '+MONO+';color:'+T3+'}',
+ O+'.tlu{'+EYE+';color:'+T1+';margin:18px 0 4px}',O+'.tlu small{color:'+T3+'}',
+ O+'.tlfh{font:500 11px '+MONO+';color:'+T2+'}',
+ O+'.tlok{color:'+OK+';font:500 11px '+MONO+'}',O+'.tlpr{color:'+ACC+';font:500 11px '+MONO+'}',
+ O+'.tlkey{border-top:'+HL+'}',
+ 'html.ctl.ctl .tlbtn span:empty{display:none}',
+ 'html.ctl.ctl .tlbtn{background:'+S1+';border:'+HL2+';border-radius:'+R2+';font-weight:500;font-size:13px}',
+ '@media (max-width:899px){'+E+'.exclock{font-size:44px}}',
+ '@media (prefers-reduced-motion:reduce){'+E+'.exbar i{transition:none}}'
+ ].join('\n');
+ var st=document.createElement('style');st.id='ctlPages';st.textContent=css;document.head.appendChild(st);
 })();
 UNITS.forEach(function(u){u.lessons.forEach(function(l){l.cards.forEach(function(c){if(c.t==='W'&&c.w==='calcDrill'&&c.par&&!c.par.rule&&c.e)c.par.rule=c.e})})});
 /* XP earned in other Critical apps (Chain) waits in critical_xp_inbox as {days:{'YYYY-MM-DD':xp}} until Critical is open, then lands here as normal XP on the day it was earned, so it counts for the streak, daily goal and season pass */

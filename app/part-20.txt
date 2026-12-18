@@ -1,7 +1,4 @@
-=p.c;
-    if(st==='spark'){g.lineWidth=2.6;g.lineCap='round';g.beginPath();g.moveTo(p.x-p.vx*.045,p.y-p.vy*.045);g.lineTo(p.x,p.y);g.stroke()}
-    else if(st==='dot'||st==='leaf'){g.save();g.translate(p.x,p.y);g.rotate(p.rot);if(st==='leaf'){g.beginPath();g.ellipse(0,0,p.w,p.h,0,0,6.283);g.fill()}else g.fillRect(-p.w/2,-p.h/2,p.w,p.h);g.restore()}
-    else if(st==='firework'){g.lineWidth=2;g.lineCap='round';g.beginPath();g.moveTo(ox-(p.x-ox)*3,oy-(p.y-oy)*3);g.lineTo(p.x,p.y);g.stroke()}
+=='firework'){g.lineWidth=2;g.lineCap='round';g.beginPath();g.moveTo(ox-(p.x-ox)*3,oy-(p.y-oy)*3);g.lineTo(p.x,p.y);g.stroke()}
     else if(st==='flake'){g.save();g.translate(p.x,p.y);g.rotate(p.rot);g.lineWidth=1.6;g.lineCap='round';for(var k=0;k<3;k++){g.rotate(1.047);g.beginPath();g.moveTo(-p.s,0);g.lineTo(p.s,0);g.stroke()}g.restore()}
     else if(st==='bubble'){g.lineWidth=1.8;g.beginPath();g.arc(p.x,p.y,p.s,0,6.283);g.stroke();g.globalAlpha*=.6;g.fillStyle='#ffffff';g.beginPath();g.arc(p.x-p.s*.35,p.y-p.s*.35,p.s*.22,0,6.283);g.fill()}
     else if(st==='digit'){g.save();g.translate(p.x,p.y);g.rotate(p.rot);g.font='800 '+Math.round(p.s)+'px ui-monospace,Menlo,Consolas,monospace';g.textAlign='center';g.textBaseline='middle';g.shadowColor=p.c;g.shadowBlur=8;g.fillText(p.ch,0,0);g.restore()}
@@ -893,4 +890,6 @@ var finLX=finish;finish=function(){if(P&&(P.mode==='mix'||P.mode==='weak'||P.mod
   foot('','','');skipBtn(null);mainBtn('Done',function(){closePlayer()});return}return finLX.apply(this,arguments)};
 /* ---- the lesson map: medals on lessons, mastery count and unit practice buttons ---- */
 function decorLearn(){var pg=$('page-learn');if(!pg)return;var md=lxGet().medal;
- [].forEach.call(pg.querySelectorAll('.lnode[data-u][data-l]'),function(b){var u=UNITS[+b.dataset.u],l=u&&u.lessons[+b.dataset.l];if(!l)return;var t=md[l.id];if(t&&!b.querySelector('.lmed')){var s=docum
+ [].forEach.call(pg.querySelectorAll('.lnode[data-u][data-l]'),function(b){var u=UNITS[+b.dataset.u],l=u&&u.lessons[+b.dataset.l];if(!l)return;var t=md[l.id];if(t&&!b.querySelector('.lmed')){var s=document.createElement('span');s.className='lmed';s.title=['','Bronze','Silver','Gold'][t]+' mastery';s.textContent=['','🥉','🥈','🥇'][t];b.appendChild(s)}});
+ [].forEach.call(pg.querySelectorAll('.unit'),function(un){if(un.querySelector('.umix'))return;var f=un.querySelector('.lnode[data-u]');if(!f)return;var ui=+f.dataset.u,u=UNITS[ui];if(!u)return;
+  var hasD=u.lesso

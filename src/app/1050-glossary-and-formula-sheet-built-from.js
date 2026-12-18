@@ -11,7 +11,7 @@ function tlOpen(title,body){tlClose();tlEl=document.createElement('div');tlEl.cl
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&tlEl)tlClose()});
 function tlGloss(m){var G=glossBuild(),all=[];for(var k in G){var g=G[k];if(trk(g.ui)!==m)continue;var l=UNITS[g.ui].lessons[g.li];all.push({g:g,met:!!S.done[l.id]})}
  all.sort(function(a,b){return a.g.t.toLowerCase()<b.g.t.toLowerCase()?-1:1});
- tlOpen('📖 '+tlName(m)+' glossary',function(B){var met=all.filter(function(x){return x.met}).length;
+ tlOpen(tlName(m)+' glossary',function(B){var met=all.filter(function(x){return x.met}).length;
   B.innerHTML='<p class="tlnote">'+met+' of '+all.length+' key words met so far. Each one is explained in the words of the lesson it came from.</p><input type="search" class="tlq" placeholder="Search a word…" aria-label="Search the glossary"><label class="tlck"><input type="checkbox"> Show words from lessons you haven\'t done yet</label><div class="tllist"></div>';
   var q=B.querySelector('.tlq'),ck=B.querySelector('.tlck input'),L=B.querySelector('.tllist');
   function draw(){var s=q.value.trim().toLowerCase(),rows=all.filter(function(x){return (x.met||ck.checked)&&(!s||x.g.t.toLowerCase().indexOf(s)>=0||x.g.d.toLowerCase().indexOf(s)>=0)});
@@ -20,17 +20,17 @@ function tlGloss(m){var G=glossBuild(),all=[];for(var k in G){var g=G[k];if(trk(
     return h+'<div class="tlitem'+(x.met?'':' tlnew')+'"><b>'+tlEsc(x.g.t)+'</b>'+(x.met?'':' <span class="tltag">not met yet</span>')+'<p>'+tlEsc(x.g.d)+'</p><span class="tlsrc">From: '+tlEsc(UNITS[x.g.ui].title)+' · '+tlEsc(x.g.lt)+'</span></div>'}).join('')}
   q.oninput=draw;ck.onchange=draw;draw()})}
 function tlSheet(m){var mem={};try{mem=fxMem().eqs||{}}catch(e){}
- tlOpen('🧾 '+tlName(m)+' formula sheet',function(B,bar){var html='',n=0,ln=0,got=0;
+ tlOpen(tlName(m)+' formula sheet',function(B,bar){var html='',n=0,ln=0,got=0;
   tlUnits(m).forEach(function(ui){var u=UNITS[ui],part='';u.lessons.forEach(function(l){if(!S.done[l.id]){ln++;return}var eqs=[];try{eqs=fxLessonEqs(l,ui)}catch(e){}
-    eqs.forEach(function(q){var key=l.id+'#'+q.ci+'@'+q.k,e=mem[key],st=e&&e.b>=1?'<span class="tlok">✓ learnt</span>':e?'<span class="tlpr">🔁 practising</span>':'';if(e&&e.b>=1)got++;
+    eqs.forEach(function(q){var key=l.id+'#'+q.ci+'@'+q.k,e=mem[key],st=e&&e.b>=1?'<span class="tlok">LEARNT</span>':e?'<span class="tlpr">PRACTISING</span>':'';if(e&&e.b>=1)got++;
      var syms={};(q.an.idx&&q.an.idx.list||[]).forEach(function(a){syms[fxNorm(fxBase(a.h))]=1});var seen={},keys=[];
      q.rows.forEach(function(r){var s=fxNorm(fxBase(r.h));if(syms[s]&&!seen[s]&&keys.length<7){seen[s]=1;keys.push('<div class="tlkr"><span class="tlks">'+r.h+'</span><span>'+r.m+(r.u?' <i>('+r.u+')</i>':'')+'</span></div>')}});
      part+='<div class="tlf"><div class="tlfh"><span>'+tlEsc(l.title)+'</span>'+st+'</div><div class="eq" data-fx="1">'+fxR(q.an.tree)+'</div>'+(keys.length?'<div class="tlkey">'+keys.join('')+'</div>':'')+'</div>';n++})});
    if(part)html+='<h3 class="tlu">'+tlEsc(u.icon||'')+' '+tlEsc(u.title)+(u.level?' <small>Level '+u.level+'</small>':'')+'</h3>'+part});
   B.innerHTML='<p class="tlnote">'+(n?n+' formula'+(n===1?'':'s')+' from the lessons you\'ve done'+(got?', '+got+' learnt off by heart in Equations to remember':'')+'.':'No formulas yet.')+(ln?' More appear here as you finish lessons.':'')+'</p>'+(html||'<p class="tlnote">Finish a '+tlName(m)+' lesson with an equation in it and it goes on your sheet.</p>');
-  if(n){var pb=document.createElement('button');pb.type='button';pb.className='wbtn';pb.textContent='🖨 Print';pb.onclick=function(){document.body.classList.add('tlprint');setTimeout(function(){window.print();document.body.classList.remove('tlprint')},50)};bar.appendChild(pb)}})}
+  if(n){var pb=document.createElement('button');pb.type='button';pb.className='wbtn';pb.textContent='Print';pb.onclick=function(){document.body.classList.add('tlprint');setTimeout(function(){window.print();document.body.classList.remove('tlprint')},50)};bar.appendChild(pb)}})}
 var renderLearn_tl=renderLearn;renderLearn=function(){var out=renderLearn_tl.apply(this,arguments);try{var m=curMode(),pg=$('page-learn');if(!pg||!/^(qm|calc|theory|maths)$/.test(m))return out;var old=pg.querySelector('.tlrow');if(old)old.remove();
-  var row=document.createElement('div');row.className='tlrow';var bs=[['📖','Glossary',function(){tlGloss(m)}],['🧾','Formula sheet',function(){tlSheet(m)}]];TL_EXTRA.forEach(function(f){var b=f(m);if(b)bs.push(b)});
+  var row=document.createElement('div');row.className='tlrow';var bs=[['','Glossary',function(){tlGloss(m)}],['','Formula sheet',function(){tlSheet(m)}]];TL_EXTRA.forEach(function(f){var b=f(m);if(b)bs.push(b)});
   bs.forEach(function(b){var x=document.createElement('button');x.type='button';x.className='tlbtn';x.innerHTML='<span>'+b[0]+'</span>'+tlEsc(b[1]);x.onclick=b[2];row.appendChild(x)});
   var ug=pg.querySelector('.units');if(ug)ug.parentNode.insertBefore(row,ug);else pg.appendChild(row)}catch(e){if(window.console)console.error(e)}return out};
 (function(){var st=document.createElement('style');st.textContent=

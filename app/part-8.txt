@@ -1,5 +1,4 @@
-h the analytic answer to 4 decimal places.'},`Run power iteration on a 100 cm slab (dashed: exact flux shape). Start from a bad guess.`,`Each iteration pulls the shape towards the fundamental mode. That's how every core design code finds k.`),
-N(`Mesh h = 2 cm. Flux values 0.90, 1.00, 0.90 at points i−1, i, i+1. Estimate φ″ at i.`,-0.05,0.01,'per cm²',`(0.90 − 2 + 0.90) ÷ 4 = −0.2 ÷ 4 = −0.05.`),
+r cm²',`(0.90 − 2 + 0.90) ÷ 4 = −0.2 ÷ 4 = −0.05.`),
 QE(`For a slab of width a, the exact flux shape is…`,[`a cosine (or sine from one edge)`,`a straight line (falling from the middle)`,`flat (the same everywhere)`,`exponential (falling from one edge)`],0,`Level 4 Maths.`),
 T(`<h3>Key points</h3><ul><li><b>Finite differences</b>: φ″ ≈ (φ<sub>i+1</sub> − 2φ<sub>i</sub> + φ<sub>i−1</sub>)/h².</li><li><b>Power iteration</b>: solve, update k, repeat until converged.</li><li>Converges to the fundamental flux shape whatever the starting guess.</li></ul>`)])
 ]});
@@ -833,4 +832,6 @@ WIDGETS.calcDrill=function(box,par){var mth=false;try{if(typeof P!=='undefined'&
   var st=q.b?steps():[];
   if(exOK&&count===1&&q.b&&q.e){worked(st);return}
   if(exOK&&count===2&&q.b&&st.length>=3){q.scaf=true;hb.innerHTML='<b>🪜 Start like this</b><ol class="cdsteps">'+st.slice(0,Math.floor(st.length/2)).map(li).join('')+'</ol><div class="cdsm">Now finish it off yourself. This one counts.</div>'}
-  if(wasMiss)T(function(){var pk=qb.querySelector('details.fxpeek');if(pk)pk.open=true});dots();startT();var f=inRow.querySelector('input');if(f)try{f.focu
+  if(wasMiss)T(function(){var pk=qb.querySelector('details.fxpeek');if(pk)pk.open=true});dots();startT();var f=inRow.querySelector('input');if(f)try{f.focus({preventScroll:true})}catch(e){}}
+ function worked(st){answered=true;card.classList.add('wex');hb.innerHTML='<b>📘 Worked example</b> Watch how this one is done first. It doesn\'t count, so take your time.<ol class="cdsteps">'+st.map(li).join('')+'</ol><div class="cdsm">Answer: <b>'+ansTxt()+'</b></div>';
+  [].forEach.call(inRow.querySelectorAl
