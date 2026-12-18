@@ -105,6 +105,39 @@ body.locked .app{visibility:hidden}
 @media (prefers-reduced-motion:reduce){.ann div.alarm{animation:none}.slide.pop{animation:none}}
 .empty{border:1.5px dashed var(--line);border-radius:14px;padding:18px;text-align:center;color:var(--muted)}
 </style>
+<style id="ui-sys">
+@font-face{font-family:"IBM Plex Sans";font-weight:400;src:url(vendor/fonts/ibm-plex-sans-latin-400-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"IBM Plex Sans";font-weight:500;src:url(vendor/fonts/ibm-plex-sans-latin-500-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"IBM Plex Sans";font-weight:600;src:url(vendor/fonts/ibm-plex-sans-latin-600-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"IBM Plex Sans";font-weight:700;src:url(vendor/fonts/ibm-plex-sans-latin-700-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"IBM Plex Mono";font-weight:400;src:url(vendor/fonts/ibm-plex-mono-latin-400-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"IBM Plex Mono";font-weight:600;src:url(vendor/fonts/ibm-plex-mono-latin-600-normal.woff2) format("woff2");font-display:swap}
+:root,:root[data-theme="light"],:root[data-theme="dark"],:root:not([data-theme="light"]){--s0:#0b0c0e;--s1:#111316;--s2:#171a1e;--s3:#1e2227;--hl:rgba(255,255,255,.07);--hl2:rgba(255,255,255,.12);--hl-strong:rgba(255,255,255,.2);--t1:#ecebe8;--t2:#a7a9ad;--t3:#6e7177;--acc:#f0a63a;--acc-dim:rgba(240,166,58,.14);--acc-line:rgba(240,166,58,.45);--ok:#5fc48a;--err:#ef6a5b;--r1:3px;--r2:6px;--r3:10px;--fs-xs:11px;--fs-sm:13px;--fs-md:15px;--fs-lg:19px;--fs-xl:26px;--fs-2xl:40px;--e-out:cubic-bezier(.2,.7,.2,1);--d1:120ms;--d2:200ms;--d3:320ms;
+--ui:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--display:var(--ui);--mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;color-scheme:dark;--bg:#0b0c0e;--panel:#111316;--soft:#171a1e;--soft2:#1e2227;--text:#ecebe8;--ink:#ecebe8;--muted:#a7a9ad;--faint:#8a8d93;--line:rgba(255,255,255,.09);--accent:#f0a63a;--accent-bg:rgba(240,166,58,.14);--on-accent:#1a1206;--good:#5fc48a;--good-bg:rgba(95,196,138,.13);--bad:#ef6a5b;--bad-bg:rgba(239,106,91,.13);--warn:#f0a63a;}
+
+body{font-family:var(--ui);font-size:var(--fs-md);letter-spacing:0;background-color:var(--s0);color:var(--t1);font-variant-numeric:tabular-nums}
+h1,h2,h3{letter-spacing:-.01em;font-weight:600}
+.card{border-radius:var(--r2);background:var(--s1);border:1px solid var(--hl2);box-shadow:inset 0 1px 0 rgba(255,255,255,.04);position:relative}
+.card h2{font-size:var(--fs-lg);font-weight:600;letter-spacing:-.01em}
+.hero{background:var(--s1)!important;color:var(--t1)!important;border:1px solid var(--hl2)!important;border-left:2px solid var(--acc)!important}
+.hero h1{font-size:var(--fs-xl);font-weight:600;letter-spacing:-.02em;color:var(--t1)}
+.hero p{color:var(--t2)!important}
+.hero .bar,.hero .hbar{height:2px!important;border-radius:0!important;background:var(--hl2)!important}.hero .bar i,.hero .hbar i{background:var(--acc)!important;border-radius:0!important}
+.pill{border-radius:var(--r1);background:var(--s1);border:1px solid var(--hl2);font:500 var(--fs-xs)/1.2 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--t2)}
+.chip{border-radius:var(--r1)!important}
+.btn{border-radius:var(--r2);font-weight:600;font-size:var(--fs-sm);transition:background var(--d1) var(--e-out),border-color var(--d1) var(--e-out),transform var(--d1) var(--e-out);box-shadow:none}
+.btn.alt,.btn.sm.alt{background:transparent;border:1px solid var(--hl2);color:var(--t1)}
+.btn.alt:hover,.pill:hover{background:var(--s3)}
+.btn.primary,.btn:not(.alt):not(.gold):not(.sm.alt){background:var(--acc);color:#1a1206;border-color:transparent}
+.btn.gold{background:var(--acc);color:#1a1206}
+.btn:active,.tabsr button:active,.tabs button:active{transform:translateY(1px)}
+.btn:focus-visible,.pill:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:0;box-shadow:0 0 0 2px var(--s0),0 0 0 4px var(--acc-line)}
+.tabsr button,.tabs button{border:1px solid var(--hl2);background:var(--s1);border-radius:var(--r2);font-weight:600;font-size:var(--fs-sm);color:var(--t2)}
+.tabsr button[aria-selected="true"],.tabs button[aria-selected="true"]{border-color:var(--acc-line);background:var(--acc-dim);color:var(--t1)}
+input,textarea,select{border-radius:var(--r1)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+</style>
 </head>
 <body>
 <div id="lock" aria-live="polite"><div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span id="lockT">Test in progress</span></div></div>
