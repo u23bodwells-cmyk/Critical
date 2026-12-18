@@ -38,7 +38,7 @@ They share no code, so a fix to one doesn't reach the others.
 |---|---|---|---|
 | A1 | Decay heat in `plant.js` dies away far too fast | 0.45% of full power at 1 hour, 0.04% at 3 hours; about 1.6% and 1.2% expected | Fixed |
 | A2 | Shutdown cooling was sized around A1 | With A1 fixed alone, the plant stuck near 100 °C | Fixed with A1 |
-| A3 | Large-break accident: core refills too slowly | From full power, cladding passed 1204 °C at about 28 minutes even with the old decay heat and all safety injection running | **Open.** Fixing A1 brings it forward to about 19 minutes |
+| A3 | Large-break accident: core refills too slowly | From full power, cladding passed 1204 °C at about 28 minutes even with the old decay heat and all safety injection running | **Open.** Fixing A1 brings it forward to about 19 minutes. Cause and options: [notes/A3-large-break.md](notes/A3-large-break.md) |
 | A4 | `open-to-question.js` test failed | The private lock blocked the test's browser | Test fixed |
 | A5 | `calculator.js` test failed | It ran between 4:45 and 5:45 pm, when the study reminder covers the calculator's bottom keys | Test fixed. The overlap also happened to a real user on a phone: fixed, reminder moves to the top while the calculator is open (`reminder-clear.js`) |
 | A6 | No tests for either simulator or any physics | No file in `tests/` loaded them | Physics tests added; interface tests still missing |
