@@ -1,4 +1,17 @@
-old:#f0a63a;--glow:#f0a63a;--glow2:#f0a63a;--eyebrow:#f0a63a;--accent-h:#f5b65a;--accent-bg:#2a2010;--accent-text:#f5c27c;--on-accent:#1a1206;'+
+se)}catch(e){}return r};
+(function(){if(typeof ONE==='undefined'||!ONE.finish)return;var f=ONE.finish;ONE.finish=function(){var q=typeof P!=='undefined'&&P&&P.qk3,r=f.apply(this,arguments);if(q)try{var h=document.querySelector('#pBody .done-screen h2');if(h)h.textContent=P.right>=P.cards.length?'3 for 3! 🎉':'3 more done 🎉';var om=$('oneMore');if(om)om.closest('.dblock').remove();qk3Offer(true)}catch(e){}return r}})();
+/* ===== Control-room look: tokens, header, learn page ===== */
+/* Dark-only, flat, one amber accent. Everything is scoped to html.ctl, so Report, Legacy and Classic are untouched. */
+(function(){
+ var R=document.documentElement;
+ function ctl(){return R.classList.contains('ctl')}
+ var FF=function(f,w,file){return '@font-face{font-family:"'+f+'";font-weight:'+w+';font-style:normal;font-display:swap;src:url(vendor/fonts/'+file+'-'+w+'-normal.woff2) format("woff2")}'};
+ var fonts=[400,500,600,700].map(function(w){return FF('IBM Plex Sans',w,'ibm-plex-sans-latin')}).join('')+[400,500,600].map(function(w){return FF('IBM Plex Mono',w,'ibm-plex-mono-latin')}).join('');
+ var K='html.ctl';
+ var css=fonts+
+ /* ---- tokens ---- */
+ K+'[data-theme]{color-scheme:dark;--bg:#0b0c0e;--panel:#111316;--soft:#171a1e;--soft2:#1e2227;--line:#212328;--line2:#33363c;--text:#ecebe8;--muted:#a7a9ad;--faint:#7a7d83;'+
+ '--accent:#f0a63a;--amber:#f0a63a;--gold:#f0a63a;--glow:#f0a63a;--glow2:#f0a63a;--eyebrow:#f0a63a;--accent-h:#f5b65a;--accent-bg:#2a2010;--accent-text:#f5c27c;--on-accent:#1a1206;'+
  '--good:#5fc48a;--good-bg:#0f2219;--good-line:#2b6646;--green:#5fc48a;--bad:#ef6a5b;--bad-bg:#2a1412;--bad-line:#7a2f28;--red:#ef6a5b;--hot:#ef6a5b;'+
  '--warn:#d8c06a;--warn-bg:#252110;--warn-line:#5e5320;--teal:#5aa49c;--teal-bg:#11211f;--blue:#7aa2d6;--coral:#d08a6a;'+
  '--shadow:none;--nsh:none;--np:var(--panel);--nglass:var(--panel);--rtile:var(--panel);--rtile2:var(--panel);--nedge:transparent;--gridc:transparent;--rbg:var(--bg);--cfc:#f0a63a;'+
@@ -2130,24 +2143,4 @@ else if(e.key==='?'){e.preventDefault();helpShow()}
  function queues(){
   return [
    {k:'idea',l:'Ideas',n:safe(function(){return ideasDue().length},0),go:function(){ideaReview()}},
-   {k:'sym',l:'Symbols',n:safe(function(){return symDue().length},0),go:function(){symReview()}},
-   {k:'fx',l:'Equations',n:safe(function(){return fxDue().length},0),go:function(){fxReview()}},
-   {k:'weak',l:'Weak skills',n:safe(function(){return lxDue().length},0),go:function(){startWeak()}},
-   {k:'mem',l:'Memory',n:safe(function(){return MEM.counts().due},0),go:function(){MEM.start()}}]}
- function total(Q){return Q.reduce(function(a,q){return a+q.n},0)}
- function nextDue(){
-  var t=safe(today,''),best=null;
-  function scan(o){if(!o)return;Object.keys(o).forEach(function(k){var d=o[k]&&o[k].due;if(typeof d==='string'&&d>t&&(!best||d<best))best=d})}
-  scan(safe(function(){return ideaMem().ideas}));
-  scan(safe(function(){return symMem().syms}));
-  scan(safe(function(){return fxMem().eqs}));
-  scan(safe(function(){return lxGet().weak}));
-  return best}
- function fmt(d){var m=/^(\d+)-(\d+)-(\d+)$/.exec(d||'');if(!m)return d||'';var mo=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];return (+m[3])+' '+mo[+m[2]-1]}
-
- function build(){
-  var pg=document.getElementById('page-learn'),ro=pg&&pg.querySelector(':scope>.cl-ro');if(!ro)return;
-  var old=document.getElementById('rqCard');if(old)old.remove();
-  var Q=queues(),n=total(Q),c=document.createElement('section');c.id='rqCard';c.setAttribute('aria-label','Review queue');
-  var first=null;Q.forEach(function(q){if(!first&&q.n)first=q});
-  v
+   {k:'sym',l:'Symbols',n:safe(function(){return symDue().length},0)
