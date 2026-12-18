@@ -58,7 +58,19 @@ How to read the verdicts: **agrees** means the source states the same value (to 
 | W-3 coefficients | As coded in `w3()` | The source's equation text was unreadable, so the coefficients were not checked. | Same | No source found | n/a |
 | Cladding limit | 1204 C (2200 F) | 10 CFR 50.46(b)(1): calculated peak cladding temperature must not exceed 2200 F (my conversion: 1204 C). (b)(2) limits total oxidation to 0.17 of the cladding thickness. | [eCFR 10 CFR 50.46](https://www.ecfr.gov/current/title-10/chapter-I/part-50/subject-group-ECFRdf2af20f8a72d91/section-50.46) | Agrees | High |
 
-## What to change or look at
+## M10. Large-break accident (`lbCore` in plant.js)
+
+Details and results: [notes/A3-large-break.md](notes/A3-large-break.md).
+
+| Constant | Value in CRITICAL | What the source says | Source | Verdict | Confidence |
+|---|---|---|---|---|---|
+| Blowdown cooling, refill volume, quench cap, reflood cooling | 1,500 W/m2 K, 12 m3, 3 cm/s, 40 W/m2 K | Tuned so a full-power break gives a blowdown peak near 950 K, lower plenum refilled at 36 s and the core quenched at 175 s | [OSTI 5338200](https://www.osti.gov/servlets/purl/5338200) (TRAC, four-loop PWR) | Tuned to one analysis | Medium |
+| Peak cladding, size check | 943 K | LOFT L2-5 measured 1,078 +/- 13 K (a small test reactor) | [NUREG/IA-0045](https://www.nrc.gov/reading-rm/doc-collections/nuregs/agreement/ia0045) | Same size | Medium |
+| Hot rod heat capacity and surface | 199 J/m K, 0.0298 m2/m | From 17x17 fuel: pellet 8.19 mm, clad 9.50 by 8.36 mm, UO2 10.4 g/cm3 at 300 J/kg K, Zircaloy 6.55 g/cm3 at 330 J/kg K | Typical published values, **not yet checked against a source** | Needs a source | Low |
+| Pellet conductivity | 3 W/m K | Typical UO2 value at operating temperature | **Not yet checked against a source** | Needs a source | Low |
+| Ceiling | 2,800 C | UO2 melts at about 2,800 C | **Not yet checked against a source** | Needs a source | Medium |
+
+
 
 1. **MTC slope with boron.** The model's -38 + 0.022 x ppm pcm/C is steeper in boron than the Westinghouse manual figures (about -31 at 0 ppm falling to -14 pcm/C at 500 ppm, positive near 1400 ppm). In the model the MTC stays negative until about 1730 ppm and is -27 at 500 ppm. One source, read from a figure, so re-check the figure by eye before changing.
 2. **Boron worth has no source.** The -9.5 pcm/ppm is plausible next to exam inputs of 8 to 10, but it needs a real source (a plant startup report or a Westinghouse core design report). The sources also say the worth grows more negative at low boron, which the constant ignores.

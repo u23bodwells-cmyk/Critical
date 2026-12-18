@@ -46,6 +46,8 @@ The old value of 0.12 MW per °C for each train only worked because decay heat h
 
 In the large-break accident the loops never fall to containment pressure, so the break keeps pace with the safety pumps and the core is never refilled ([findings and options](notes/A3-large-break.md)). That was already so, but realistic decay heat makes it worse: damage comes at about 19 minutes instead of 28 and the core no longer recovers. Either fix the refill first, or release with the accident marked "under repair".
 
+**18 December 2026:** the owner chose to fix the refill first (option 1). The phase model on branch `lbloca-phase` does that, so the two fixes can be released together.
+
 ## 7. How Unreal gets the model
 
 | Option | Verdict |

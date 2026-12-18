@@ -1,44 +1,67 @@
 # A3: the large-break accident
 
-> 18 December 2026. Findings and options. **Nothing here is approved or merged.** Fault A3 in the [audit](../COMPLETE_REPOSITORY_AUDIT.md).
+> 18 December 2026. The owner chose option 1 (a small phase model). Built on branch `lbloca-phase`. Fault A3 in the [audit](../COMPLETE_REPOSITORY_AUDIT.md).
 
-## What happens now
+## What was wrong
 
 A double-ended break of a cold leg, from full power, with every safety pump working:
 
 | Time | Coolant pressure | Void in the loops | Safety injection | Cladding |
 |---|---|---|---|---|
 | 10 s | 22 bar | 47 m³ | 170 m³/h | 311 °C |
-| 2 min | 17 bar | 55 m³ | 170 m³/h | 273 °C |
 | 10 min | 7 bar | 74 m³ | 570 m³/h | 561 °C |
 | 20 min | 8 bar | 90 m³ | 520 m³/h | 1,252 °C (core damage) |
 | 60 min | 10 bar | still rising | falling | 7,121 °C |
 
-## Why
+1. **The loops never fell to containment pressure.** After blowdown the model held coolant pressure at the boiling pressure of the hot core water, as if the system were sealed. Right for a small leak, wrong for a hole of about 0.4 m².
+2. **So the break kept pace with the pumps** and the core never refilled.
+3. **The cladding had no ceiling**, and it only heated when the water level fell. What really heats the fuel in a large break was missing: the fuel dries out during blowdown, and is quenched again as water refloods from the bottom.
 
-1. **The loops never get down to containment pressure.** After blowdown the model holds coolant pressure at the boiling pressure of the hot core water, as if the system were sealed. That is right for a small leak, but a large break is a hole of about 0.4 m²: steam leaves as fast as it is made, and pressure falls to a bar or two within about a minute.
-2. **So the break keeps pushing water out** (about 480 m³/h) at the same rate the pumps put it in, and the low-pressure pumps never reach full flow (they need the pressure below about 4 bar).
-3. **The cladding has no ceiling.** Once the core is uncovered it heats at 2 to 3 °C a second for ever. Real fuel melts at about 2,800 °C.
+## What was built
 
-Correct decay heat (fault A1) makes it worse because there is more heat to remove, but it is not the cause.
+| Part | What it does | Where its numbers come from |
+|---|---|---|
+| Pressure | Below accumulator pressure (44 bar) a large break vents, so the loops settle about 1 bar above containment | Physics: the hole is far bigger than the steam being made |
+| Hot rod | One rod at the hottest spot: pellet stored heat, decay heat, cladding that lags the pellet by 4.4 s | 17×17 fuel dimensions, UO₂ and Zircaloy densities and heat capacities, pellet conductivity 3 W/m K |
+| Blowdown | Water and steam still rush past, so some cooling, until the loops are near containment pressure | Cooling **tuned** (1,500 W/m² K) |
+| Refill | Accumulators and pumps fill the space below the core; one loop's share spills out of the break; almost no cooling | Volume **tuned** (12 m³) |
+| Reflood | A quench front climbs the core at a speed set by injection less boil-off, capped because the excess spills out; some cooling above the front | Cap **tuned** (3 cm/s), cooling **tuned** (40 W/m² K); boil-off from decay heat ÷ latent heat |
+| Ceiling | Nothing goes above 2,800 °C, where the fuel melts; core damage is still flagged at 1,204 °C | Melting point of UO₂ |
 
-## What was tried (branch `lbloca-try`, not merged)
+### How the four tuned numbers were set
 
-| Try | Result |
-|---|---|
-| Large break vents to 1 bar above containment straight away | Blowdown is cut short, the core never uncovers, then the loops refill completely: wrong both ways |
-| Vent only below accumulator pressure (44 bar), and keep the loops above the break empty (40 m³ of void) | Pressure 1.4 bar by 35 s, accumulators and pumps refill the vessel. But the core never uncovers, so the cladding peaks at about 340 °C. A real plant reaches roughly 800 to 1,100 °C. The 40 m³ is my choice and decides the answer |
+Against one published analysis of a typical four-loop plant: a Los Alamos TRAC calculation of a double-ended cold-leg break ([OSTI 5338200](https://www.osti.gov/servlets/purl/5338200)). It gives a blowdown peak of about 950 K, the lower plenum refilled at 36 s and the whole core quenched at 175 s.
 
-The model's cladding only heats when the water level falls below the core. What really heats the fuel in a large break is missing: the fuel dries out during blowdown even before the level drops, and is quenched again as water refloods from the bottom.
+| | Published | Model |
+|---|---|---|
+| Blowdown peak | about 950 K | 943 K |
+| Lower plenum refilled | 36 s | 36 s |
+| Whole core quenched | 175 s | 172 s |
+| Peak cladding | — | 943 K (670 °C) |
 
-## Options for you to choose from
+For comparison, the LOFT experiment L2-5 measured 1,078 ± 13 K ([NUREG/IA-0045](https://www.nrc.gov/reading-rm/doc-collections/nuregs/agreement/ia0045)). LOFT was a much smaller test reactor, so it is a check on the size of the number, not a target. The NRC's description of the three phases is in [ML103120151](https://www.nrc.gov/docs/ML1031/ML103120151.pdf).
 
-1. **A small phase model for the large break only** (recommended). Blowdown, refill and reflood as three stages with times and heat-up rates taken from published teaching sources for a four-loop plant, so the cladding peaks below 1,204 °C with every pump working and above it when pumps are lost. About a day's work plus tests. Honest, because each number has a source.
-2. **Keep the current model and label it.** Hold back the large-break scenario (already the plan) and say in the game that this fault is not modelled well yet.
-3. **Tune constants until it looks right.** Not recommended: the answer would be chosen, not calculated.
+Tuning to a published result is how simple models are normally calibrated. It is different from option 3 (tuning until it *looks* right), because the targets were fixed before tuning and come from outside.
 
-Whichever you choose, the 2,800 °C ceiling on the cladding should go in, because 7,000 °C teaches something false.
+### What the model predicts, untuned
 
-## Also found
+These were **not** used for tuning. They show whether the model teaches the right lesson.
 
-- The low-pressure pumps (RHR) give 300 m³/h each. A typical four-loop plant's are roughly two to three times that. Needs a source before changing.
+| Case | Peak cladding | Result |
+|---|---|---|
+| Every safety system | 943 K | Safe; whole core quenched at 172 s |
+| One pump train lost | 947 K | Safe; quench takes 288 s |
+| No accumulators | 1,232 K (959 °C) | Refill takes 97 s instead of 36 s; much hotter, near the limit |
+| No pumped injection | Fuel melts | The accumulators quench the core, then it boils dry |
+
+So: the accumulators get water in fast, and the pumps keep it there. Each case is a test in `tests/physics/physics.test.js`.
+
+## Limits (say these in the game)
+
+- One rod and one quench front. No zirconium-steam reaction (which adds heat above about 1,000 °C), no top-down quench, no steam binding.
+- The tuned numbers stand in for physics the model does not have. They match one analysis of one plant type.
+- The low-pressure pumps (RHR) give 300 m³/h each. A typical four-loop plant's are roughly two to three times that. Needs a source before changing; changing it would mean re-tuning.
+
+## Earlier tries (branch `lbloca-try`)
+
+Venting straight away cut blowdown short; venting below 44 bar with the loops above the break kept empty never uncovered the core. Neither had the missing physics above.

@@ -260,7 +260,7 @@ function bopStep(p, dt, Q) {
   pz.L = clamp(Ln, 0, 100);
   pz.P += (0.0062 * (heatMW - 0.6 - sprayEff * 15) + (dLdt < 0 ? 0.9 : 0.55) * dLdt - porvN * 0.45 * Math.sqrt(pz.P / 155) - (pz.safety ? 3 : 0)) * dt;
   /* below saturation the hottest coolant flashes to steam, which holds pressure up (and swells the pressuriser level, as at Three Mile Island) */
-  var pf = psat(cr.Th + (cr.vv > 0 ? 1.5 : 0)); if (drain && pz.P > pf) pz.P += (pf - pz.P) * (1 - Math.exp(-dt / 10)); /* pressuriser empty and water still leaving: pressure collapses to saturation */ if (pz.P < pf) { pz.P += (pf - pz.P) * (1 - Math.exp(-dt / 6)); pz.L = clamp(pz.L + (pf - pz.P) * 0.05 * dt, 0, 100); } pz.P = clamp(pz.P, 1, 185);
+  var pf = psat(cr.Th + (cr.vv > 0 ? 1.5 : 0)); /* large break: below accumulator pressure the hole (about 0.4 m²) lets steam out as fast as it is made, so the loops settle about 1 bar above containment instead of holding saturation pressure */ if (f.lb && pz.P < 44) { pf = Math.min(pf, x.ct.P + 1); if (pz.P > pf) pz.P += (pf - pz.P) * (1 - Math.exp(-dt / 5)); } else if (drain && pz.P > pf) pz.P += (pf - pz.P) * (1 - Math.exp(-dt / 10)); /* pressuriser empty and water still leaving: pressure collapses to saturation */ if (pz.P < pf) { pz.P += (pf - pz.P) * (1 - Math.exp(-dt / 6)); pz.L = clamp(pz.L + (pf - pz.P) * 0.05 * dt, 0, 100); } pz.P = clamp(pz.P, 1, 185);
   if (porvN || pz.safety) { pz.prt = Math.min(100, pz.prt + (porvN * 0.05 + (pz.safety ? 0.4 : 0)) * dt); pz.prtP = Math.min(7, pz.prtP + (porvN * 0.004 + (pz.safety ? 0.05 : 0)) * dt); }
   p.rcs = pz.P; p.pzr = pz.L;
   /* ---- chemical & volume control: charging holds pressuriser level on programme, letdown through the orifices ---- */
@@ -412,7 +412,8 @@ function coreStep(p, dt, Q) {
   cr.rvl = clamp(100 - Math.max(0, cr.vv - 4) * 0.8, 0, 100); var rcpOn = x.rcp.some(function (r) { return r > 0.5; });
   cr.unc = rcpOn && cr.vv < 70 ? 0 : clamp((62 - cr.rvl) / 38, 0, 1);
   var qf = Qc / FULL, tsurf = cr.tm[cr.dnbZ] + 15 * qf;
-  if (cr.unc > 0) cr.tclad += (140 * qf * cr.unc - 0.004 * (cr.tclad - Ts) * (1 - cr.unc)) * dt; else cr.tclad += (tsurf + 12 * qf - cr.tclad) * (1 - Math.exp(-dt / 8));
+  if (x.f && x.f.lb) lbCore(p, cr, Ts, qf, tsurf, dt); else if (cr.unc > 0) cr.tclad += (140 * qf * cr.unc - 0.004 * (cr.tclad - Ts) * (1 - cr.unc)) * dt; else cr.tclad += (tsurf + 12 * qf - cr.tclad) * (1 - Math.exp(-dt / 8));
+  cr.tclad = Math.min(cr.tclad, 2800); /* the fuel itself melts at about 2,800 °C: the model goes no further than core damage */
   if (cr.tclad > 1204 && !cr.dmg) { cr.dmg = true; cr.dmgWhy = 'clad temperature passed 1204 °C with the core uncovered'; bopLog(p, 'CORE DAMAGE: ' + cr.dmgWhy); if (typeof S !== 'undefined' && S && S.toast) S.toast('☢ Core damage: the fuel cladding passed 1204 °C', 'bad'); }
   /* ---- core exit thermocouples and subcooling margin ---- */
   var cet = Math.min(cr.Tc + 1.12 * cr.dT, Ts + 0.3); if (cr.unc > 0.05) cet = Math.max(cet, Ts + (cr.tclad - Ts) * 0.55); cr.cet += (cet - cr.cet) * (1 - Math.exp(-dt / 3)); cr.sub = Ts - cr.cet;
@@ -458,7 +459,31 @@ function loopStep(p, dt) { var x = p.x, cr = x.core, mt = mtc(p), tcs = [], m = 
   x.bu = (x.bu || 0) + Math.max(0, p.n) * 38 / 86400 * dt; }
 /* the large-break LOCA (double-ended cold leg break) and the accumulators */
 function lbBreak(x, cr, pz) { var vf = clamp(cr.vv / 160, 0, 1); var dp = Math.max(0, pz.P - x.ct.P); return 3600 * Math.sqrt(dp) * Math.pow(Math.min(1, dp / 40), 1.5) * (1 - 0.88 * vf); }
-function accFlow(x, pz, dt) { var s = x.si, f = 0; if (s.accV == null) s.accV = [30, 30, 30, 30]; s.acc.forEach(function (o, k) { if (o && pz.P < 44 && s.accV[k] > 0) { var q = 900 * Math.sqrt((44 - pz.P) / 44 + 0.05); s.accV[k] = Math.max(0, s.accV[k] - q / 3600 * dt); f += q; } }); return f; }
+/* ---- large-break LOCA: blowdown, refill, reflood (docs/notes/A3-large-break.md) ----
+   One lumped hot rod at the hottest spot. Its heat capacity and surface come from 17x17 fuel (pellet 8.19 mm, UO2 10.4 g/cm3 at
+   about 300 J/kg K; Zircaloy clad 9.50 by 8.36 mm, 6.55 g/cm3, about 330 J/kg K): 199 J per metre per kelvin, 0.0298 m2 per metre.
+   It starts at its own stored heat (pellet average, surface + half the surface-to-centre rise) and is heated by decay heat.
+     blowdown: water and steam still rush past (some cooling) until the loops are near containment pressure
+     refill:   the lower plenum fills; the broken loop's share of injection spills out; the rod is nearly adiabatic
+     reflood:  a quench front climbs the core (3.66 m) at a speed set by injection less boil-off, capped because the excess
+               spills out of the break; precursory cooling above it; the rod quenches when the front passes it
+   Tuned to published results (not sourced constants): VLP, HB, VQ, HR. See the notes for how and against what. */
+var LB = { C: 199, PM: 0.0298, A: 5.3 /* core flow area, m2: 193 assemblies, 21.5 cm pitch, less 264 rods each */, H: 3.66, ZH: 0.6 /* hot spot, fraction of core height */, HFG: 2.26e6, RHO: 950,
+  VLP: 12 /* m3 to refill below the core (tuned) */, HB: 1500 /* W/m2 K in blowdown (tuned) */, VQ: 0.03 /* m/s, fastest quench front (tuned) */, HR: 40 /* W/m2 K above the front in reflood (tuned) */,
+  RP: 1 / (8 * Math.PI * 3) /* m K/W, pellet average to surface, conductivity 3 W/m K */, TP: 4.4 /* s, pellet time constant: rho cp r2 / 4k */ };
+function lbCore(p, cr, Ts, qf, tsurf, dt) {
+  var x = p.x, L = x.lb; if (!L) L = x.lb = { ph: 'blow', t: 0, Tr: tsurf + (cr.tcl - tsurf) / 2, Tc: cr.tclad, q0: cr.lhgr * 1000 / Math.max(qf, 0.05), lp: 0, z: 0, pct: 0, bpk: 0, tq: 0 };
+  L.t += dt; var s = x.si, inj = ((s.accQ || 0) + (s.flow || 0)) * 0.75 /* m3/h reaching the core: one loop in four spills */, qd = qf * FULL * 1e6 /* W */, boil = qd / LB.HFG / LB.RHO * 3600 /* m3/h */;
+  var ql = L.q0 * qf /* W/m at the hot spot */, h = 0;
+  if (L.ph === 'blow') { h = LB.HB; if (x.pz.P < x.ct.P + 3) L.ph = 'refill'; cr.rvl += (0 - cr.rvl) * (1 - Math.exp(-dt / 6)); cr.unc = clamp(1 - cr.rvl / 62, 0, 1); }
+  else if (L.ph === 'refill') { L.lp += inj / 3600 * dt; if (L.lp >= LB.VLP) { L.ph = 'reflood'; L.tr = L.t; } cr.rvl = 0; cr.unc = 1; }
+  else { var v = Math.min(LB.VQ, (inj - boil) / 3600 / LB.A); L.z = clamp(L.z + v * dt / LB.H, 0, 1); if (L.z > 0 && v > 0) h = LB.HR;
+    cr.rvl = L.z >= 1 ? Math.min(71, cr.rvl + dt) : 62 * L.z; cr.unc = clamp(1 - L.z, 0, 1); }
+  if (L.ph === 'reflood' && L.z >= LB.ZH) { if (!L.tq) L.tq = L.t; L.Tr += (Ts + 10 - L.Tr) * (1 - Math.exp(-dt / 4)); L.Tc += (Ts + 10 - L.Tc) * (1 - Math.exp(-dt / 2)); }
+  else { var hp = h * LB.PM, tc = (L.Tr + hp * LB.RP * Ts) / (1 + hp * LB.RP); /* clad where conduction from the pellet meets cooling at the surface */
+    L.Tc += (tc - L.Tc) * (1 - Math.exp(-dt / LB.TP)); L.Tr += (ql - hp * (L.Tc - Ts)) / LB.C * dt; }
+  L.Tc = Math.min(L.Tc, 2800); L.Tr = Math.min(L.Tr, 2800); cr.tclad = L.Tc; L.pct = Math.max(L.pct, L.Tc); if (L.ph === 'blow') L.bpk = Math.max(L.bpk, L.Tc); cr.vv = 4 + (100 - cr.rvl) / 0.8; }
+function accFlow(x, pz, dt) { var s = x.si, f = 0; if (s.accV == null) s.accV = [30, 30, 30, 30]; s.acc.forEach(function (o, k) { if (o && pz.P < 44 && s.accV[k] > 0) { var q = 900 * Math.sqrt((44 - pz.P) / 44 + 0.05); s.accV[k] = Math.max(0, s.accV[k] - q / 3600 * dt); f += q; } }); s.accQ = f; return f; }
 function setBurnup(p, bu) { var r0 = rhoPcm(p); p.x.bu = bu; p.boron = clamp(p.boron + (rhoPcm(p) - r0) / BW, 0, 2500); }
 
 /* ---- model functions from later in plant.js ---- */

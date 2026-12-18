@@ -48,6 +48,28 @@ function cooldown(trains) { const p = M.atPowerPlant(1150); M.doTrip(p, 'MAN'); 
   let prev = p.Tavg, rate = 0, cold = 0; for (let i = 1; i <= 120; i++) { play(M, p, 900); rate = Math.max(rate, (prev - p.Tavg) * 4); prev = p.Tavg; if (!cold && p.Tavg < 60) cold = i / 4; } return { rate, cold, end: p.Tavg }; }
 test('shutdown cooling gets from 175 to 60 C within a day, never faster than 55 C an hour', () => { const r = cooldown(2); assert.ok(r.cold > 0 && r.cold <= 24, 'below 60 C after ' + r.cold + ' h'); assert.ok(r.rate <= 55, r.rate + ' C/h'); assert.ok(r.end > 20, 'ended at ' + r.end); console.log('cooldown', r); });
 
-/* ---- known fault, found by these tests: the large-break accident ---- */
-test('after a large break, automatic safety injection keeps the fuel cladding below 1204 C', { todo: 'KNOWN FAULT: the model refills the core too slowly, with the old decay heat too' }, () => { const p = M.atPowerPlant(1150); p.x.f = { lb: true }; let top = 0; play(M, p, 3600, q => { top = Math.max(top, q.x.core.tclad); }); assert.ok(top < 1204, 'cladding reached ' + Math.round(top) + ' C'); });
+/* ---- the large-break accident (docs/notes/A3-large-break.md) ----
+   Four numbers in the model were tuned to one published analysis of a four-loop plant (Los Alamos TRAC: blowdown peak about
+   950 K, lower plenum refilled at 36 s, whole core quenched at 175 s). The other cases below were NOT tuned: they check
+   that the model still teaches what each safety system is for. */
+function lbRun(cs, secs) { const m = make({ seed: 1 }), p = m.atPowerPlant(1150); p.x.f = { lb: true }; let zq = 0;
+  play(m, p, secs, q => { const x = q.x;
+    if (cs === 'noacc') x.si.acc = [false, false, false, false];
+    if (cs === 'nopumps') { x.si.pumps = x.si.pumps.map(() => false); x.si.rhr = x.si.rhr.map(() => false); x.cv.ccp = x.cv.ccp.map(() => false); }
+    if (cs === 'onetrain') { x.si.pumps[1] = false; x.si.rhr[1] = false; x.cv.ccp[1] = false; }
+    if (x.lb && x.lb.z >= 1 && !zq) zq = q.t; });
+  const L = p.x.lb; return { pctK: L.pct + 273, blowK: L.bpk + 273, refill: L.tr, quench: zq, dmg: !!p.x.core.dmg, end: p.x.core.tclad, P: p.x.pz.P }; }
+test('large break, every safety system working: matches the published four-loop analysis', () => { const r = lbRun('all', 600); console.log('large break', r);
+  assert.ok(r.blowK > 850 && r.blowK < 1050, 'blowdown peak ' + r.blowK.toFixed(0) + ' K (published about 950 K)');
+  assert.ok(r.refill > 30 && r.refill < 42, 'lower plenum refilled at ' + r.refill.toFixed(1) + ' s (published 36 s)');
+  assert.ok(r.quench > 150 && r.quench < 200, 'whole core quenched at ' + r.quench + ' s (published 175 s)');
+  assert.ok(r.pctK < 1100, 'peak ' + r.pctK.toFixed(0) + ' K: below the LOFT measurement band and far below 1204 C');
+  assert.ok(!r.dmg && r.end < 200, 'no damage, cladding back near boiling: ' + r.end.toFixed(0) + ' C');
+  assert.ok(r.P < 3, 'loops near containment pressure: ' + r.P.toFixed(1) + ' bar'); });
+test('large break, one pump train lost: still safe, quench takes longer', () => { const r = lbRun('onetrain', 1800), a = lbRun('all', 600);
+  assert.ok(!r.dmg && r.pctK < 1204 + 273, 'peak ' + r.pctK.toFixed(0) + ' K'); assert.ok(r.quench > a.quench + 30, 'quench ' + r.quench + ' s against ' + a.quench + ' s'); });
+test('large break, no accumulators: refill is much slower and the cladding runs much hotter', () => { const r = lbRun('noacc', 900), a = lbRun('all', 600);
+  assert.ok(r.refill > a.refill * 2, 'refill ' + r.refill.toFixed(0) + ' s against ' + a.refill.toFixed(0) + ' s'); assert.ok(r.pctK > a.pctK + 150, 'peak ' + r.pctK.toFixed(0) + ' K against ' + a.pctK.toFixed(0) + ' K'); });
+test('large break, no pumped injection: the accumulators are not enough, the core boils dry', () => { const r = lbRun('nopumps', 3600);
+  assert.ok(r.dmg, 'core damage expected'); assert.ok(r.pctK <= 2800 + 273, 'model stops at fuel melting, ' + r.pctK.toFixed(0) + ' K'); });
 test('a game saved before the decay-heat change still loads', () => { const p = M.atPowerPlant(575); p.dh = [0.03 * p.n, 0.02 * p.n, 0.015 * p.n]; M.plantStep(p, 0.1); assert.strictEqual(p.dh.length, M.DHF.length); near(p.dh.reduce((a, b) => a + b, 0), p.n * M.DHF.reduce((a, b) => a + b, 0), 0.01, 'decay heat'); });
