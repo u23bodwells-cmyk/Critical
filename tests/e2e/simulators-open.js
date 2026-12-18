@@ -36,6 +36,15 @@ const SIZES=[['phone',{width:390,height:844}],['desktop',{width:1280,height:800}
    say(k+' a 3D canvas is drawn',a.canvas>0,a.canvas+' canvas');
    say(k+' plant time moves on after Quick play',b.t>a.t,'plant time '+(+a.t).toFixed(1)+' -> '+(+b.t).toFixed(1)+' s'+(a.menu?' (a menu is still open)':''));
    say(k+' readings are sensible',fin(b.n)&&b.n>=0&&fin(b.Tavg)&&b.Tavg>20&&b.Tavg<350,JSON.stringify(b));
+   /* the core monitor shows the large-break phase (state set by hand: plant time runs far too slowly here to reach reflood) */
+   const lbp=await p.evaluate(()=>{const D=CRIT_PLANT._dbg,S=D.S();S.p.x.lb={ph:'reflood',t:80,z:0.4,pct:690,Tr:500,Tc:500,lp:12,q0:0,bpk:670,tq:0};S.p.x.core.tclad=650;D.coreMenu('core');const t=S.menu?S.menu.innerText:'';delete S.p.x.lb;return t});
+   say(k+' core monitor shows the large-break phase',/Large break: phase/.test(lbp)&&/Reflood/.test(lbp)&&/Hottest fuel cladding/.test(lbp)&&/1204/.test(lbp),lbp.slice(Math.max(0,lbp.indexOf('Large break')),lbp.indexOf('Large break')+90).split('\n').join(' '));
+   /* clearing a fault that was in for a minute asks "Why did that happen?", and saves the answer */
+   await p.evaluate(()=>{const D=CRIT_PLANT._dbg,S=D.S();D.FAULT.insert('porv');S.p.x.fT.porv.t=S.p.t-120;D.faultsMenu();S.menu.querySelector('[data-a=clear]').click()});
+   const q1=await p.evaluate(()=>{const m=CRIT_PLANT._dbg.S().menu;return m&&m.isConnected?m.innerText:''});
+   say(k+' clearing a fault asks why it happened',/Why did that happen/.test(q1)&&/PORV/i.test(q1),q1.slice(0,60).split('\n').join(' '));
+   const q2=await p.evaluate(()=>{const S=CRIT_PLANT._dbg.S();S.menu.querySelector('.cpnexp').value='Steam was escaping so pressure fell';S.menu.querySelector('[data-a=show]').click();const t=S.menu.innerText;const c=S.menu.querySelectorAll('.cpnkeys input');c[0].click();c[2].click();S.menu.querySelector('[data-a=done]').click();const sv=JSON.parse(localStorage.getItem('critical_plant')||'{}');return {t,saved:sv.explain&&sv.explain[sv.explain.length-1],open:!!(S.menu&&S.menu.isConnected)}});
+   say(k+' the answer is shown, ticked and saved',/What happened/i.test(q2.t)&&/You wrote/i.test(q2.t)&&q2.saved&&q2.saved.id==='porv'&&q2.saved.got===2&&/Steam was escaping/.test(q2.saved.text)&&!q2.open,JSON.stringify(q2.saved||null)+' shown:'+/What happened/i.test(q2.t)+' open after:'+q2.open);
   }catch(e){say(k,false,'did not open: '+String(e.message).split('\n')[0])}
   await p.close()}
  await finish(h,bad)})();

@@ -468,6 +468,7 @@ function lbBreak(x, cr, pz) { var vf = clamp(cr.vv / 160, 0, 1); var dp = Math.m
      reflood:  a quench front climbs the core (3.66 m) at a speed set by injection less boil-off, capped because the excess
                spills out of the break; precursory cooling above it; the rod quenches when the front passes it
    Tuned to published results (not sourced constants): VLP, HB, VQ, HR. See the notes for how and against what. */
+var LBPH = { blow: 'Blowdown: water and steam rushing out', refill: 'Refill: filling the vessel below the core', reflood: 'Reflood: water rising through the core' };
 var LB = { C: 199, PM: 0.0298, A: 5.3 /* core flow area, m2: 193 assemblies, 21.5 cm pitch, less 264 rods each */, H: 3.66, ZH: 0.6 /* hot spot, fraction of core height */, HFG: 2.26e6, RHO: 950,
   VLP: 12 /* m3 to refill below the core (tuned) */, HB: 1500 /* W/m2 K in blowdown (tuned) */, VQ: 0.03 /* m/s, fastest quench front (tuned) */, HR: 40 /* W/m2 K above the front in reflood (tuned) */,
   RP: 1 / (8 * Math.PI * 3) /* m K/W, pellet average to surface, conductivity 3 W/m K */, TP: 4.4 /* s, pellet time constant: rho cp r2 / 4k */ };
@@ -475,11 +476,11 @@ function lbCore(p, cr, Ts, qf, tsurf, dt) {
   var x = p.x, L = x.lb; if (!L) L = x.lb = { ph: 'blow', t: 0, Tr: tsurf + (cr.tcl - tsurf) / 2, Tc: cr.tclad, q0: cr.lhgr * 1000 / Math.max(qf, 0.05), lp: 0, z: 0, pct: 0, bpk: 0, tq: 0 };
   L.t += dt; var s = x.si, inj = ((s.accQ || 0) + (s.flow || 0)) * 0.75 /* m3/h reaching the core: one loop in four spills */, qd = qf * FULL * 1e6 /* W */, boil = qd / LB.HFG / LB.RHO * 3600 /* m3/h */;
   var ql = L.q0 * qf /* W/m at the hot spot */, h = 0;
-  if (L.ph === 'blow') { h = LB.HB; if (x.pz.P < x.ct.P + 3) L.ph = 'refill'; cr.rvl += (0 - cr.rvl) * (1 - Math.exp(-dt / 6)); cr.unc = clamp(1 - cr.rvl / 62, 0, 1); }
-  else if (L.ph === 'refill') { L.lp += inj / 3600 * dt; if (L.lp >= LB.VLP) { L.ph = 'reflood'; L.tr = L.t; } cr.rvl = 0; cr.unc = 1; }
+  if (L.ph === 'blow') { h = LB.HB; if (x.pz.P < x.ct.P + 3) { L.ph = 'refill'; bopLog(p, 'Large break: blowdown over after ' + Math.round(L.t) + ' s, the vessel is refilling'); } cr.rvl += (0 - cr.rvl) * (1 - Math.exp(-dt / 6)); cr.unc = clamp(1 - cr.rvl / 62, 0, 1); }
+  else if (L.ph === 'refill') { L.lp += inj / 3600 * dt; if (L.lp >= LB.VLP) { L.ph = 'reflood'; L.tr = L.t; bopLog(p, 'Large break: water has reached the bottom of the core, reflood starting'); } cr.rvl = 0; cr.unc = 1; }
   else { var v = Math.min(LB.VQ, (inj - boil) / 3600 / LB.A); L.z = clamp(L.z + v * dt / LB.H, 0, 1); if (L.z > 0 && v > 0) h = LB.HR;
     cr.rvl = L.z >= 1 ? Math.min(71, cr.rvl + dt) : 62 * L.z; cr.unc = clamp(1 - L.z, 0, 1); }
-  if (L.ph === 'reflood' && L.z >= LB.ZH) { if (!L.tq) L.tq = L.t; L.Tr += (Ts + 10 - L.Tr) * (1 - Math.exp(-dt / 4)); L.Tc += (Ts + 10 - L.Tc) * (1 - Math.exp(-dt / 2)); }
+  if (L.ph === 'reflood' && L.z >= LB.ZH) { if (!L.tq) { L.tq = L.t; bopLog(p, 'Large break: the hottest fuel is quenched, peak cladding ' + Math.round(L.pct) + ' °C'); } L.Tr += (Ts + 10 - L.Tr) * (1 - Math.exp(-dt / 4)); L.Tc += (Ts + 10 - L.Tc) * (1 - Math.exp(-dt / 2)); }
   else { var hp = h * LB.PM, tc = (L.Tr + hp * LB.RP * Ts) / (1 + hp * LB.RP); /* clad where conduction from the pellet meets cooling at the surface */
     L.Tc += (tc - L.Tc) * (1 - Math.exp(-dt / LB.TP)); L.Tr += (ql - hp * (L.Tc - Ts)) / LB.C * dt; }
   L.Tc = Math.min(L.Tc, 2800); L.Tr = Math.min(L.Tr, 2800); cr.tclad = L.Tc; L.pct = Math.max(L.pct, L.Tc); if (L.ph === 'blow') L.bpk = Math.max(L.bpk, L.Tc); cr.vv = 4 + (100 - cr.rvl) / 0.8; }
