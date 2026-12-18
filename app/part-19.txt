@@ -524,7 +524,9 @@ var MOT=(function(){
   if(id==='story-1')return {id:id,ty:'title',n:'Kestrel Point Hero',r:'L',ex:1};return null}
  function applySkin(){var eq=Lget().eq||{},it=eq.skin&&eq.skin!=='cherenkov'?item(eq.skin):null,d=document.documentElement.style;if(it){d.setProperty('--glow',it.c1);d.setProperty('--glow2',it.c2)}else{d.removeProperty('--glow');d.removeProperty('--glow2')}}
  function equip(id){if(id==='fx-off'){var l0=Lget();l0.eq=l0.eq||{};l0.eq.fx=null;l0.eq.at=Date.now();Lset(l0);return}var it=item(id);if(!it)return;var l=Lget();if(!l.items[id]&&id!=='cherenkov')return;if(it.ty==='sound'){try{SND.use(it.pk);SND.play('right',{n:3})}catch(e){}ui();return}l.eq=l.eq||{};l.eq[it.ty]=id;l.eq.at=Date.now();Lset(l);applySkin()}
- function icOf(it){return it.ty==='badge'?badgeArt(it,30):it.ty==='skin'?'<span class="mswatch" style="background:linear-gradient(135deg,'+it.c1+','+it.c2+')"></span>':it.ty==='title'?'🏷️':it.ty==='fx'?'🎆':it.ty==='sound'?'🎵':'⚛️'}
+ var LSV={tag:'<path d="M3 12V4h8l9 9-8 8z"/><circle cx="7.5" cy="8.5" r="1"/>',fx:'<path d="M12 3v5M12 16v5M3 12h5M16 12h5M6 6l3 3M15 15l3 3M18 6l-3 3M9 15l-3 3"/>',note:'<path d="M9 18V5l10-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>',atom:'<circle cx="12" cy="12" r="1.5"/><ellipse cx="12" cy="12" rx="9" ry="3.5"/><ellipse cx="12" cy="12" rx="9" ry="3.5" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="9" ry="3.5" transform="rotate(120 12 12)"/>',plus:'<path d="M12 5v14M5 12h14"/>',snow:'<path d="M12 3v18M4 7.5l16 9M20 7.5l-16 9"/>',bolt:'<path d="M13 3L5 13h6l-1 8 8-10h-6z"/>',gift:'<rect x="4" y="8" width="16" height="4"/><path d="M12 8v13M5 12v8h14v-8M12 8C9 8 8 4 10 4s2 4 2 4 0-4 2-4 1 4-2 4"/>',up:'<path d="M12 20V5M6 11l6-6 6 6"/>',off:'<circle cx="12" cy="12" r="8"/><path d="M6 6l12 12"/>',book:'<path d="M4 5h7a2 2 0 0 1 1 2v13a2 2 0 0 0-1-1H4zM20 5h-7a2 2 0 0 0-1 2v13a2 2 0 0 1 1-1h7z"/>',star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>'};
+ function lsv(k){return '<svg class="lsv" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+LSV[k]+'</svg>'}
+ function icOf(it){return it.ty==='badge'?badgeArt(it,30):it.ty==='skin'?'<span class="mswatch" style="background:linear-gradient(135deg,'+it.c1+','+it.c2+')"></span>':it.ty==='title'?lsv('tag'):it.ty==='fx'?lsv('fx'):it.ty==='sound'?lsv('note'):lsv('atom')}
  function badgeMini(){var eq=Lget().eq||{},it=eq.badge?item(eq.badge):null;return it?badgeArt(it,18)+' ':''}
  function title(){var eq=Lget().eq||{},it=eq.title?item(eq.title):null;return it?it.n:''}
 
@@ -544,9 +546,9 @@ var MOT=(function(){
   wrk(LK,l);try{SYNC.mark()}catch(e){}wrk(CK,c);if(xp){inCrate=true;try{addXP(xp)}catch(e){}inCrate=false}ui()}
  function resCard(o,i){var it=o.id?item(o.id):null,R=RAR[o.r]||RAR.C,ic,nm,sub;
   if(o.k==='item'||o.k==='dup'){ic=icOf(it);nm=it.ty==='fact'?'Fact card':it.n;sub=o.k==='dup'?'Already yours: +'+o.n+' XP instead':it.ty==='fact'?esc(it.x):it.ty==='skin'?'Reactor glow skin':it.ty==='fx'?'Answer effect: plays every time you get one right':'Title'}
-  else if(o.k==='xp'){ic='✨';nm='+'+o.n+' XP';sub=o.all?'All the XP from '+o.all+' crates':o.base?'Crate bonus':'Bonus XP'}
-  else if(o.k==='freeze'){ic='❄️';nm='Streak freeze';sub='Saves your streak if you miss a day'}
-  else{ic='⚡';nm='2× XP boost';sub='Use it in Rewards for 20 minutes of double XP'}
+  else if(o.k==='xp'){ic=lsv('plus');nm='+'+o.n+' XP';sub=o.all?'All the XP from '+o.all+' crates':o.base?'Crate bonus':'Bonus XP'}
+  else if(o.k==='freeze'){ic=lsv('snow');nm='Streak freeze';sub='Saves your streak if you miss a day'}
+  else{ic=lsv('bolt');nm='2× XP boost';sub='Use it in Rewards for 20 minutes of double XP'}
   return '<div class="mloot r'+o.r+'" style="--rc:'+R.c+';--i:'+i+'" role="button" tabindex="0" aria-label="Face-down card. Tap to flip it"><div class="mlin"><div class="mlf"><div class="mrar">'+R.n+(o.k==='item'?' · <span class="mnew">New!</span>':'')+'</div><div class="mic">'+ic+'</div><b>'+esc(nm)+'</b><p>'+sub+'</p>'+(o.k==='item'&&(it.ty==='skin'||it.ty==='title'||it.ty==='fx')?'<button type="button" class="xbtn alt" data-eq="'+o.id+'">Use it</button>':'')+'</div><div class="mlb" aria-hidden="true"><span class="mlbq">?</span></div></div></div>'}
  /* the crate: a banded chest with a gem lock. --bc (the colour of the best thing inside) lights the seam, the gem and the beam */
  var crN=0;
@@ -578,7 +580,7 @@ var MOT=(function(){
   document.body.appendChild(ov);document.body.classList.add('noscroll');
   var st=0,timers=[],x=ov.querySelector('.mcx'),b=ov.querySelector('.mcrate'),ub=ov.querySelector('.mupg'),hint=ov.querySelector('.mhint'),box=ov.querySelector('.mloots'),flipped=0,order=[];
   function later(f,ms){timers.push(setTimeout(function(){if(document.body.contains(ov))f()},ms))}
-  var NX={C:'R',R:'E',E:'L'};function upgUi(){var cc=Cget();if(st||all||!(cc.upg>0)||!NX[cr.t]){ub.hidden=true;return}ub.hidden=false;ub.textContent='⬆️ Upgrade to '+RAR[NX[cr.t]].n+' ('+cc.upg+' token'+(cc.upg>1?'s':'')+')'}
+  var NX={C:'R',R:'E',E:'L'};function upgUi(){var cc=Cget();if(st||all||!(cc.upg>0)||!NX[cr.t]){ub.hidden=true;return}ub.hidden=false;ub.textContent='Upgrade to '+RAR[NX[cr.t]].n+' ('+cc.upg+' token'+(cc.upg>1?'s':'')+')'}
   ub.onclick=function(){var cc=Cget();if(st||!(cc.upg>0)||!NX[cr.t])return;cc.upg--;wrk(CK,cc);cr.t=NX[cr.t];res=roll(cr.t);R=RAR[cr.t];var tl=ov.querySelector('.mtier');tl.textContent=R.n+' crate';x.style.setProperty('--rc',R.c);x.style.setProperty('--bc',R.c);b.innerHTML=crateSvg(cr.t);b.classList.remove('upg');void b.offsetWidth;b.classList.add('upg');try{burstAt({st:'spark',pal:[R.c,'#ffffff']},b)}catch(e){}ov.setAttribute('aria-label',R.n+' crate');try{sfx('quest')}catch(e){}upgUi();ui()};upgUi();
   function close(){timers.forEach(clearTimeout);ov.remove();if(!popen()&&!document.querySelector('.xov'))document.body.classList.remove('noscroll');if(after)after()}
   /* 1. build-up */
@@ -605,7 +607,7 @@ var MOT=(function(){
    var r=res[order[i]].r;if(!quiet){try{sfx(r==='C'?'tap':'reveal',{r:r})}catch(e){}if((r==='L'||r==='E')&&!calm())later(function(){try{burstAt({st:r==='L'?'firework':'spark',pal:[RAR[r].c,'#ffffff','#ffd166']},el)}catch(e){}},180)}
    if(flipped>=order.length)finish()}
   function flipAll(){var n=order.length;for(var i=0;i<n;i++)flip(i)}
-  function finish(){if(st===4)return;st=4;later(function(){try{hint.textContent='📚 '+Object.keys(Lget().items).length+' collectibles in your collection';hint.hidden=false}catch(e){hint.hidden=true}var m=ov.querySelector('.mbtns');m.hidden=false;m.querySelector('[data-a=more]').hidden=!Cget().pending.length;if(all)try{hint.textContent='🎁 '+crs.length+' crates opened · '+Object.keys(Lget().items).length+' collectibles in your collection'}catch(e){}try{m.querySelector(Cget().pending.length?'[data-a=more]':'[data-a=done]').focus({preventScroll:true})}catch(e){}},calm()?0:450)}
+  function finish(){if(st===4)return;st=4;later(function(){try{hint.textContent=''+Object.keys(Lget().items).length+' collectibles in your collection';hint.hidden=false}catch(e){hint.hidden=true}var m=ov.querySelector('.mbtns');m.hidden=false;m.querySelector('[data-a=more]').hidden=!Cget().pending.length;if(all)try{hint.textContent=''+crs.length+' crates opened · '+Object.keys(Lget().items).length+' collectibles in your collection'}catch(e){}try{m.querySelector(Cget().pending.length?'[data-a=more]':'[data-a=done]').focus({preventScroll:true})}catch(e){}},calm()?0:450)}
   b.onclick=function(){if(st)return;st=1;ub.hidden=true;hint.hidden=true;grant(res);var best=bestR(res);if(calm())pop(best);else charge(best,function(){pop(best)})};
   x.addEventListener('click',function(e){if(st===3&&!e.target.closest('.mloot,button'))flipAll()});
   ov.querySelector('[data-a=done]').onclick=close;ov.querySelector('[data-a=more]').onclick=function(){timers.forEach(clearTimeout);ov.remove();openOne(after)};ov.addEventListener('keydown',function(e){if(e.key==='Escape'&&st)close()});setTimeout(function(){try{b.focus({preventScroll:true})}catch(e){}},60)}
@@ -638,12 +640,4 @@ var MOT=(function(){
    A.forEach(function(p){var u=(t-p.t0)/p.life;if(u<0||u>1){p.dead=u>1;return}
     var f=Math.exp(-(p.drag||0)*dt);p.vx*=f;p.vy*=f;p.vy+=(p.gy||0)*dt;if(p.fl)p.vx+=Math.sin(t*7+p.ph)*260*dt;if(p.wob)p.x+=Math.sin(t*5+p.ph)*.6;
     var ox=p.x,oy=p.y;p.x+=p.vx*dt;p.y+=p.vy*dt;p.rot+=p.vr*dt;
-    g.globalAlpha=u<.6?1:Math.max(0,1-(u-.6)/.4);g.fillStyle=g.strokeStyle=p.c;
-    if(st==='spark'){g.lineWidth=2.6;g.lineCap='round';g.beginPath();g.moveTo(p.x-p.vx*.045,p.y-p.vy*.045);g.lineTo(p.x,p.y);g.stroke()}
-    else if(st==='dot'||st==='leaf'){g.save();g.translate(p.x,p.y);g.rotate(p.rot);if(st==='leaf'){g.beginPath();g.ellipse(0,0,p.w,p.h,0,0,6.283);g.fill()}else g.fillRect(-p.w/2,-p.h/2,p.w,p.h);g.restore()}
-    else if(st==='firework'){g.lineWidth=2;g.lineCap='round';g.beginPath();g.moveTo(ox-(p.x-ox)*3,oy-(p.y-oy)*3);g.lineTo(p.x,p.y);g.stroke()}
-    else if(st==='flake'){g.save();g.translate(p.x,p.y);g.rotate(p.rot);g.lineWidth=1.6;g.lineCap='round';for(var k=0;k<3;k++){g.rotate(1.047);g.beginPath();g.moveTo(-p.s,0);g.lineTo(p.s,0);g.stroke()}g.restore()}
-    else if(st==='bubble'){g.lineWidth=1.8;g.beginPath();g.arc(p.x,p.y,p.s,0,6.283);g.stroke();g.globalAlpha*=.6;g.fillStyle='#ffffff';g.beginPath();g.arc(p.x-p.s*.35,p.y-p.s*.35,p.s*.22,0,6.283);g.fill()}
-    else if(st==='digit'){g.save();g.translate(p.x,p.y);g.rotate(p.rot);g.font='800 '+Math.round(p.s)+'px ui-monospace,Menlo,Consolas,monospace';g.textAlign='center';g.textBaseline='middle';g.shadowColor=p.c;g.shadowBlur=8;g.fillText(p.ch,0,0);g.restore()}
-    else if(st==='heart')heart(p.x,p.y,p.s);
-    else if(st==='chain'){g.shadowColor=p.c;g.shadowBlur=10;g.beginPath();g.arc(p.x,p.y,3.4,0,6.283
+    g.globalAlpha=u<.6?1:Math.max(0,1-(u-.6)/.4);g.fillStyle=g.strokeStyle
