@@ -55,17 +55,17 @@ OCC, ORBIT_GLSL,
 '    vS = 0.0;',
 '  } else {',
 '    vec3 cRed = vec3(0.353, 0.102, 0.055);',
-'    col = mix(cRed, vec3(1.0, 0.93, 0.85), smoothstep(0.3, 0.9, s));',
+'    col = mix(cRed, vec3(1.0, 0.95, 0.88), smoothstep(0.05, 0.4, s));',
 '    float pulse = 0.5 + 0.5 * sin(uTime * 3.0);',
-'    size = (4.6 + 9.5 * s) * persp * (1.0 + aSel * 0.45) * (1.0 + aRecent * 0.3 * pulse);',
-'    alpha = (0.6 + 0.4 * s) * (0.92 + 0.08 * sin(uTime * 1.3 + aPhase * 7.0)) * (1.0 + aRecent * 0.6 * pulse);',
+'    size = (4.0 + 8.5 * s * s) * persp * (1.0 + aSel * 0.45) * (1.0 + aRecent * 0.3 * pulse);',
+'    alpha = (0.75 + 0.25 * s) * (0.92 + 0.08 * sin(uTime * 1.3 + aPhase * 7.0)) * (1.0 + aRecent * 0.6 * pulse);',
 '    vS = s;',
 '#ifdef GLOW',
-'    size *= 3.2; alpha *= 0.35 * s * s;',
+'    size *= 2.3; alpha *= 0.45 * s * s;',
 '#endif',
 '  }',
 '  gl_Position = projectionMatrix * mv;',
-'  gl_PointSize = max(1.5, size * uPR);',
+'  gl_PointSize = max(2.0, size * uPR);',
 '  vC = vec4(col, alpha * vis * aDim);',
 '}'
 ].join('\n');
@@ -76,13 +76,13 @@ var STAR_FS = [
 '  if (q > 1.0) discard;',
 '#ifdef GLOW',
 '  float g = exp(-q * 2.0) * (1.0 - smoothstep(0.55, 1.0, q));',
-'  float sp = (exp(-abs(d.x) * 70.0) * exp(-abs(d.y) * 5.0) + exp(-abs(d.y) * 70.0) * exp(-abs(d.x) * 5.0)) * smoothstep(0.88, 0.97, vS);',
+'  float sp = (exp(-abs(d.x) * 90.0) * exp(-abs(d.y) * 7.0) + exp(-abs(d.y) * 90.0) * exp(-abs(d.x) * 7.0)) * smoothstep(0.965, 0.985, vS);',
 '  gl_FragColor = vec4(mix(vC.rgb, vec3(1.0, 0.94, 0.85), 0.5), vC.a * (g + sp * 1.6));',
 '  return;',
 '#endif',
 '  float core, halo;',
 '  if (uDust > 0.5) { core = smoothstep(1.0, 0.25, q); halo = 0.0; }',
-'  else { core = exp(-q * 11.0); halo = exp(-q * 3.2) * 0.42; }',
+'  else { core = exp(-q * 14.0); halo = exp(-q * 4.5) * 0.30; }',
 '  float a = vC.a * (core + halo);',
 '  vec3 c = mix(vC.rgb, vec3(1.0, 0.94, 0.80), core * vS * vS * 0.55);',
 '  gl_FragColor = vec4(c, a);',
@@ -103,10 +103,10 @@ OCC, ORBIT_GLSL, THREAD_GLSL,
 '  vec4 mv = viewMatrix * vec4(P, 1.0);',
 '  gl_Position = projectionMatrix * mv;',
 '  float dim = min(aDimAB.x, aDimAB.y);',
-'  vA = uAlpha * min(clamp(aSA, 0.0, 1.0), clamp(aSB, 0.0, 1.0)) * dim * (aKind > 0.5 ? 0.6 : 1.0) * holeVis(mv.xyz);',
+'  vA = uAlpha * mix(0.45, 1.0, min(clamp(aSA, 0.0, 1.0), clamp(aSB, 0.0, 1.0))) * dim * (aKind > 0.5 ? 0.55 : 1.5) * holeVis(mv.xyz);',
 '}'
 ].join('\n');
-var THREAD_FS = 'varying float vA; void main() { gl_FragColor = vec4(1.0, 0.92, 0.8, vA); }';
+var THREAD_FS = 'varying float vA; void main() { gl_FragColor = vec4(0.86, 0.9, 1.0, vA); }';
 
 var BG_VS = [
 'attribute float aB; attribute float aCol; attribute float aTw; uniform float uPR, uAspect, uTanV, uTime; varying float vB; varying float vCol; varying float vTw;',
@@ -176,9 +176,9 @@ var BH_FS = [
 'vec3 aces(vec3 x) { return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0); }',
 'float ns(float ang, float R, float off) { float a = fract(ang - off);',
 '  return 0.62 * vnP(vec2(a * 36.0, R * 26.0), 36.0) + 0.38 * vnP(vec2(a * 110.0, R * 70.0 + 7.0), 110.0); }',
-'vec4 disc(vec2 xz, float t, vec3 vd) {',
+'vec4 disc(vec2 xz, float t, vec3 vd, float fr) {',
 '  float R = length(xz);',
-'  float inner = smoothstep(RI - 0.06, RI + 0.08, R), outer = 1.0 - smoothstep(RO * 0.4, RO, R); outer *= outer;',
+'  float inner = mix(smoothstep(RI - 0.06, RI + 0.08, R), smoothstep(RI - 0.12, RI + 0.55, R), fr), outer = 1.0 - smoothstep(RO * 0.4, RO, R); outer *= outer;',
 '  float rr = R * 40.0;',
 '  float fw = fwidth(rr); float f1 = 1.0 - smoothstep(0.25, 0.8, fw), f2 = 1.0 - smoothstep(0.1, 0.4, fw);',
 '  float n = 0.55 * mix(0.5, vn1(rr), 1.0 - smoothstep(0.6, 1.5, fw)) + 0.30 * mix(0.5, vn1(rr * 2.7 + 3.1), f1);',
@@ -203,7 +203,7 @@ var BH_FS = [
 '  float inten = clamp(pow(D, 3.0), 0.25, 3.0);',
 '  vec3 col = ramp(Tm * D * (0.55 + 0.75 * dens)) * inten * (0.4 + 1.3 * dens) * (0.6 + 2.2 * prof);',
 '  float al = inner * outer * clamp((0.05 + dens) * prof * 3.2, 0.0, 1.0);',
-'  return vec4(col, al); }',
+'  return vec4(col * (1.0 + 0.7 * fr), al * (1.0 - 0.1 * fr)); }',
 'void main() {',
 '  vec2 uv = gl_FragCoord.xy / uRes * 2.0 - 1.0;',
 '  vec3 ro = uCam; vec3 rd = normalize(uFwd + uRight * (uv.x * uTanV * uAspect) + uUp * (uv.y * uTanV));',
@@ -225,7 +225,7 @@ var BH_FS = [
 '  if (!cap && abs(rd2.y) > 1e-4) {',
 '    float t2 = -q.y / rd2.y;',
 '    if (t2 > 0.0) { vec3 h = q + rd2 * t2; float R = length(h.xz);',
-'      if (R > RI - 0.08 && R < RO) { vec4 dc = disc(h.xz, uTime, -rd2); col += dc.rgb * dc.a * 0.75 * exp(-(b - 1.0) * 1.2); } }',
+'      if (R > RI - 0.08 && R < RO) { vec4 dc = disc(h.xz, uTime, -rd2, 0.0); col += dc.rgb * dc.a * 0.75 * exp(-(b - 1.0) * 1.2); } }',
 '  }',
 '  col += vec3(0.91, 0.50, 0.18) * 0.12 * exp(-(b - 1.0) * 3.0) * smoothstep(0.98, 1.1, b) * 0.6;',
 '  vec3 qn = q / max(b, 1e-4);',
@@ -250,7 +250,7 @@ var BH_FS = [
 '  if (abs(rd.y) > 1e-4) {',
 '    float t = -ro.y / rd.y;',
 '    if (t > 0.0 && t < tc) { vec3 h = ro + rd * t; float R = length(h.xz);',
-'      if (R > RI - 0.08 && R < RO) { vec4 dc = disc(h.xz, uTime, -rd); col = mix(col, dc.rgb, dc.a); } }',
+'      if (R > RI - 0.08 && R < RO) { vec4 dc = disc(h.xz, uTime, -rd, 1.0); col = mix(col, dc.rgb, dc.a * smoothstep(0.0, 0.9, tc - t)); } }',
 '  }',
 '  col *= 1.0 - 0.38 * pow(length(uv * vec2(0.8, 1.0)), 2.3);',
 '  col = aces(col * uExposure);',
@@ -299,7 +299,7 @@ var COMET_VS = [
 'varying vec4 vC;',
 'vec3 fxComet(float k) {',
 '  float a = aOrb.x, e = aOrb.y;',
-'  float M = aOrb.z + uTime * 0.05 * pow(a, -1.5) * a - k * 1.25 / uN;',
+'  float M = aOrb.z + uTime * 0.05 * pow(a, -1.5) * a - k * 0.5 / uN;',
 '  float E = M; for (int i = 0; i < 4; i++) E = M + e * sin(E);',
 '  vec3 p = vec3(a * (cos(E) - e), 0.0, a * sqrt(1.0 - e * e) * sin(E));',
 '  float cw = cos(aRot.z), sw = sin(aRot.z); p = vec3(p.x * cw - p.z * sw, 0.0, p.x * sw + p.z * cw);',
@@ -313,8 +313,8 @@ OCC,
 '  vec4 mv = viewMatrix * vec4(fxComet(k), 1.0); vec4 cp = projectionMatrix * mv;',
 '  vec4 cq = projectionMatrix * viewMatrix * vec4(fxComet(k + 1.0), 1.0);',
 '  vec2 dr = (cq.xy / cq.w - cp.xy / cp.w) * uRes; dr = dr / max(length(dr), 1e-4);',
-'  float size = mix(4.0, 0.6, f) * uPR;',
-'  vC = vec4(mix(vec3(1.0, 0.97, 0.94), vec3(0.8, 0.85, 1.0), f), pow(1.0 - f, 1.3) * holeVis(mv.xyz));',
+'  float size = mix(4.5, 0.3, f) * uPR;',
+'  vC = vec4(mix(vec3(1.0, 0.97, 0.94), vec3(0.8, 0.85, 1.0), f), pow(1.0 - f, 2.4) * holeVis(mv.xyz));',
 '  if (uHead > 0.5) { size = 14.0 * uPR; vC.a *= 0.5; gl_PointSize = size; gl_Position = cp; return; }',
 '  gl_Position = cp; gl_Position.xy += vec2(-dr.y, dr.x) * aSide * size * 0.5 / uRes * 2.0 * cp.w;',
 '  gl_PointSize = 1.0;',
@@ -364,7 +364,7 @@ function mount(container, opts) {
   var overlay, xh, labelEls = [], g2 = null;
   var bgDirs = [], r0 = rng(77);
   for (var bi = 0; bi < 600; bi++) { var u = r0() * 2 - 1, ph = r0() * Math.PI * 2, sq = Math.sqrt(1 - u * u); bgDirs.push([sq * Math.cos(ph), u, sq * Math.sin(ph), Math.pow(r0(), 3)]); }
-  function defaults() { var land = (container.clientWidth || 1) / (container.clientHeight || 1) >= 0.8; S.dist = S.distT = land ? 11 : 13; S.yaw = 0.55; S.pitch = 0.30; S.tgt = [0, 0, 0]; }
+  function defaults() { var land = (container.clientWidth || 1) / (container.clientHeight || 1) >= 0.8; S.dist = S.distT = land ? 14.5 : 16; S.yaw = 0.55; S.pitch = 0.30; S.tgt = [0, 0, 0]; }
   if (getComputedStyle(container).position === 'static') container.style.position = 'relative';
   container.style.overflow = 'hidden'; container.style.background = '#000';
   overlay = document.createElement('div'); overlay.style.cssText = 'position:absolute;inset:0;pointer-events:none;overflow:hidden;font:500 10px/1 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.09em;text-transform:uppercase';
@@ -406,10 +406,10 @@ function mount(container, opts) {
     var gidx = {}; gl.forEach(function (g, i) { gidx[g.id] = i; });
     var gOf = function (o) { var id = o.group != null ? o.group : o.subject; if (gidx[id] == null) { gidx[id] = gl.length; gl.push({ id: id, name: String(id) }); } return gidx[id]; };
     var sg = st.map(gOf), dg = du.map(gOf), G = Math.max(1, gl.length);
-    var GP = gl.map(function (g, gi) { var h = rng(hashStr('g' + g.id)); return { phi: gi / G * 6.2832 + 0.4 * h(), base: 4.2 + 2.4 * ((gi * 0.618) % 1), inc: (((gi * 0.37) % 1) - 0.5) * 1.0 }; });
+    var GP = gl.map(function (g, gi) { var h = rng(hashStr('g' + g.id)); return { phi: gi / G * 6.2832 + 0.4 * h(), base: 3.9 + 2.0 * ((gi * 0.618) % 1), inc: -0.35 + 1.5 * ((gi * 0.37) % 1) }; });
     S.stars = st.map(function (o, k) {
       var h = rng(hashStr(o.lid)), gi = sg[k], P = GP[gi];
-      return { lid: o.lid, subject: o.subject, title: o.title, si: gi, gi: gi, base: P.base, str: clamp(o.strength == null ? 0.5 : o.strength, 0, 1), phase: P.phi + gauss(h) * 0.32, inc: P.inc + gauss(h) * 0.22, seed: h() * 2 - 1, dim: 1, lit: 1, next: !!o.next, recent: clamp(o.recent || 0, 0, 1) };
+      return { lid: o.lid, subject: o.subject, title: o.title, si: gi, gi: gi, base: P.base, str: clamp(o.strength == null ? 0.5 : o.strength, 0, 1), phase: P.phi + gauss(h) * 0.13, inc: P.inc + gauss(h) * 0.10, seed: h() * 2 - 1, dim: 1, lit: 1, next: !!o.next, recent: clamp(o.recent || 0, 0, 1) };
     });
     S.dust = du.map(function (o, k) {
       var h = rng(hashStr('d' + o.lid)), gi = dg[k], P = GP[gi];
@@ -536,7 +536,7 @@ function mount(container, opts) {
       var mkMat = function (vs, fs, u) { return new THREE.ShaderMaterial({ uniforms: u, vertexShader: vs, fragmentShader: fs, transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending }); };
       var us = common(); us.uDust = { value: 0 }; us.uNext = { value: calm ? 0 : 1 };
       var ud = common(); ud.uDust = { value: 1 }; ud.uNext = { value: calm ? 0 : 1 };
-      var ub = common(); var ut = common(); ut.uSeg = { value: 6 }; ut.uAlpha = { value: 0.1 };
+      var ub = common(); var ut = common(); ut.uSeg = { value: 6 }; ut.uAlpha = { value: 0.085 };
       var mats = { star: mkMat(STAR_VS, STAR_FS, us), dust: mkMat(STAR_VS, STAR_FS, ud), bg: mkMat(BG_VS, BG_FS, ub), thr: mkMat(THREAD_VS, THREAD_FS, ut) };
       mats.glow = mkMat(STAR_VS, STAR_FS, us); mats.glow.defines = { GLOW: '' };
       var BGN = 4000, bgPos = new Float32Array(BGN * 3), bgB = new Float32Array(BGN), bgC = new Float32Array(BGN), bgT = new Float32Array(BGN), r1 = rng(78);
@@ -586,7 +586,7 @@ function mount(container, opts) {
     S.dirty = true; schedule();
   }
   function resetCam() {
-    var d = S.w / S.h >= 0.8 ? 11 : 13;
+    var d = S.w / S.h >= 0.8 ? 14.5 : 16;
     S.sel = null; syncAttrs('stars'); S.selFrom = S.selBlend; S.selK = 0; S.vy = S.vp = 0;
     S.focusG = null;
     if (calm) { S.yaw = 0.55; S.pitch = 0.30; S.dist = S.distT = d; S.selBlend = 0; S.selK = null; S.tgt = [0, 0, 0]; }
@@ -723,11 +723,19 @@ function mount(container, opts) {
   function updateOverlay(c) {
     var i, W = S.w, H = S.h, cs = S.groups.map(function () { return [0, 0, 0, 0]; });
     for (i = 0; i < S.stars.length; i++) { var st = S.stars[i]; if (!st.lit) continue; var SP = starPos(st, S.time), q = cs[st.gi]; q[0] += SP[0]; q[1] += SP[1]; q[2] += SP[2]; q[3]++; }
-    for (i = 0; i < labelEls.length; i++) {
+    var order = [], placed = [];
+    for (i = 0; i < labelEls.length; i++) order.push(i);
+    order.sort(function (x, y) { return (cs[y][3] || 0) - (cs[x][3] || 0); });
+    for (var oi = 0; oi < order.length; oi++) {
+      i = order[oi];
       var e = labelEls[i]; if (!e) continue; var m = cs[i];
       if (!m[3]) { e.style.display = 'none'; continue; }
       var C3 = [m[0] / m[3], m[1] / m[3], m[2] / m[3]], p = proj(C3, c);
       if (!p || p[0] < 0 || p[0] > W || p[1] < 0 || p[1] > H || occluded(C3, c)) { e.style.display = 'none'; continue; }
+      var lw = (e.offsetWidth || 90) / 2 + 6, lh = 20, lx = p[0], ly = p[1] - 18, hit = false;
+      for (var pj = 0; pj < placed.length; pj++) { var o = placed[pj]; if (Math.abs(lx - o[0]) < lw + o[2] && Math.abs(ly - o[1]) < lh + o[3]) { hit = true; break; } }
+      if (hit) { e.style.display = 'none'; continue; }
+      placed.push([lx, ly, lw, lh]);
       e.style.display = ''; e.style.transform = 'translate(' + p[0].toFixed(1) + 'px,' + (p[1] - 18).toFixed(1) + 'px) translate(-50%,-50%)';
     }
     var ls = S.sel ? S.byLid[S.sel] : null;
