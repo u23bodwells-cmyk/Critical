@@ -8,17 +8,17 @@ To accept a decision, the owner changes **Proposed** to **Accepted** with a date
 
 | # | Decision | Status |
 |---|---|---|
-| 1 | Do the model work before any Unreal work | Proposed |
-| 2 | Move to private hosting before making the repository private | Proposed |
-| 3 | `plant.js` stays the source of the model; `core/plant-model.js` is generated from it | Proposed |
-| 4 | Use Untermyer-Weills as the decay-heat reference, within 25% | Proposed |
-| 5 | Resize shutdown cooling with the decay-heat fix | Proposed |
-| 6 | Do not release the decay-heat fix until the large-break fault is settled | Proposed |
-| 7 | JavaScript is the reference; a C++ version must match its golden runs | Proposed |
-| 8 | One Claude Pro subscription, usage credits off, no API account | Proposed |
+| 1 | Do the model work before any Unreal work | Accepted 18 Dec 2026 (owner) |
+| 2 | Move to private hosting before making the repository private | Accepted 18 Dec 2026 (owner) |
+| 3 | `plant.js` stays the source of the model; `core/plant-model.js` is generated from it | Accepted 18 Dec 2026 (owner) |
+| 4 | Use Untermyer-Weills as the decay-heat reference, within 25% | Accepted 18 Dec 2026 (owner) |
+| 5 | Resize shutdown cooling with the decay-heat fix | Accepted 18 Dec 2026 (owner) |
+| 6 | Do not release the decay-heat fix until the large-break fault is settled | Accepted 18 Dec 2026 (owner) |
+| 7 | JavaScript is the reference; a C++ version must match its golden runs | Accepted 18 Dec 2026 (owner) |
+| 8 | One Claude Pro subscription, usage credits off, no API account | Accepted 18 Dec 2026 (owner) |
 | 9 | Keep the existing Python agent app | Accepted (owner's brief) |
 | 10 | Keep the website and both browser simulators | Accepted (owner's brief) |
-| 11 | Git with LFS for Unreal files, with no payment method added | Proposed |
+| 11 | Git with LFS for Unreal files, with no payment method added | Accepted 18 Dec 2026 (owner) |
 
 ## 1. Model before Unreal
 
