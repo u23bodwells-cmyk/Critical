@@ -38,7 +38,7 @@ var FILL=K(['um','umm','uh','er','erm','basically','like','kind of','sort of','y
 
 /* ---------- phonetic marking ---------- */
 var PW={A:'alfa',B:'bravo',C:'charlie',D:'delta',E:'echo',F:'foxtrot',G:'golf',H:'hotel',I:'india',J:'juliett',K:'kilo',L:'lima',M:'mike',N:'november',O:'oscar',P:'papa',Q:'quebec',R:'romeo',S:'sierra',T:'tango',U:'uniform',V:'victor',W:'whiskey',X:'x-ray',Y:'yankee',Z:'zulu','0':'zero','1':'one','2':'two','3':'three','4':'four','5':'five','6':'six','7':'seven','8':'eight','9':'niner','.':'decimal','-':'dash'};
-var PALT={alpha:'alfa',juliet:'juliett',whisky:'whiskey',xray:'x-ray',hyphen:'dash',point:'decimal'};
+var PALT={fife:'five',tree:'three',alpha:'alfa',juliet:'juliett',whisky:'whiskey',xray:'x-ray',hyphen:'dash',point:'decimal'};
 function cap(w){return w.charAt(0).toUpperCase()+w.slice(1)}
 function phSay(t){return t.split('').filter(function(c){return c!==' '}).map(function(c){return cap(PW[c.toUpperCase()])}).join(' ')}
 function phCheck(v,target){var tip='';var ws=v.toLowerCase().replace(/x[\s-]?ray/g,'xray').replace(/[^a-z0-9\s-]/g,' ').replace(/(^|\s)-(\s|$)/g,' ').split(/\s+/).filter(Boolean).map(function(w){return PALT[w]||w});
@@ -962,12 +962,12 @@ function rP(c,b){var cs=P.st;cs.fails=0;cs.hints=0;
    if(cs.fails>=3)setHint();if(cs.fails>=2&&c.steps&&c.steps.length&&!res.querySelector('.lp-sbtn')&&!res.querySelector('.lp-stepper')){var sb=document.createElement('button');sb.type='button';sb.className='lp-sbtn';sb.textContent='Step it through';sb.onclick=function(){sb.remove();stepper(c.steps,res.appendChild(document.createElement('div')),function(){})};res.appendChild(sb)}})}}
 
 /* ----- worked example ----- */
-function rW(c,b){var py=P.s.kind==='py',lines=String(c.code).split('\n'),notes=c.notes||[],k=0;
+function rW(c,b){var py=P.s.kind==='py',lines=String(c.code).split('\n'),notes=c.notes||[],k=0,off=notes.some(function(x){return x&&x[0]===0})?1:0;
  b.insertAdjacentHTML('beforeend',(c.h?'<h2 class="lp-h">'+esc(c.h)+'</h2>':'')+'<div class="w-code'+(py?'':' w-talk')+'">'+lines.map(function(l,i){return '<div class="w-l"><span class="w-n">'+(i+1)+'</span><span class="w-t">'+((py?hl(l):md(l))||' ')+'</span></div>'}).join('')+'</div><ol class="w-notes"></ol><div class="w-out" hidden></div>');
  var ls=b.querySelectorAll('.w-l'),ol=b.querySelector('.w-notes'),out=b.querySelector('.w-out');
  function finishW(){[].forEach.call(ls,function(l){l.classList.remove('cur')});if(c.out){out.hidden=false;out.innerHTML='<b>'+(py?'Output':'Result')+'</b><pre>'+esc(c.out)+'</pre>'}mainBtn('Continue',next);skipBtn()}
- function step(){if(k>=notes.length){finishW();return}var n=notes[k];[].forEach.call(ls,function(l){l.classList.remove('cur')});var l=ls[n[0]-1];if(l)l.classList.add('cur','seen');
-  [].forEach.call(ol.children,function(li){li.classList.remove('cur')});var li=document.createElement('li');li.className='cur';li.innerHTML='<span class="w-ln">'+(py?'LINE ':'TURN ')+n[0]+'</span>'+md(n[1]);ol.appendChild(li);k++;
+ function step(){if(k>=notes.length){finishW();return}var n=notes[k];[].forEach.call(ls,function(l){l.classList.remove('cur')});var l=ls[n[0]-1+off];if(l)l.classList.add('cur','seen');
+  [].forEach.call(ol.children,function(li){li.classList.remove('cur')});var li=document.createElement('li');li.className='cur';li.innerHTML='<span class="w-ln">'+(py?'LINE ':'TURN ')+(n[0]+off)+'</span>'+md(n[1]);ol.appendChild(li);k++;
   try{li.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(_){}
   if(k>=notes.length){if(c.out)mainBtn('Show output',finishW);else{mainBtn('Continue',next)}skipBtn()}else mainBtn('Next step',step)}
  if(!notes.length)finishW();else{mainBtn('Next step',step);skipBtn('Show all',function(){while(k<notes.length)step();finishW()})}}
@@ -1035,7 +1035,7 @@ function lint(){var bad=[];
   else if(c.t==='N'){if(!String(c.ans||'').trim())say('missing ans')}
   else if(c.t==='C'){if(!c.a||!c.b)say('needs both a and b');if(['a','b',0,1].indexOf(c.ans)<0)say("ans must be 'a' or 'b'");if(c.a===c.b)say('a and b are identical')}
   else if(c.t==='H'){if(!(String(c.text||'').match(/\[\[.+?\]\]/g)||[]).length)say('no [[targets]] in text');if(/\[\[[^\]]*$/.test(c.text||''))say('unclosed [[')}
-  else if(c.t==='W'){var n=String(c.code||'').split('\n').length;if(!(c.notes&&c.notes.length))say('no notes');(c.notes||[]).forEach(function(x,j){if(!(x&&x[0]>=1&&x[0]<=n))say('note '+(j+1)+' points at line '+(x&&x[0])+' but there are '+n+' lines');if(!x||!x[1])say('note '+(j+1)+' has no text')})}
+  else if(c.t==='W'){var n=String(c.code||'').split('\n').length;if(!(c.notes&&c.notes.length))say('no notes');var off=(c.notes||[]).some(function(x){return x&&x[0]===0})?1:0;(c.notes||[]).forEach(function(x,j){if(!(x&&x[0]+off>=1&&x[0]+off<=n))say('note '+(j+1)+' points at line '+(x&&x[0])+' but there are '+n+' lines');if(!x||!x[1])say('note '+(j+1)+' has no text')})}
   else if(c.t==='R'){if(!(c.pts&&c.pts.length))say('no pts')}
   else if(c.t==='Y'){if(!c.ph&&!c.need&&!c.ban&&!c.oneq)say('TW with no marking rules')}
   else if(c.t==='P'){if(!c.sol)say('missing sol');if(!(c.tests&&c.tests.length))say('missing tests');if(c.steps)c.steps.forEach(function(x,j){if(!(x.a>=0&&x.a<(x.o||[]).length))say('steps['+j+'].a out of range');if(x.w&&x.w.length!==x.o.length)say('steps['+j+'].w length differs from o')})}
