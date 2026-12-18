@@ -29310,6 +29310,61 @@ var finish_fm=finish;finish=function(){var was=typeof P!=='undefined'&&P&&P.mode
  ].join('\n');
  var st2=document.createElement('style');st2.id='clStyle2';st2.textContent=css2;document.head.appendChild(st2);
 
+ /* course index: units as dense tables (markup untouched) */
+ var P3='html.ctl.ctl #page-learn';
+ var H='var(--hl,rgba(255,255,255,.07))',H2='var(--hl2,rgba(255,255,255,.12))',T1='var(--t1,#ecebe8)',T2='var(--t2,#a7a9ad)',T3='var(--t3,#6e7177)',ACC='var(--acc,#f0a63a)',OK='var(--ok,#5fc48a)',S3='var(--s3,#1e2227)';
+ var css3=[
+ P3+' .units{display:block;background:var(--s0,#0b0c0e);border-top:1px solid '+H+';counter-reset:cu}',
+ P3+' .units>.unit{display:block;padding:0;border-bottom:1px solid '+H+';background:var(--s1,#111316);position:relative;counter-increment:cu}',
+ P3+' .uhead{position:sticky;top:0;z-index:3;display:block;padding:10px 24px;background:var(--s2,#171a1e);border-bottom:1px solid '+H+';box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}',
+ P3+' .uicon{display:none}',
+ P3+' .uhead h2{display:flex;gap:12px;align-items:baseline;font:600 15px/20px var(--sans);text-transform:none;letter-spacing:-.005em;color:'+T1+';margin:0}',
+ P3+' .uhead h2::before{content:"U" counter(cu,decimal-leading-zero);font:500 11px/16px var(--mono);letter-spacing:.08em;color:'+ACC+';width:44px;flex:none;font-variant-numeric:tabular-nums}',
+ P3+' .uhead p{margin:2px 0 0 56px;font:400 13px/18px var(--sans);color:'+T2+';max-width:80ch}',
+ P3+' .uhead p.builds{font:500 11px/16px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:'+T3+';margin-top:4px;font-variant-numeric:tabular-nums}',
+ P3+' .unit.full .uhead p.builds{color:'+OK+'}',
+ P3+' .uprog{height:2px;background:'+H2+';margin:0}',
+ P3+' .uprog>div{height:100%;background:'+ACC+'!important}',
+ P3+' .unit.full .uprog>div{background:'+OK+'!important}',
+ P3+' .path{padding:0;margin:0;list-style:none}',
+ P3+' .path li{display:flex;align-items:stretch;border-top:1px solid '+H+';position:relative}',
+ P3+' .path li:first-child{border-top:0}',
+ P3+' .path li::after{display:none!important}',
+ P3+' .lnode{display:grid;grid-template-columns:56px minmax(0,1fr) auto;align-items:center;column-gap:12px;flex:1;min-width:0;min-height:44px;padding:8px 24px;border-radius:0;background:none;border:0;position:relative;transition:background var(--d1,120ms) var(--e-out,ease)}',
+ P3+' .lnode:hover:not(.locked){background:'+S3+'}',
+ P3+' .lnode .dot{width:auto;height:auto;border:0;background:none!important;border-radius:0;font:500 12px/16px var(--mono);color:'+T3+';justify-content:flex-start;font-variant-numeric:tabular-nums;box-shadow:none}',
+ P3+' .lnode .dot svg{width:12px;height:12px}',
+ P3+' .lnode>span:last-child{display:contents}',
+ P3+' .lnode>span:last-child br{display:none}',
+ P3+' .lnode .lt{grid-column:2;grid-row:1;font:500 14px/20px var(--sans);color:'+T1+'}',
+ P3+' .lnode .lm{grid-column:3;grid-row:1;font:400 11px/16px var(--mono);letter-spacing:.04em;color:'+T3+';white-space:nowrap;font-variant-numeric:tabular-nums}',
+ P3+' .lnode.done .dot{color:'+OK+'}',
+ P3+' .lnode.done .lt{color:'+T2+'}',
+ P3+' .lnode.locked{opacity:1}',
+ P3+' .lnode.locked .lt{color:'+T3+';font-weight:400}',
+ P3+' .lnode.next{background:var(--acc-dim,rgba(240,166,58,.14));box-shadow:inset 2px 0 0 '+ACC+'}',
+ P3+' .lnode.next .dot{color:'+ACC+'}',
+ P3+' .lnode.next .lt{font-weight:600}',
+ P3+' .lnode.next .lm::before{content:"NEXT  ";color:'+ACC+';letter-spacing:.08em}',
+ P3+' .lnode:focus-visible,'+P3+' .fuchip:focus-visible{outline:0;box-shadow:0 0 0 2px var(--s0,#0b0c0e),0 0 0 4px var(--acc-line,rgba(240,166,58,.45))}',
+ P3+' .fuchip{align-self:center;margin:0 24px 0 0;border-radius:var(--r1,3px);border:1px solid '+H2+';background:none;color:'+T2+';font:500 11px/16px var(--mono);letter-spacing:.04em;padding:2px 8px;white-space:nowrap}',
+ P3+' .fuchip:hover{background:'+S3+'}',
+ P3+' .fuchip.need{border-color:var(--acc-line,rgba(240,166,58,.45));color:'+ACC+'}',
+ '@keyframes clin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}',
+ P3+' .unit .path li{animation:clin var(--d3,320ms) var(--e-out,ease) both}'
+ ].concat([1,2,3,4,5,6,7,8,9,10,11,12].map(function(n){return P3+' .unit .path li:nth-child('+n+'){animation-delay:'+(n*20)+'ms}'})).concat([
+ P3+' .unit .path li:nth-child(n+13){animation-delay:240ms}',
+ '@media (prefers-reduced-motion:reduce){'+P3+' .unit .path li{animation:none!important}}',
+ '@media (max-width:899px){',
+ P3+' .uhead{padding:10px 16px}',
+ P3+' .uhead p{margin-left:0}',
+ P3+' .uhead h2::before{width:32px}',
+ P3+' .lnode{grid-template-columns:32px minmax(0,1fr);padding:8px 16px}',
+ P3+' .lnode .lm{grid-column:2;grid-row:2}',
+ P3+' .fuchip{margin-right:12px}',
+ '}'
+ ]).join('\n');
+ var st3=document.createElement('style');st3.id='clStyle3';st3.textContent=css3;document.head.appendChild(st3);
  function $q(s,r){return (r||document).querySelector(s)}
  function annotMot(){
   var c=document.getElementById('motCard');if(!c)return;
@@ -30081,7 +30136,7 @@ UNITS.forEach(function(u){u.lessons.forEach(function(l){l.cards.forEach(function
  setTimeout(take,1200);document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(take,300)});addEventListener('storage',function(e){if(e.key===K)setTimeout(take,100)})})();
 checkBadges(true);quests();updHeader();showPage('learn');
 })();
-</script>
+</script>
 <script>if("serviceWorker" in navigator&&location.protocol==="https:"){var _swHad=!!navigator.serviceWorker.controller,_swT=0;["pointerdown","keydown","input"].forEach(function(k){addEventListener(k,function(){_swT=1},{capture:true,passive:true})});navigator.serviceWorker.addEventListener("controllerchange",function(){/* only refresh for an update before you start using the page; otherwise the new version loads next time */if(_swHad&&!_swT&&!sessionStorage.getItem("crit_swr")){sessionStorage.setItem("crit_swr","1");location.reload();}});navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(function(r){r.update();}).catch(function(){});}</script>
 </body>
 </html>
