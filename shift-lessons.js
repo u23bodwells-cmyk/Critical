@@ -229,117 +229,257 @@ var L={};
 
 /* ---------------- Python, week 1 ---------------- */
 L['py-1-0']=[
-T('print() talks to you','`print()` shows whatever is inside its brackets. Text goes in "quotes". Numbers and sums don\'t, and Python works the sum out first.','print("Hello, control room")\nprint(12 * 60)','Every reading on a control-room screen is a program printing a value.'),
-QC('What does this print?','print(12 * 60)',['720','12 * 60','1260','72'],0,'Python does the maths first, then prints the answer.'),
-QC('And this one?','print("5" + "5")',['55','10','5 + 5','An error'],0,'In quotes, "5" is text, not a number. + glues text together, so you get 55.','Look closely at the quotes.'),
-T('Maths symbols','`+` add, `-` subtract, `*` times, `/` divide, `**` power. `2 ** 10` means 2 to the power 10.','print(1630 * 2)\nprint(2 ** 10)'),
-QC('What does this print?','print(2 ** 3 + 1)',['9','7','16','2 ** 3 + 1'],0,'2 ** 3 is 8 (2 × 2 × 2), then + 1 makes 9.'),
-PY({k:'fix',p:'This program has **2 bugs**. Press ▶ Run to see the first error, fix it, and keep going until it prints both lines.',code:'print("Hello, control room)\nPrint("Shift starts at 22:00")',out:'Hello, control room\nShift starts at 22:00',
- tests:[{py:'assert lines == ["Hello, control room", "Shift starts at 22:00"], "It should print exactly the two lines shown."'}],
- hints:['Line 1: every opening quote needs a closing quote.','Line 2: Python is case-sensitive. It\'s print, not Print.'],sol:'print("Hello, control room")\nprint("Shift starts at 22:00")'}),
-PY({k:'write',p:'Hinkley Point C will have 2 reactors of 1630 MW each. Print the total, but make **Python** do the maths: don\'t type the answer yourself.',code:'# Print the total power here\n',out:'3260',
- tests:[{py:'assert "3260" not in code, "Don\'t type 3260: let Python work it out with *."\nassert "3260" in out, "It should print 3260."'}],
- hints:['Use * to multiply.','print(2 * 1630)'],sol:'print(2 * 1630)'}),
+T('A screen is just printed values','Every number on a control-room screen (power, pressure, temperature) was put there by a program. Today you make Python **show** values and **calculate** them. The question to answer: how does Python tell text from a sum?'),
+T('print() shows things','`print()` shows what is inside its brackets. Text goes in "quotes" and prints exactly as written. Without quotes, Python works the sum out first and prints the answer.',`print("Hello, control room")
+print(12 * 60)`,'Rule: quotes mean text, no quotes means calculate.'),
+W('Worked example: quotes or no quotes',`print("Hello, control room")
+print(12 * 60)
+print("12 * 60")`,[[0,'In quotes, so it is text. Python prints it exactly as typed: Hello, control room'],[1,'No quotes. Python works out 12 * 60 = 720, then prints 720.'],[2,'Quotes again, so it is just text. Python does no maths and prints 12 * 60 exactly as typed.']],`Hello, control room
+720
+12 * 60`),
+QC('What does this print?','print(8 * 5)',['40','8 * 5','85','13'],0,'No quotes, so Python calculates: 8 times 5 is 40.','Are there quotes round the sum?',['','Python would print the sum as written only if it were in quotes. Here there are none, so it calculates.','You glued the digits together like text. Digits only glue inside quotes; the * here means multiply.','That is 8 + 5. The symbol is *, which means times.']),
+T('Maths symbols','`+` add, `-` subtract, `*` times, `/` divide, `**` power (`2 ** 3` is 2 × 2 × 2). Python follows the order from maths: brackets, then powers, then `*` and `/`, then `+` and `-`. On text, `+` glues pieces together.',`print(2 ** 3 + 1)
+print((1 + 2) * 4)`,'Same order as maths class: brackets first, then power, then times, then add.'),
+W('Worked example: order of working',`print(1630 * 2)
+print(2 ** 3 + 1)
+print((1 + 2) * 4)`,[[0,'1630 * 2 = 3260 (two reactors of 1630 MW).'],[1,'Power first: 2 ** 3 = 8. Then add: 8 + 1 = 9.'],[2,'Brackets first: 1 + 2 = 3. Then 3 * 4 = 12.']],`3260
+9
+12`),
+N('What does this print?','print(10 - 2 * 3)','4','Times comes before minus: 2 * 3 is 6, then 10 - 6 is 4.',{'24':'You worked left to right: 10 - 2 = 8, then 8 * 3 = 24. Python does * before -.','8':'You subtracted 2 and ignored the * 3. Python does 2 * 3 first.'}),
+QC('What does this print?','print("5" + "5")',['55','10','5 + 5','An error'],0,'The quotes make these two pieces of text, and + glues text together.','Look closely at the quotes.',['','To get 10 the 5s would need to be numbers. In quotes they are text.','Python never prints a sum as written. It glues the two pieces of text together instead.','Gluing two pieces of text is fine. (Text + a number is the combination that errors, later.)']),
+O('Put these lines in order so the screen shows the plant name, then the reactor count, then the total power.',['print("Hinkley Point C")','print("Reactors: 2")','print(2 * 1630)'],'Lines run top to bottom, so the output appears in the same order as the code.',1),
+PY({k:'fill',p:'Fill the gap so it prints the minutes in an **8-hour** shift. Python must do the sum.',code:'print(___ * 60)',out:'480',
+ tests:[{py:'assert "___" not in code, "Replace the ___ with a number."\nassert "480" not in code, "Do not type 480: let Python multiply."\nassert lines == ["480"], "It should print 480."'},{rep:[['* 60','* 30']],py:'assert lines == ["240"], "Keep the multiplication: 8 * 30 should give 240."'}],
+ hints:['How many hours are in the shift?','The gap is just the number of hours. Minutes = hours * 60.','Type the shift length from the task into the gap and nothing else.'],sol:'print(8 * 60)'}),
+PY({k:'fix',p:'This program has **2 bugs**. Run it, fix the error, then check what the second line prints. It should print `Hello, control room` then `720`.',code:'print("Hello, control room)\nprint("12 * 60")',out:'Hello, control room\n720',
+ tests:[{py:'assert "720" not in code, "Do not type 720: let Python work it out."\nassert lines == ["Hello, control room", "720"], "It should print Hello, control room, then 720. Yours: " + " | ".join(lines)'}],
+ hints:['Run it. Python points at line 1: look at the quotes.','Line 2 runs, but it prints the sum as text. What turns text into a calculation?','Line 1 needs a closing quote. Line 2: the sum goes bare inside print( ).'],sol:'print("Hello, control room")\nprint(12 * 60)'}),
+PY({k:'write',p:'Hinkley Point C will have 2 reactors of 1630 MW each. With **one** `print()` and `*`, print the total power. Python does the maths: do not type the answer.',code:'# Print the total power here\n',out:'3260',
+ tests:[{py:'assert "3260" not in code, "Do not type 3260: let Python work it out with *."\nassert lines == ["3260"], "It should print just 3260."'},{rep:[['*','+']],py:'assert lines == ["1632"], "Use the * between your two numbers."'},{py:'assert uses("*") and uses("1630"), "Multiply 1630 by the number of reactors."'}],
+ steps:[{p:'You know there are 2 reactors with 1630 MW each. What goes between 2 and 1630?',o:['*','+','x'],a:0,w:['','+ would add them: 2 + 1630 is 1632, not the total.','x is a letter. Python only understands * for times.']},{p:'Should 3260 appear anywhere in your code?',o:['Yes, it is the answer','No, Python works it out'],a:1,w:['Then Python does no maths. The hidden tests catch typed answers.','']}],
+ hints:['Which operator means times?','Total = number of reactors times MW per reactor, inside print( ).','print( ___ * ___ ) with the two numbers from the task.'],sol:'print(2 * 1630)'}),
 PY({k:'write',p:'Print how many **minutes** are in a 12-hour shift on one line, then how many **seconds** on the next. Python does the maths.',code:'',out:'720\n43200',
- tests:[{py:'assert "720" not in code and "43200" not in code, "Let Python work the numbers out with *."\nassert lines[:2] == ["720", "43200"], "Line 1 should be 720 and line 2 should be 43200."'}],
- hints:['A shift is 12 hours, and each hour has 60 minutes.','Seconds: 12 * 60 * 60'],sol:'print(12 * 60)\nprint(12 * 60 * 60)'}),
-PY({k:'write',bonus:1,p:'Print `Alert! ` five times on one line, but type the word **only once**. (You can multiply text.)',code:'',out:'Alert! Alert! Alert! Alert! Alert!',
+ tests:[{py:'assert "720" not in code and "43200" not in code, "Let Python work the numbers out with *."\nassert lines[:2] == ["720", "43200"], "Line 1 should be 720 and line 2 should be 43200."'},{py:'assert code.count("print") == 2, "You need exactly two print() lines."\nassert uses("*"), "Use * to multiply."'},{py:'assert len(lines) == 2, "Print two lines only: minutes, then seconds."'}],
+ steps:[{p:'How many minutes are in one hour?',o:['60','100','24'],a:0,w:['','That is not how clocks work: an hour is 60 minutes.','24 is hours in a day.']},{p:'Seconds in a shift: what do you multiply 12 hours by?',o:['60 once','60 twice (hours to minutes, minutes to seconds)','1000'],a:1,w:['That only reaches minutes. One more step to seconds.','','1000 is for milliseconds.']}],
+ hints:['A shift is 12 hours. How many minutes are in each hour?','Minutes = hours times 60. Seconds = minutes times 60 again.','Two print() lines: the first multiplies 12 by 60. The second multiplies by 60 once more.'],sol:'print(12 * 60)\nprint(12 * 60 * 60)'}),
+PY({k:'write',bonus:1,p:'Print `Alert! ` five times on one line, but type the word **only once**. Text can be multiplied too: `"ab" * 3` gives `ababab`.',code:'',out:'Alert! Alert! Alert! Alert! Alert!',
  tests:[{py:'assert code.count("Alert") == 1, "Type Alert only once."\nassert out.strip() == "Alert! Alert! Alert! Alert! Alert!", "It should print Alert! five times on one line."'}],
- hints:['"ab" * 3 gives "ababab".','print("Alert! " * 5)'],sol:'print("Alert! " * 5)'})];
+ hints:['Which operator repeats text?','Put the text, with a space after the !, in quotes and multiply it by 5 inside print().','print("Alert! " ___ ___)'],sol:'print("Alert! " * 5)'}),
+R('Recap: print and maths',['Quotes mean text, which prints as typed. No quotes means Python calculates first.','`+ - * / **` follow maths order: brackets, power, times and divide, then add and subtract.','On text, `+` glues and `*` repeats.'],`print(2 * 1630)`)];
 
 L['py-1-1']=[
-T('Variables are labelled boxes','`power = 98` puts 98 in a box called power. Use the name later and Python fetches what\'s inside. Storing a new value replaces the old one.','power = 98\npower = power + 2\nprint(power)','A plant computer holds thousands of values like Tavg and pressure, each in its own named variable.'),
-QC('What does this print?','power = 98\npower = power + 2\nprint(power)',['100','98','power + 2','98 + 2'],0,'power starts at 98. The second line works out 98 + 2 and stores 100 back in the box.'),
-T('input() asks a question','`input("Question ")` shows the question, waits for typing, and gives back what was typed, **always as text**. To do maths with it, turn it into a number with `int()`.','name = input("Name? ")\ntemp = int(input("Temp? "))\nprint(name, "logged", temp + 1)'),
-QC('You run this and type Sam. What prints?','name = input("Name? ")\nprint("Hi", name)',['Hi Sam','Hi name','HiSam','Hi, Sam'],0,'name holds "Sam". A comma in print() puts a space between items.'),
-QC('You type 300. What happens?','temp = input("Temp? ")\nprint(temp + 5)',['An error','305','3005','300 5'],0,'input() always gives text. Text + a number is a TypeError. Wrap it: int(input(...)).','What type does input() give back?'),
-O('Put the lines in order: ask for the name first, then the shift, then print the welcome, then the shift line.',['name = input("Name? ")','shift = input("Day or night? ")','print("Welcome,", name)','print("You are on", shift, "shift.")'],'Each variable has to exist before you use it, so the questions come first.',1),
-PY({k:'fix',p:'This should add 5 to the temperature you type, but it crashes. Run it, type a number, then fix it.',code:'reading = input("Temperature? ")\nnew_reading = reading + 5\nprint("Five degrees higher:", new_reading)',
- tests:[{in:['300'],py:'assert has("305"), "With 300 typed in, it should print 305."'},{in:['12'],py:'assert has("17"), "With 12 typed in, it should print 17."'}],
- hints:['input() gives text, and you can\'t add 5 to text.','Wrap the input in int(): int(input("Temperature? "))'],sol:'reading = int(input("Temperature? "))\nnew_reading = reading + 5\nprint("Five degrees higher:", new_reading)'}),
+T('Handover: remembering a value','At handover you say "Unit 2 is at 98% power" and the next operator keeps it in mind. A program needs the same thing: a place to **store** a value and use it later. Question: how does Python remember, and how does it take in what you type?'),
+T('Variables are labelled boxes','`power = 98` puts 98 in a box called power. Use the name later and Python fetches what is inside. A new value replaces the old one. In `print("Power:", power)` the comma prints a space between the items.','power = 98\npower = power + 2\nprint(power)','Python works out the right-hand side first, then stores the result in the name on the left.'),
+W('Worked example: tracking power',`power = 98
+power = power + 2
+print("Power:", power)
+print("power")`,[[0,'Box power now holds 98.'],[1,'Right side first: power + 2 = 98 + 2 = 100. Store 100 back in power; 98 is gone.'],[2,'The comma puts a space between the text and the value in the box: Power: 100'],[3,'Quotes mean text, so this prints the word power, not the value.']],`Power: 100
+power`),
+N('What does this print?',`temp = 300
+temp = temp + 10
+temp = temp - 4
+print(temp)`,'306','temp goes 300, then 310, then 306. Each line replaces the old value.',{'310':'The third line changes temp again: 310 - 4 = 306.','300':'Every line stores a new value. temp is not stuck at its first value: 300, 310, 306.'}),
+QC('What does this print?',`reactor = "Sizewell"
+print(reactor)
+print("reactor")`,['Sizewell\nreactor','Sizewell\nSizewell','reactor\nreactor','Sizewell\n"reactor"'],0,'Without quotes, print(reactor) prints the value in the box. With quotes it is just text.','Which line has quotes?',['','Quotes stop Python looking in the box. Line 3 prints the word.','Both lines would print the value only if neither had quotes. Line 3 has quotes, so it is text.','print does not add the quote marks; it only shows the text inside them.']),
+T('input() asks, int() converts','`input("Question ")` shows the question, waits for typing, and gives back what was typed, **always as text**. `int()` turns text into a whole number. Text + a number is an error.',`name = input("Name? ")
+temp = int(input("Temp? "))
+print(name, temp + 1)`,'input() always gives text, even if you type digits.'),
+W('Worked example: the user types 300',`temp = int(input("Temp? "))
+print(temp + 5)`,[[0,'Python shows Temp? and waits. You type 300. input() hands back the text "300", int() turns it into the number 300, and temp stores it.'],[1,'temp is a number, so temp + 5 = 305.']],'305'),
+QC('You run this and type 300. What happens?','temp = input("Temp? ")\nprint(temp + 5)',['An error','305','3005','300 5'],0,'input() gives text. Text + a number is a TypeError. Wrap it: int(input(...)).','What type does input() give back?',['','That would need temp to be a number. Without int(), it is the text "300".','Python will not glue text and a number: it refuses with a TypeError instead of guessing.','A comma would add a space. This line uses +, which cannot join text and a number.']),
+O('Put the lines in order: ask for the name, then the shift, then print the welcome, then the shift line.',['name = input("Name? ")','shift = input("Day or night? ")','print("Welcome,", name)','print("You are on", shift, "shift.")'],'A variable must exist before you use it, so the questions come first.',1),
+PY({k:'fill',p:'Fill the gap so it adds 5 to the temperature you type.',code:'reading = ___(input("Temperature? "))\nprint(reading + 5)',
+ tests:[{in:['300'],py:'assert "___" not in code, "Replace the ___."\nassert lines == ["305"], "Typing 300 should print 305."'},{in:['12'],py:'assert lines == ["17"], "Typing 12 should print 17."'}],
+ hints:['The program crashes if reading stays as text. What converts text?','The function that makes a whole number is called int.','Write that function name in the gap, before the brackets.'],sol:'reading = int(input("Temperature? "))\nprint(reading + 5)'}),
+PY({k:'fix',p:'This should add 5 to the temperature you type, then print `Five degrees higher:` and the answer. It crashes. Run it, type a number, then fix it.',code:'reading = input("Temperature? ")\nnew_reading = reading + 5\nprint("Five degrees higher:", new_reading)',
+ tests:[{in:['300'],py:'assert has("Five degrees higher: 305"), "With 300 typed in, it should print: Five degrees higher: 305"'},{in:['12'],py:'assert has("Five degrees higher: 17"), "With 12 typed in, it should print: Five degrees higher: 17"'}],
+ hints:['Read the error: which two kinds of thing is it adding?','input() gives text. You cannot add 5 to text.','Wrap the whole input(...) call in int( ) on line 1.'],sol:'reading = int(input("Temperature? "))\nnew_reading = reading + 5\nprint("Five degrees higher:", new_reading)'}),
 PY({k:'write',p:'Ask for a **name** and an **age**. Then print `<name> will be <age + 1> next year.`',code:'',out:'(typing Sam, then 14)\nSam will be 15 next year.',
- tests:[{in:['Sam','14'],py:'assert has("Sam will be 15 next year"), "Typing Sam then 14 should print: Sam will be 15 next year."'},{in:['Priya','16'],py:'assert has("Priya will be 17 next year"), "Typing Priya then 16 should print: Priya will be 17 next year."'}],
- hints:['You need two input() lines. Turn the age into a number with int().','print(name, "will be", age + 1, "next year.")'],sol:'name = input("Name? ")\nage = int(input("Age? "))\nprint(name, "will be", age + 1, "next year.")'}),
+ tests:[{in:['Sam','14'],py:'assert has("Sam will be 15 next year"), "Typing Sam then 14 should print: Sam will be 15 next year."'},{in:['Priya','16'],py:'assert has("Priya will be 17 next year"), "Typing Priya then 16 should print: Priya will be 17 next year."'},{in:['Mo','9'],py:'assert has("Mo will be 10 next year"), "Typing Mo then 9 should print: Mo will be 10 next year."'}],
+ steps:[{p:'You ask for the age and need to add 1 to it. What must you do to the typed age first?',o:['Nothing','Wrap it in int()','Put it in quotes'],a:1,w:['Typed text cannot be added to 1: that is a TypeError.','','Quotes would make it text, which is the opposite of what you need.']},{p:'Which input line gets int()?',o:['The name','The age','Both'],a:1,w:['A name is text and should stay text.','','int("Sam") is an error: Sam is not a number.']}],
+ hints:['You need two input() lines. Which one holds a number?','Turn only the age into a number with int(), then print with age + 1.','print(name, "will be", ___, "next year.")'],sol:'name = input("Name? ")\nage = int(input("Age? "))\nprint(name, "will be", age + 1, "next year.")'}),
 PY({k:'write',bonus:1,p:'Ask for a reactor name, its power in MW, and how many hours it runs. Print `<name> makes <power × hours> MWh`.',code:'',out:'(typing Sizewell, 1200, 3)\nSizewell makes 3600 MWh',
  tests:[{in:['Sizewell','1200','3'],py:'assert has("Sizewell makes 3600 MWh"), "Sizewell, 1200, 3 should print: Sizewell makes 3600 MWh"'},{in:['Torness','600','10'],py:'assert has("Torness makes 6000 MWh"), "Torness, 600, 10 should print: Torness makes 6000 MWh"'}],
- hints:['Three input() lines. The two numbers need int().','print(name, "makes", power * hours, "MWh")'],sol:'name = input("Reactor? ")\npower = int(input("Power (MW)? "))\nhours = int(input("Hours? "))\nprint(name, "makes", power * hours, "MWh")'})];
+ hints:['Three input() lines. Which ones hold numbers?','Both numbers need int(). Multiply them inside the print.','print(name, "makes", ___ * ___, "MWh")'],sol:'name = input("Reactor? ")\npower = int(input("Power (MW)? "))\nhours = int(input("Hours? "))\nprint(name, "makes", power * hours, "MWh")'}),
+R('Recap: variables and input',['`name = value` stores a value; a new value replaces the old one.','`input()` always returns text, so use `int()` before maths.','Quotes make text; no quotes means Python looks in the box.'],`age = int(input("Age? "))`)];
 
 L['py-1-2']=[
-T('Dividing in Python','`/` always gives a decimal (a float): `7 / 2` is 3.5, and even `6 / 2` is 3.0. `//` divides and throws away the remainder. `%` gives just the remainder.','print(7 / 2)\nprint(17 // 5)\nprint(17 % 5)','Turning seconds into minutes and hours uses // and % all the time.'),
-QC('What does this print?','print(6 / 2)',['3.0','3','6 / 2','2'],0,'/ always gives a float, even when it divides exactly.'),
-QC('What does this print?','print(17 // 5, 17 % 5)',['3 2','3.4 2','3 3','2 3'],0,'17 ÷ 5 is 3 remainder 2. // gives the 3, % gives the 2.'),
-T('f-strings','Put `f` before the quotes and write variables in `{curly brackets}`: Python swaps in their values. `{x:.1f}` rounds to 1 decimal place.','total = 3260\nprint(f"Total: {total} MW")\nprint(f"{total / 1000:.1f} GW")'),
-QC('What does this print?','gw = 3.26\nprint(f"{gw:.1f} GW")',['3.3 GW','3.26 GW','3.2 GW','{gw:.1f} GW'],0,':.1f rounds to 1 decimal place, so 3.26 becomes 3.3.'),
-PY({k:'fill',p:'Replace the `___` so the program works out the total power from the two variables.',code:'units = 2\nmw_per_unit = 1630\ntotal = ___\nprint(total, "MW")',
- tests:[{py:'assert "___" not in code, "Replace the ___ with your code."\nassert has("3260 MW"), "It should print 3260 MW."'},{rep:[['units = 2','units = 3']],py:'assert has("4890 MW"), "Use the variables, not numbers: with units = 3 it should print 4890 MW."'}],
- hints:['Multiply the two variables.','total = units * mw_per_unit'],sol:'units = 2\nmw_per_unit = 1630\ntotal = units * mw_per_unit\nprint(total, "MW")'}),
-PY({k:'fix',p:'This crashes. Fix it so it prints `Minutes in a shift: 720`.',code:'hours = 12\nminutes = hours * 60\nprint("Minutes in a shift: " + minutes)',
- tests:[{py:'assert has("minutes in a shift", "720"), "It should print Minutes in a shift: 720"'}],
- hints:['You can\'t + text and a number together.','Use a comma instead of +, or wrap minutes in str().'],sol:'hours = 12\nminutes = hours * 60\nprint("Minutes in a shift:", minutes)'}),
-PY({k:'write',p:'Sleep calculator. Ask for a **bedtime hour** (like 22) and a **wake-up hour** (like 7), in 24-hour time. Print how many hours of sleep that is.',code:'',out:'(typing 22, then 7)\n9',
+T('One number, three units','A log says the unit ran for 7510 seconds. Operators want hours, minutes and seconds. Question: how do you split one number into units?'),
+T('Dividing in Python','`/` divides and always gives a decimal (a float): `7 / 2` is 3.5 and even `6 / 2` is 3.0. `//` says how many whole times it fits. `%` gives what is left over.','print(17 // 5)\nprint(17 % 5)','Think 17 sweets in bags of 5: 3 full bags (//) and 2 left over (%).'),
+W('Worked example: three kinds of divide',`print(7 / 2)
+print(17 // 5)
+print(17 % 5)
+print(6 / 2)`,[[0,'/ is ordinary division: 3.5.'],[1,'17 // 5: 5 goes into 17 three whole times, so 3.'],[2,'17 % 5: after 3 bags of 5 (15), 2 are left, so 2.'],[3,'/ always gives a float, even when it divides exactly: 3.0, not 3.']],`3.5
+3
+2
+3.0`),
+N('What does this print?','print(25 // 4, 25 % 4)','6 1','4 goes into 25 six times (24), with 1 left: 6 1.',{'6.25 1':'// drops the decimal part. It gives 6, not 6.25.','1 6':'The order follows the code: // result first (6), then % result (1).'}),
+QC('What does this print?','print(6 / 2)',['3.0','3','6 / 2','2'],0,'/ always gives a float, even when it divides exactly.','Which divide operator is it?',['','That is what // would give. / always gives a decimal.','No quotes, so Python calculates it.','That is 6 divided by 3. Here the sum is 6 divided by 2.']),
+T('f-strings','Put `f` before the quotes and write variables in `{curly brackets}`: Python swaps in their values. `{x:.1f}` rounds to 1 decimal place.',`total = 3260
+print(f"Total: {total} MW")`,'The f before the quote makes the {} fill in. Without it you would see the braces.'),
+W('Worked example: f-strings and rounding',`units = 2
+total = units * 1630
+print(f"Total: {total} MW")
+print(f"{total / 1000:.1f} GW")`,[[0,'units holds 2.'],[1,'total = 2 * 1630 = 3260.'],[2,'{total} is replaced by 3260: Total: 3260 MW'],[3,'total / 1000 = 3.26. :.1f rounds to 1 decimal place: 3.3, then GW follows.']],`Total: 3260 MW
+3.3 GW`),
+QC('What does this print?','gw = 3.26\nprint(f"{gw:.1f} GW")',['3.3 GW','3.26 GW','3.2 GW','{gw:.1f} GW'],0,':.1f rounds to 1 decimal place, so 3.26 becomes 3.3.','Count the digits after the decimal point.',['','That keeps 2 decimals, which would be :.2f.','.1f rounds, it does not chop: 3.26 is nearer 3.3 than 3.2.','The f before the quote is there, so Python swaps the value in.']),
+PY({k:'fill',p:'Fill the gaps to split `secs` into whole hours and the seconds left over after those hours.',code:'secs = 7510\nhours = secs ___ 3600\nleft = secs ___ 3600\nprint(f"{hours}h, {left} seconds left")',out:'2h, 310 seconds left',
+ tests:[{py:'assert "___" not in code, "Fill in both gaps."\nassert lines == ["2h, 310 seconds left"], "It should print 2h, 310 seconds left."'},{rep:[['secs = 7510','secs = 3700']],py:'assert lines == ["1h, 100 seconds left"], "With 3700 it should print 1h, 100 seconds left."'}],
+ hints:['Line 2 wants whole hours, line 3 wants what is left over.','Whole times it fits is //, the remainder is %.','Line 2 uses the one that drops the remainder; line 3 uses the one that keeps only the remainder.'],sol:'secs = 7510\nhours = secs // 3600\nleft = secs % 3600\nprint(f"{hours}h, {left} seconds left")'}),
+O('Put the lines in order to turn seconds into hours and minutes.',['secs = int(input("Seconds? "))','h = secs // 3600','left = secs % 3600','m = left // 60','print(f"{h}h {m}m")'],'Each line uses a variable made above it: left comes from secs, and m comes from left.',1),
+PY({k:'fix',p:'This should print `Shift length: 12 hours`, but look closely at what it prints.',code:'secs = 43200\nhours = secs / 3600\nprint(f"Shift length: {hours} hours")',out:'Shift length: 12 hours',
+ tests:[{py:'assert lines == ["Shift length: 12 hours"], "It should print exactly: Shift length: 12 hours. Yours: " + " | ".join(lines)'},{rep:[['43200','7200']],py:'assert lines == ["Shift length: 2 hours"], "With 7200 seconds it should print Shift length: 2 hours."'},{rep:[['43200','50400']],py:'assert lines == ["Shift length: 14 hours"], "With 50400 seconds it should print Shift length: 14 hours."'}],
+ hints:['Run it. Compare the number with the one you want.','Which divide gives a whole number, not a decimal?','Change one symbol on line 2.'],sol:'secs = 43200\nhours = secs // 3600\nprint(f"Shift length: {hours} hours")'}),
+W('Worked example: sleep across midnight',`bed = 22
+wake = 7
+to_midnight = 24 - bed
+print(to_midnight + wake)`,[[0,'Bedtime is the 22nd hour of the day (10 pm).'],[1,'Wake-up is at 7 the next morning.'],[2,'The clock wraps at 24, so count to midnight first: 24 - 22 = 2 hours.'],[3,'Then add the hours after midnight: 2 + 7 = 9 hours of sleep.']],'9'),
+N('What does this print?','bed = 23\nwake = 6\nprint(24 - bed + wake)','7','1 hour to midnight, then 6 more: 7.',{'-17':'That is wake - bed (6 - 23). The clock wraps at midnight, so count to 24 first.','29':'That adds bed and wake. You need the hours left until midnight (24 - bed).'}),
+PY({k:'write',p:'Sleep calculator. Ask for a **bedtime hour** (an evening hour from 18 to 23) and a **wake-up hour** (such as 7), in 24-hour time. Print how many hours of sleep that is.',code:'',out:'(typing 22, then 7)\n9',
  tests:[{in:['22','7'],py:'assert nums and nums[-1] == 9, "Bed at 22, up at 7 should give 9."'},{in:['21','6'],py:'assert nums and nums[-1] == 9, "Bed at 21, up at 6 should give 9."'},{in:['20','7'],py:'assert nums and nums[-1] == 11, "Bed at 20, up at 7 should give 11."'},{in:['23','6'],py:'assert nums and nums[-1] == 7, "Bed at 23, up at 6 should give 7."'}],
- hints:['First: how many hours from bedtime to midnight? That\'s 24 - bed.','Then add the wake-up hour: 24 - bed + wake'],sol:'bed = int(input("Bedtime hour? "))\nwake = int(input("Wake-up hour? "))\nprint(24 - bed + wake)'}),
+ steps:[{p:'Bed at 22, wake at 7. How many hours until midnight?',o:['22','24 - 22 = 2','7 - 22'],a:1,w:['That is the bedtime hour, not the time left.','','That is negative. The clock wraps at midnight instead.']},{p:'After midnight, how many more hours?',o:['The wake-up hour','24','Zero'],a:0,w:['','24 is a full day.','You still sleep until wake-up.']}],
+ hints:['Two inputs, both need int(). Which hours does the night cross?','Hours to midnight is 24 - bed. Then add the hours after midnight.','print( 24 - ___ + ___ )'],sol:'bed = int(input("Bedtime hour? "))\nwake = int(input("Wake-up hour? "))\nprint(24 - bed + wake)'}),
 PY({k:'write',bonus:1,p:'Ask for a number of seconds and print it as hours, minutes and seconds, like `2h 5m 10s`.',code:'',out:'(typing 7510)\n2h 5m 10s',
  tests:[{in:['7510'],py:'assert has("2h 5m 10s"), "7510 seconds should print 2h 5m 10s"'},{in:['3600'],py:'assert has("1h 0m 0s"), "3600 seconds should print 1h 0m 0s"'},{in:['59'],py:'assert has("0h 0m 59s"), "59 seconds should print 0h 0m 59s"'}],
- hints:['Hours: secs // 3600. What\'s left over: secs % 3600.','Minutes: left // 60. Seconds: left % 60. Then print(f"{h}h {m}m {s}s")'],sol:'secs = int(input("Seconds? "))\nh = secs // 3600\nleft = secs % 3600\nm = left // 60\ns = left % 60\nprint(f"{h}h {m}m {s}s")'})];
+ hints:['Peel it in stages: hours first.','Hours: secs // 3600. What is left: secs % 3600. Then split the leftover into minutes and seconds the same way with 60.','Then print(f"{h}h {m}m {s}s") once you have all three.'],sol:'secs = int(input("Seconds? "))\nh = secs // 3600\nleft = secs % 3600\nm = left // 60\ns = left % 60\nprint(f"{h}h {m}m {s}s")'}),
+R('Recap: dividing and f-strings',['`/` gives a decimal, `//` gives whole times, `%` gives the remainder.','`f"{x}"` puts values in text; `:.1f` rounds to 1 decimal place.','To wrap a clock, count to 24 first.'],`print(f"{secs // 60}m {secs % 60}s")`)];
 
 /* ---------------- Python, week 2 ---------------- */
 L['py-2-0']=[
-T('if makes decisions','`if` checks whether something is True. If it is, the indented lines under it run. Every if line ends with a colon `:`, and the lines it controls are indented 4 spaces.','temp = 330\nif temp > 320:\n    print("ALARM")\nprint("Logged")','Every alarm on a control-room panel is an if: when a reading crosses a setpoint, the alarm comes in.'),
-QC('What does this print?','temp = 330\nif temp > 320:\n    print("ALARM")\nprint("Logged")',['ALARM\nLogged','ALARM','Logged','Nothing'],0,'330 > 320 is True, so ALARM prints. Logged isn\'t indented, so it always runs.'),
-QC('And with 300?','temp = 300\nif temp > 320:\n    print("ALARM")\nprint("Logged")',['Logged','ALARM\nLogged','ALARM','Nothing'],0,'300 > 320 is False, so the indented line is skipped. Logged still runs.'),
-T('elif and else','`elif` checks another condition when the ones above were False. `else` runs when nothing above was True. Python stops at the **first** True one.','if temp > 320:\n    print("HIGH")\nelif temp < 280:\n    print("LOW")\nelse:\n    print("Normal")'),
-QC('temp is 275. What prints?','if temp > 320:\n    print("HIGH")\nelif temp < 280:\n    print("LOW")\nelse:\n    print("Normal")',['LOW','HIGH','Normal','LOW\nNormal'],0,'275 > 320 is False, 275 < 280 is True, so LOW. Once one branch runs, the rest are skipped.'),
-Q('Which symbol checks whether two things are **equal**?',['==','=','!=','=>'],0,'= stores a value. == compares. != means "not equal".'),
-O('Put the alarm program in order.',['temp = int(input("Temp: "))','if temp > 320:','    print("HIGH")','elif temp < 280:','    print("LOW")','else:','    print("Normal")'],'Each branch line ends with a colon, and the line it controls sits under it, indented.',1),
+T('A setpoint decides','Pressure crosses a setpoint and an alarm comes in. Someone, or something, has to **decide**. Question: how does a program choose between actions?'),
+T('if makes decisions','`if` checks a condition. If it is True, the indented lines under it run. The if line ends with a colon `:` and the lines it controls are indented 4 spaces. Compare with `>` `<` `>=` `<=` `==` (equal) `!=` (not equal).','temp = 330\nif temp > 320:\n    print("ALARM")\nprint("Logged")','Every alarm on a panel is an if: a reading crosses a setpoint and the alarm comes in.'),
+W('Worked example: one if',`temp = 330
+if temp > 320:
+    print("ALARM")
+print("Logged")`,[[0,'temp holds 330.'],[1,'Is 330 > 320? True, so Python goes into the indented block.'],[2,'The indented line runs: ALARM'],[3,'Not indented, so it is outside the if and always runs: Logged']],`ALARM
+Logged`),
+QC('What does this print?','temp = 300\nif temp > 320:\n    print("ALARM")\nprint("Logged")',['Logged','ALARM\nLogged','ALARM','Nothing'],0,'300 > 320 is False, so the indented line is skipped. Logged still runs.','Is the condition True or False?',['','Python only prints ALARM when the condition is True. 300 is not above 320.','ALARM is skipped. Logged is not indented, so it always runs.','The last line is outside the if, so it runs every time.']),
+QC('And at exactly 320?','temp = 320\nif temp > 320:\n    print("ALARM")\nprint("Logged")',['Logged','ALARM\nLogged','ALARM','Nothing'],0,'> means strictly greater. 320 > 320 is False. (>= would include 320.)','Is 320 greater than 320?',['','320 is equal to 320, not greater, so the condition is False.','Same problem: > does not include the boundary value.','Logged is outside the if and always runs.']),
+T('elif and else','`elif` checks another condition only if the ones above were False. `else` runs when none were True. Python runs the **first** True branch and skips the rest.',`if temp > 320:
+    print("HIGH")
+elif temp > 300:
+    print("WARM")
+else:
+    print("Normal")`,'Only one branch runs: the first whose condition is True.'),
+W('Worked example: first True wins',`temp = 335
+if temp > 320:
+    print("HIGH")
+elif temp > 300:
+    print("WARM")
+else:
+    print("Normal")`,[[1,'335 > 320 is True.'],[2,'Run this branch: HIGH.'],[3,'Python skips elif and else, even though 335 > 300 is also True.']],'HIGH'),
+QC('temp is 310. What prints?',`if temp > 320:
+    print("HIGH")
+elif temp > 300:
+    print("WARM")
+else:
+    print("Normal")`,['WARM','HIGH','Normal','WARM\nNormal'],0,'310 > 320 is False; 310 > 300 is True, so WARM. Then the rest is skipped.','Check the conditions from the top.',['','HIGH needs temp above 320. 310 is not.','Normal is only for when every condition above was False. The elif was True.','After a branch runs, the rest are skipped, so Normal does not print too.']),
+N('temp is 320. What prints (HIGH, WARM or Normal)?',`if temp > 320:
+    print("HIGH")
+elif temp > 300:
+    print("WARM")
+else:
+    print("Normal")`,'WARM','320 > 320 is False, but 320 > 300 is True, so WARM.',{'HIGH':'320 is not above 320: > excludes the boundary.','Normal':'320 is above 300, so the elif is True.'}),
+Q('Which symbol checks whether two things are **equal**?',['==','=','!=','=>'],0,'= stores a value. == compares. != means "not equal".','Think of = as the storing symbol.',['','A single = stores a value into a name. It does not compare.','!= is the opposite: not equal.','=> is not valid Python. Greater-or-equal is >=.']),
+O('Put the alarm program in order.',['temp = int(input("Temp: "))','if temp > 320:','    print("HIGH")','elif temp < 280:','    print("LOW")','else:','    print("Normal")'],'Each branch line ends with a colon and the line it controls sits under it, indented.',1),
+PY({k:'fill',p:'Fill the gap so it prints `ALARM` for anything **above** 320 and `OK` otherwise.',code:'temp = int(input("Temp: "))\nif temp ___ 320:\n    print("ALARM")\nelse:\n    print("OK")',
+ tests:[one(330,'ALARM'),one(320,'OK'),one(300,'OK')],
+ hints:['Which comparison means greater than?','Use a symbol, not a word. 320 itself must give OK.','One character: the greater-than sign, on its own.'],sol:'temp = int(input("Temp: "))\nif temp > 320:\n    print("ALARM")\nelse:\n    print("OK")'}),
 PY({k:'fix',p:'**Three bugs.** It should print `Exactly at the limit` when you type 320, and `Not at the limit` for anything else.',code:'temp = int(input("Temp: "))\nif temp = 320\n    print("Exactly at the limit")\nelse:\nprint("Not at the limit")',
  tests:[exact(['320'],['Exactly at the limit'],'Typing 320 should print only: Exactly at the limit'),exact(['300'],['Not at the limit'],'Typing 300 should print only: Not at the limit')],
- hints:['To compare, use == not =. And an if line ends with a colon.','The line under else: must be indented 4 spaces.'],sol:'temp = int(input("Temp: "))\nif temp == 320:\n    print("Exactly at the limit")\nelse:\n    print("Not at the limit")'}),
+ hints:['Run it and read line 2: Python is complaining about it.','To compare you need == (not =), and an if line ends with a colon.','After else: the next line must be indented 4 spaces.'],sol:'temp = int(input("Temp: "))\nif temp == 320:\n    print("Exactly at the limit")\nelse:\n    print("Not at the limit")'}),
 PY({k:'write',p:'Pressure alarm. Ask for the pressure (a whole number) and print exactly one message:\n• above 162: `PORV OPEN`\n• above 158: `HIGH PRESSURE`\n• below 150: `LOW PRESSURE`\n• otherwise: `NORMAL`',code:'',
  tests:[one(165,'PORV OPEN'),one(160,'HIGH PRESSURE'),one(162,'HIGH PRESSURE'),one(158,'NORMAL'),one(145,'LOW PRESSURE'),one(150,'NORMAL')],
- hints:['Order matters: check the biggest limit (162) first, or 165 would stop at "above 158".','if p > 162: ... elif p > 158: ... elif p < 150: ... else: ...'],sol:'p = int(input("Pressure: "))\nif p > 162:\n    print("PORV OPEN")\nelif p > 158:\n    print("HIGH PRESSURE")\nelif p < 150:\n    print("LOW PRESSURE")\nelse:\n    print("NORMAL")'}),
+ steps:[{p:'Pressure is 165, which is above 162 and also above 158. Which check must come first?',o:['Above 158','Above 162','Below 150'],a:1,w:['Then 165 would print HIGH PRESSURE and never reach PORV OPEN.','','That is a different range, so it can sit last.']},{p:'Pressure is 158 exactly. Which message?',o:['HIGH PRESSURE','NORMAL'],a:1,w:['158 > 158 is False, so it is not high.','']}],
+ hints:['Which limit is the biggest? 165 matches two conditions.','Check the biggest limit first, then work down, ending with else.','if p > 162: ... elif p > ___: ... elif p < 150: ... else: ...'],sol:'p = int(input("Pressure: "))\nif p > 162:\n    print("PORV OPEN")\nelif p > 158:\n    print("HIGH PRESSURE")\nelif p < 150:\n    print("LOW PRESSURE")\nelse:\n    print("NORMAL")'}),
 PY({k:'write',bonus:1,p:'Temperature alarm with four levels. Ask for the temperature and print one message: above 340 `CRITICAL`, above 320 `HIGH`, below 280 `LOW`, otherwise `Normal`.',code:'',
- tests:[one(345,'CRITICAL'),one(341,'CRITICAL'),one(340,'HIGH'),one(321,'HIGH'),one(250,'LOW'),one(300,'Normal')],
- hints:['Same pattern as the pressure alarm: biggest limit first.','if t > 340: ... elif t > 320: ... elif t < 280: ... else: ...'],sol:'t = int(input("Temp: "))\nif t > 340:\n    print("CRITICAL")\nelif t > 320:\n    print("HIGH")\nelif t < 280:\n    print("LOW")\nelse:\n    print("Normal")'})];
+ tests:[one(345,'CRITICAL'),one(341,'CRITICAL'),one(340,'HIGH'),one(321,'HIGH'),one(250,'LOW'),one(300,'Normal'),one(280,'Normal')],
+ hints:['Same pattern as the pressure alarm.','Biggest limit first, then work down.','if t > ___: ... elif t > ___: ... elif t < ___: ... else: ...'],sol:'t = int(input("Temp: "))\nif t > 340:\n    print("CRITICAL")\nelif t > 320:\n    print("HIGH")\nelif t < 280:\n    print("LOW")\nelse:\n    print("Normal")'}),
+R('Recap: if, elif, else',['`if` runs its indented lines only when the condition is True. The line ends with `:`.','`elif` and `else` follow on, and only the first True branch runs.','`==` compares, `=` stores. `>` excludes the boundary, `>=` includes it.'],`if p > 162:\n    print("PORV OPEN")`)];
 
 L['py-2-1']=[
-T('for repeats','`for x in something:` runs the indented lines once for every item, with x holding each one in turn. `range(5)` gives 0, 1, 2, 3, 4: it starts at 0 and stops **before** 5.','for i in range(3):\n    print("Checking", i)','A PWR has four coolant loops: checking each one the same way is a loop.'),
-QC('What does this print?','for i in range(3):\n    print(i)',['0\n1\n2','1\n2\n3','0\n1\n2\n3','3'],0,'range(3) is 0, 1, 2. It stops before 3.'),
-T('range(start, stop, step)','`range(1, 5)` is 1, 2, 3, 4. `range(10, 0, -2)` counts down in 2s: 10, 8, 6, 4, 2. The stop number is never included.','for i in range(10, 0, -2):\n    print(i)'),
-QC('What does this print (one per line)?','for i in range(2, 9, 3):\n    print(i)',['2 5 8','2 5','3 6 9','2 4 6 8'],0,'Start at 2 and add 3 each time: 2, 5, 8. 11 would pass the stop (9).'),
-QC('How many times does Ping print?','for i in range(1, 6):\n    print("Ping")',['5','6','4','1'],0,'range(1, 6) is 1, 2, 3, 4, 5: five items.'),
+T('Four loops, one check','A PWR has four coolant loops, and each one gets the same check. You do not write the check four times. Question: how do you repeat code for each item?'),
+T('for repeats','`for x in something:` runs the indented lines once for every item, with x holding each one in turn. `range(5)` gives 0, 1, 2, 3, 4: it starts at 0 and stops **before** 5.','for i in range(3):\n    print("Checking", i)','range(n) counts from 0 up to, but never including, n.'),
+W('Worked example: a three-step loop',`for i in range(3):
+    print("Checking loop", i)
+print("Done")`,[[0,'range(3) is 0, 1, 2. i = 0 on the first pass.'],[1,'Prints: Checking loop 0'],[0,'Back to the top: i = 1.'],[1,'Prints: Checking loop 1'],[0,'i = 2: the last item.'],[1,'Prints: Checking loop 2'],[2,'No items left. The loop ends and the unindented line runs once: Done']],`Checking loop 0
+Checking loop 1
+Checking loop 2
+Done`),
+QC('What does this print (one per line)?','for i in range(4):\n    print(i * 10)',['0\n10\n20\n30','10\n20\n30\n40','0\n10\n20\n30\n40','40'],0,'i is 0, 1, 2, 3, so i * 10 is 0, 10, 20, 30.','What is the first value of i?',['','That starts from 1. range(4) starts from 0.','That would be range(5). range(4) stops before 4.','The print is inside the loop, so it runs for every value of i.']),
+T('range(start, stop, step)','`range(1, 5)` is 1, 2, 3, 4. `range(10, 0, -2)` counts down in 2s: 10, 8, 6, 4, 2. The stop number is never included.','for i in range(10, 0, -2):\n    print(i)','Never includes the stop number. To count down, make the step negative.'),
+W('Worked example: counting down',`for i in range(10, 0, -3):
+    print(i)`,[[0,'Start at 10, step -3. i = 10'],[1,'Prints 10.'],[0,'10 - 3 = 7. Still above the stop (0), so go on.'],[1,'Prints 7.'],[0,'i = 4.'],[1,'Prints 4.'],[0,'i = 1.'],[1,'Prints 1. The next value, -2, has passed the stop of 0, so the loop ends.']],`10
+7
+4
+1`),
+N('How many times does Ping print?','for i in range(5, 20, 5):\n    print("Ping")','3','The values are 5, 10, 15. The next, 20, is the stop and is not included.',{'4':'20 is the stop, and the stop is never included.','15':'15 is the last value of i, not the number of times it runs.'}),
+O('Put these lines in order so it counts 3, 2, 1, then prints Go.',['for i in range(3, 0, -1):','    print(i)','print("Go")'],'The indented line is the loop body and repeats. Go is not indented, so it runs once, after the loop.',1),
 PY({k:'fill',p:'Fill in `range()` so it counts down from 20 to 0, then prints Reactor online.',code:'for i in range(___, ___, ___):\n    print(i)\nprint("Reactor online")',
  tests:[{py:'assert "___" not in code, "Fill in all three gaps."\nwant = [str(i) for i in range(20, -1, -1)] + ["Reactor online"]\nassert lines == want, "It should print 20, 19, ... down to 0, then Reactor online. Yours starts: " + ", ".join(lines[:3])'}],
- hints:['Start at 20, and step -1 to count down.','The stop is never included, so to reach 0 the stop must be -1: range(20, -1, -1)'],sol:'for i in range(20, -1, -1):\n    print(i)\nprint("Reactor online")'}),
+ hints:['Which number does it start from, and which way does it count?','Start 20, step -1. The stop is never included, so where must the stop be to reach 0?','range(20, ___, -1): the stop is one step past 0.'],sol:'for i in range(20, -1, -1):\n    print(i)\nprint("Reactor online")'}),
 PY({k:'fix',p:'This should print the 7 times table from `1 x 7 = 7` to `12 x 7 = 84`. **Two bugs.**',code:'for n in range(1, 12):\nprint(n, "x 7 =", n * 7)',
  tests:[{py:'assert len(lines) == 12, "It should print 12 lines, not " + str(len(lines)) + "."\nassert lines[0] == "1 x 7 = 7" and lines[-1] == "12 x 7 = 84", "The first line should be 1 x 7 = 7 and the last 12 x 7 = 84."'}],
- hints:['The line inside the loop must be indented.','range(1, 12) stops at 11. To include 12, the stop must be 13.'],sol:'for n in range(1, 13):\n    print(n, "x 7 =", n * 7)'}),
+ hints:['Run it and read the error. Then count the lines it would print.','The loop body must be indented. And range(1, 12) stops before 12.','Indent line 2 by 4 spaces; make the stop one past the last number you want.'],sol:'for n in range(1, 13):\n    print(n, "x 7 =", n * 7)'}),
+T('A running total','To add things up, make a total that starts at 0 **before** the loop, and add to it **inside** the loop. After the loop, the total is ready to print.',`total = 0
+for i in range(3):
+    total = total + 10
+print(total)`,'Start the total before the loop, add inside it, print after it.'),
+W('Worked example: the total builds up',`total = 0
+for r in range(3):
+    total = total + 10
+print(total)`,[[0,'total starts at 0.'],[1,'r = 0.'],[2,'total = 0 + 10 = 10.'],[1,'r = 1.'],[2,'total = 10 + 10 = 20.'],[1,'r = 2.'],[2,'total = 20 + 10 = 30.'],[3,'The loop is over. Now print: 30']],'30'),
 PY({k:'write',p:'Use a **for loop** to print `Checking loop 1` up to `Checking loop 4`, then `All loops checked`.',code:'',out:'Checking loop 1\nChecking loop 2\nChecking loop 3\nChecking loop 4\nAll loops checked',
- tests:[{py:'assert uses("for"), "Use a for loop."\nassert code.count("print") <= 2, "Let the loop do the work: you only need two print() lines."\nassert lines == ["Checking loop 1", "Checking loop 2", "Checking loop 3", "Checking loop 4", "All loops checked"], "Check your output matches exactly."'}],
- hints:['range(1, 5) gives 1, 2, 3, 4.','for loop in range(1, 5):\n    print("Checking loop", loop)'],sol:'for loop in range(1, 5):\n    print("Checking loop", loop)\nprint("All loops checked")'}),
+ tests:[{py:'assert uses("for"), "Use a for loop."\nassert code.count("print") <= 2, "Let the loop do the work: you only need two print() lines."'},{py:'assert lines == ["Checking loop 1", "Checking loop 2", "Checking loop 3", "Checking loop 4", "All loops checked"], "Check your output matches exactly."'},{py:'assert "loop 2" not in code and "loop 3" not in code, "Do not type the lines out: let the loop do it."'}],
+ steps:[{p:'You want loop numbers 1, 2, 3, 4. Which range?',o:['range(4)','range(1, 5)','range(1, 4)'],a:1,w:['That gives 0, 1, 2, 3: it starts at 0.','','That stops before 4, giving 1, 2, 3.']},{p:'Where does "All loops checked" go?',o:['Inside the loop','After the loop, not indented'],a:1,w:['Then it would print four times.','']}],
+ hints:['The numbers start at 1, not 0.','range(1, 5) gives 1, 2, 3, 4. The last print is not indented.','for loop in range( ___ , ___ ):\n    print("Checking loop", loop)'],sol:'for loop in range(1, 5):\n    print("Checking loop", loop)\nprint("All loops checked")'}),
 PY({k:'write',p:'Ask **how many readings** there are. Then use a loop to ask for each reading, and print the **total** at the end.',code:'',out:'(typing 3, then 100, 200, 300)\nTotal: 600',
- tests:[{in:['3','100','200','300'],py:'assert nums and nums[-1] == 600, "3 readings of 100, 200, 300 should give a total of 600."'},{in:['2','5','7'],py:'assert nums and nums[-1] == 12, "2 readings of 5 and 7 should give 12."'},{in:['1','42'],py:'assert nums and nums[-1] == 42, "1 reading of 42 should give 42."'}],
- hints:['Before the loop: total = 0. Then loop range(n) times.','Inside the loop: total = total + int(input("Reading? ")). After it: print the total.'],sol:'n = int(input("How many readings? "))\ntotal = 0\nfor i in range(n):\n    total = total + int(input("Reading? "))\nprint("Total:", total)'}),
+ tests:[{in:['3','100','200','300'],py:'assert nums and nums[-1] == 600, "3 readings of 100, 200, 300 should give a total of 600."'},{in:['2','5','7'],py:'assert nums and nums[-1] == 12, "2 readings of 5 and 7 should give 12."'},{in:['1','42'],py:'assert nums and nums[-1] == 42, "1 reading of 42 should give 42."'},{in:['0'],py:'assert nums and nums[-1] == 0, "0 readings should give a total of 0."'}],
+ steps:[{p:'Where does total = 0 go?',o:['Before the loop','Inside the loop','After the loop'],a:0,w:['','It would reset to 0 every time round.','Too late: the loop would use total before it exists.']},{p:'How many times should the loop run?',o:['Always 3','As many as the user typed','Once'],a:1,w:['It must work for any number of readings.','','Then only one reading would be added.']}],
+ hints:['How many times does the loop run, and where does that number come from?','total = 0 first. Loop range(n) times, adding each int(input(...)).','Inside the loop: total = total + int(input("Reading? ")). Print the total after the loop.'],sol:'n = int(input("How many readings? "))\ntotal = 0\nfor i in range(n):\n    total = total + int(input("Reading? "))\nprint("Total:", total)'}),
 PY({k:'write',bonus:1,p:'Print only the even numbers from 0 to 20, one per line, with **one** loop and without typing them out.',code:'',
- tests:[{py:'assert uses("for"), "Use a for loop."\nassert "18" not in code, "Don\'t type the numbers out: let range() do it."\nassert lines == [str(i) for i in range(0, 21, 2)], "It should print 0, 2, 4 ... 20."'}],
- hints:['range() can step in 2s.','range(0, 21, 2)'],sol:'for i in range(0, 21, 2):\n    print(i)'})];
+ tests:[{py:'assert uses("for"), "Use a for loop."\nassert "18" not in code, "Do not type the numbers out: let range() do it."\nassert lines == [str(i) for i in range(0, 21, 2)], "It should print 0, 2, 4 ... 20."'}],
+ hints:['Which part of range() controls the size of each jump?','Use all three numbers of range(). Remember the stop is not included.','range(0, ___, 2)'],sol:'for i in range(0, 21, 2):\n    print(i)'}),
+R('Recap: for loops',['`for x in range(...)` repeats the indented lines once per item.','`range(start, stop, step)` never includes the stop; use a negative step to count down.','For a total: start at 0 before the loop, add inside, print after.'],`for i in range(1, 5):\n    print(i)`)];
 
 L['py-2-2']=[
-T('while repeats until something changes','`while condition:` keeps running the indented lines **as long as** the condition is True. Something inside has to change, or it loops for ever.','temp = 300\nwhile temp > 290:\n    temp = temp - 4\nprint("Cooled to", temp)','A cooldown is a while loop: keep lowering the temperature until you reach the target.'),
-QC('What does this print?','temp = 300\nwhile temp > 290:\n    temp = temp - 4\nprint(temp)',['288','290','292','286'],0,'300 → 296 → 292 → 288. 288 > 290 is False, so it stops at 288.'),
-T('break','`while True:` loops for ever, until a `break` jumps out. It\'s perfect for "keep going until the user types stop".','while True:\n    entry = input("Temp or stop: ")\n    if entry == "stop":\n        break\n    print("Logged", entry)'),
-QC('What does this print?','n = 0\nwhile True:\n    n = n + 1\n    if n == 3:\n        break\nprint(n)',['3','2','4','It never stops'],0,'n goes 1, 2, 3. At 3 the break jumps out, so it prints 3.'),
-Q('A while loop never stops. What\'s the most likely cause?',['Nothing inside the loop changes the condition','The loop has a print() in it','The condition uses >','The loop is indented'],0,'If nothing changes, a condition that starts True stays True for ever.'),
+T('Cooling down: how long?','A cooldown keeps going until the plant reaches its target, and you do not know in advance how many steps that takes. Question: how do you repeat until something changes?'),
+T('while repeats while true','`while condition:` keeps running the indented lines **as long as** the condition is True. Something inside has to change, or it loops for ever.','temp = 300\nwhile temp > 290:\n    temp = temp - 4\nprint("Cooled to", temp)','A cooldown is a while loop: keep lowering the temperature until you reach the target.'),
+W('Worked example: cooling down',`temp = 300
+while temp > 290:
+    temp = temp - 4
+print("Cooled to", temp)`,[[0,'temp holds 300.'],[1,'300 > 290 is True, so run the body.'],[2,'temp = 296.'],[1,'296 > 290: True again.'],[2,'temp = 292.'],[1,'292 > 290: still True.'],[2,'temp = 288.'],[1,'288 > 290 is False, so the loop stops.'],[3,'Prints: Cooled to 288']],'Cooled to 288'),
+QC('What does this print?','n = 10\nwhile n > 3:\n    n = n - 4\nprint(n)',['2','6','3','-2'],0,'10 to 6 to 2. 6 > 3 runs again; 2 > 3 is False, so it stops and prints 2.','Check the condition after each pass.',['','6 is the value after one pass, but 6 > 3 is True, so the loop runs again.','The loop ends the first time n is not above 3: that is 2, not 3.','n stops at 2: the loop checked 2 > 3 (False) and ended before subtracting again.']),
+Q('A while loop never stops. What is the most likely cause?',['Nothing inside the loop changes the condition','The loop has a print() in it','The condition uses >','The loop is indented'],0,'If nothing changes, a condition that starts True stays True for ever.','What has to change for a condition to become False?',['','A print only shows a value. It does not change one, but it is not what keeps the loop going.','> is a normal condition. The cause is that nothing changes the value being compared.','The body of every loop is indented. That is correct, not the bug.']),
+T('break and while True','`while True:` loops for ever, until a `break` jumps out. It suits "keep going until the user types stop". Count how many times round with a variable that starts at 0 and adds 1 each pass.',`while True:
+    entry = input("Temp or stop: ")
+    if entry == "stop":
+        break
+    print("Logged", entry)`,'Check for the stop word straight after asking, before using the value as a number.'),
+W('Worked example: counting readings',`count = 0
+while True:
+    entry = input("Reading or stop: ")
+    if entry == "stop":
+        break
+    count = count + 1
+print("Readings:", count)`,[[0,'count starts at 0.'],[1,'Always True, so we loop.'],[2,'You type 310. entry = "310".'],[3,'"310" == "stop"? False, so skip the break.'],[5,'count = 0 + 1 = 1.'],[2,'You type 305. entry = "305".'],[5,'Not stop, so count = 2.'],[2,'You type stop.'],[3,'entry == "stop" is True.'],[4,'break jumps out of the loop.'],[6,'Prints: Readings: 2']],'Readings: 2'),
+N('What does this print?','n = 0\nwhile True:\n    n = n + 1\n    if n == 3:\n        break\nprint(n)','3','n goes 1, 2, 3. At 3 the break fires and 3 prints.',{'2':'The break only happens after n becomes 3, so it prints 3.','4':'The break stops the loop as soon as n is 3: n never reaches 4.'}),
 O('Put the monitor in order. It keeps asking until you type stop.',['while True:','    entry = input("Temp or stop: ")','    if entry == "stop":','        break','    print("Logged", entry)','print("Monitoring ended")'],'Check for stop straight after asking, before you use the value.',1),
+PY({k:'fill',p:'Fill the gap so it counts down 3, 2, 1 and then prints Go.',code:'n = 3\nwhile n > 0:\n    print(n)\n    n = ___\nprint("Go")',
+ tests:[{py:'assert "___" not in code, "Replace the ___."\nassert lines == ["3", "2", "1", "Go"], "It should print 3, 2, 1, then Go."'},{rep:[['n = 3','n = 5']],py:'assert lines == ["5", "4", "3", "2", "1", "Go"], "Starting at 5 it should count 5, 4, 3, 2, 1, then Go."'}],
+ hints:['What must happen to n each time round?','n must go down by 1 on every pass, or the loop never ends.','The gap is n with something taken away.'],sol:'n = 3\nwhile n > 0:\n    print(n)\n    n = n - 1\nprint("Go")'}),
 PY({k:'fix',p:'This loops for ever (try ▶ Run). It should drop 10 degrees each time round and finish with `Safe at 300`.',code:'temp = 340\nwhile temp > 300:\n    print("Cooling...", temp)\nprint("Safe at", temp)',
- tests:[{py:'assert lines and lines[0] == "Cooling... 340", "The first line should be Cooling... 340"\nassert len([l for l in lines if l.startswith("Cooling")]) == 4, "It should print Cooling... 4 times (340, 330, 320, 310)."\nassert lines[-1] == "Safe at 300", "The last line should be Safe at 300"'}],
- hints:['Nothing inside the loop changes temp.','Add temp = temp - 10 inside the loop (indented).'],sol:'temp = 340\nwhile temp > 300:\n    print("Cooling...", temp)\n    temp = temp - 10\nprint("Safe at", temp)'}),
+ tests:[{py:'assert lines and lines[0] == "Cooling... 340", "The first line should be Cooling... 340"\nassert len([l for l in lines if l.startswith("Cooling")]) == 4, "It should print Cooling... 4 times (340, 330, 320, 310)."\nassert lines[-1] == "Safe at 300", "The last line should be Safe at 300"'},{rep:[['temp = 340','temp = 320']],py:'assert len([l for l in lines if l.startswith("Cooling")]) == 2 and lines[-1] == "Safe at 300", "From 320 it should print Cooling... twice, then Safe at 300."'}],
+ hints:['What value does the condition look at, and does anything inside the loop change it?','Nothing changes temp. Add a line inside the loop that lowers it.','Inside the loop, indented: temp = temp - ___'],sol:'temp = 340\nwhile temp > 300:\n    print("Cooling...", temp)\n    temp = temp - 10\nprint("Safe at", temp)'}),
 PY({k:'write',p:'Keep asking for temperatures until the user types `stop`. Print `ALARM` for any reading above 320. When they stop, print `Alarms: N`.',code:'',out:'(typing 330, 300, 325, stop)\nALARM\nALARM\nAlarms: 2',
- tests:[{in:['330','300','325','stop'],py:'assert lines and "alarm" in lines[-1].lower() and nums and nums[-1] == 2, "330, 300, 325 then stop should end with Alarms: 2"\nassert low.count("alarm") == 3, "It should print ALARM twice, then Alarms: 2."'},{in:['stop'],py:'assert nums and nums[-1] == 0, "Typing stop straight away should print Alarms: 0"'},{in:['400','stop'],py:'assert nums and nums[-1] == 1, "400 then stop should end with Alarms: 1"'}],
- hints:['Start with alarms = 0 before the loop, and add 1 each time you print ALARM.','Don\'t forget int() before comparing with 320, and print the count after the loop.'],sol:'alarms = 0\nwhile True:\n    entry = input("Temp or stop: ")\n    if entry == "stop":\n        break\n    if int(entry) > 320:\n        print("ALARM")\n        alarms = alarms + 1\nprint("Alarms:", alarms)'}),
+ tests:[{in:['330','300','325','stop'],py:'assert lines and "alarm" in lines[-1].lower() and nums and nums[-1] == 2, "330, 300, 325 then stop should end with Alarms: 2"\nassert low.count("alarm") == 3, "It should print ALARM twice, then Alarms: 2."'},{in:['stop'],py:'assert nums and nums[-1] == 0, "Typing stop straight away should print Alarms: 0"'},{in:['400','stop'],py:'assert nums and nums[-1] == 1, "400 then stop should end with Alarms: 1"'},{in:['320','321','319','500','stop'],py:'assert nums and nums[-1] == 2, "Only 321 and 500 are above 320, so it should end with Alarms: 2"'}],
+ steps:[{p:'How will your loop end?',o:['After 3 readings','When the user types stop','When temp is above 320'],a:1,w:['The user may type any number of readings.','','An alarm should not end the loop; keep monitoring.']},{p:'The user typed 330. Before comparing with 320, what must you do?',o:['Nothing','Check it is not stop, then int()','Print ALARM'],a:1,w:['It is text, so comparing with 320 fails.','','You must check the value first.']},{p:'Where does alarms = 0 go?',o:['Before the loop','Inside the loop'],a:0,w:['','It would reset to 0 every pass.']}],
+ hints:['This combines two patterns you have seen: stop with break, and a counter.','Start alarms = 0 before the loop, add 1 each time you print ALARM, print the count after the loop.','Inside the loop: ask, if stop: break, then if int(entry) > ___: print ALARM and add 1.'],sol:'alarms = 0\nwhile True:\n    entry = input("Temp or stop: ")\n    if entry == "stop":\n        break\n    if int(entry) > 320:\n        print("ALARM")\n        alarms = alarms + 1\nprint("Alarms:", alarms)'}),
 PY({k:'write',bonus:1,p:'Keep asking for temperatures until `stop`, then print `Highest: X`, the biggest reading typed.',code:'',
- tests:[{in:['300','345','310','stop'],py:'assert nums and nums[-1] == 345, "300, 345, 310 should give Highest: 345"'},{in:['290','stop'],py:'assert nums and nums[-1] == 290, "Just 290 should give Highest: 290"'}],
- hints:['Keep a variable for the highest so far. Start it at 0 or None.','Each reading: if t > highest: highest = t'],sol:'highest = 0\nwhile True:\n    entry = input("Temp or stop: ")\n    if entry == "stop":\n        break\n    t = int(entry)\n    if t > highest:\n        highest = t\nprint("Highest:", highest)'})];
+ tests:[{in:['300','345','310','stop'],py:'assert nums and nums[-1] == 345, "300, 345, 310 should give Highest: 345"'},{in:['290','stop'],py:'assert nums and nums[-1] == 290, "Just 290 should give Highest: 290"'},{in:['310','305','stop'],py:'assert nums and nums[-1] == 310, "310 then 305 should give Highest: 310"'}],
+ hints:['You need to remember the biggest so far.','Keep a variable for the highest so far. Start it at 0. Each reading: if it is bigger, replace it.','if t > highest: highest = t'],sol:'highest = 0\nwhile True:\n    entry = input("Temp or stop: ")\n    if entry == "stop":\n        break\n    t = int(entry)\n    if t > highest:\n        highest = t\nprint("Highest:", highest)'}),
+R('Recap: while loops',['`while condition:` repeats while it is True, so something inside must change.','`while True:` with `break` repeats until a stop signal.','A counter: start at 0, add 1 inside, print after.'],`while temp > 290:\n    temp = temp - 4`)];
 
 /* ---------------- Python, week 3 ---------------- */
 var R6='[298, 330, 305, 321, 318, 340]';
