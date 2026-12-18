@@ -1,6 +1,6 @@
 # A3: the large-break accident
 
-> 18 December 2026. The owner chose option 1 (a small phase model). Built on branch `lbloca-phase`. Fault A3 in the [audit](../COMPLETE_REPOSITORY_AUDIT.md).
+> 18 December 2026. The owner chose option 1 (a small phase model). Built on branch `review`. Fault A3 in the [audit](../COMPLETE_REPOSITORY_AUDIT.md).
 
 ## What was wrong
 
@@ -62,6 +62,6 @@ So: the accumulators get water in fast, and the pumps keep it there. Each case i
 - The tuned numbers stand in for physics the model does not have. They match one analysis of one plant type.
 - The low-pressure pumps (RHR) give 300 m³/h each. A typical four-loop plant's are roughly two to three times that. Needs a source before changing; changing it would mean re-tuning.
 
-## Earlier tries (branch `lbloca-try`)
+## Earlier tries (not kept)
 
 Venting straight away cut blowdown short; venting below 44 bar with the loops above the break kept empty never uncovered the core. Neither had the missing physics above.

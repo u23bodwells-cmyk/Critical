@@ -55,6 +55,7 @@ How to read the verdicts: **agrees** means the source states the same value (to 
 | Constant | Value in CRITICAL | What the source says | Source | Verdict | Confidence |
 |---|---|---|---|---|---|
 | W-3 valid range | The code clamps quality to +/-0.3 and gives no out-of-range warning | MIT 22.313 notes: pressure 5.5 to 16 MPa, mass flux 1356 to 6800 kg/m2s, equilibrium quality -0.15 to +0.15, tube length 0.254 to 3.70 m, heated diameter 0.015 to 0.018 m, inlet enthalpy above 930 kJ/kg, derived for uniform heating. | [MIT 22.313 CHF notes](https://ocw.iti.hr/courses/nuclear-engineering/22-313j-thermal-hydraulics-in-power-technology-spring-2007/readings/chf_shape.pdf) | Differs: the model allows quality out to 0.3, twice the stated range | Medium (seen once, equation text in the source was garbled) |
+| RHR (low-pressure) pump flow | 300 m3/h each | No design flow found; NRC training material gives only a minimum-flow band (valves open below 500 gpm, about 114 m3/h) | [NRC ML11223A219](https://www.nrc.gov/docs/ml1122/ML11223A219.pdf) | **Not checked** | Low |
 | W-3 coefficients | As coded in `w3()` | The source's equation text was unreadable, so the coefficients were not checked. | Same | No source found | n/a |
 | Cladding limit | 1204 C (2200 F) | 10 CFR 50.46(b)(1): calculated peak cladding temperature must not exceed 2200 F (my conversion: 1204 C). (b)(2) limits total oxidation to 0.17 of the cladding thickness. | [eCFR 10 CFR 50.46](https://www.ecfr.gov/current/title-10/chapter-I/part-50/subject-group-ECFRdf2af20f8a72d91/section-50.46) | Agrees | High |
 
@@ -66,9 +67,10 @@ Details and results: [notes/A3-large-break.md](notes/A3-large-break.md).
 |---|---|---|---|---|---|
 | Blowdown cooling, refill volume, quench cap, reflood cooling | 1,500 W/m2 K, 12 m3, 3 cm/s, 40 W/m2 K | Tuned so a full-power break gives a blowdown peak near 950 K, lower plenum refilled at 36 s and the core quenched at 175 s | [OSTI 5338200](https://www.osti.gov/servlets/purl/5338200) (TRAC, four-loop PWR) | Tuned to one analysis | Medium |
 | Peak cladding, size check | 943 K | LOFT L2-5 measured 1,078 +/- 13 K (a small test reactor) | [NUREG/IA-0045](https://www.nrc.gov/reading-rm/doc-collections/nuregs/agreement/ia0045) | Same size | Medium |
-| Hot rod heat capacity and surface | 199 J/m K, 0.0298 m2/m | From 17x17 fuel: pellet 8.19 mm, clad 9.50 by 8.36 mm, UO2 10.4 g/cm3 at 300 J/kg K, Zircaloy 6.55 g/cm3 at 330 J/kg K | Typical published values, **not yet checked against a source** | Needs a source | Low |
-| Pellet conductivity | 3 W/m K | Typical UO2 value at operating temperature | **Not yet checked against a source** | Needs a source | Low |
-| Ceiling | 2,800 C | UO2 melts at about 2,800 C | **Not yet checked against a source** | Needs a source | Medium |
+| Hot rod size | Pellet 8.19 mm, clad 9.50 by 8.36 mm, 0.0298 m2 of surface per metre | Rod 9.5 mm, pellet 8.191 mm, cladding 0.572 mm (so 8.356 mm inside) | [Westinghouse-based 17x17 table, EPJ-N 2026](https://www.epj-n.org/articles/epjn/full_html/2026/01/epjn20260006/T17.html); [arXiv 1709.06937](https://arxiv.org/pdf/1709.06937) | Matches | High |
+| Hot rod heat capacity | 199 J/m K (UO2 10.4 g/cm3 at 300 J/kg K, Zircaloy 6.55 g/cm3 at 330 J/kg K) | Fink's UO2 tables cover this, but the copy found is a scan that could not be read | [Fink, ORNL tables](https://rsicc.ornl.gov/fmdp/tm2000-351.pdf) | **Not checked** | Low |
+| Pellet conductivity | 3 W/m K | The current database is IAEA-TECDOC-1496; its value was not read | [IAEA-TECDOC-1496](https://www-pub.iaea.org/MTCD/Publications/PDF/te_1496_web.pdf) | **Not checked** | Low |
+| Ceiling | 2,800 C | UO2 melting point measured at 3118 +/- 28 K (about 2,845 C) | [Imperial College, Spiral 10044/1/57629](https://spiral.imperial.ac.uk/handle/10044/1/57629) | Matches (rounded down) | High |
 
 
 
