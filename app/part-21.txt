@@ -1,4 +1,5 @@
-earn=function(){var out=rlLX.apply(this,arguments);try{decorLearn()}catch(e){if(window.console)console.error(e)}return out};
+w.addEventListener('click',function(e){var bt=e.target.closest('button[data-a]');if(!bt||bt.disabled)return;if(bt.dataset.a==='mix')startMix(ui);else startExam(ui)})})}
+var rlLX=renderLearn;renderLearn=function(){var out=rlLX.apply(this,arguments);try{decorLearn()}catch(e){if(window.console)console.error(e)}return out};
 /* ---- the Review page: your open questions, and weak skills due ---- */
 function decorReview(){var pg=$('page-review');if(!pg||pg.querySelector('#lxRev'))return;var x=lxGet(),open=Object.keys(x.myq).filter(function(k){return !x.myq[k].done}).sort(function(a,b){return (x.myq[b].at||0)-(x.myq[a].at||0)}),due=lxDue(),all=Object.keys(x.weak).filter(function(k){return typeof CGEN[k]==='function'}).length;
  var c=document.createElement('div');c.id='lxRev';c.className='row2';
@@ -1017,6 +1018,4 @@ function ghRun(ui,tag,ghost){var u=UNITS[ui],pool=ghostPool(ui),order=shuffle(po
 var decorLearnGH=decorLearn;decorLearn=function(){var out=decorLearnGH.apply(this,arguments);try{var pg=$('page-learn');if(!pg)return out;
  [].forEach.call(pg.querySelectorAll('.unit'),function(un){if(un.querySelector('.ghbtn'))return;var f=un.querySelector('.lnode[data-u]');if(!f)return;var ui=+f.dataset.u,u=UNITS[ui];if(!u||ghostPool(ui).length<5)return;
   var row=un.querySelector('.umix');if(!row){row=document.createElement('div');row.className='umix';var up=un.querySelector('.uprog');(up||un.querySelector('.uhead')).insertAdjacentElement('afterend',row)}
-  var runs=ghRuns(u.id),b=document.createElement('button');b.type='button';b.className='wbtn ghbtn';b.textContent=runs.length?'👻 Beat your ghost ('+runs[runs.length-1].score+'/'+runs[runs.length-1].n+')':'👻 Test vs your ghost';b.onclick=function(){ghOpen(ui)};row.appendChild(b)})}catch(e){if(window.console)console.error(e)}return out};
-(function(){var st=document.createElement('style');st.textContent=
- '.ghov{position:fixed;inset:0;z-index:3300;overflow:auto;background:var(--bg);color:var(--text);pad
+  var runs=ghRuns(u.id),b=document.createElement('button');b.type='button';b.className='wbtn ghbtn';b.textContent=runs.length?'👻 Beat your ghost ('+runs[runs.length-1].score+'/'+runs[runs.length-1].n+')':'👻 Test vs your ghost';b.onclick=function(){ghOpen(ui)};row.appendChild(b)})}catch(e){if(window.console)
