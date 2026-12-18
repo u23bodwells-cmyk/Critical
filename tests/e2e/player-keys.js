@@ -10,7 +10,7 @@ await p.evaluate(()=>{const a=document.createElement('button');a.id='pkOpener';a
 await p.evaluate(()=>__T().startLesson(0,0));await p.waitForTimeout(200);
 chk('player open, close focused',await p.evaluate(()=>document.getElementById('player').classList.contains('open')&&document.activeElement.id==='pClose'));
 await p.keyboard.press('?');await p.waitForTimeout(100);
-chk('? shows dialog',await p.evaluate(()=>{const d=document.querySelector('#pkHelp [role=dialog]');return !!d&&/Esc/.test(d.textContent)&&/\bT\b/.test(d.textContent)}));
+chk('? shows dialog',await p.evaluate(()=>{const d=document.querySelector('#pkHelp [role=dialog]');return !!d&&/Esc/.test(d.textContent)&&[...d.querySelectorAll('kbd')].some(k=>k.textContent==='T')}));
 await p.keyboard.press('Escape');await p.waitForTimeout(100);
 chk('Esc closes overlay only',await p.evaluate(()=>!document.getElementById('pkHelp')&&document.getElementById('player').classList.contains('open')&&!document.querySelector('#modal.open')));
 await p.keyboard.press('Escape');await p.waitForTimeout(250);
