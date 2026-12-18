@@ -1,4 +1,4 @@
-Answer '+(k+1)))+'">'+(bb.post?'<span>'+bb.post+'</span>':'')}).join('')+'</div><button type="button" class="bedgo sm" id="bedChk">Check</button>';
+="bednum">'+q.b.map(function(bb,k){return (bb.pre?'<span>'+bb.pre+'</span>':'')+'<input class="bedin'+(bb.sup?' sup':'')+'" inputmode="decimal" autocomplete="off" aria-label="'+qcEsc(bb.label||('Answer '+(k+1)))+'">'+(bb.post?'<span>'+bb.post+'</span>':'')}).join('')+'</div><button type="button" class="bedgo sm" id="bedChk">Check</button>';
   var ins=A.querySelectorAll('input'),chk=A.querySelector('#bedChk');
   function check(){var vals=[].map.call(ins,function(x){return parseNum(x.value)});if(vals.some(function(v){return isNaN(v)})){fb.textContent='Type a number in each box.';return}
    var ok=q.b.every(function(bb,k){var tol=bb.tol==null?0.01:Math.max(bb.tol,0.005);return bb.a===0?Math.abs(vals[k])<1e-9:Math.abs(vals[k]-bb.a)<=Math.abs(bb.a)*(tol+1e-9)});[].forEach.call(ins,function(x){x.disabled=true});chk.remove();
@@ -1049,5 +1049,4 @@ var MIS={
  't2-3-3':['A bigger core leaks a smaller fraction of its neutrons.',1,'True. Volume grows faster than surface area, so a bigger core keeps more of its neutrons.'],
  't3-2-1':['Xenon disappears as soon as the reactor shuts down.',0,'It builds up for several hours after shutdown, from iodine-135 decaying, before decaying away over a day or two.'],
  'qm1-1-1':['Light needs a medium to travel through, like sound does.',0,'Light is an electromagnetic wave and crosses empty space. That\'s how sunlight reaches us.'],
- 'qm1-1-2':['Brighter light knocks out faster electrons.',0,'Brighter means more photons, so more electrons, but each photon\'s energy depends only on frequency. Faster electrons need higher-frequency light.'],
- 'qm1-2-1':['In the double-slit experiment, each electron goes through one slit or the other.',0,'If you don\'t check which slit, the in
+ 'qm1-1-2':['Brighter light knocks out faster electrons.',0,'Brighter means more photons, so more electrons, but each photon\'s energy depends only on f

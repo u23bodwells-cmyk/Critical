@@ -1,4 +1,6 @@
-aft=sen.slice(at+term.length);if(/^\s*\(/.test(aft)||/\(\s*$/.test(bef))continue;
+>200||!/^[A-Z0-9"“]/.test(sen)||!/[.!?"”]$/.test(sen))continue;
+  var lo=sen.toLowerCase(),tl=term.toLowerCase();if(lo.split(tl).length!==2)continue;
+  var at=sen.indexOf(term),bef=sen.slice(0,at),aft=sen.slice(at+term.length);if(/^\s*\(/.test(aft)||/\(\s*$/.test(bef))continue;
   if((bef+' '+aft).replace(/[^A-Za-z ]/g,' ').trim().split(/\s+/).filter(function(w){return w.length>1}).length<5)continue;
   var start=at===0,low=!start&&/^[a-z]/.test(term),nw=term.split(' ').length,seen={},cand=[];
   pool.forEach(function(x){var xl=x.t.toLowerCase();if(seen[xl]||xl===tl||lo.indexOf(xl)>=0||xl.indexOf(tl)>=0||tl.indexOf(xl)>=0)return;if(qcNum(x.t)!==qcNum(term)||x.t.split(' ').length!==nw||qcCls(x.t)!==qcCls(term))return;var r=x.t.length/term.length;if(r<0.45||r>2.2)return;seen[xl]=1;cand.push({t:x.t,s:(x.same?3:0)-Math.abs(x.t.length-term.length)/6})});
@@ -45,7 +47,7 @@ function numSlip(v,a){if(!isFinite(v)||!isFinite(a)||a===0||v===0)return '';func
 function rS(c,b){var u=UNITS[P.ui],l=u.lessons[P.li],hk=(typeof HOOKS!=='undefined'&&HOOKS[l.id])||'',old=lxGet().myq[l.id],tr=trk(P.ui),
   ph=isQ(tr)?'e.g. How would this come up in an exam question?':'e.g. Why does this matter in a real power station?';
  var d=el('div','lsx',null,b);d.innerHTML='<div class="lsk">Lesson '+(P.li+1)+' of '+u.lessons.length+'</div><h2 class="lst">'+l.title+'</h2>'+(hk?'<p class="lsh">'+hk+'</p>':'')+
-  '<div class="lsbox"><label for="lsqIn"><b>❓ Before you start: what do you want to find out?</b></label><p class="small">Type one question about this topic. At the end of the lesson we\'ll check whether it got answered.</p><textarea id="lsqIn" rows="2" maxlength="300" placeholder="'+ph+'"></textarea></div>';
+  '<div class="lsbox"><label for="lsqIn"><b>Before you start: what do you want to find out?</b></label><p class="small">Type one question about this topic. At the end of the lesson we\'ll check whether it got answered.</p><textarea id="lsqIn" rows="2" maxlength="300" placeholder="'+ph+'"></textarea></div>';
  var ta=d.querySelector('textarea');if(old&&!old.done)ta.value=old.q;
  function save(){var v=ta.value.trim();if(v.length<3)return;var x=lxGet();x.myq[l.id]={q:v.slice(0,300),t:l.title,d:today(),done:false,at:Date.now()};lxSet(x);P.myq=true;nextCard()}
  function upd(){mainBtn('Save my question and start',save,ta.value.trim().length<3)}
@@ -1041,4 +1043,4 @@ function bedRun(qs,i,right,missed){if(!bedEl)return;if(i>=qs.length){bedEnd(qs.l
   fb.innerHTML=(ok?'<b class="bedok">✓ Yes, that\'s right.</b>':'<b class="bedno">Not quite.</b> The answer is <b>'+ans+'</b>.')+(q.e?'<div class="bede">'+q.e+'</div>':'');nx.hidden=false;nx.textContent=i+1>=qs.length?'Finish':'Next';try{nx.focus({preventScroll:true})}catch(e){}}
  nx.onclick=function(){bedRun(qs,i+1,right,missed)};
  if(q.o){var box=document.createElement('div');box.className='bedopts';A.appendChild(box);shuffle(q.o.map(function(_,k){return k})).forEach(function(k){var b=document.createElement('button');b.type='button';b.className='bedopt';b.innerHTML=q.o[k];b.onclick=function(){if(done)return;[].forEach.call(box.children,function(x){x.disabled=true});b.classList.add(k===0?'ok':'no');if(k!==0)[].forEach.call(box.children,function(x){if(x.innerHTML===q.o[0])x.classList.add('ok')});fin(k===0,q.o[0])};box.appendChild(b)})}
- else{A.innerHTML='<div class="bednum">'+q.b.map(function(bb,k){return (bb.pre?'<span>'+bb.pre+'</span>':'')+'<input class="bedin'+(bb.sup?' sup':'')+'" inputmode="decimal" autocomplete="off" aria-label="'+qcEsc(bb.label||('
+ else{A.innerHTML='<div class

@@ -1,4 +1,4 @@
- grid points','']])}<p>Now −(ħ²/2m)ψ″ + Vψ = Eψ at every grid point is just a set of linear equations: <b>Hψ = Eψ</b>, with H a matrix that\'s zero except on three diagonals.</p>`),
+y the difference idea twice:</p><div class="eq">ψ″(x) ≈ (ψ<sub>i+1</sub> − 2ψ<sub>i</sub> + ψ<sub>i−1</sub>) ÷ Δx²</div>${KY([['ψᵢ','the wavefunction at grid point i',''],['Δx','the spacing between grid points','']])}<p>Now −(ħ²/2m)ψ″ + Vψ = Eψ at every grid point is just a set of linear equations: <b>Hψ = Eψ</b>, with H a matrix that\'s zero except on three diagonals.</p>`),
 Q(`What does the computer have to find to get the energy levels?`,[`The eigenvalues of the matrix H`,`The determinant of ψ`,`The inverse of V`,`The trace of Δx`],0,`Hψ = Eψ is an eigenvalue problem.`),
 W('mFDEig',{goal:true},`How many grid points do you need?`),
 T(`<h3>Error ∝ Δx²</h3><p>With N points in a box of width 1, Δx = 1/(N + 1), so the error in each energy falls like 1/N². Higher levels wiggle more, so they need more points for the same accuracy. Real codes use thousands of points, or smarter basis functions, and libraries like NumPy\'s <code>eigh</code> find the eigenvalues.</p>`),
@@ -1003,4 +1003,4 @@ function NSIM(w,h,rnd){
  WIDGETS.thermoLab=function(box,par){par=par||{};var mode=par.mode||'sat',P=par.P!=null?par.P:mode==='pzr'?155:1,pow=par.pow!=null?par.pow:50,T=par.T0!=null?par.T0:mode==='sat'?20:290,lvl=60,mol=[],bub=[],tt=0,ql=par.q||20,flow=100,prs=[],hold=0,done=false,heat=0,spray=0,surge=0,E=0,mass=par.m||1,moved=0;
   var scr=screen(box,par.h||300,320),st;
   if(mode==='sat'){slider(box,'Pressure',1,160,1,P,function(v){return v+' bar'},function(v){P=v;moved++});slider(box,'Heater',0,100,1,pow,function(v){return v+'%'},function(v){pow=v;moved++});var r=row(box);btn(r,'Cool it down',function(){T=20;lvl=60;moved++});st=stats(box,[['t','Water temperature'],['s','Boiling point at this pressure'],['m','Subcooling margin']])}
-  if(mode==='pzr'){slider(box,'Heaters',0,100,1,20,function(v){return v+'%'},function(v){heat=v/100;moved++});slider(box,'Spray',0,100,1,0,function(v){return v+'%'},function(v){spray=v/100;moved++});var r2=row(box);btn(r2,'Insurge (plant heats up)',functio
+  if(mode==='pzr'){slider(box,'Heaters',0,100,1,20,function

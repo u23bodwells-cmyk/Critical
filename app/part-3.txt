@@ -1,4 +1,6 @@
-o.shift=A-T[0].m;info.rows=R;return info}
+rt(function(a,b){return a.m-b.m}),R=[],end=A;
+  all.forEach(function(r){if(r.m-end>=10&&r.m>A)R.push([end,'Free time','free']);R.push([r.m,r.l,r.k]);end=Math.max(end,r.k==='sleep'?r.m:r.e)});
+  info.shift=A-T[0].m;info.rows=R;return info}
  function nowRow(){if(todayI()>4)return -1;var R=sched().rows,m=nowMin(),k=-1;for(var i=0;i<R.length;i++)if(R[i][0]<=m)k=i;return k}
  var view=(S.plView==='day'||S.plView==='hab'||S.plView==='tst'||S.plView==='smt')?S.plView:'plan',editing=null;
  function setView(v){view=v;S.plView=v;save();editing=null;paint()}
@@ -2140,6 +2142,4 @@ Q(`If dN/dt = kN and k is positive, what happens to N?`,['It falls to zero','It 
 L('m6','Counting statistics',8,[
 T(`<h3>Randomness in the readings</h3><p>Radioactive decay is random, and so is neutron detection at low power. A detector averaging 100 counts per second won't show exactly 100 every second.</p>`),
 W('poisson',{},`Choose an average count rate, then press <b>Count</b> to take fifty 1-second counts. Compare how spread out the results are for low and high rates.`,null),
-T(`<h3>The square-root rule</h3><p>For random counts, the typical spread (standard deviation) is about <b>√N</b>:</p><table><tr><th>Counts</th><th>Spread</th><th>Relative spread</th></tr><tr><td>100</td><td>±10</td><td>10%</td></tr><tr><td>10,000</td><td>±100</td><td>1%</td></tr></table><p>More counts means a more precise reading.</p>`),
-N(`You record 2500 counts. What's the standard deviation?`,50,0.01,'counts',`√2500 = 50 counts, which is 2% of the total.`),
-Q(`At very low 
+T(`<h3>The square-root rule</h3><p>For random counts, the typical spread (standard deviation) is about <b>√N</b>:</p><table><tr><th>Counts</th><th>Spread</th><th>Relative spread</th></tr><tr><td>100</td><td>±10</td><td>10%</td></tr><tr><td>10,000</td><td>±100</td><td>1%</td></tr></t
