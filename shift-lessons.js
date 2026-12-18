@@ -612,87 +612,144 @@ PY({k:'write',bonus:1,p:'Save a report to a file called `report.txt` using `with
 
 /* ---------------- Comms, week 1 ---------------- */
 L['cm-1-0']=[
-T('Why a phonetic alphabet?','Over a radio or a noisy plant, B, D, P and E all sound alike. So every letter gets a word that can\'t be mixed up:\n**A** Alfa · **B** Bravo · **C** Charlie · **D** Delta · **E** Echo · **F** Foxtrot · **G** Golf · **H** Hotel · **I** India · **J** Juliett · **K** Kilo · **L** Lima · **M** Mike',null,'Operators read labels like 2SI-8801A to each other all shift. One wrong letter is the wrong valve.'),
-Q('What\'s the phonetic word for **D**?',['Delta','Dog','David','Dixie'],0,'D is Delta. Everyday words like Dog aren\'t used, because everyone has to say the same word.'),
-Q('Which letter is **Hotel**?',['H','O','T','E'],0,'Hotel is H.'),
-Q('What\'s the word for **J**?',['Juliett','Jack','Jupiter','Joker'],0,'Juliett (spelt with two Ts in the official alphabet, but one is fine here).'),
-TP('Type **K** in phonetics.','K'),
-Q('Spot the mistake: "Bravo, Echo, Golf, Charlie, Mary".',['Mary should be Mike','Golf should be Gamma','Echo should be Egg','Nothing is wrong'],0,'M is Mike.'),
-TP('Spell **BAD** in phonetics.','BAD'),
-O('Put these in alphabet order.',['Alfa','Charlie','Foxtrot','India','Lima'],'A, C, F, I, L.'),
-TP('Spell **FIG** in phonetics.','FIG'),
-TP('Spell **HELM** in phonetics.','HELM')];
+T('One wrong letter, one wrong valve',`B, D, E and P sound almost the same through a radio or a noisy plant. If the CRS hears "valve 2SI-8801D" when you said B, the wrong valve moves. So every letter gets its own word that cannot be mistaken. Today: A to M, in three small groups.`,null,'Operators read labels aloud all shift. The phonetic alphabet is how a label survives a bad radio.'),
+T('Group 1: A to E','**A** Alfa · **B** Bravo · **C** Charlie · **D** Delta · **E** Echo\nNote the spelling: **Alfa**, not Alpha. Say each word, then name the letter it starts with.',null,'Five words only. Say them out loud once before moving on.'),
+Q('Which letter is **Delta**?',['D','B','E','T'],0,'Delta starts with D.','Say the word and listen for its first sound.',['','B is Bravo. Bravo and Delta are the pair a radio blurs most, so learn both.','E is Echo.','T is Tango, which you have not met yet. Delta starts with D.']),
+TP('Spell **CAB** in phonetics.','CAB','Charlie, Alfa, Bravo.'),
+T('Group 2: F to J','**F** Foxtrot · **G** Golf · **H** Hotel · **I** India · **J** Juliett\n**Juliett** has two Ts in the official alphabet. It is not "Juliet".',null,'You know A to E already. Now the first ten letters are covered.'),
+Q('Which word stands for **G**?',['Golf','Gamma','Gulf','Gold'],0,'G is Golf, the sport.','Think of a sport played on a green.',['','Gamma is a Greek letter, and a radiation type. It sounds right in a plant, but it is not in the phonetic alphabet.','Gulf sounds the same on a bad line, which is why the spelling and word are fixed: Golf.','Gold is an everyday word. Only the official word is used, so everyone says the same thing.']),
+Q('Which letter does **Echo** stand for? (Group 1 again, mixed in.)',['E','H','F','C'],0,'Echo is E. Mixing old and new letters makes them stick.','Group 1.',['','H is Hotel, from the group you just learned.','F is Foxtrot.','C is Charlie.']),
+TP('Spell **JADE** in phonetics.','JADE','Juliett, Alfa, Delta, Echo.'),
+T('Group 3: K to M','**K** Kilo · **L** Lima · **M** Mike\n**Lima** is said LEE-ma, like the city in Peru.',null,'Only three left. That is A to M.'),
+C('Label **BDM** goes over a noisy radio. Which is the better way to say it?','"Bee, Dee, Em."','"Bravo, Delta, Mike."','b','Bee, Dee and Em sound alike on a poor line. The phonetic words are far apart, so nothing gets mistaken.'),
+H('Tap the two words that are **not** in the phonetic alphabet.','Alfa, Bravo, [[Cat]], Delta, Echo, Foxtrot, [[Gulf]], Hotel, India, Juliett','Cat is not used for C (Charlie is). Gulf sounds right, but G is Golf.'),
+O('Put these in alphabet order.',['Alfa','Charlie','Foxtrot','India','Lima'],'A, C, F, I, L. Say each word and its letter as you place it.'),
+TP('Spell **CHALK** in phonetics. It mixes all three groups.','CHALK','Charlie, Hotel, Alfa, Lima, Kilo.'),
+R('Recap: A to M',['Group 1: Alfa Bravo Charlie Delta Echo','Group 2: Foxtrot Golf Hotel India Juliett (two Ts)','Group 3: Kilo Lima Mike'],'Next: N to Z, then whole labels.')];
 L['cm-1-1']=[
-T('N to Z','**N** November · **O** Oscar · **P** Papa · **Q** Quebec · **R** Romeo · **S** Sierra · **T** Tango · **U** Uniform · **V** Victor · **W** Whiskey · **X** X-ray · **Y** Yankee · **Z** Zulu'),
-Q('What\'s the word for **R**?',['Romeo','Robert','Rose','Radio'],0,'R is Romeo.'),
-Q('Which letter is **Sierra**?',['S','C','Z','X'],0,'Sierra is S.'),
-Q('**Q** is...',['Quebec','Queen','Quiet','Quarter'],0,'Q is Quebec.'),
-TP('Type **X** in phonetics.','X'),
-QC('What word does this spell?','Papa Uniform Mike Papa',['PUMP','PUNT','BUMP','PUMA'],0,'Papa P, Uniform U, Mike M, Papa P.'),
-TP('Spell **TOP** in phonetics.','TOP'),
-TP('Spell **WRY** in phonetics.','WRY'),
-TP('Spell **VALVE** in phonetics.','VALVE')];
+T('The second half of the alphabet','Radios blur N and M, and S and F. Today you learn N to Z in three groups, and pull in letters from A to M so the first half stays fresh.',null,'Spelling a surname or a valve tag works the same way, start to finish.'),
+T('Group 1: N to R','**N** November · **O** Oscar · **P** Papa · **Q** Quebec · **R** Romeo\n**Quebec** is said keh-BECK. **Papa** is said PAH-pah.',null,'Five words. Say them aloud.'),
+Q('Which letter is **Quebec**?',['Q','K','P','C'],0,'Quebec is Q. K is Kilo.','Which letter often sounds like a "kw"?',['','K is Kilo. Quebec starts with Q, which is easy to mix with K when you are rushed.','P is Papa.','C is Charlie.']),
+TP('Spell **ROPE** in phonetics.','ROPE','Romeo, Oscar, Papa, Echo. The E is from A to M.'),
+T('Group 2: S to W','**S** Sierra · **T** Tango · **U** Uniform · **V** Victor · **W** Whiskey\n**Whiskey** keeps its E in the official alphabet.',null,'Five words. T and V are a pair that sound alike on a radio, so Tango and Victor matter.'),
+Q('Which word stands for **V**?',['Victor','Violet','Vector','Valve'],0,'V is Victor.','V is a man\'s name.',['','Violet is a colour, not in the alphabet.','Vector sounds technical, but it is not the official word.','Valve is what you might be spelling. The code word is Victor.']),
+Q('Which letter does **Hotel** stand for? (From last lesson.)',['H','O','T','L'],0,'Hotel is H. T is Tango, O is Oscar, L is Lima.','Think of where you sleep on holiday.',['','O is Oscar.','T is Tango, a word you just met. Hotel is H.','L is Lima.']),
+T('Group 3: X to Z','**X** X-ray · **Y** Yankee · **Z** Zulu\nX-ray is said "ex-ray".',null,'That is the full alphabet.'),
+QC('What word does this spell?','Papa Uniform Mike Papa',['PUMP','PUNT','BUMP','PUMA'],0,'Papa P, Uniform U, Mike M, Papa P.','Write down the first letter of each word.',['','Punt would need November for N, not Mike.','Bump starts with Bravo, not Papa.','Puma ends with Alfa. This ends with Papa.']),
+H('The CRS spelled **VALVE**. Tap the two mistakes.','Victor, Alfa, [[Lemon]], Victor, [[Echoo]]','L is Lima, not Lemon, and E is Echo.'),
+TP('Spell **TRIP** in phonetics.','TRIP','Tango, Romeo, India, Papa.'),
+TP('Spell **COOLANT** in phonetics. It uses both halves.','COOLANT','Charlie, Oscar, Oscar, Lima, Alfa, November, Tango.'),
+R('Recap: N to Z',['N to R: November Oscar Papa Quebec Romeo','S to W: Sierra Tango Uniform Victor Whiskey','X to Z: X-ray Yankee Zulu'],'Next: spelling real valve tags and repeating them back.')];
 L['cm-1-2']=[
-T('Three-way communication','1. The **sender** gives the order.\n2. The **receiver** repeats it back, word for word, numbers and units included.\n3. The sender confirms **"That\'s correct"**, or corrects it. Only then is it carried out.','CRS: "Reduce load to 950 megawatts."\nRO:  "Reduce load to 950 megawatts."\nCRS: "That\'s correct."','It\'s the rule in every UK control room. It catches wrong-valve and wrong-number errors before they happen.'),
-O('Put three-way communication in order.',['Sender gives the instruction','Receiver repeats it back, word for word','Sender says "That\'s correct"','Receiver carries it out']),
-Q('CRS: "Open valve 452." Which reply is a proper repeat-back?',['"Open valve four-five-two."','"Got it."','"Opening now."','"Valve 452, yep."'],0,'A repeat-back says the whole instruction back, number included.'),
-Q('RO repeats back "Reduce load to 905 megawatts", but the order was 950. What should the CRS say?',['"Wrong. Reduce load to 950 megawatts."','"That\'s correct."','Nothing: let it go','"Close enough."'],0,'The sender listens to the repeat-back and corrects any mistake before anything happens.'),
-TW('The CRS says: **"Start pump 2A."** Type your repeat-back.',{need:[K(['start'],'Say the action: start.'),K(['pump'],'Say what: pump.'),K(['2a','2 a','two alfa','two alpha','two a'],'Repeat the pump number exactly: 2A.')],ban:[GOTIT],ans:'"Start pump 2A."'}),
-TW('The CRS says: **"Reduce reactor power to 80 percent."** Type your repeat-back.',{need:[K(['reduc'],'Say the action: reduce.'),K(['power'],'Say what: reactor power.'),K(['80','eight zero','eighty'],'Repeat the number exactly: 80.'),K(['percent'],'Include the unit: percent.')],ban:[GOTIT],ans:'"Reduce reactor power to 80 percent."'}),
-Q('Why does the receiver repeat numbers back exactly?',['So the sender can catch a misheard number before it\'s acted on','Because it sounds professional','To fill the silence','So the receiver remembers it'],0,'Mishearing 15 as 50 is easy. The repeat-back gives the sender a chance to catch it.')];
+T('The wrong number gets carried out','"Reduce to 950" gets heard as "905", and the plant moves the wrong way. The fix is not speaking louder. It is a rule that makes the receiver say the order back before anything is done.',null,'Used in every UK control room. It catches wrong-valve and wrong-number errors before they happen.'),
+T('Three-way communication','1. The **sender** gives the instruction.\n2. The **receiver** repeats it back, word for word, with numbers and units.\n3. The sender says **"That is correct"**, or corrects it. Only then is it done.',null,'Rule: nothing happens until step 3.'),
+W('Worked example: a correct exchange',`CRS: Reduce load to 950 megawatts.
+RO: Reduce load to 950 megawatts.
+CRS: That is correct.
+RO: Reducing load now.`,[[1,'Step 1. The CRS gives the order, with the number and the unit.'],[2,'Step 2. The RO repeats it exactly, 950 and megawatts included. No "got it".'],[3,'Step 3. The CRS confirms. The order is now agreed.'],[4,'Only now does the RO act.']]),
+C('The CRS says "Open valve 452." Which repeat-back is better?','"Got it, opening now."','"Open valve four five two."','b','The first says nothing the CRS can check. The second says back the action and the number, so a mishearing can be caught.'),
+H('The RO repeats back, but makes mistakes. Tap the two wrong words.','CRS: Reduce load to 950 megawatts. RO: Reduce load to [[905]] [[kilowatts]].','The number and the unit are both wrong. The CRS must correct this before anyone acts.'),
+Q('The RO says back the wrong number. What should the CRS do?',['Correct it: "Negative. Reduce load to 950 megawatts."','Say "That is correct" to keep things moving','Say nothing, the RO will notice','Repeat the number louder and wait'],0,'The sender listens in step 3 precisely to catch errors like this.','Who is responsible for step 3?',['','Confirming a wrong repeat-back approves the wrong action.','Staying silent is read as agreement.','Louder is not clearer. Say the correct instruction again and have it repeated back.']),
+O('Put three-way communication in order.',['Sender gives the instruction','Receiver repeats it back, word for word','Sender says "That is correct"','Receiver carries it out'],'Nothing happens before the sender has confirmed.'),
+TW('The CRS says: **"Start pump 2A."** Complete your repeat-back.',{frame:'Start pump ...',need:[K(['start'],'Say the action: start.'),K(['pump'],'Say what: pump.'),K(['2a','2 a','two alfa','two alpha','two a'],'Repeat the pump number exactly: 2A.')],ban:[GOTIT],ans:'"Start pump 2A."'}),
+TW('The CRS says: **"Reduce reactor power to 80 percent."** Type your repeat-back.',{min:5,need:[K(['reduc'],'Say the action: reduce.'),K(['power'],'Say what: reactor power.'),K(['80','eight zero','eighty'],'Repeat the number exactly: 80.'),K(['percent'],'Include the unit: percent.')],ban:[GOTIT],ans:'"Reduce reactor power to 80 percent."'}),
+R('Recap: three-way communication',['Sender gives, receiver repeats, sender confirms','Repeat numbers and units word for word','Nothing happens before the confirmation'],'In the real control room: every order you hear this week, check it was repeated back.')];
 L['cm-1-3']=[
-T('Spelling codes fast','Read codes in chunks: letters as phonetic words, digits one at a time. Say "dash" for a hyphen. Calm and steady beats fast and wrong.',null,'3RC-152 → "Three Romeo Charlie dash One Five Two."'),
-TP('Spell **2SI** (the digit as a word, then the letters).','2SI'),
-Q('How do operators say the digit **9** on the radio?',['Niner','Nine','Nein','Ninety'],0,'"Niner", so it isn\'t confused with "five" or the German "nein".'),
-TP('Spell **RCS4**.','RCS4'),
-QC('What does this spell?','Kilo Lima Mike Two',['KLM2','KLN2','CLM2','KLM-Z'],0,'Kilo K, Lima L, Mike M, Two 2.'),
-TP('Spell **QX7**.','QX7'),
-TP('Spell **WP-9** (say "dash" for the hyphen).','WP-9'),
-TP('Spell **J3VZ**.','J3VZ')];
+T('Codes read in chunks','A tag like **3RC-152** is easiest to say in chunks. Letters become phonetic words, digits are said one at a time, and a hyphen is said **dash**. Go calmly: steady beats fast.',null,'3RC-152 becomes "Three Romeo Charlie dash One Five Two."'),
+T('Say the digits properly','In the standard radio alphabet, **9** is **Niner**, so it cannot be mixed up with "five" or the German "nein". The full standard also says **Tree** for 3 and **Fife** for 5. In this app you type 3 and 5 as Three and Five, and 9 as Niner.',null,'Rule: every digit alone. 1630 is "One Six Three Zero", never "sixteen thirty".'),
+W('Worked example: reading a valve tag',`CRS: Which valve is that?
+RO: Two Sierra India dash Eight Eight Zero One Alfa.
+CRS: Two Sierra India dash Eight Eight Zero One Alfa. That is correct.`,[[1,'The CRS asks. The tag on the plate is 2SI-8801A.'],[2,'2 is Two. S is Sierra, I is India. The hyphen is "dash". Each digit alone. The final A is Alfa.'],[3,'The CRS repeats it back. This is three-way communication with a code inside.']]),
+N('The tag is **KLM2**. Type it in phonetics.','KLM2','Kilo Lima Mike Two','Kilo K, Lima L, Mike M, Two.',{'Kilo Lima Mike 2':'Say the digit as a word: Two.','Kilo Lima Mike':'You missed the 2 at the end.'}),
+TP('Spell **2SI** (digit as a word, then the letters).','2SI','Two, Sierra, India.'),
+Q('How is the digit **9** said on the radio?',['Niner','Nine','Nein','Ninety'],0,'"Niner" is clear even on a poor line.','Which word cannot be confused with another number?',['','Nine is easy to confuse with "five" over a crackly line. Niner is clearer.','Nein is German for no. That is exactly the confusion Niner avoids.','Ninety is a different number.']),
+TP('Spell **RCS4** in phonetics.','RCS4','Romeo, Charlie, Sierra, Four.'),
+H('Valve **WP-9**. Tap the two mistakes in this spoken version.','Whiskey, Papa, [[hyphen]], [[Nine]]','Say "dash" for the hyphen, and "Niner" for 9.'),
+TP('Spell **WP-9** (say "dash" for the hyphen).','WP-9','Whiskey, Papa, dash, Niner.'),
+TP('Spell **J8VZ**.','J8VZ','Juliett, Eight, Victor, Zulu.'),
+R('Recap: spelling codes',['Letters as phonetic words, digits one at a time','Hyphen is "dash", 9 is "Niner"','Chunk the code and stay calm'],'In the real control room: read one label aloud each shift the full phonetic way.')];
 L['cm-1-4']=[
-T('Speed run','Six codes, straight in. Get a run going, and if you slip, breathe and carry on. Staying calm under pressure is the real skill.'),
-TP('**MZ4**','MZ4'),TP('**HOT**','HOT'),TP('**J8V**','J8V'),
-Q('Which is the correct way to say **B9**?',['Bravo Niner','Bee Nine','Bravo Nine','Boy Niner'],0,'Bravo for B, Niner for 9.'),
-TP('**YUK**','YUK'),TP('**5DX**','5DX'),TP('**CPL-0**','CPL-0')];
+T('Speed run','Seven short codes in a row. If you slip, breathe and carry on. Staying calm under pressure is the real skill.',null,'Plan: chunk the code, say each word, check the last digit.'),
+TP('**MZ4**','MZ4','Mike, Zulu, Four.'),
+TP('**HOT**','HOT','Hotel, Oscar, Tango.'),
+TP('**J8V**','J8V','Juliett, Eight, Victor.'),
+Q('Which is the correct way to say **B9**?',['Bravo Niner','Bee Nine','Bravo Nine','Boy Niner'],0,'Bravo for B, Niner for 9.','Both the letter and the digit need the radio word.',['','Bee is a plain letter name. It sounds like D and E over a radio.','Bravo is right, but 9 is Niner.','Boy is not in the alphabet. B is Bravo.']),
+TP('**YUK**','YUK','Yankee, Uniform, Kilo.'),
+TP('**4DX**','4DX','Four, Delta, X-ray.'),
+TP('**CPL-0** (zero is "Zero").','CPL-0','Charlie, Papa, Lima, dash, Zero.'),
+TW('The CRS says: **"Close valve 2SI-8801A."** Repeat it back with the tag in phonetics.',{min:8,need:[K(['close'],'Say the action: close.'),K(['valve'],'Say what: valve.'),K(['two'],'Start the tag with Two.'),K(['sierra'],'S is Sierra.'),K(['india'],'I is India.'),K(['eight eight zero one'],'The digits are Eight Eight Zero One, said one at a time.'),K(['alfa','alpha'],'The final A is Alfa.')],ban:[GOTIT],ans:'"Close valve Two Sierra India dash Eight Eight Zero One Alfa."'}),
+R('Recap: the radio habit',['Chunk, say every word, check the last digit','Phonetic words for letters, single digits for numbers','Repeat back what you hear'],'In the real control room: this is how you say every tag.')];
 
 /* ---------------- Comms, week 2 ---------------- */
 L['cm-2-0']=[
-T('WHAT, HOW, WHY','A clear explanation has a shape:\n**WHAT** it is (one sentence)\n**HOW** it works (two or three steps)\n**WHY** it matters (one sentence)\nAbout 130 to 160 words fills a minute.',null,'"A control rod absorbs neutrons. Pushing it in slows the chain reaction; pulling it out speeds it up. That\'s how operators control power."'),
-O('Put this explainer in WHAT, HOW, WHY order.',['A fuse is a thin wire inside a plug.','If too much current flows, the wire heats up and melts.','That breaks the circuit and stops the current.','It matters because it stops wires overheating and starting a fire.']),
-Q('Which is the best opening sentence for explaining a transformer?',['"A transformer changes the voltage of an alternating current."','"So basically it\'s like, um, a thing with coils."','"Transformers are really interesting and I like them."','"There are two types of transformer."'],0,'Start with WHAT it is, in one clear sentence.'),
-Q('About how many words fill 60 seconds of speaking?',['130 to 160','40 to 60','300 to 350','About 1,000'],0,'Most people speak at about 130 to 160 words a minute.'),
-Q('Spot the problem: "Basically, like, the turbine kind of spins and stuff."',['Filler words and vague language','It\'s too long','It uses a technical word','Nothing'],0,'Cut "basically", "like", "kind of" and "and stuff", and say exactly what happens.'),
-TW('Write a **WHY** sentence for: "A control rod absorbs neutrons."',{min:6,need:[K(['because','so ','matters','important','means','lets','allows','helps','control','stop','safe'],'Say why it matters, e.g. "...so operators can control the reactor\'s power."')],ans:'"That matters because it lets operators control the reactor\'s power."'}),
-TW('Rewrite without the fillers: "Um, so basically the pump, like, moves the water round."',{min:4,need:[K(['pump'],'Keep the subject: the pump.'),K(['water'],'Keep what it moves: the water.')],ban:[FILL],ans:'"The pump moves the water round the circuit."'})];
+T('A minute with no shape loses the room','A trainee asked "how does a control rod work?" and got two minutes of "basically, like, it goes in and out". Nobody learned anything. An explanation needs a shape the listener can follow without effort.',null,'Handovers, briefings and interviews all reward the same shape.'),
+T('WHAT, HOW, WHY','**WHAT** it is: one sentence.\n**HOW** it works: two or three steps.\n**WHY** it matters: one sentence.\nAbout 130 to 160 words fills a minute.',null,'Rule: name it, show it working, say why it matters.'),
+W('Worked example: explaining a fuse',`WHAT: A fuse is a thin wire inside a plug.
+HOW: If too much current flows, the wire heats up and melts.
+HOW: That breaks the circuit and the current stops.
+WHY: It stops the cable overheating and starting a fire.`,[[1,'WHAT. One plain sentence, no jargon, names the thing.'],[2,'HOW, step one: the cause (too much current) and the first effect (heating).'],[3,'HOW, step two: the second effect. Each step leads to the next.'],[4,'WHY. Ties it to a real result the listener cares about.']]),
+C('Which opening sentence is better for explaining a transformer?','"So basically it is like a thing with coils, kind of."','"A transformer changes the voltage of an alternating current."','b','The second says WHAT it is in one clear sentence. The first has filler and names nothing.'),
+H('Tap the three filler or vague words.','The turbine [[basically]] spins when the steam hits the blades, [[kind of]] like a fan, and it turns the generator [[and stuff]].','Filler (basically, kind of) and vague endings (and stuff) hide what actually happens. Say exactly what the generator does.'),
+Q('Which sentence is the best **WHY** for a control rod?',['"It lets operators control the reactor power."','"It is a really important part."','"Control rods are made of boron."','"It goes in and out."'],0,'WHY ties the idea to a result: control of power.','Does it say what the rod achieves?',['','Important to whom? It gives no result.','That is a WHAT detail, not a WHY.','That is a HOW detail, not a WHY.']),
+O('Put this explainer in WHAT, HOW, WHY order.',['A fuse is a thin wire inside a plug.','If too much current flows, the wire heats up and melts.','That breaks the circuit and stops the current.','It matters because it stops wires overheating and starting a fire.'],'WHAT, then the HOW steps, then WHY.'),
+TW('Write a **WHY** sentence for: "A control rod absorbs neutrons."',{frame:'That matters because ...',min:6,need:[K(['power','chain reaction','reactor'],'Link it to the reactor: the power or the chain reaction.'),K(['control','slow','stop','shut','safe','regulat','adjust','manage'],'Say what it achieves: control, slow, stop...')],ban:[FILL,K(['important','interesting','really'],'Vague. Say what it achieves, not how important it is.')],ans:'"That matters because it lets operators control the reactor power."'}),
+TW('Explain a **circuit breaker** to a classmate in two or three sentences: WHAT, HOW, WHY.',{min:18,need:[K(['circuit','current','electric'],'Say WHAT: it protects a circuit or current.'),K(['trip','switch off','cut','break','open','stop'],'Say HOW: it trips, cuts or breaks the current.'),K(['because','so that','so it','prevent','protect','stops'],'Say WHY: what it prevents or protects.')],ban:[FILL,K(['thing','stuff','whatever'],'Vague word. Name the real thing.')],ans:'"A circuit breaker is a switch that protects a circuit. If the current is too high, it trips and cuts the circuit. That protects the wiring from overheating."'}),
+R('Recap: WHAT, HOW, WHY',['One sentence for WHAT, two or three steps for HOW, one sentence for WHY','Cut filler and vague words','About 130 to 160 words fills a minute'],'In the real control room: shift handover briefings use the same shape.')];
 L['cm-2-1']=[
-T('Review like a pro','Record, play it back, score it, and fix **one** thing at a time. Were the numbers clear? Any fillers? Was the order sensible? Simulator assessments are debriefed the same way.'),
-O('Put the review loop in order.',['Record yourself','Play it back','Score it: clarity, fillers, order','Pick one thing to fix','Record again']),
-Q('You played back your explainer and counted 7 "ums". What\'s the best fix?',['Pause silently instead of saying um','Speak faster so there\'s no time for ums','Write a longer script','Skip the playback next time'],0,'A short silent pause sounds confident. "Um" sounds unsure.'),
-Q('Spot the mistake: re-recording straight away without listening to the first take.',['You can\'t fix what you haven\'t heard','Re-recording is never useful','It wastes phone storage','Nothing is wrong'],0,'Always replay and pick one thing to improve.'),
-Q('Which feedback note is most useful?',['"Say the numbers more slowly: 1630 sounded like 1613."','"It was fine."','"Be better."','"Too many words."'],0,'Good feedback is specific and says exactly what to change.'),
-TW('Count the fillers and type the number: "Um, the reactor, like, makes heat, and, um, basically that boils water."',{min:1,need:[K(['4','four'],'Count again: um, like, um, basically.')],ans:'4 (um, like, um, basically)'}),
-TW('Write one specific improvement note for a recording where the numbers were rushed.',{min:4,need:[K(['slow','pause','clear','each digit','digit by digit','one at a time'],'Say exactly what to change, e.g. "Slow down and say each digit clearly."')],ans:'"Slow down on numbers and say each digit clearly."'})];
+T('You cannot fix what you have not heard','Pilots and operators are debriefed on recordings, not memory. Your own voice will tell you more than anyone else\'s feedback. Today you review a recording the way an assessor would.',null,'Simulator assessments are debriefed the same way.'),
+T('The review loop','Record, play back, score, fix **one** thing, record again. Score on three points: were the numbers clear, how many fillers, was the order sensible.',null,'Rule: one fix per take. Many fixes at once change nothing.'),
+W('Worked example: a review',`Take 1: "Um, the reactor makes, like, heat and, um, it boils water."
+Score: 3 fillers, order fine, no numbers.
+Fix: replace each filler with a silent pause.
+Take 2: "The reactor makes heat. That heat boils water."`,[[1,'Playing it back, the fillers are obvious.'],[2,'Score it on clarity, fillers and order. Here the problem is fillers.'],[3,'Pick one fix. Silent pauses beat saying "um".'],[4,'Take 2 fixes only that. It is shorter, and every word counts.']]),
+N('Count the fillers in this take and type the number.','"Um, the reactor, like, makes heat, and, um, basically that boils water."','4','Um, like, um, basically. The "and" is a real word.',{'3':'One more. Recount: um, like, um, basically.','5':'Too many. "And" is a real word, not a filler.'}),
+C('Which feedback note is more useful?','"Be clearer."','"Say the numbers more slowly: 1630 sounded like 1613."','b','Specific feedback names the problem and the fix. "Be clearer" gives nothing to do.'),
+Q('You counted 7 "ums" on playback. What is the best fix?',['Pause silently instead of saying um','Speak faster so there is no time for ums','Write a longer script','Skip the playback next time'],0,'A short silent pause sounds confident. "Um" sounds unsure.','What can you do in the gap instead?',['','Faster speech makes more mistakes, not fewer.','A longer script has more room for the same habit.','Playback is how you found the problem.']),
+O('Put the review loop in order.',['Record yourself','Play it back','Score it: clarity, fillers, order','Pick one thing to fix','Record again'],'Record, hear it, score it, fix one thing, record again.'),
+TW('Write one specific improvement note for a recording where the numbers were rushed.',{frame:'Next take, ...',min:6,need:[K(['number','digit','figure','1630','pressure','reading'],'Name what to fix: the numbers.'),K(['slow','pause','one at a time','each digit','digit by digit','repeat'],'Say how: slow down, pause, say each digit.')],ban:[K(['be better','do better','good job','improve it','try harder','be clearer'],'Too generic. Say exactly what to change.')],ans:'"Next take, say each number digit by digit and pause after it."'}),
+TW('Playback shows six "like"s and the opening took 30 seconds to arrive. Write the note you would give yourself.',{min:8,need:[K(['like','filler'],'Mention the fillers: the "like"s.'),K(['pause','silent','cut','drop','replace','stop saying','remove'],'Say what to do instead: pause, cut, replace.'),K(['open','start','begin','first sentence','first','straight'],'Mention the opening: start at once with WHAT.')],ban:[K(['be better','do better','good job','try harder'],'Too generic. Be specific.')],ans:'"Cut the likes and pause silently instead, and open with the WHAT sentence straight away."'}),
+R('Recap: the review loop',['Record, play back, score, fix one thing, record again','Score numbers, fillers and order','Feedback must be specific'],'In the real control room: simulator debriefs work exactly like this.')];
 L['cm-2-2']=[
-T('Asking one clear question','Say **who** you\'re asking, ask **one** thing, and say **why** if it helps. Don\'t stack questions.',null,'"CRS, can I confirm the target Tavg is 307 degrees before I dilute?"'),
-Q('Which is the clearest question?',['"Miss, why does current stay the same in a series circuit?"','"Is it the current or the voltage or both, and why?"','"I don\'t get any of this."','"Can you explain everything again?"'],0,'One specific question, aimed at one person.'),
-Q('Spot the problem: "Is the pump running and should I start the other one and what about the valve?"',['Three questions at once','It\'s too polite','It doesn\'t mention a number','Nothing'],0,'Split them up and ask the most important one first.'),
-O('Build a clear question.',['"CRS,"','"can I confirm the boron is 1200 ppm"','"before I start dilution?"'],'Who, what, why.'),
-TW('Turn this into **one** clear question: "Um, the homework, like, is it due, or what, and which pages?"',{min:4,oneq:1,need:[K(['homework'],'Mention the homework.'),K(['when','due','which','what'],'Ask the one thing you most need to know, e.g. when it\'s due.')],ban:[FILL],ans:'"Sir, when is the homework due?"'}),
-TW('Write a question you\'ll ask a teacher tomorrow about something you\'re unsure of. One question, ending with a question mark.',{min:6,oneq:1,ban:[FILL],ans:'"Miss, why does current stay the same all the way round a series circuit?"'})];
+T('A stacked question gets no answer','"Is the pump running and should I start the other one and what about the valve?" The CRS answers the last part, and the rest is lost. One question at a time gets one clear answer.',null,'Operators ask short, specific questions because the answer may be an action.'),
+T('One clear question','Say **who** you are asking, ask **one** thing, and add **why** only if it helps. End with a question mark.',null,'"CRS, can I confirm the target is 307 degrees before I start the dilution?"'),
+W('Worked example: tidying a question',`Draft: Um, the pump, is it running, or the valve, what about it?
+Problem: two questions, a filler, nobody addressed.
+Fixed: CRS, is pump 2A running?
+Next: CRS, is valve 452 open?`,[[1,'The draft stacks two questions, with a filler in front.'],[2,'Name the problems before fixing them.'],[3,'Address the CRS and ask the first question only.'],[4,'The second question can be asked once the first is answered.']]),
+C('Which is clearer?','"Is it the current or the voltage that changes, and why, and does it matter?"','"Miss, why does the current stay the same in a series circuit?"','b','The second names who, asks one thing, and is specific. The first piles three questions into one.'),
+H('Tap the three problems in this question.','[[Um]], is the pump running [[and should I start the other one and]] what about the valve [[or whatever]]?','Filler at the start, a stack of questions, and a vague end. Ask one thing.'),
+Q('You are unsure why the reactor trips on high pressure. Which question works best?',['"CRS, what makes the reactor trip on high pressure?"','"CRS, can you explain how the plant works?"','"CRS, I do not get it."','"CRS, is it safe and why does it trip and when?"'],0,'One topic, one question, addressed to someone.','Is it one question or several?',['','Far too broad. The CRS cannot answer that in a sentence.','A statement, not a question. It gives the CRS nothing to answer.','Three questions in one.']),
+O('Build a clear question in order.',['"CRS,"','"can I confirm the boron is 1200 ppm"','"before I start the dilution?"'],'Who, what, why.'),
+TW('Turn this into **one** clear question: "Um, the homework, like, is it due, or what, and which pages?"',{frame:'Sir, ...',min:4,oneq:1,need:[K(['homework'],'Mention the homework.'),K(['when','due','which pages','what pages'],'Choose one thing to ask: when it is due or which pages.')],ban:[FILL],ans:'"Sir, when is the homework due?"'}),
+TW('You do not understand why the reactor trips on high pressure. Ask the CRS **one** question about it.',{min:6,oneq:1,need:[K(['trip','shut down','shutdown','scram'],'Mention the trip.'),K(['why','what causes','what makes','how does','how do'],'Make it a real question: why, what causes, how.'),K(['pressure'],'Name the pressure.')],ban:[FILL,K(['and also','also'],'Do not stack a second question.')],ans:'"CRS, why does the reactor trip on high pressure?"'}),
+R('Recap: one clear question',['Say who you are asking','Ask one thing, then wait','Cut fillers and vague endings'],'In the real control room: ask one question at a time and wait for the answer.')];
 L['cm-2-3']=[
-T('Second takes','A second take should fix the biggest problem from the first one. Play them back to back and name what got better.'),
-Q('Take 1 had rushed numbers. What should take 2 focus on?',['Saying numbers slowly and clearly','Adding more jokes','Making it longer','Changing the topic'],0,'Fix the biggest problem first.'),
-Q('Which shows take 2 really improved?',['Fewer fillers and every number clear','It was louder','It was 3 minutes long','It used more technical words'],0,'Clear and accurate beats long and loud.'),
-TW('Write how you\'d **say** "1630 MW" clearly over a radio.',{min:3,need:[K(['one six three zero'],'Say each digit on its own: one six three zero.'),K(['megawatt'],'Say the unit in full: megawatts.')],ans:'"One six three zero megawatts."'}),
-O('Order a strong explainer.',['WHAT it is','HOW it works','WHY it matters']),
-Q('Spot the mistake: "The pressure is, um, one five eight... no wait, one five five bar."',['The number was corrected halfway: check it first, then say it once','Bar is the wrong unit','It\'s too short','Nothing'],0,'Check the reading, then say it once, clearly.')];
+T('Take 2 has to be better than take 1','Recording again without a plan wastes the take. Pick the biggest problem from take 1, fix only that, then play the two back to back and name what improved.',null,'This is how you rehearse a briefing or an interview answer.'),
+T('Numbers on a radio','Say figures digit by digit with the unit in full: 1630 MW is "one six three zero megawatts". Never "sixteen thirty" and never a number that gets corrected halfway.',null,'Rule: check the reading, then say it once, clearly.'),
+W('Worked example: two takes',`Take 1: "Pressure is one five eight... no, one five five bar."
+Problem: corrected halfway, so the listener holds two numbers.
+Fix: check the reading first, then say it once.
+Take 2: "Pressure one five five bar."`,[[1,'The speaker started before reading the dial.'],[2,'The listener now has two numbers and cannot tell which is right.'],[3,'The fix is a habit, not a script: look, then speak.'],[4,'One clear number, one unit.']]),
+C('Which says 1630 MW clearly on a radio?','"Sixteen thirty megawatts."','"One six three zero megawatts."','b','Digit by digit leaves nothing to mishear. "Sixteen thirty" can be heard as 1630 or 16:30 or 630.'),
+H('Tap the two things wrong with this radio call.','"Pressure is [[one five eight]]... no wait, [[one five five]] bar."','The number was corrected halfway. Check the dial first, then say it once.'),
+Q('Take 1 had rushed numbers. What should take 2 focus on?',['Saying numbers slowly and clearly','Adding more detail','Making it longer','Changing the topic'],0,'Fix the biggest problem first.','What was the problem in take 1?',['','More detail gives more numbers to rush.','A longer take means more chances to slip.','A new topic loses the comparison with take 1.']),
+O('Order a strong second take.',['Review take 1 and name the biggest problem','Fix only that problem','Record again','Compare the two takes back to back'],'Review, fix one thing, record, compare.'),
+TW('Say "1630 MW" clearly over a radio.',{frame:'One six ...',min:3,need:[K(['one six three zero'],'Say each digit on its own: one six three zero.'),K(['megawatt'],'Say the unit in full: megawatts.')],ban:[K(['1630','sixteen','thousand','hundred'],'Digit by digit, as words.')],ans:'"One six three zero megawatts."'}),
+TW('Say "pressure 158 bar, temperature 307 degrees" the way you would on a radio.',{min:8,need:[K(['one five eight'],'Pressure: one five eight, digit by digit.'),K(['bar'],'Say the unit: bar.'),K(['three zero seven'],'Temperature: three zero seven, digit by digit.'),K(['degrees','degree'],'Say the unit: degrees.')],ban:[K(['158','307','hundred'],'Say the digits as words.')],ans:'"Pressure one five eight bar, temperature three zero seven degrees."'}),
+R('Recap: second takes',['Name the biggest problem, fix only that','Numbers digit by digit with the unit','Check the reading, then say it once'],'In the real control room: read the dial, then speak.')];
 L['cm-2-4']=[
-T('Explaining code without code words','People who don\'t code don\'t know "if", "loop" or "variable". Swap them for everyday words: a **variable** is a labelled box, an **if** is "when this happens, do that", a **loop** is "keep doing this".'),
-QC('Best plain-English version of this?','if temp > 320:\n    print("ALARM")',['"When the temperature goes over 320, it shows an alarm."','"If temp greater than 320, print alarm."','"It runs an if statement on the temp variable."','"It checks a Boolean."'],0,'No code words, and it says what happens.'),
-Q('Best plain-English version of a `while True` monitor loop?',['"It keeps asking for readings until you type stop."','"It loops while True."','"It\'s an infinite while loop with a break."','"It iterates."'],0,'Describe what the person sees, not the code.'),
-TW('Explain `total = units * mw_per_unit` with no code words.',{min:5,need:[K(['multipl','times','total'],'Say what it works out, e.g. "It multiplies the number of reactors by..."')],ban:[K(['variable','int','asterisk','equals sign'],'No code words! Say it in everyday language.')],ans:'"It works out the total power by multiplying the number of reactors by the power of each one."'}),
-O('Order an explanation of your alarm program.',['What it does: watches the temperature','How: asks for a reading and compares it with the limits','What you see: Normal, Warning or ALARM']),
-Q('How do you check someone understood your explanation?',['Ask them to explain it back','Ask "Did you understand?"','Repeat it louder','Show them the code'],0,'If they can explain it back, it worked.')];
+T('Code words lose a listener','"It runs an if statement on the temp variable." A colleague who does not code hears nothing. Explain the idea in everyday words and the listener can follow, ask, and check.',null,'Operators explain systems to people who do not read code.'),
+T('Swap the code words','A **variable** is a labelled box. An **if** is "when this happens, do that". A **loop** is "keep doing this". Say what the person sees, not what the code is called.',null,'Rule: describe what happens, not what it is called.'),
+W('Worked example: code to plain words',`Code: if temp > 320: print("ALARM")
+Code words: "An if statement checks a variable against a threshold."
+Plain words: "When the temperature goes over 320, it shows an alarm."`,[[1,'The line to explain.'],[2,'This describes the syntax. A non-coder learns nothing.'],[3,'This says what happens, with the number, in everyday words.']]),
+C('Which is the better explanation of a loop that asks for readings until you type stop?','"It is a while True loop with a break."','"It keeps asking for readings until you type stop."','b','Say what the person sees, not what the code is called.'),
+H('Tap the three code words in this explanation for a non-coder.','"It stores the reading in a [[variable]], then an [[if statement]] [[compares]] it with 320."','Variable, if statement and compares are code language. Say: "It remembers the reading, and when it is over 320 it shows an alarm."'),
+QC('Best plain-English version of this?','if temp > 320:\n    print("ALARM")',['"When the temperature goes over 320, it shows an alarm."','"If temp greater than 320, print alarm."','"It runs an if statement on the temp variable."','"It checks a Boolean."'],0,'No code words, and it says what happens.','Which one would a non-coder follow?',['','That is the code read aloud. It is still code words.','"If statement" and "variable" mean nothing to a non-coder.','Boolean is jargon, and it does not say what happens.']),
+O('Order an explanation of your alarm program.',['What it does: watches the temperature','How: asks for a reading and compares it with the limits','What you see: Normal, Warning or ALARM'],'WHAT, HOW, then what the person sees.'),
+TW('Explain `total = units * mw_per_unit` in everyday words.',{frame:'It works out ...',min:6,need:[K(['multipl','times'],'Say what it does: multiplies.'),K(['reactor','unit','power','total'],'Say what it works out: the total power or number of reactors.')],ban:[K(['variable','int','asterisk','equals sign','operator','assign'],'No code words. Say it in everyday language.')],ans:'"It works out the total power by multiplying the number of reactors by the power of each one."'}),
+TW('Explain this to someone who has never coded: `for t in log: if t > 320: count += 1`',{min:10,need:[K(['count','number of','how many','tally'],'Say it counts something.'),K(['320'],'Mention the limit: 320.'),K(['over','above','higher','more than','greater','exceed'],'Say when: readings over 320.')],ban:[K(['variable','loop','if statement','integer','increment','iterate','string','function','boolean','statement'],'No code words. Say it in everyday language.')],ans:'"It goes through the readings one by one and counts how many are over 320."'}),
+R('Recap: no code words',['Describe what happens, not what it is called','Use the real numbers from the code','WHAT, HOW, then what the person sees'],'In the real control room: explain any system to someone who has never seen the code.')];
 
 /* ---------------- Comms, week 3 ---------------- */
 L['cm-3-0']=[
