@@ -20159,13 +20159,13 @@ var SCR=(function(){
  function spread(){var go=function(list){var others=list.others;if(others.length>=2){place('notes',others[0]);place('side',others[1])}else if(others.length===1){place('notes',others[0],1);place('side',others[0],2)}else{place('notes',null,0);place('side',null,0);try{toast('🖥️','Opened in new windows','Drag them where you want them. Press F11 in each for full screen.','quest')}catch(e){}}};
   if(window.getScreenDetails){window.getScreenDetails().then(function(d){var me=d.currentScreen;go({others:d.screens.filter(function(s){return s!==me})})},function(){go({others:[]})})}else go({others:[]})}
  function menu(){var ov=document.createElement('div');ov.className='xov';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label','Your screens');
-  ov.innerHTML='<div class="xin" style="max-width:620px"><div class="xtop"><b>Your screens</b><button type="button" class="xclose">Close</button></div><div class="card" style="padding:18px"><h2 style="margin:0 0 6px">Spread Critical across your screens</h2><p class="note">Lessons stay here. <b>Notes</b> goes on one screen and the <b>side screen</b> (hints, plan, formulas and a live reactor) on another. Both go blank during tests.</p>'+
+  ov.innerHTML='<div class="xin xin-narrow"><div class="xtop"><b>Your screens</b><button type="button" class="xclose">Close</button></div><div class="card" style="padding:18px"><h2 style="margin:0 0 6px">Spread Critical across your screens</h2><p class="note">Lessons stay here. <b>Notes</b> goes on one screen and the <b>side screen</b> (hints, plan, formulas and a live reactor) on another. Both go blank during tests.</p>'+
    '<div class="scrops"><button class="scrop pri" data-w="both"><b>🖥️🖥️ Open both on my other screens</b><span>Chrome or Edge will ask to manage windows on all your displays: say Allow.</span></button><button class="scrop" data-w="notes"><b>📝 Notes only</b><span>Typed notes, sketches, highlights and flashcards, per slide.</span></button><button class="scrop" data-w="side"><b>🧭 Side screen only</b><span>Hints and worked examples, plan, formula sheet, live reactor.</span></button><button class="scrop" data-w="prog"><b>📈 Your progress in 3D</b><span>A 3D graph of your XP, questions, accuracy and study time over the last 2 weeks to 12 weeks.</span></button><button class="scrop" data-w="split"><b>'+(inSplit()?'▣ Back to one panel':'◧ Split this screen: Critical and the reactor')+'</b><span>'+(inSplit()?'Close the reactor panel on this screen.':'Critical on the left, the live reactor dashboard on the right. Drag the line between them to resize.')+'</span></button></div>'+
    '<p class="note" style="margin-top:10px">Tip: select any text on a slide and press <b>Save to notes</b> to highlight it.</p></div></div>';
   document.body.appendChild(ov);document.body.classList.add('noscroll');var close=function(){ov.remove();if(!popen())document.body.classList.remove('noscroll')};ov.querySelector('.xclose').onclick=close;ov.addEventListener('click',function(e){if(e.target===ov)close()});
   [].forEach.call(ov.querySelectorAll('[data-w]'),function(b){b.onclick=function(){var w=b.getAttribute('data-w');close();if(w==='both')spread();else if(w==='split')split();else if(w==='prog')prog3d();else open(w)}})}
  function prog3d(){var ov=document.createElement('div');ov.className='xov';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label','Your progress in 3D');
-  ov.innerHTML='<div class="xin" style="max-width:1100px;width:100%"><div class="xtop"><b>📈 Your progress in 3D</b><button type="button" class="xclose">Close</button></div><iframe src="screens.html?s=side&only=prog&embed=2" title="3D progress graph" style="width:100%;height:min(82vh,860px);border:0;border-radius:16px;background:var(--bg);display:block"></iframe></div>';
+  ov.innerHTML='<div class="xin xin-wide"><div class="xtop"><b>📈 Your progress in 3D</b><button type="button" class="xclose">Close</button></div><iframe src="screens.html?s=side&only=prog&embed=2" title="3D progress graph" style="width:100%;height:min(82vh,860px);border:0;border-radius:16px;background:var(--bg);display:block"></iframe></div>';
   document.body.appendChild(ov);document.body.classList.add('noscroll');var close=function(){ov.remove();if(!popen())document.body.classList.remove('noscroll');document.removeEventListener('keydown',esc)},esc=function(e){if(e.key==='Escape')close()};ov.querySelector('.xclose').onclick=close;ov.addEventListener('click',function(e){if(e.target===ov)close()});document.addEventListener('keydown',esc)}
  function inSplit(){try{return window.top!==window.self&&/split\.html$/.test(window.top.location.pathname)}catch(e){return false}}
  function split(){try{if(inSplit())window.top.location.href='critical.html';else location.href='split.html'}catch(e){location.href='split.html'}}
@@ -23528,9 +23528,9 @@ function bkFmt(n){return n>=1e6?(n/1e6).toFixed(1)+' M':n>=1e3?Math.round(n/1e3)
 function bkPersist(){try{if(navigator.storage&&navigator.storage.persisted)navigator.storage.persisted().then(function(p){if(p){BK.persist=true;return}if(navigator.storage.persist)navigator.storage.persist().then(function(r){BK.persist=!!r}).catch(function(){BK.persist=false})}).catch(function(){})}catch(e){}}
 /* progress missing but a backup has it: offer to restore */
 function bkCheckLost(){try{var cur=bkSum(bkKeys());if(cur.xp||cur.done)return;bkGet('latest',function(rec){if(!rec||!(rec.xp||rec.done))return;var dec='';try{dec=localStorage.getItem('critical_bk_declined')||''}catch(e){}if(dec===String(rec.at))return;
-  tlOpen('🛟 Restore your progress?',function(B){B.innerHTML='<p>Critical has no progress on this device right now, but it kept a backup copy from <b>'+tlEsc(new Date(rec.at).toLocaleString())+'</b>: <b>'+rec.done+' lesson'+(rec.done===1?'':'s')+'</b> and <b>'+rec.xp.toLocaleString('en-GB')+' XP</b>.</p><p class="tlnote">If you cleared your progress on purpose, choose "Start fresh".</p><div class="bkbtns"><button type="button" class="wbtn pri" data-b="r">Restore it</button><button type="button" class="wbtn" data-b="n">Start fresh</button></div>';
+  tlOpen('Restore your progress?',function(B){B.innerHTML='<p>Critical has no progress on this device right now, but it kept a backup copy from <b>'+tlEsc(new Date(rec.at).toLocaleString())+'</b>: <b>'+rec.done+' lesson'+(rec.done===1?'':'s')+'</b> and <b>'+rec.xp.toLocaleString('en-GB')+' XP</b>.</p><p class="tlnote">If you cleared your progress on purpose, choose "Start fresh".</p><div class="bkbtns"><button type="button" class="wbtn pri" data-b="r">Restore it</button><button type="button" class="wbtn" data-b="n">Start fresh</button></div>';
    B.querySelector('[data-b=r]').onclick=function(){bkRestore(rec)};B.querySelector('[data-b=n]').onclick=function(){try{localStorage.setItem('critical_bk_declined',String(rec.at))}catch(e){}tlClose()}})})}catch(e){if(window.console)console.error(e)}}
-function bkOpenPanel(){tlOpen('🛟 Data safety',function(B,bar){var used=bkUsed(),pct=Math.min(100,Math.round(100*used/BK_LIMIT));
+function bkOpenPanel(){tlOpen('Data safety',function(B,bar){var used=bkUsed(),pct=Math.min(100,Math.round(100*used/BK_LIMIT));
  B.innerHTML='<p class="tlnote">Critical saves your progress on this device. It also keeps a backup copy on the same device, updated every couple of minutes, plus one backup a day for the last week. Your sync link copies it to your other devices.</p>'+
   '<div class="bkrow"><span>Space used</span><b>'+pct+'%</b></div><div class="rsp"><i style="width:'+pct+'%;'+(pct>75?'background:#d9534f':'')+'"></i></div>'+(pct>75?'<p class="tlnote" style="color:#d9534f">Nearly full. Your backups are safe, but it\'s worth syncing.</p>':'')+
   '<div class="bkrow"><span>Protected from automatic clearing</span><b>'+(BK.persist===true?'Yes':BK.persist===false?'Not yet':'Checking…')+'</b></div>'+(BK.persist!==true?'<p class="tlnote">On iPhone, add Critical to your Home Screen (Share → Add to Home Screen) so Safari never clears it.</p>':'')+
@@ -30729,6 +30729,72 @@ else if(e.key==='?'){e.preventDefault();helpShow()}
  '@media (prefers-reduced-motion:reduce){'+E+'.exbar i{transition:none}}'
  ].join('\n');
  var st=document.createElement('style');st.id='ctlPages';st.textContent=css;document.head.appendChild(st);
+})();
+/* ===== Console look: toasts, full-screen overlays, sync sheet and data safety ===== */
+(function(){
+ if(document.getElementById('ctlOverlays'))return;
+ var H='html.ctl.ctl ',HL='1px solid var(--hl,rgba(255,255,255,.07))',MONO='var(--mono,"IBM Plex Mono",monospace)';
+ var S1='var(--s1,#111316)',S2='var(--s2,#171a1e)',R1='var(--r1,3px)',R2='var(--r2,6px)',R3='var(--r3,10px)',ACC='var(--acc,#f0a63a)',T2='var(--t2,#a7a9ad)',T3='var(--t3,#6e7177)',HS='var(--hl-strong,rgba(255,255,255,.2))';
+ var css=[
+ /* toasts */
+ H+'.toast{display:flex;align-items:center;gap:10px;background:'+S2+';border:'+HL+';border-left:2px solid '+ACC+';border-radius:'+R2+';box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}',
+ H+'.toast .ti{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;font-size:0;flex:none;color:'+ACC+'}',
+ H+'.toast .ti svg{width:16px;height:16px;display:block}',
+ H+'.toast .ti i{width:7px;height:7px;border-radius:50%;background:'+ACC+';box-shadow:0 0 0 3px var(--acc-dim,rgba(240,166,58,.14))}',
+ H+'.toast b{font:600 var(--fs-sm,13px) var(--sans,"IBM Plex Sans",sans-serif);color:var(--t1,#ecebe8)}',
+ H+'.toast span:not(.ti){font:var(--fs-xs,11px) '+MONO+';color:'+T2+'}',
+ /* full-screen overlays */
+ H+'.xov{background:var(--s0,#0b0c0e);padding-top:0}',
+ H+'.xov .xin{max-width:760px;width:100%;margin:0;gap:var(--sp4,16px)}',
+ H+'.xov .xin.xin-narrow{max-width:620px}',
+ H+'.xov .xin.xin-wide{max-width:1100px}',
+ H+'.xov .xtop{position:sticky;top:0;z-index:5;height:48px;margin:0 calc(-1*max(16px,env(safe-area-inset-right,0px)));padding:0 max(16px,env(safe-area-inset-right,0px));background:var(--s0,#0b0c0e);border-bottom:'+HL+';flex:none}',
+ H+'.xov .xtop b{font:600 var(--fs-md,15px) var(--sans,"IBM Plex Sans",sans-serif);letter-spacing:-.01em;display:flex;flex-direction:column;justify-content:center;gap:1px;line-height:1.15}',
+ H+'.xov .xtop b::before{content:"CRITICAL / OVERLAY";font:500 var(--fs-xs,11px) '+MONO+';letter-spacing:.08em;color:'+T3+'}',
+ H+'.xov .xclose{border:'+HL+';background:'+S1+';border-radius:'+R2+';font:500 var(--fs-xs,11px) '+MONO+';letter-spacing:.08em;text-transform:uppercase;padding:6px 10px}',
+ H+'.xov .xclose:hover{border-color:'+HS+'}',
+ /* sync sheet */
+ H+'.shmod .shcard{border:'+HL+';border-radius:'+R3+';background:'+S1+';box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}',
+ H+'.shmod .shk{display:flex;align-items:center;gap:8px;font:500 var(--fs-xs,11px) '+MONO+';letter-spacing:.08em;text-transform:uppercase;color:'+T3+'}',
+ H+'.shmod .shk::before{content:"";width:7px;height:7px;border-radius:50%;flex:none;background:var(--ok,#5fc48a);box-shadow:0 0 0 3px rgba(95,196,138,.14)}',
+ H+'.shmod:has(.wmsg.no:not(:empty)) .shk::before{background:var(--err,#ef6a5b);box-shadow:0 0 0 3px rgba(239,106,91,.14)}',
+ H+'.shmod .synckey,'+H+'.shmod code{font-family:'+MONO+';letter-spacing:.04em;border:'+HL+';border-radius:'+R1+';background:var(--s0,#0b0c0e)}',
+ H+'.shmod .syncopt{border:'+HL+';border-radius:'+R2+';background:'+S2+'}',
+ H+'.shmod .syncopt:hover{border-color:'+HS+'}',
+ H+'.syncqr{position:relative;border:1px solid '+HS+';border-radius:'+R1+';padding:18px}',
+ H+'.syncqr::before,'+H+'.syncqr::after{content:"";position:absolute;width:6px;height:6px;pointer-events:none}',
+ H+'.syncqr::before{top:-1px;left:-1px;border-top:2px solid '+ACC+';border-left:2px solid '+ACC+'}',
+ H+'.syncqr::after{bottom:-1px;right:-1px;border-bottom:2px solid '+ACC+';border-right:2px solid '+ACC+'}',
+ H+'.syncbox{border:'+HL+';border-radius:'+R2+';background:'+S1+'}',
+ /* data safety */
+ H+'.bkrow{font-size:var(--fs-sm,13px)}.bkrow b{font-family:'+MONO+';font-variant-numeric:tabular-nums}',
+ H+'.bki{border:'+HL+';border-radius:'+R2+';background:'+S1+'}',
+ H+'.bki .tlsrc{font-family:'+MONO+';font-variant-numeric:tabular-nums}',
+ H+'#bkRev{border:'+HL+';border-radius:'+R2+';background:'+S1+'}',
+ '@media (prefers-reduced-motion:reduce){'+H+'.toast{transition:none!important;animation:none!important}}'
+ ].join('\n');
+ var st=document.createElement('style');st.id='ctlOverlays';st.textContent=css;document.head.appendChild(st);
+ /* toast icons: emoji -> 16px line SVG, LED dot when unknown. Callers are untouched. */
+ function sv(d){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>'}
+ var IC={
+  award:sv('<circle cx="12" cy="9" r="6"/><path d="M8.5 14 7 22l5-3 5 3-1.5-8"/>'),
+  gift:sv('<rect x="3" y="8" width="18" height="13" rx="1"/><path d="M12 8v13M3 12h18M12 8c-2-4-6-3-5 0M12 8c2-4 6-3 5 0"/>'),
+  lock:sv('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'),
+  warn:sv('<path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17v.5"/>'),
+  bolt:sv('<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>'),
+  note:sv('<path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7"/>'),
+  star:sv('<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>'),
+  target:sv('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/>'),
+  clock:sv('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
+  chart:sv('<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>'),
+  sound:sv('<path d="M4 9v6h4l5 4V5L8 9zM17 9a4 4 0 0 1 0 6"/>'),
+  flame:sv('<path d="M12 3c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-6 1-10z"/>'),
+  device:sv('<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>'),
+  help:sv('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17v.5"/>')
+ };
+ var MAP=[[/🏆|🎖|👑|🏁|🥇/,'award'],[/🎁|🎉|🎆|🎊/,'gift'],[/🔒|🔓|🛡/,'lock'],[/⚠|❗|☢|👻/,'warn'],[/⚡|🚀/,'bolt'],[/📝|🗂|🖍|🔤|🧮|🔢|⚖/,'note'],[/✨|💡|🧠|🎨|🎬|🎮|⚔/,'star'],[/🎯|🔀/,'target'],[/⏱|⏰/,'clock'],[/📊/,'chart'],[/🔊|🔇/,'sound'],[/🔥/,'flame'],[/📱|🖥/,'device'],[/❓/,'help']];
+ function svg(i){if(typeof i!=='string')return '<i></i>';if(/^\s*</.test(i))return i;for(var k=0;k<MAP.length;k++)if(MAP[k][0].test(i))return IC[MAP[k][1]];return '<i></i>'}
+ try{var _t=toast;toast=function(icon,title,sub,snd){return _t.call(this,svg(icon),title,sub,snd)}}catch(e){if(window.console)console.error(e)}
 })();
 UNITS.forEach(function(u){u.lessons.forEach(function(l){l.cards.forEach(function(c){if(c.t==='W'&&c.w==='calcDrill'&&c.par&&!c.par.rule&&c.e)c.par.rule=c.e})})});
 /* XP earned in other Critical apps (Chain) waits in critical_xp_inbox as {days:{'YYYY-MM-DD':xp}} until Critical is open, then lands here as normal XP on the day it was earned, so it counts for the streak, daily goal and season pass */
