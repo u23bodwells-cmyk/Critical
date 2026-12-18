@@ -140,14 +140,14 @@ var REV=(function(){
   if(!allPool.length)A.innerHTML='<p class="plnote">'+(own?'This test has no flashcards yet. Add some in the Tests tab.':'No questions found for these topics.')+'</p>';
   else if(mockDay&&!mocked){btn('Mini mock test ('+mq+' questions, about 15 min)',function(){mock(tid)},1);btn('Warm up with a practice round first',function(){practice(tid,null)})}
   else{btn('Practice round ('+pq+' questions)',function(){practice(tid,day)},1);if(mn)btn('Fix my revision mistakes ('+mn+')',function(){practice(tid,null,true)});btn(mockDay?'Another mini mock':'Mini mock test ('+mq+' questions)',function(){mock(tid)})}
-  if(t&&typeof PP!=='undefined')btn('📝 Big past paper (1 hour, marked by AI)',function(){closeHub();PP.setup({subj:t.subj,sname:t.sname||'',lids:own?[]:(t.units||[]).slice(),topics:own?tName(t):uTitles(t.units).join(', '),extra:own?cards(t).slice(0,40).map(function(x){return 'Q: '+x.q+' A: '+x.a}).join('\n'):''})});
+  if(t&&typeof PP!=='undefined')btn('Big past paper (1 hour, marked by AI)',function(){closeHub();PP.setup({subj:t.subj,sname:t.sname||'',lids:own?[]:(t.units||[]).slice(),topics:own?tName(t):uTitles(t.units).join(', '),extra:own?cards(t).slice(0,40).map(function(x){return 'Q: '+x.q+' A: '+x.a}).join('\n'):''})});
   [].forEach.call(ov.querySelectorAll('.rvread [data-ui]'),function(b){b.onclick=function(){closeHub();startLesson(+b.dataset.ui,+b.dataset.li)}})}
  /* ----- the Tests tab in This week's plan ----- */
  var ed=null,delAsk=null;
  /* link to Big Past Paper in Claude (runs on your Claude account, no API key); ticked lessons ride along in the link */
  function bppUrl(subj,ids){try{return PP.artUrl({subj:subj,lids:ids||[]})}catch(_){return 'https://claude.ai/artifact/AsFGW6Ut3XQ8tBmmUTeCq4'}}
  function tmrUrl(name){return 'homework.html?mode=revise'+(name?'&t='+encodeURIComponent(String(name).slice(0,80)):'')}
- function bppRow(href,note,tname){return '<div class="rvbpp"><a class="plgo" data-k="bpp" href="'+esc(href)+'" target="_blank" rel="noopener">📝 Big Past Paper in Claude ↗</a><a class="plgo alt" data-k="tmr" href="'+esc(tmrUrl(tname))+'">⏱ Start timer</a><span class="plnote">'+note+'</span></div>'}
+ function bppRow(href,note,tname){return '<div class="rvbpp"><a class="plgo" data-k="bpp" href="'+esc(href)+'" target="_blank" rel="noopener">Big Past Paper in Claude ↗</a><a class="plgo alt" data-k="tmr" href="'+esc(tmrUrl(tname))+'">⏱ Start timer</a><span class="plnote">'+note+'</span></div>'}
  function blank(){return {name:'',subj:'gp',sname:'',date:addD(today(),7),days:3,units:[],cards:[]}}
  function add(A,label,cls,fn){var b=document.createElement('button');b.type='button';b.className='plgo'+(cls?' '+cls:'');b.textContent=label;b.onclick=fn;A.appendChild(b);return b}
  function removeT(id,full){var r=R(),t=testOf(id);if(!t)return;if(full){r.tests.splice(r.tests.indexOf(t),1);delete r.log[id];delete r.mocks[id];Object.keys(r.miss).forEach(function(k){if(k.indexOf('O'+id+'#')===0)delete r.miss[k]})}else t.gone=today();save()}
@@ -227,7 +227,7 @@ var REV=(function(){
    var r=R(),old=f._edit?testOf(f._edit):null,t={id:old?old.id:'t'+Date.now().toString(36),name:(f.name||'').trim(),subj:f.subj,sname:f.subj==='own'?(f.sname||'').trim():'',date:f.date,days:+f.days||3,units:f.subj==='own'?[]:f.units.slice(),cards:f.subj==='own'?cs:[],from:old&&old.from?old.from:today()};
    if(old)r.tests[r.tests.indexOf(old)]=t;else r.tests.push(t);save();ed=null;again();try{PLAN.paintPill()}catch(_){}}}
  function banner(){var td=today(),t=R().tests.filter(function(t){return !t.gone&&t.date>=td&&diff(td,t.date)<=21}).sort(function(a,b){return a.date<b.date?-1:1})[0];if(!t)return '';
-  var D=sched(t).filter(function(d){return d>=td});return '<span>📚 <b>'+esc(tName(t))+'</b> '+inDays(t.date)+' ('+nice(t.date)+').'+(D.length?' Revision: '+D.map(short).join(', ')+'.':'')+'</span>'}
+  var D=sched(t).filter(function(d){return d>=td});return '<span><b>'+esc(tName(t))+'</b> '+inDays(t.date)+' ('+nice(t.date)+').'+(D.length?' Revision: '+D.map(short).join(', ')+'.':'')+'</span>'}
  var css=document.createElement('style');css.textContent=
   '.rvhead h3{margin:2px 0;font-size:20px}.rvhead>p{margin:0;color:var(--muted);font-size:14px}.rvhead .rvk{font:800 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:#7F77DD}'+
   '.rvdays{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.rvday{display:flex;flex-direction:column;align-items:center;min-width:48px;border:1.5px solid var(--line);border-radius:10px;padding:5px 6px;background:var(--panel);font-size:12px;line-height:1.3}.rvday b{font-size:13px}.rvday i{font-style:normal;color:var(--muted);font-size:11px}'+
