@@ -20,9 +20,7 @@ HASH = os.path.join(R, 'src', '.built-hash')
 
 def rd(p):
     with open(os.path.join(R, p), encoding='utf-8', newline='') as f:
-        return f.read().replace('
-', '
-')
+        return f.read().replace('\r\n', '\n')
 
 
 def md5(t):
@@ -53,8 +51,7 @@ def main():
                  '  Run  python3 tools/srcsplit.py  to copy those edits into src/ first,\n'
                  '  or   python3 tools/build.py --force  to throw them away.')
     if cur != html:
-        with open(SRC, 'w', encoding='utf-8', newline='
-') as f:
+        with open(SRC, 'w', encoding='utf-8', newline='\n') as f:
             f.write(html)
     with open(HASH, 'w') as f:
         f.write(md5(html) + '\n')
