@@ -11,7 +11,9 @@ const xp0=await p.evaluate(()=>__T().S.xp);
 await p.evaluate(()=>MOT.openAll(()=>{window.__closed=1}));await p.waitForTimeout(200);
 ok(await p.evaluate(()=>/Opening all 5 crates/.test(document.querySelector('.mcov .mtier').textContent)),'one overlay for all 5');
 ok(await p.evaluate(()=>MOT._C().pending.length)===0,'all crates used up');
-await p.evaluate(()=>document.querySelector('.mcov .mcrate').click());await p.waitForTimeout(6500);
+await p.evaluate(()=>document.querySelector('.mcov .mcrate').click());
+/* cards flip one after another (up to 0.42 s apart, after the charge-up), so 7 or 8 cards can take longer than a fixed wait */
+await p.waitForFunction(()=>{const c=document.querySelectorAll('.mcov .mloot');return c.length>=2&&document.querySelectorAll('.mcov .mloot.flip').length===c.length},null,{timeout:15000}).catch(()=>{});
 const cards=await p.evaluate(()=>document.querySelectorAll('.mcov .mloot').length),flipped=await p.evaluate(()=>document.querySelectorAll('.mcov .mloot.flip').length);
 ok(cards>=2&&flipped===cards,'all loot dealt and flipped together ('+cards+' cards)');
 ok(await p.evaluate(()=>[...document.querySelectorAll('.mcov .mloot')].filter(e=>/All the XP from 5 crates/.test(e.textContent)).length)===1,'XP added up into one card');
