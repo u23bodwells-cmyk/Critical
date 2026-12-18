@@ -7,9 +7,12 @@
 const {spawnSync}=require('child_process'),path=require('path'),fs=require('fs');
 const ROOT=path.resolve(__dirname,'..'),OUT=path.join(__dirname,'.out'),E2E=path.join(__dirname,'e2e');
 const filt=process.argv[2]||'';
-let r=spawnSync('python3',[path.join(ROOT,'tools','build.py'),'--check'],{encoding:'utf8'});
-if(r.status!==0){console.log(r.stdout+r.stderr+'\nBuild first: python3 tools/build.py');process.exit(1)}
-r=spawnSync('python3',[path.join(__dirname,'make_copy.py')],{encoding:'utf8'});if(r.status!==0){console.log(r.stdout+r.stderr);process.exit(1)}
+let PY=null;for(const c of [['python3'],['py','-3'],['python']]){const q=spawnSync(c[0],[...c.slice(1),'--version'],{encoding:'utf8'});if(q.status===0&&/Python 3/.test((q.stdout||'')+(q.stderr||''))){PY=c;break}}
+if(!PY){console.log('Python 3 not found (tried python3, py -3, python)');process.exit(1)}
+const pyRun=(a,o)=>spawnSync(PY[0],[...PY.slice(1),...a],o);
+let r=pyRun([path.join(ROOT,'tools','build.py'),'--check'],{encoding:'utf8'});
+if(r.status!==0){console.log(r.stdout+r.stderr+'\nBuild first: '+PY.join(' ')+' tools/build.py');process.exit(1)}
+r=pyRun([path.join(__dirname,'make_copy.py')],{encoding:'utf8'});if(r.status!==0){console.log(r.stdout+r.stderr);process.exit(1)}
 const SWEEP=process.env.FULL?'.':'^(th1|th3|th8|t2-3|qm1-1|qm2-3|gp2-1|gp2-4|ap3-4|mq22-1|mq23-2|maths|nuclear)$';
 const BAD=[/pageerror/i,/\bTypeError\b/,/\bReferenceError\b/,/\bSyntaxError\b/,/triggerUncaughtException/,/Timeout \d+ms exceeded/,/\bBAD\b/,/PLAYER CLOSED/,/did not open/];
 const files=fs.readdirSync(E2E).filter(f=>f.endsWith('.js')&&f.includes(filt)).sort();let fails=0;const t0=Date.now();
