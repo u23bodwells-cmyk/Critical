@@ -40,7 +40,7 @@ They share no code, so a fix to one doesn't reach the others.
 | A2 | Shutdown cooling was sized around A1 | With A1 fixed alone, the plant stuck near 100 °C | Fixed with A1 |
 | A3 | Large-break accident: core refills too slowly | From full power, cladding passed 1204 °C at about 28 minutes even with the old decay heat and all safety injection running | **Open.** Fixing A1 brings it forward to about 19 minutes |
 | A4 | `open-to-question.js` test failed | The private lock blocked the test's browser | Test fixed |
-| A5 | `calculator.js` test failed | It ran between 4:45 and 5:45 pm, when the study reminder covers the calculator's bottom keys | Test fixed. The overlap also happens to a real user on a phone: **open** |
+| A5 | `calculator.js` test failed | It ran between 4:45 and 5:45 pm, when the study reminder covers the calculator's bottom keys | Test fixed. The overlap also happened to a real user on a phone: fixed, reminder moves to the top while the calculator is open (`reminder-clear.js`) |
 | A6 | No tests for either simulator or any physics | No file in `tests/` loaded them | Physics tests added; interface tests still missing |
 | A7 | No automatic testing when code is pushed | The only workflow builds the Windows browser | Workflow written, not yet run on GitHub |
 

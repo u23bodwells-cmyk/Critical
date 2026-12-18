@@ -3381,7 +3381,7 @@ var CALC=(function(){
  histEl.addEventListener('click',function(e){var b=e.target.closest('button[data-h]');if(!b)return;var h=hist[+b.dataset.h];if(!h)return;
   if(b.classList.contains('che')){justEq=false;E=clone(h.e);cur={r:E,i:E.length}}else{fresh(false);valItems(h.v).forEach(ins)}render()});
  modeB.onclick=function(){deg=!deg;modeB.textContent=deg?'DEG':'RAD';render()};
- function close(){if(!sh.classList.contains('open'))return;sh.classList.remove('open');var b=back;back=null;if(sh.contains(document.activeElement))try{document.activeElement.blur()}catch(_){}
+ function close(){if(!sh.classList.contains('open'))return;sh.classList.remove('open');document.body.classList.remove('calcon');var b=back;back=null;if(sh.contains(document.activeElement))try{document.activeElement.blur()}catch(_){}
   if(b&&document.body.contains(b)&&!b.disabled&&b.getClientRects().length)try{b.focus({preventScroll:true})}catch(_){}}
  sh.querySelector('.calcx').onclick=close;sh.addEventListener('click',function(e){if(e.target===sh)close()});
  function findTarget(){var i=document.querySelector('#player.open #pBody input.numin:not([disabled])')||document.querySelector('.arn .arnum input:not([disabled])');return i||null}
@@ -3417,7 +3417,7 @@ var CALC=(function(){
   else if(k.length===1||k==='Delete'||k===' ')e.preventDefault()},true);
  /* opening it takes you out of whatever box you were typing in; closing it puts you back there */
  var cbox=sh.querySelector('.calcbox'),back=null;cbox.setAttribute('tabindex','-1');cbox.style.outline='none';
- function open(){var a=document.activeElement;back=a&&a!==document.body&&!sh.contains(a)?a:null;if(back)try{back.blur()}catch(_){}sh.classList.add('open');render();try{cbox.focus({preventScroll:true})}catch(_){}}
+ function open(){var a=document.activeElement;back=a&&a!==document.body&&!sh.contains(a)?a:null;if(back)try{back.blur()}catch(_){}sh.classList.add('open');document.body.classList.add('calcon');render();try{cbox.focus({preventScroll:true})}catch(_){}}
  /* T opens (and closes) the calculator, but not while you're typing in a box (Shift+T works there), or over another window */
  function typing(n){if(!n||n===document.body||n===document.documentElement)return false;if(n.isContentEditable)return true;var tg=n.tagName;if(tg==='TEXTAREA'||tg==='SELECT')return true;if(tg!=='INPUT')return false;return !/^(button|checkbox|radio|range|submit|reset|color|file|image)$/i.test(n.type||'text')}
  function busy(){var ds=document.querySelectorAll('[role=dialog],.shmod,.wiov');for(var i=0;i<ds.length;i++){var d=ds[i];if(d.id==='player'||d.classList.contains('calcbox'))continue;if(d.getClientRects().length&&getComputedStyle(d).visibility!=='hidden')return true}return false}
@@ -3484,7 +3484,9 @@ var STUDY=(function(){
  '.stlab{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}.stlist{display:flex;flex-direction:column}.stlist div{display:flex;gap:8px;align-items:center;padding:7px 0;border-top:1px solid var(--line);font-size:14px}.stlist div span:first-child{font-family:var(--mono);font-size:12px;color:var(--muted);white-space:nowrap}.stlist div span:nth-child(2){flex:1;min-width:0}.stlist div b{font-family:var(--mono);font-size:13px;white-space:nowrap}.stlist button{font:inherit;font-size:12px;border:1px solid var(--line);background:none;color:var(--muted);border-radius:8px;padding:3px 8px;cursor:pointer}'+
  '.strem{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px;font-size:14px}.strem ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}.strem a{color:var(--accent);font-weight:800}.stok{color:var(--good,#1a7f37);font-weight:800}.stwarn{color:var(--bad,#c33);font-weight:800}.stnote{font-size:13px;color:var(--muted);min-height:1em}'+
  '@media(max-width:430px){.hdr .stpill .stt{display:none}}@media(max-width:374px){.hdr .stpill{padding:5px 7px}}@media(max-width:350px){.hdr .pills{gap:3px}.hdr .pill{padding:5px 6px;font-size:12px;gap:4px}}.stpill.live{background:var(--accent);color:var(--on-accent)}.stpill .stt{font-family:var(--mono);font-variant-numeric:tabular-nums}'+
- '.stbanner{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));z-index:3002;width:min(440px,calc(100% - 32px));background:var(--panel);color:var(--text);border:2px solid var(--accent);border-radius:16px;padding:12px 14px;box-shadow:0 8px 30px rgba(0,0,0,.25);display:flex;gap:10px;align-items:center}.stbanner p{flex:1;margin:0;font-size:14px}.stbanner{flex-wrap:wrap}.stbanner p{flex:1 1 100%;padding-right:30px}.stbanner .stx{position:absolute;top:8px;right:8px}';
+ '.stbanner{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));z-index:3002;width:min(440px,calc(100% - 32px));background:var(--panel);color:var(--text);border:2px solid var(--accent);border-radius:16px;padding:12px 14px;box-shadow:0 8px 30px rgba(0,0,0,.25);display:flex;gap:10px;align-items:center}.stbanner p{flex:1;margin:0;font-size:14px}.stbanner{flex-wrap:wrap}.stbanner p{flex:1 1 100%;padding-right:30px}.stbanner .stx{position:absolute;top:8px;right:8px}'+
+ /* the calculator sheet sits at the bottom: while it is open the reminder moves to the top so it never covers the keys */
+ 'html body.calcon .stbanner{top:calc(12px + env(safe-area-inset-top));bottom:auto!important}';
  document.head.appendChild(css);
  var sh=document.createElement('div');sh.className='stsheet';
  sh.innerHTML='<div class="stbox" role="dialog" aria-modal="true" aria-label="Study timer"><div class="sthd"><b>Study timer</b><button class="stx" type="button" aria-label="Close">✕</button></div>'+

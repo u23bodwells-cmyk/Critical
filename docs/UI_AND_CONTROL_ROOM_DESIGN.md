@@ -47,4 +47,4 @@ Any Unreal control room uses the same order and names, so skills carry over.
 
 Keyboard only, no colour-only meaning, text at 200%, reduced motion, sound off.
 
-**Known problem:** on a phone, the study reminder covers the bottom row of the calculator between 4:45 and 5:45 pm. Show it at the top while the calculator is open.
+**Fixed:** the study reminder used to cover the bottom keys of the calculator on a phone (4:45 to 5:45 pm, 6 pm, 8 pm). It now moves to the top while the calculator is open; `reminder-clear.js` checks this in every look.

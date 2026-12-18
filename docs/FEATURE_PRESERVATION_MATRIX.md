@@ -14,7 +14,7 @@
 | S4 to S6 | Check understanding | Browser tests pass | Keep, improve | Mixed-topic review | Existing tests |
 | S7 to S9 | Help and explore | Browser tests pass | Keep | None planned | Existing tests |
 | S10 | Longer projects | Browser tests pass | Keep | Build one nuclear case file | `case-files*.js` |
-| S11 | Calculate | Tests pass | Keep, fix | Stop the reminder covering the keys | `calculator.js` |
+| S11 | Calculate | Tests pass | Keep, fix | Done: the reminder moves to the top while the calculator is open | `calculator.js`, `reminder-clear.js` |
 | S12 | Plan time | Partly tested | Keep | None planned | `study-smart.js`, `theory-pacing.js` |
 | S13 | Motivate | Partly tested | Keep | Owner to review whether crates help learning | `rewards-habits.js` |
 | S14 | Make starting easy | Tests pass | Keep | None planned | `open-to-question.js`, `on-the-go.js` |

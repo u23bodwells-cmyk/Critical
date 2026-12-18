@@ -1,4 +1,6 @@
-({x:p.x,y:p.y,vx:Math.cos(aa)*ss,vy:Math.sin(aa)*ss,drag:1.4,life:.9,gen:p.gen+1,split:.18,t0:t,c:col(),rot:0,vr:0,flash:t})}}
+;
+    else if(st==='chain'){g.shadowColor=p.c;g.shadowBlur=10;g.beginPath();g.arc(p.x,p.y,3.4,0,6.283);g.fill();g.shadowBlur=0;
+     if(p.gen<3&&t-p.t0>=p.split&&!p.did){p.did=1;p.dead=1;var kids=p.gen===0?3:2;for(var q=0;q<kids;q++){var aa=Math.atan2(p.vy,p.vx)+R(-1.3,1.3),ss=R(220,320);born.push({x:p.x,y:p.y,vx:Math.cos(aa)*ss,vy:Math.sin(aa)*ss,drag:1.4,life:.9,gen:p.gen+1,split:.18,t0:t,c:col(),rot:0,vr:0,flash:t})}}
      if(p.flash!=null&&t-p.flash<.12){g.globalAlpha=1-(t-p.flash)/.12;g.fillStyle='#ffffff';g.beginPath();g.arc(ox,oy,9,0,6.283);g.fill()}}
    });
    if(born.length)A=A.filter(function(p){return !p.dead}).concat(born);
@@ -888,6 +890,4 @@ function decorLearn(){var pg=$('page-learn');if(!pg)return;var md=lxGet().medal;
  [].forEach.call(pg.querySelectorAll('.unit'),function(un){if(un.querySelector('.umix'))return;var f=un.querySelector('.lnode[data-u]');if(!f)return;var ui=+f.dataset.u,u=UNITS[ui];if(!u)return;
   var hasD=u.lessons.some(function(l){return l.cards.some(isDrill)});if(!hasD&&!(typeof EXQ!=='undefined'&&EXQ[u.id]&&EXQ[u.id].length))return;var dn=u.lessons.some(function(l){return S.done[l.id]}),got=u.lessons.filter(function(l){return md[l.id]}).length,gold=u.lessons.filter(function(l){return md[l.id]===3}).length;
   var row=document.createElement('div');row.className='umix';row.innerHTML='<span class="umm" title="Lessons you have mastered">🏅 '+got+'/'+u.lessons.length+' mastered'+(gold?' · '+gold+' 🥇':'')+'</span><button type="button" class="wbtn" data-a="mix"'+(dn?'':' disabled title="Finish a lesson in this unit first"')+'>🔀 Mixed practice</button><button type="button" class="wbtn" data-a="exam"'+(dn?'':' disabled title="Finish a lesson in this unit first"')+'>'+(trk(ui)==='qm'?'📝 Problem sheet':'📝 Exam-style')+'</button>';
-  var up=un.querySelector('.uprog');(up||un.querySelector('.uhead')).insertAdjacentElement('afterend',row);
-  row.addEventListener('click',function(e){var bt=e.target.closest('button[data-a]');if(!bt||bt.disabled)return;if(bt.dataset.a==='mix')startMix(ui);else startExam(ui)})})}
-var rlLX=renderLearn;renderL
+  var up=un

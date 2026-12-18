@@ -1,4 +1,5 @@
-el><input type="range" id="'+id+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+val+'"><output>'+fmt(val)+'</output>';var i=rr.querySelector('input'),o=rr.querySelector('output');i.oninput=function(){o.textContent=fmt(+i.value);cb(+i.value)};return rr}
+roportional'],['pi','P + integral']].forEach(function(x){mb[x[0]]=btn(r,x[1],function(){if(running)return;mode=x[0];upd()})});
+ function sl(label,min,max,step,val,fmt,cb){var rr=el('div','wrow',null,box),id='lc'+Math.random().toString(36).slice(2,7);rr.innerHTML='<label for="'+id+'">'+label+'</label><input type="range" id="'+id+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+val+'"><output>'+fmt(val)+'</output>';var i=rr.querySelector('input'),o=rr.querySelector('output');i.oninput=function(){o.textContent=fmt(+i.value);cb(+i.value)};return rr}
  var kr=sl('Controller gain',1,10,1,4,function(v){return v},function(v){K=v}),mr=sl('Valve opening',0,100,5,50,function(v){return v+'%'},function(v){man=v});
  var r2=row(box),go=btn(r2,'Run 60 seconds',startRun,'pri'),st=stats(box,[['l','Level now'],['o','Off setpoint by'],['v','Valve open']]),m=msg(box);
  function upd(){for(var k in mb)mb[k].classList.toggle('on',k===mode);kr.style.display=(mode==='p'||mode==='pi')?'':'none';mr.style.display=mode==='man'?'':'none'}
@@ -648,7 +649,4 @@ N(`k = 0.95. What is M?`,20,0.001,'',`1 ÷ 0.05 = 20.`),
 T(`<h3>The doubling rule</h3><p>Each time the count rate <b>doubles</b>, (1 − k) has <b>halved</b>: you've closed half of the remaining gap to critical.</p><p>So the same reactivity step makes a bigger and bigger difference as you approach. That's why operators make <b>smaller steps</b> as count rate climbs.</p>`),
 Q(`Count rate doubles after a rod step. What does that tell you?`,[`Half of the remaining gap to critical has been closed`,'The reactor has just reached critical and is now stable','The neutron source has doubled in strength after the step','k has doubled, so the reactor is now well supercritical'],0,`CR ∝ 1/(1 − k).`),
 QE(`What is ρ for k = 0.95, in pcm?`,[`about −5,260 pcm`,`about −500 pcm`,`about +5,260 pcm`,`about −52,600 pcm`],0,`(0.95 − 1)/0.95.`),
-T(`<h3>Key points</h3><ul><li><b>M = 1/(1 − k)</b>; count rate <b>CR ∝ 1/(1 − k)</b>.</li><li>Count rate rises steeply as k → 1.</li><li>Each doubling of count rate halves the distance to critical.</li></ul>`)]),
-LH('m3-4-2','The 1/M plot',10,'A simple graph that predicts exactly where the reactor will go critical.',[
-RM(`<ul><li>CR = S/(1 − k). At critical (k = 1), CR → ∞.</li><li>A straight line y = mx + c crosses the x-axis where y = 0 (Level 2).</li></ul>`),
-T(`<h3>Flip it over</h3
+T(`<h3>Key points</h3><ul><li><b>M = 1/(1 − k)</b>; count rate <b>CR ∝ 1/(1 − k)</b>.</li><li>Count rate rises steeply as k → 1.</li><li>Each doubling of count rate halves the distance to crit
