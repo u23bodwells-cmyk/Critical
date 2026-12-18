@@ -29,7 +29,8 @@ def main():
     if head != build.rd(m['head']) or tail != build.rd(m['tail']):
         # the page around the main script changed: keep those too
         for key, val in (('head', head), ('tail', tail)):
-            with open(os.path.join(R, m[key]), 'w', encoding='utf-8', newline='') as f:
+            with open(os.path.join(R, m[key]), 'w', encoding='utf-8', newline='
+') as f:
                 f.write(val)
     L = body.split('\n')
     starts, pos = [], 0
@@ -45,7 +46,8 @@ def main():
         pos = i + 1
     starts.append(len(L))
     for k, p in enumerate(m['pieces']):
-        with open(os.path.join(R, p['file']), 'w', encoding='utf-8', newline='') as f:
+        with open(os.path.join(R, p['file']), 'w', encoding='utf-8', newline='
+') as f:
             f.write('\n'.join(L[starts[k]:starts[k + 1]]) + '\n')
     if build.assemble() != s:
         sys.exit('srcsplit: round trip failed (this should not happen); src/ is unchanged in git, use git checkout src/')
