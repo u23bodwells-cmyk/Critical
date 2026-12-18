@@ -149,7 +149,9 @@
   }
 
   /* make = the model factory (require('../core/plant-model.js') or window.CRIT_MODEL). opts.skipEvents = true leaves every event out. */
-  function run(make, sc, signalsDoc, opts) {
+  /* start() sets up a run; its step(n) advances up to n model steps and returns true when finished (then .result is ready).
+     A browser can call step() a little at a time and draw as it goes; run() does it all at once. */
+  function start(make, sc, signalsDoc, opts) {
     opts = opts || {};
     assertValid(validateSignals(signalsDoc));
     var M = make({ seed: sc.seed }), dt = sc.dt || 0.1, steps = Math.round(sc.duration / dt), every = Math.max(1, Math.round((sc.record && sc.record.every || 10) / dt));
@@ -173,19 +175,24 @@
     Object.keys(wanted).forEach(function (id) { if (!byId[id]) throw new Error('Scenario ' + sc.id + ' uses an unknown signal "' + id + '"'); read[id] = reader(byId[id], M); out.series[id] = []; });
     var due = opts.skipEvents ? [] : sc.events.slice().sort(function (a, b) { return a.at - b.at; }), jobs = [];
     function record(t) { out.times.push(t); Object.keys(read).forEach(function (id) { out.series[id].push(read[id](p)); }); }
-    for (var i = 0; i <= steps; i++) {
-      var t = Math.round(i * dt * 1000) / 1000;
-      while (due.length && due[0].at <= t + 1e-9) { var e = due.shift(); applyEvent(M, p, e, jobs); out.events.push({ at: t, do: e.do }); }
-      if (i % every === 0 || i === steps) record(t);
-      if (i === steps) break;
-      moveJobs(M, p, jobs, dt);
-      M.plantStep(p, dt); M.niTick(p, dt); M.rps(p); M.permissives(p); // the same four calls the physics tests make each step
-    }
+    var i = 0, R = { out: out, steps: steps, result: null, plant: p, step: function (n) {
+      for (var m = 0; m < n && R.result === null; m++, i++) {
+        var t = Math.round(i * dt * 1000) / 1000;
+        while (due.length && due[0].at <= t + 1e-9) { var e = due.shift(); applyEvent(M, p, e, jobs); out.events.push({ at: t, do: e.do }); }
+        if (i % every === 0 || i === steps) record(t);
+        if (i === steps) { R.result = finish(); break; }
+        moveJobs(M, p, jobs, dt);
+        M.plantStep(p, dt); M.niTick(p, dt); M.rps(p); M.permissives(p); // the same four calls the physics tests make each step
+      }
+      return R.result !== null; }, done: function () { return i / (steps + 1); } };
+    return R;
+    function finish() {
     out.checks = (sc.success || []).map(function (c) { var v = evalSpec(out, c); return { id: c.id, label: c.label, category: c.category || 'outcome', value: v, pass: passes(c, v) }; });
     out.passed = out.checks.every(function (c) { return c.pass; });
     out.score = {}; ['outcome', 'control'].forEach(function (k) { var L = out.checks.filter(function (c) { return c.category === k; }); out.score[k] = L.length ? L.filter(function (c) { return c.pass; }).length / L.length : null; });
     out.tripped = !!p.tripped;
-    return out;
+    return out; }
   }
-  return { VERSION: VERSION, validateSignals: validateSignals, validateConcepts: validateConcepts, validateScenario: validateScenario, assertValid: assertValid, run: run, stat: stat, evalSpec: evalSpec, passes: passes };
+  function run(make, sc, signalsDoc, opts) { var R = start(make, sc, signalsDoc, opts); while (!R.step(1e9)) {} return R.result; }
+  return { VERSION: VERSION, validateSignals: validateSignals, validateConcepts: validateConcepts, validateScenario: validateScenario, assertValid: assertValid, run: run, start: start, stat: stat, evalSpec: evalSpec, passes: passes };
 });
