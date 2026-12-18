@@ -18,12 +18,13 @@ await p.evaluate(()=>{const t=__T();t.UNITS[0].lessons.slice(0,3).forEach(l=>{t.
 
 // opening the app: straight into one question, with the #q taken off the address
 p=await page();await p.goto('http://critical.test/index.html');await p.waitForURL(/critical\.html/,{timeout:5000}).catch(()=>{});await ready(p);await p.waitForTimeout(400);
+await p.evaluate(()=>document.documentElement.classList.remove('cglock')); // the access lock screen hides the body on a non-local host
 let st=await p.evaluate(()=>({url:location.href.replace(/.*\//,''),open:!!document.querySelector('#player.open'),body:(document.querySelector('#pBody')||{}).innerText||'',bar:!!document.getElementById('oqPlan')&&!!document.getElementById('oqMenu')}));
 say('launch opens a question',st.open&&st.url==='critical.html'&&st.body.length>10,st.url+' open='+st.open);
 say('plan and menu buttons above it',st.bar);
 
 // back to the menu from Critical: the menu stays
-await p.evaluate(()=>{closePlayer();document.getElementById('appsBtn').click()});await p.waitForTimeout(1500);
+await p.evaluate(()=>{document.getElementById('pClose').click();document.getElementById('appsBtn').click()});await p.waitForTimeout(1500);
 say('back to the menu stays on the menu',/index\.html$|\/$/.test(p.url()),p.url().replace(/.*\//,''));await p.close();
 
 // ?menu always shows the menu
@@ -35,7 +36,7 @@ st=await p.evaluate(()=>{const P=__T().P();if(!P||P.mode!=='one'||!P.launch)retu
 say('finish screen line',!st.err&&/opening Critical/.test(st.txt)&&st.c==='1',st.err||st.txt);
 
 // the setting in Progress turns it off, and then opening the app shows the menu
-await p.evaluate(()=>{closePlayer();showPage('review')});await p.waitForTimeout(300);
+await p.evaluate(()=>{document.getElementById('pClose').click();showPage('review')});await p.waitForTimeout(300);
 st=await p.evaluate(()=>{const s=document.getElementById('oqSel');if(!s)return 'no setting';s.value='off';s.onchange.call(s);return localStorage.getItem('critical_open_q')});
 say('setting turns it off',st==='off',st);await p.close();
 p=await page();await p.goto('http://critical.test/index.html');await p.waitForTimeout(1000);say('off: launch shows the menu',/index\.html$/.test(p.url()),p.url().replace(/.*\//,''));await p.close();
