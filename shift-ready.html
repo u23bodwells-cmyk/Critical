@@ -14,32 +14,43 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 <title>Shift Ready</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap">
+<style>
+@font-face{font-family:"IBM Plex Sans";font-weight:400;font-style:normal;font-display:swap;src:url(vendor/fonts/ibm-plex-sans-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"IBM Plex Sans";font-weight:500;font-style:normal;font-display:swap;src:url(vendor/fonts/ibm-plex-sans-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"IBM Plex Sans";font-weight:600;font-style:normal;font-display:swap;src:url(vendor/fonts/ibm-plex-sans-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"IBM Plex Sans";font-weight:700;font-style:normal;font-display:swap;src:url(vendor/fonts/ibm-plex-sans-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"IBM Plex Mono";font-weight:400;font-style:normal;font-display:swap;src:url(vendor/fonts/ibm-plex-mono-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"IBM Plex Mono";font-weight:500;font-style:normal;font-display:swap;src:url(vendor/fonts/ibm-plex-mono-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"IBM Plex Mono";font-weight:600;font-style:normal;font-display:swap;src:url(vendor/fonts/ibm-plex-mono-latin-600-normal.woff2) format("woff2")}
+</style>
 <style>
 /* Layout: a one-column mobile app (same family as Critical). Header with XP and streak, a view area, and a bottom tab bar. */
+/* Tokens: Critical's operator-console palette (dark default, warm light variant). Old names point at the new ones. */
 :root{
-  --bg:#F5F4EF; --card:#FFFFFF; --ink:#1D1B2E; --muted:#615E73; --line:#E4E2D9;
-  --brand:#4F46B8; --brand-soft:#E8E6FA; --on-brand:#FFFFFF;
-  --gold:#F2C46D; --gold-soft:#FBF0D6; --gold-ink:#7E5300; --on-gold:#3A2700;
-  --ok:#1F7A55; --ok-soft:#DCF1E6; --warn:#B4231A;
-  --code:#1C1A2B; --code-ink:#E8E6F5; --hero-track:rgba(255,255,255,.25);
-  --ui:"Lexend",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
-  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
-}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#121120; --card:#1B1A2B; --ink:#ECEAF7; --muted:#A4A1B9; --line:#2E2C44;
-  --brand:#9D96F2; --brand-soft:#29264F; --on-brand:#15132B;
-  --gold:#F2C46D; --gold-soft:#3A2E14; --gold-ink:#F2C46D; --on-gold:#2B1D00;
-  --ok:#62D3A2; --ok-soft:#153226; --warn:#FF8A80;
-  --code:#0D0C17; --code-ink:#E2E0F2; --hero-track:rgba(21,19,43,.22); color-scheme:dark}}
-:root[data-theme="dark"]{
-  --bg:#121120; --card:#1B1A2B; --ink:#ECEAF7; --muted:#A4A1B9; --line:#2E2C44;
-  --brand:#9D96F2; --brand-soft:#29264F; --on-brand:#15132B;
-  --gold:#F2C46D; --gold-soft:#3A2E14; --gold-ink:#F2C46D; --on-gold:#2B1D00;
-  --ok:#62D3A2; --ok-soft:#153226; --warn:#FF8A80;
-  --code:#0D0C17; --code-ink:#E2E0F2; --hero-track:rgba(21,19,43,.22); color-scheme:dark}
+  --bg:#0d0e10; --panel:#141619; --line:#262a30; --line2:#3a4049; --text:#e4e2dc; --muted:#9c9a93; --faint:#6a6964;
+  --accent:#e8a33d; --good:#5cc074; --good-bg:#11231a; --bad:#ec6a5e;
+  --s0:#0b0c0e; --s1:#111316; --s2:#171a1e; --s3:#1e2227;
+  --hl:rgba(255,255,255,.07); --hl2:rgba(255,255,255,.12); --hl-strong:rgba(255,255,255,.2);
+  --t1:#ecebe8; --t2:#a7a9ad; --t3:#6e7177;
+  --acc:#f0a63a; --acc-dim:rgba(240,166,58,.14); --acc-line:rgba(240,166,58,.45); --on-acc:#1a1206;
+  --ok:#5fc48a; --err:#ef6a5b; --r1:3px; --r2:6px; --r3:10px;
+  --fs-xs:11px; --fs-sm:13px; --fs-md:15px; --fs-lg:19px; --fs-xl:26px; --fs-2xl:40px;
+  --e-out:cubic-bezier(.2,.7,.2,1); --d1:120ms; --d2:200ms; --d3:320ms;
+  --sans:"IBM Plex Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+  /* old names */
+  --brand:var(--accent); --card:var(--panel); --ink:var(--text); --warn:var(--bad); --code:var(--s0); --ui:var(--sans);
+  --brand-soft:var(--acc-dim); --on-brand:#1a1206; --gold:#e8a33d; --gold-soft:rgba(232,163,61,.12); --gold-ink:#e8a33d; --on-gold:#1a1206;
+  --ok-soft:var(--good-bg); --code-ink:#e4e2dc; --hero-track:rgba(255,255,255,.14); color-scheme:dark}
+:root[data-theme="light"]{
+  --bg:#f4f1ea; --panel:#fffdf8; --line:#ddd8cb; --line2:#c4bead; --text:#1d1b16; --muted:#5f5b50; --faint:#8a8576;
+  --accent:#9a5b00; --good:#1f7a45; --good-bg:#e3f2e8; --bad:#b4261c;
+  --s0:#1c1b18; --s1:#fffdf8; --s2:#f7f3ea; --s3:#ece7da;
+  --hl:rgba(0,0,0,.08); --hl2:rgba(0,0,0,.14); --hl-strong:rgba(0,0,0,.25);
+  --t1:#1d1b16; --t2:#5f5b50; --t3:#7a7566;
+  --acc:#b86a00; --acc-dim:rgba(184,106,0,.12); --acc-line:rgba(184,106,0,.5); --on-acc:#fff8ea; --ok:#1f7a45; --err:#b4261c;
+  --brand-soft:var(--acc-dim); --on-brand:#fff8ea; --gold:#b86a00; --gold-soft:rgba(184,106,0,.1); --gold-ink:#7a4500; --on-gold:#fff8ea;
+  --code-ink:#e4e2dc; --hero-track:rgba(255,255,255,.25); color-scheme:light}
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--ink);font:400 16px/1.55 var(--ui);
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:14px 104px}
