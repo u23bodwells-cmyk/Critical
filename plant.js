@@ -40,7 +40,12 @@ PSP = Math.round(psat(T0 - 0.4) * 10) / 10; /* no-load steam pressure: saturatio
 function setOverlap(p) { p.rods.CA = clamp(p.pc, 0, TOP); p.rods.CB = clamp(p.pc - OVL, 0, TOP); p.rods.CC = clamp(p.pc - 2 * OVL, 0, TOP); p.rods.CD = clamp(p.pc - 3 * OVL, 0, TOP); }
 /* moderator temperature coefficient: boron makes it less negative (water expands, boron leaves the core), about -12 pcm/°C at 1200 ppm, -38 with no boron */
 function mtc(p) { return -38 + 0.022 * p.boron; }
-var DHF = [0.03, 0.02, 0.015], DHT = [10, 150, 3000];
+/* decay heat: 7 groups fitted to the Untermyer-Weills curve for a year at power (within 3% from 0 s to 30 days). DHF = share of power, DHT = time constant in s */
+var DHF = [0.0111, 0.0184, 0.0124, 0.00791, 0.00508, 0.00309, 0.00176], DHT = [10, 100, 1e3, 1e4, 1e5, 1e6, 1e7], DHP = 1 - DHF.reduce(function (a, b) { return a + b; }, 0);
+/* the groups after a long run at power n, then s seconds shut down */
+function dhAfter(n, s) { return DHF.map(function (f, i) { return f * n * Math.exp(-s / DHT[i]); }); }
+/* saved games from before the 7 groups: full set if at power, otherwise keep the heat they had */
+function dhFix(p) { var o = p.dh || []; if (o.length !== DHF.length) p.dh = p.n > 0.01 ? dhAfter(p.n, 0) : DHF.map(function (f, i) { return o[i] || 0; }); }
 function rhoParts(p) { var rods = 0; BANKS.forEach(function (b) { rods -= WORTH[b] * (1 - bankF(p.rods[b])); }); return { base: RHO0, rods: rods, boron: -p.boron * BW, dop: AD * (p.Tf - T0), mod: mtc(p) * (p.Tavg - T0), xe: xeRho(p), burn: -((p.x && p.x.bu) || 0) * 0.42, drop: p.x && p.x.f && p.x.f.drop ? -260 : 0, rbmk: p.rbmk ? rbmkRho(p) : 0 }; }
 function rhoPcm(p) { var r = rhoParts(p); return r.base + r.rods + r.boron + r.dop + r.mod + r.xe + r.burn + r.drop + (r.rbmk || 0); }
 function pcName(pc) { if (pc <= 0) return 'all control banks in'; if (pc >= PCMAX) return 'all control banks out'; var b = pc >= 3 * OVL ? 'D' : pc >= 2 * OVL ? 'C' : pc >= OVL ? 'B' : 'A', z = b === 'D' ? pc - 3 * OVL : b === 'C' ? pc - 2 * OVL : b === 'B' ? pc - OVL : pc; return 'bank ' + b + ' at ' + Math.round(z) + ' steps'; }
@@ -48,7 +53,7 @@ function pcName(pc) { if (pc <= 0) return 'all control banks in'; if (pc >= PCMA
 function freshPlant() {
   var p = { t: 0, n: 1e-10, c: [0, 0, 0, 0, 0, 0], rods: {}, pc: 0, rtb: [false, false], tripped: true, dropping: false, dropped: false, firstOut: '', boron: BORON0,
     Tavg: T0, Tf: T0, Ps: PSP, dI: 0.01, dump: 0, rcs: 155, pzr: 25, srBlk: [false, false], audio: true, sel: 'SA', lever: 0, stepAcc: 0, steps: 0,
-    dh: [0, 0, 0], drop0: null, dropT: 0, sur: 0, lnPrev: null, srAvg: 0, oneM: [], c0: null, stillT: 0, lastPc: null, lastSdb: '', hist: [], histT: 0, everCrit: false, maxSur: 0, trips: 0 };
+    dh: dhAfter(0, 0), drop0: null, dropT: 0, sur: 0, lnPrev: null, srAvg: 0, oneM: [], c0: null, stillT: 0, lastPc: null, lastSdb: '', hist: [], histT: 0, everCrit: false, maxSur: 0, trips: 0 };
   BANKS.forEach(function (b) { p.rods[b] = 0; });
   var rho = rhoPcm(p) * 1e-5; p.n = SRC * GEN / -rho; for (var i = 0; i < 6; i++) p.c[i] = BI[i] * p.n / (GEN * LI[i]);
   p.x = bop0(); p._q = true; for (var k = 0; k < 6000; k++) plantStep(p, 0.05, true); /* let temperatures and the steam dumps settle */ p._q = false;
@@ -81,9 +86,9 @@ function plantStep(p, dt, quiet) {
   var rho = rhoPcm(p) * 1e-5, h = rho > 0.7 * BETA ? 0.0005 : rho > 0.3 * BETA ? 0.004 : dt;
   for (var tt = 0; tt < dt - 1e-9; tt += h) kin(p, rho, Math.min(h, dt - tt));
   /* heat: core power, 4 reactor coolant pumps (20 MW), the steam generators pull heat out to the steam side, the steam dumps hold steam pressure */
-  if (!p.dh) p.dh = [0, 0, 0]; var dhs = 0; for (var di = 0; di < 3; di++) { p.dh[di] += (DHF[di] * p.n - p.dh[di]) * (1 - Math.exp(-dt / DHT[di])); dhs += p.dh[di]; }
-  /* 6.5% of the heat comes late, from fission products decaying: it carries on after a trip */
-  var Q = FULL * (p.n * 0.935 + dhs);
+  dhFix(p); var dhs = 0; for (var di = 0; di < DHF.length; di++) { p.dh[di] += (DHF[di] * p.n - p.dh[di]) * (1 - Math.exp(-dt / DHT[di])); dhs += p.dh[di]; }
+  /* about 6% of the heat comes late, from fission products decaying: it carries on after a trip */
+  var Q = FULL * (p.n * DHP + dhs);
   /* everything else (coolant pumps, steam generators, pressuriser, boron, feed, turbine, electrics...) lives in the balance-of-plant model */
   bopStep(p, dt, Q);
   /* the axial core, thermal margins, loop temperatures and the calorimetric live in the realism layer */
@@ -3030,7 +3035,9 @@ window.addEventListener('beforeunload', function () { try { MULTI.closeAll(); } 
 /* ================================================================ procedures: EOPs and the cooldown ================================================================
    Westinghouse-style emergency operating procedures (E-0, ES-0.1, E-1, E-3, ES-1.1) and GOP-305 (hot standby to cold shutdown).
    Steps tick themselves when the plant gets there; branch steps pick the next procedure the way the real diagnostic steps do. */
-function rhrQ(p) { var x = p.x; if (!x.sdc || x.pz.P > 30) return 0; var n = (busOn(x, 'EA') ? 1 : 0) + (busOn(x, 'EB') ? 1 : 0); return n * 0.12 * Math.max(0, p.Tavg - 35); }
+function rhrQ(p) { var x = p.x; if (!x.sdc || x.pz.P > 30) return 0; var n = (busOn(x, 'EA') ? 1 : 0) + (busOn(x, 'EB') ? 1 : 0); var dhs = (p.dh || []).reduce(function (a, b) { return a + b; }, 0);
+  /* 0.45 MW/°C a train is an estimate, chosen so two trains reach 60 °C within about a day. The flow is throttled to hold the cooldown near 50 °C/h (limit 55) */
+  return Math.min(n * 0.45 * Math.max(0, p.Tavg - 35), 3411 * dhs + 1800 * 50 / 3600); }
 function cdRate(p) { var h = p.hist; if (h.length < 300) return 0; var a = h[Math.max(0, h.length - 600)], b = h[h.length - 1]; return (a[2] - b[2]) / Math.max(60, b[0] - a[0]) * 3600; }
 function sdmCold(p) { return sdmPcm(p) - mtc(p) * (60 - p.Tavg); }
 var X0 = function () { return S.p.x; };
@@ -4076,7 +4083,7 @@ function shiftAtPower(mw) { freshState(true); S.p = atPowerPlant(mw); MS.free = 
 function xenonPlant() { freshState(true); MS.complete = true; MS.pre = PRE.map(function () { return true; }); MS.done = STEPS.map(function () { return true; });
   var p = S.p, x = p.x, cr = x.core || (x.core = core0()), LI_ = 2.87e-5, LX = 2.09e-5, T = 1200, i;
   for (i = 0; i < NZ; i++) { var ph = cr.s[i], I0 = 0.2418 * ph / LI_, X0 = (0.0127 * ph + LI_ * I0) / (LX + 7e-5 * ph); cr.I[i] = I0 * Math.exp(-LI_ * T); cr.X[i] = X0 * Math.exp(-LX * T) + LI_ * I0 / (LX - LI_) * (Math.exp(-LI_ * T) - Math.exp(-LX * T)); }
-  xeSum(p); p.dh = [0, 0.000007, 0.01]; SDB.forEach(function (b) { p.rods[b] = TOP; }); p.rtb = [true, true]; p.tripped = false; p.sel = 'MAN'; p.firstOut = '';
+  xeSum(p); p.dh = dhAfter(1, T); SDB.forEach(function (b) { p.rods[b] = TOP; }); p.rtb = [true, true]; p.tripped = false; p.sel = 'MAN'; p.firstOut = '';
   p.pc = 3 * OVL + 165; setOverlap(p); p.Tf = p.Tavg; p.boron = clamp(p.boron + rhoPcm(p) / BW, 0, 2500); p.pc = 0; setOverlap(p);
   var rho = rhoPcm(p) * 1e-5; p.n = SRC * GEN / -rho; for (i = 0; i < 6; i++) p.c[i] = BI[i] * p.n / (GEN * LI[i]); p.srAvg = 3e11 * p.n; p.lnPrev = Math.log(p.n); p.sur = 0;
   p.everCrit = false; p.c0 = null; p.oneM = []; p.lastPc = null; p.t = 0; p.hist = []; NI.sr = [srTrue(p, 0), srTrue(p, 1)];
@@ -7951,7 +7958,7 @@ function atPowerPlant(mw) {
   var p = poahPlant(), x = p.x, t = x.tb, fr = (mw * ETA_I + 0.02 * FULL) / FULL;
   x.mfp = [true, true]; x.mdafw = [false, false]; t.latched = true; t.trip = false; t.tg = false; t.rpm = 3000; t.set = 3000; t.field = true; t.exc = 1; t.kv = 22; t.syncSel = 'OFF'; t.gen = true; x.el.unitTx = true; t.load = mw; t.mw = mw;
   x.dumpMode = 'TAVG'; p.sel = 'AUTO'; p.irBlk = [true, true]; p.prBlk = [true, true]; x.cw = [true, true, true, false]; x.cv.ccp = [true, false];
-  p.n = fr / 0.95; for (var i = 0; i < 6; i++) p.c[i] = BI[i] * p.n / (GEN * LI[i]); p.dh = [DHF[0] * p.n, DHF[1] * p.n, DHF[2] * p.n]; p.Tavg = trefC(x); x.pz.L = LPRG(p.Tavg); x.cv.vct = 46; p.Tf = p.Tavg + 460 * p.n; p.lnPrev = Math.log(p.n); p.Ps = 74 - 18 * fr; p.dI = 0;
+  p.n = fr / 0.95; for (var i = 0; i < 6; i++) p.c[i] = BI[i] * p.n / (GEN * LI[i]); p.dh = dhAfter(p.n, 0); p.Tavg = trefC(x); x.pz.L = LPRG(p.Tavg); x.cv.vct = 46; p.Tf = p.Tavg + 460 * p.n; p.lnPrev = Math.log(p.n); p.Ps = 74 - 18 * fr; p.dI = 0;
   var crit = function () { p.boron = clamp(p.boron + (rhoPcm(p) - 0) / BW, 0, 2500); };
   p.pc = 3 * OVL + 190; setOverlap(p); coreEq(p); crit(); x.sg.forEach(function (s) { s.L = s.Lm = 50; s.frvDem = s.frv = s.steam / 28 || 0.6; });
   for (var k = 0; k < 2400; k++) { plantStep(p, 0.25, true); if (k % 8 === 0 && k < 2000) { var r = rhoPcm(p); if (Math.abs(r) > 2) p.boron = clamp(p.boron + r / BW * 0.3, 0, 2500); } }

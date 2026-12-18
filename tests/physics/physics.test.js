@@ -36,8 +36,18 @@ test('xenon peaks 6 to 12 hours after a trip from full power, above its steady l
 const YEAR = 365 * 86400, uw = t => 0.1 * (t + 10) ** -0.2 - 0.087 * (t + 2e7) ** -0.2 - 0.1 * (t + YEAR + 10) ** -0.2 + 0.087 * (t + YEAR + 2e7) ** -0.2;
 const TIMES = [10, 60, 600, 3600, 3 * 3600, 12 * 3600, 86400, 7 * 86400];
 function decayCheck() { let last = 1; for (const t of TIMES) { const v = M.DHF.reduce((s, f, i) => s + f * Math.exp(-t / M.DHT[i]), 0); near(v, uw(t), 0.25, `decay heat at ${t} s`); assert.ok(v < last); last = v; } }
-test('decay heat is within 25% of the reference from 10 s to 7 days', { todo: 'KNOWN FAULT: dies away far too fast' }, decayCheck);
+test('decay heat is within 25% of the reference from 10 s to 7 days', decayCheck);
 test('study-app model: decay heat is within 45% of the reference up to a day', () => { for (const t of TIMES.filter(t => t <= 86400)) near(SA.SP.dh.reduce((s, g) => s + g[0] * Math.exp(-g[1] * t), 0), uw(t), 0.45, `decay heat at ${t} s`); });
 
 /* ---- two runs with the same seed agree exactly ---- */
 test('a run can be repeated exactly', () => { const go = () => { const m = make({ seed: 7 }), p = m.atPowerPlant(575); play(m, p, 120); return JSON.stringify([p.n, p.Tavg, m.NI.pr]); }; assert.strictEqual(go(), go()); });
+
+/* ---- the cooldown still works with realistic decay heat ---- */
+function cooldown(trains) { const p = M.atPowerPlant(1150); M.doTrip(p, 'MAN'); play(M, p, 4 * 3600); const x = p.x; /* 4 h after the trip, boron added, steam generators shut off, on shutdown cooling */
+  p.boron = 2200; p.Tavg = p.Tf = 175; x.pz.P = x.pzSet = 25; x.si.blkP = x.si.blkS = true; x.si.acc = [false, false, false, false]; x.rcpOn = [false, false, false, false]; x.sg.forEach(s => { s.msiv = false; }); x.sdc = true; if (trains === 1) x.el.tieB = false, x.el.edg[1].mode = 'OFF';
+  let prev = p.Tavg, rate = 0, cold = 0; for (let i = 1; i <= 120; i++) { play(M, p, 900); rate = Math.max(rate, (prev - p.Tavg) * 4); prev = p.Tavg; if (!cold && p.Tavg < 60) cold = i / 4; } return { rate, cold, end: p.Tavg }; }
+test('shutdown cooling gets from 175 to 60 C within a day, never faster than 55 C an hour', () => { const r = cooldown(2); assert.ok(r.cold > 0 && r.cold <= 24, 'below 60 C after ' + r.cold + ' h'); assert.ok(r.rate <= 55, r.rate + ' C/h'); assert.ok(r.end > 20, 'ended at ' + r.end); console.log('cooldown', r); });
+
+/* ---- known fault, found by these tests: the large-break accident ---- */
+test('after a large break, automatic safety injection keeps the fuel cladding below 1204 C', { todo: 'KNOWN FAULT: the model refills the core too slowly, with the old decay heat too' }, () => { const p = M.atPowerPlant(1150); p.x.f = { lb: true }; let top = 0; play(M, p, 3600, q => { top = Math.max(top, q.x.core.tclad); }); assert.ok(top < 1204, 'cladding reached ' + Math.round(top) + ' C'); });
+test('a game saved before the decay-heat change still loads', () => { const p = M.atPowerPlant(575); p.dh = [0.03 * p.n, 0.02 * p.n, 0.015 * p.n]; M.plantStep(p, 0.1); assert.strictEqual(p.dh.length, M.DHF.length); near(p.dh.reduce((a, b) => a + b, 0), p.n * M.DHF.reduce((a, b) => a + b, 0), 0.01, 'decay heat'); });
