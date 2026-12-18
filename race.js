@@ -6,7 +6,7 @@
 (function () {
 'use strict';
 if (window.CRACE) return;
-var PEERJS = 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js', PRE = 'critical-race-v1-', ALPH = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+var PEERJS = 'vendor/peerjs.min.js', PRE = 'critical-race-v1-', ALPH = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 var EMO = ['🦊', '🐼', '🐸', '🦁', '🐙', '🦄', '🐯', '🐨', '🐧', '🦉', '🐲', '🚀', '⚛️', '🔥', '🐝', '🦖'];
 var TARGETS = [5, 8, 10, 15];
 function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
