@@ -170,7 +170,7 @@
   var s=(e.innerText||e.textContent).replace(/\s+/g,' ').replace(/^\W*Happy hour\s*/i,'').trim();return s;
  }
  function upd(){
-  if(!ctl())return;
+  if(!ctl()||document.hidden||getComputedStyle(bar).display==='none')return;
   try{
    var sp=document.getElementById('syncPill'),stt=sp?sp.dataset.st||'off':'off',cs=document.getElementById('csSync');
    if(cs.getAttribute('data-st')!==stt)cs.setAttribute('data-st',stt);
