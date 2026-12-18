@@ -1,0 +1,22 @@
+{ "schemaVersion": 1, "id": "xenon-peak", "title": "Nine hours later",
+  "concepts": ["xe.peak"],
+  "intro": "Full power, steady. The reactor trips after one minute. Time then runs on for 14 hours while you watch the xenon.",
+  "start": { "powerMW": 1150 }, "seed": 1, "dt": 0.5, "duration": 50400,
+  "record": { "every": 300, "signals": ["core.xenon", "core.power"] },
+  "events": [{ "at": 60, "do": "trip" }],
+  "predict": { "question": "After the trip, what does the xenon do?",
+    "options": ["Falls away at once", "Stays where it was", "Rises for several hours, then falls", "Rises for good"], "answer": 2,
+    "why": "Iodine-135 keeps turning into xenon-135, but with no neutrons there is nothing left to burn the xenon off. Xenon decays more slowly than iodine, so it builds up first, peaks after roughly 8 to 10 hours, then falls." },
+  "success": [
+    { "id": "rise", "label": "Xenon rises by at least half", "signal": "core.xenon", "stat": "max", "min": 4300 },
+    { "id": "peak-time", "label": "The peak comes 6 to 11 hours after the trip", "signal": "core.xenon", "stat": "timeOfMax", "min": 21660, "max": 39660 },
+    { "id": "falls", "label": "It is falling again by the end", "signal": "core.xenon", "stat": "final", "max": 4700 }
+  ],
+  "measured": [{ "id": "peak", "label": "Peak xenon worth (pcm)", "signal": "core.xenon", "stat": "max", "value": 5044 }],
+  "debrief": { "question": "Why does xenon rise after the reactor shuts down, and why can that stop a restart?",
+    "rubric": [
+      { "points": 0, "answer": "No reason, or 'xenon is made by fission so it should fall'." },
+      { "points": 1, "answer": "Says iodine turns into xenon." },
+      { "points": 2, "answer": "Iodine keeps making xenon, and without neutrons nothing burns xenon off, so it builds up until decay wins." },
+      { "points": 3, "answer": "As 2, and says xenon swallows neutrons, so for some hours the rods may not have enough worth to restart." } ] },
+  "lessons": [{ "unit": "t3-2" }] }

@@ -1,0 +1,24 @@
+{ "schemaVersion": 1, "id": "step-100", "title": "A small push",
+  "concepts": ["kin.period", "kin.delayed"],
+  "intro": "The reactor is just critical at one millionth of full power, far too low to warm anything. You will pull the control rods out 14 steps, adding about 100 pcm of reactivity.",
+  "start": { "powerMW": 0, "pc": 300 }, "seed": 1, "dt": 0.1, "duration": 300,
+  "record": { "every": 1, "signals": ["core.power", "core.reactivity", "core.startuprate", "rods.position"] },
+  "events": [{ "at": 30, "do": "moveRods", "steps": 14 }],
+  "predict": { "question": "About 100 pcm is 0.1% of the neutrons. Once the rods stop, how quickly does power grow?",
+    "options": ["It doubles every few thousandths of a second", "It doubles roughly every 40 seconds", "It rises a little, then stops", "It does not change"],
+    "answer": 1,
+    "why": "Without delayed neutrons each generation lasts about 20 microseconds and power would run away. About 0.65% of neutrons arrive seconds late, and they set the pace: a period near a minute, so doubling about every 40 seconds." },
+  "success": [
+    { "id": "added", "label": "About 100 pcm was added", "signal": "core.reactivity", "stat": "at", "at": 90, "min": 85, "max": 120 },
+    { "id": "period", "label": "Steady period between 40 and 75 seconds", "signal": "core.power", "stat": "period", "from": 90, "to": 300, "min": 40, "max": 75 },
+    { "id": "no-heat", "label": "Power stays below the point of adding heat (0.5%)", "signal": "core.power", "stat": "max", "max": 0.5 },
+    { "id": "no-trip", "label": "No trip", "signal": "trip.state", "stat": "max", "max": 0 }
+  ],
+  "measured": [{ "id": "sur", "label": "Start-up rate", "signal": "core.startuprate", "stat": "final", "value": 0.45 }],
+  "debrief": { "question": "Why does such a small push give a rise you can watch, instead of an instant jump?",
+    "rubric": [
+      { "points": 0, "answer": "No reason given, or 'because the rods move slowly'." },
+      { "points": 1, "answer": "Mentions delayed neutrons, but not how they slow the rise." },
+      { "points": 2, "answer": "Some neutrons come seconds later from fission products, so each round of the chain takes much longer on average." },
+      { "points": 3, "answer": "As 2, and says this only works while reactivity stays below the delayed fraction (about 650 pcm); above that, prompt neutrons alone keep it growing and the period becomes tiny." } ] },
+  "lessons": [{ "unit": "kinetics" }, { "unit": "m3-3" }, { "unit": "m5-1" }] }

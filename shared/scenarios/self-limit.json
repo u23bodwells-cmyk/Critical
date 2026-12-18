@@ -1,0 +1,25 @@
+{ "schemaVersion": 1, "id": "self-limit", "title": "It levels off by itself",
+  "concepts": ["fb.doppler"],
+  "intro": "The reactor is at about 3% power, enough to warm the fuel. You will pull the rods out 20 steps and then leave them alone for 20 minutes.",
+  "start": { "powerMW": 15 }, "seed": 1, "dt": 0.1, "duration": 1200,
+  "record": { "every": 5, "signals": ["core.power", "core.reactivity", "core.fueltemp", "core.rho.fuel", "rcs.tavg"] },
+  "events": [{ "at": 30, "do": "moveRods", "steps": 20 }],
+  "predict": { "question": "Nobody touches the rods again. What does the power do?",
+    "options": ["Keeps rising until the reactor trips", "Rises, then levels off at a new, higher power", "Goes back to where it started", "Falls"], "answer": 1,
+    "why": "Hotter fuel absorbs more neutrons (the Doppler effect). Power rises, the fuel warms, and that takes back the reactivity the rods added. Power settles where the two balance." },
+  "success": [
+    { "id": "higher", "label": "Power settles higher, at 5% to 7%", "signal": "core.power", "stat": "final", "min": 5, "max": 7 },
+    { "id": "steady", "label": "Steady over the last 5 minutes", "signal": "core.power", "stat": "range", "from": 900, "to": 1200, "max": 0.1 },
+    { "id": "rho-gone", "label": "The added reactivity has gone again", "signal": "core.reactivity", "stat": "final", "min": -3, "max": 3 },
+    { "id": "no-trip", "label": "No trip", "signal": "trip.state", "stat": "max", "max": 0 }
+  ],
+  "measured": [
+    { "id": "fuel-warm", "label": "Fuel warmed by (°C)", "signal": "core.fueltemp", "stat": "change", "value": 13 },
+    { "id": "doppler", "label": "Reactivity taken back by the fuel (pcm)", "signal": "core.rho.fuel", "stat": "change", "value": -31 } ],
+  "debrief": { "question": "Why did the power stop rising without anyone moving the rods?",
+    "rubric": [
+      { "points": 0, "answer": "No reason, or 'the rods stopped'." },
+      { "points": 1, "answer": "Says the fuel got hotter." },
+      { "points": 2, "answer": "Hotter fuel absorbs more neutrons, which cancels the reactivity the rods added, so power settles." },
+      { "points": 3, "answer": "As 2, and says this happens at once, inside the fuel, which is why it is the first line of defence against a power rise." } ] },
+  "lessons": [{ "unit": "t3-1" }, { "unit": "m5-2" }] }

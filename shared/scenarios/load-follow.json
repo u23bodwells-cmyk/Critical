@@ -1,0 +1,25 @@
+{ "schemaVersion": 1, "id": "load-follow", "title": "The turbine leads",
+  "concepts": ["fb.moderator", "heat.balance"],
+  "intro": "The plant makes 900 MW of electricity, with rod control in manual. After one minute the turbine is asked for 1,000 MW. Nobody touches the rods.",
+  "start": { "powerMW": 900, "rodMode": "MAN" }, "seed": 1, "dt": 0.1, "duration": 900,
+  "record": { "every": 5, "signals": ["core.power", "turbine.output", "rcs.tavg", "core.rho.water", "core.rho.fuel", "rods.position"] },
+  "events": [{ "at": 60, "do": "setLoad", "mw": 1000 }],
+  "predict": { "question": "The turbine takes more steam, and the rods do not move. What does reactor power do?",
+    "options": ["Stays the same: only rods change power", "Rises to follow the turbine", "Falls", "The reactor trips"], "answer": 1,
+    "why": "More steam out cools the coolant. Cooler water slows neutrons better, adding reactivity, so power rises until the heat made matches the heat taken away." },
+  "success": [
+    { "id": "follows", "label": "Reactor power rises to 85% to 89%", "signal": "core.power", "stat": "final", "min": 85, "max": 89 },
+    { "id": "cooler", "label": "The coolant ends 2 to 6 °C cooler", "signal": "rcs.tavg", "stat": "change", "min": -6, "max": -2 },
+    { "id": "rods-still", "label": "The rods never moved", "signal": "rods.position", "stat": "range", "max": 0 },
+    { "id": "no-trip", "label": "No trip", "signal": "trip.state", "stat": "max", "max": 0 }
+  ],
+  "measured": [
+    { "id": "water", "label": "Reactivity added by cooler water (pcm)", "signal": "core.rho.water", "stat": "change", "value": 75 },
+    { "id": "fuel", "label": "Reactivity taken back by hotter fuel (pcm)", "signal": "core.rho.fuel", "stat": "change", "value": -84 } ],
+  "debrief": { "question": "Trace it step by step: how did a change at the turbine reach the reactor core?",
+    "rubric": [
+      { "points": 0, "answer": "No chain of cause and effect." },
+      { "points": 1, "answer": "Says the reactor follows the turbine, without how." },
+      { "points": 2, "answer": "More steam taken, coolant returns cooler, cooler water adds reactivity, power rises." },
+      { "points": 3, "answer": "As 2, and says power stops rising when hotter fuel (Doppler) cancels the gain, leaving the coolant cooler on average than before." } ] },
+  "lessons": [{ "unit": "t3-1" }, { "unit": "heat" }, { "unit": "m3-5" }] }
