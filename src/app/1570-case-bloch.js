@@ -67,7 +67,7 @@ window.CFP=window.CFP||(function(){var P=null,V={acc:['--acc','#f0a63a'],t1:['--
   cv.addEventListener('pointermove',function(e){if(!drag)return;yaw=drag[2]-(e.clientX-drag[0])*0.01;pitch=Math.max(-1.2,Math.min(1.3,drag[3]+(e.clientY-drag[1])*0.01))});
   cv.addEventListener('pointerup',function(){drag=null});cv.style.touchAction='none';
   setTimeout(function(){size();requestAnimationFrame(frame)},0);try{new ResizeObserver(size).observe(wrap)}catch(e){}
-  info.innerHTML='<b>Drag to rotate.</b> The cyan arrow is the spin. The gold arrow is the magnetic field it turns round. The pink dashed line is the direction you measure along: each spin lands at one end or the other.';
+  info.innerHTML='<b>Drag to rotate.</b> The amber arrow is the spin. The white arrow is the magnetic field it turns round. The red dashed line is the direction you measure along: each spin lands at one end or the other.';
   return {set:function(c){if(run)return;cfg=Object.assign({},cfg,c);fr=0;trail=[];dots=[];res=null;tally()},ghost:function(v){ghost=v},
    fire:function(N,done){if(run)return;fr=0;trail=[evolve(cfg,0)];dots=[];res={U:0,D:0};tally();run={N:N||200,made:0,el:0,ph:'ev',EV:2.4,ME:2.2,p:pPlus(cfg),last:performance.now(),done:done};step()},
    busy:function(){return !!run},say:function(h){info.innerHTML=h}}}

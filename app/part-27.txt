@@ -1,4 +1,4 @@
- analyser(side,ang,who,ltr){var x=side*XA,pts=[],i;for(i=0;i<=64;i++){var t=i/64*2*Math.PI;pts.push(P([x,RR*Math.sin(t),RR*Math.cos(t)]))}
+on analyser(side,ang,who,ltr){var x=side*XA,pts=[],i;for(i=0;i<=64;i++){var t=i/64*2*Math.PI;pts.push(P([x,RR*Math.sin(t),RR*Math.cos(t)]))}
    ctx.save();ctx.beginPath();pts.forEach(function(q,j){if(j)ctx.lineTo(q[0],q[1]);else ctx.moveTo(q[0],q[1])});ctx.closePath();ctx.fillStyle=CFP.rgba('acc',.10);ctx.fill();ctx.strokeStyle=CFP.rgba('t2',.85);ctx.lineWidth=2.2;ctx.stroke();ctx.restore();
    for(i=0;i<8;i++){var t2=i*45*D2R;line([x,RR*Math.sin(t2),RR*Math.cos(t2)],[x,RR*1.12*Math.sin(t2),RR*1.12*Math.cos(t2)],CFP.rgba('t2',.6),1.2)}
    var d=dir(side,ang),tp=[x,RR*0.95*d[1],RR*0.95*d[2]],bt=[x,-RR*0.95*d[1],-RR*0.95*d[2]];line(bt,[x,0,0],CFP.err,3);line([x,0,0],tp,CFP.acc,3.2);arrowHead([x,0,0],tp,CFP.acc,10);
@@ -1124,4 +1124,4 @@ var CASEV=(function(){
   B.querySelector('.cfvback').onclick=function(){CF.hub(c)};B.scrollTop=0}
 
  var css=document.createElement('style');css.textContent=`
-.cfgut{display:block;margin:10px 0 12px;font-size:13.5px;color:va
+.cfgut{display:block;margin:10px 0 12px;font-size:13.5px;color:

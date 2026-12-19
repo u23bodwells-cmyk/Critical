@@ -461,7 +461,7 @@ var CF=(function(){
   cv.addEventListener('pointermove',function(e){if(!drag)return;yaw=drag[2]+(e.clientX-drag[0])*0.008;pitch=Math.max(-1.2,Math.min(1.2,drag[3]+(e.clientY-drag[1])*0.008))});
   cv.addEventListener('pointerup',function(){drag=null});cv.style.touchAction='none';
   setTimeout(function(){size();requestAnimationFrame(frame)},0);try{new ResizeObserver(size).observe(wrap)}catch(e){}
-  info.innerHTML='<b>Drag to rotate.</b> Each magnet measures spin along its cyan arrow and splits the beam in two. A red block stops the branch that magnet doesn\'t keep. The last magnet sends both branches to the screen.';
+  info.innerHTML='<b>Drag to rotate.</b> Each magnet measures spin along its amber arrow and splits the beam in two. A red block stops the branch that magnet doesn\'t keep. The last magnet sends both branches to the screen.';
   return {set:function(list){if(run)return;layout(list);hits=[];atoms=[];cnt._r=null;cnt.innerHTML=''},fire:function(N,done){if(run)return;hits=[];atoms=[];run={N:N||400,made:0,el:0,spawnT:2.2,last:performance.now(),U:0,D:0,blocked:0,b0:0,done:done};cnt._r=null;step()},busy:function(){return !!run},say:function(h){info.innerHTML=h}}}
  K.sg=function(card,B,rec){el('div','cfprompt',card.p,B);var S=sg(B),ctl=el('div','cf3dctl',null,B);
   if(card.mode==='lab'){var L=[{a:0,keep:'up'},{a:90,keep:'up'},{a:0,keep:'up'}],k=2;

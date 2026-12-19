@@ -1,4 +1,4 @@
-.cffst span{font-size:12px;color:var(--t2,#a7a9ad)}
+}.cffst span{font-size:12px;color:var(--t2,#a7a9ad)}
 .cffin.s4 .cffnx,.cffin.s4 .cffw .cfbtnrow{opacity:1;transform:none}.cffnx{align-self:stretch;border:1px dashed var(--acc,#f0a63a);border-radius:var(--r3,10px);padding:14px;background:rgba(240,166,58,.06)}.cffnx b{color:var(--acc,#f0a63a);font-size:16px}.cffnx p{margin:6px 0 0;color:var(--t1,#ecebe8)}
 .cfskip{position:absolute;right:16px;top:12px;z-index:4;background:rgba(255,255,255,.08);color:var(--t1,#ecebe8);border:1px solid rgba(255,255,255,.2);border-radius:var(--r3,10px);padding:6px 14px;font:600 13px system-ui,sans-serif;cursor:pointer}
 @media (max-width:640px){.cfgoal .cfgh{flex-direction:column-reverse;align-items:center;text-align:center}.cfbcard{width:auto}.cfgpl{font-size:10px}.cfgpath,.cfgpl{grid-template-columns:1fr 34px 34px .75fr 22px;gap:5px}.cffst{grid-template-columns:repeat(2,1fr)}.cffstamp{font-size:36px}.cfgpay .cfbbig{float:none}}
@@ -75,7 +75,7 @@ window.CFP=window.CFP||(function(){var P=null,V={acc:['--acc','#f0a63a'],t1:['--
   cv.addEventListener('pointermove',function(e){if(!drag)return;yaw=drag[2]-(e.clientX-drag[0])*0.01;pitch=Math.max(-1.2,Math.min(1.3,drag[3]+(e.clientY-drag[1])*0.01))});
   cv.addEventListener('pointerup',function(){drag=null});cv.style.touchAction='none';
   setTimeout(function(){size();requestAnimationFrame(frame)},0);try{new ResizeObserver(size).observe(wrap)}catch(e){}
-  info.innerHTML='<b>Drag to rotate.</b> The cyan arrow is the spin. The gold arrow is the magnetic field it turns round. The pink dashed line is the direction you measure along: each spin lands at one end or the other.';
+  info.innerHTML='<b>Drag to rotate.</b> The amber arrow is the spin. The white arrow is the magnetic field it turns round. The red dashed line is the direction you measure along: each spin lands at one end or the other.';
   return {set:function(c){if(run)return;cfg=Object.assign({},cfg,c);fr=0;trail=[];dots=[];res=null;tally()},ghost:function(v){ghost=v},
    fire:function(N,done){if(run)return;fr=0;trail=[evolve(cfg,0)];dots=[];res={U:0,D:0};tally();run={N:N||200,made:0,el:0,ph:'ev',EV:2.4,ME:2.2,p:pPlus(cfg),last:performance.now(),done:done};step()},
    busy:function(){return !!run},say:function(h){info.innerHTML=h}}}
@@ -961,4 +961,4 @@ window.CFP=window.CFP||(function(){var P=null,V={acc:['--acc','#f0a63a'],t1:['--
   function bars(pred){var bx=W*0.1,bw=W*0.8/4,base=Hh-24,hmax=Math.min(78,Hh-base+70),n=res?res.n:0;ctx.save();ctx.strokeStyle=CFP.rgba('acc',.25);ctx.beginPath();ctx.moveTo(bx,base);ctx.lineTo(bx+4*bw,base);ctx.stroke();
    for(var i=0;i<4;i++){var x=bx+i*bw+bw*0.2,w=bw*0.6,f=n?res.c[i]/n:0;if(pred){ctx.strokeStyle=CFP.rgba('t1',.45);ctx.setLineDash([4,3]);ctx.strokeRect(x,base-hmax*pred[i],w,hmax*pred[i]);ctx.setLineDash([])}
     if(f>0){ctx.fillStyle=COL[i];ctx.globalAlpha=0.8;ctx.fillRect(x,base-hmax*f,w,hmax*f);ctx.globalAlpha=1}
-    ctx.fillStyle=COL[i];ctx.font='bold 13px ui-monospace,monospace';c
+    ctx.fillStyle=COL[i];ctx.font='bold 13px ui-monospace,monospace'
