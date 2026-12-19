@@ -1,0 +1,34 @@
+/* ===== Critical: Glass look. Shared tokens and parts for every page. Everything is scoped to html.glass. =====
+   Deep blue to plum gradient ground, frosted glass cards, gradient tiles, 1 blue to violet to coral gradient for progress.
+   Each page adds its own sheet in this folder. Selectors there start with html.glass.glass.glass, to win over older layers. */
+html.glass{color-scheme:dark;
+ /* glass parts: use these in page sheets */
+ --g-ground:radial-gradient(90% 70% at 0% 0%,#1a3466 0%,transparent 60%),radial-gradient(80% 70% at 100% 0%,#46205a 0%,transparent 62%),radial-gradient(70% 60% at 100% 100%,#4a2124 0%,transparent 62%),#0c0d16;
+ --g-card:linear-gradient(135deg,rgba(107,187,255,.14),rgba(255,255,255,.07) 45%,rgba(207,138,240,.12));
+ --g-card-hi:linear-gradient(135deg,rgba(107,187,255,.22),rgba(255,255,255,.12) 45%,rgba(207,138,240,.2));
+ --g-edge:rgba(255,255,255,.16);--g-edge-hi:rgba(255,255,255,.3);--g-bar:rgba(17,20,38,.72);--g-solid:#1a1d33;--g-track:rgba(255,255,255,.16);
+ --g-prog:linear-gradient(90deg,#3d9bff,#a66bff 50%,#ff7a59);--g-btn:linear-gradient(135deg,#2f76ea,#7a4be6);--g-btn-hi:linear-gradient(135deg,#3f86fa,#8c5df5);
+ --g-teal:linear-gradient(#22a597,#0c6e65);--g-violet:linear-gradient(#b061f2,#7329d8);--g-coral:linear-gradient(#f0603f,#be3014);--g-amber:linear-gradient(#c98700,#8f5a00);--g-green:linear-gradient(#2ba558,#12703a);--g-blue:linear-gradient(#2f92ff,#0757d0);
+ --g-r:18px;--g-r-sm:12px;
+ /* the app's own tokens, recoloured */
+ --s0:#10121f!important;--s1:#171a2c!important;--s2:#1d2036!important;--s3:#272b45!important;
+ --hl:rgba(255,255,255,.09)!important;--hl2:rgba(255,255,255,.16)!important;--hl-strong:rgba(255,255,255,.3)!important;
+ --t1:#fff!important;--t2:rgba(255,255,255,.74)!important;--t3:rgba(255,255,255,.58)!important;
+ --acc:#7db8ff!important;--acc-dim:rgba(110,160,255,.18)!important;--acc-line:rgba(125,184,255,.55)!important;--ok:#6fe28c!important;--err:#ff8a78!important;
+ --r1:9px!important;--r2:12px!important;--r3:18px!important;--ring:0 0 0 2px #10121f,0 0 0 4px #7db8ff!important;
+ --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI Variable Text","Segoe UI",Roboto,system-ui,sans-serif!important;--display:var(--sans)!important;--mono:var(--sans)!important;--ui:var(--sans)!important;
+ --code:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace}
+html.glass.ctl[data-theme]{--bg:#10121f!important;--panel:#171a2c!important;--soft:#1d2036!important;--soft2:#272b45!important;--line:rgba(255,255,255,.12)!important;--line2:rgba(255,255,255,.26)!important;--text:#fff!important;--muted:rgba(255,255,255,.74)!important;--faint:rgba(255,255,255,.58)!important;
+ --accent:#7db8ff!important;--amber:#7db8ff!important;--gold:#ffd45e!important;--glow:#7db8ff!important;--glow2:#cf8af0!important;--eyebrow:rgba(255,255,255,.74)!important;--accent-h:#a5cfff!important;--accent-bg:rgba(110,160,255,.18)!important;--accent-text:#b9d8ff!important;--on-accent:#fff!important;
+ --good:#6fe28c!important;--good-bg:rgba(43,165,88,.2)!important;--good-line:rgba(111,226,140,.5)!important;--green:#6fe28c!important;--bad:#ff8a78!important;--bad-bg:rgba(240,96,63,.2)!important;--bad-line:rgba(255,138,120,.5)!important;--red:#ff8a78!important;--hot:#ff8a78!important;--warn:#ffd45e!important;--warn-bg:rgba(201,135,0,.2)!important;--warn-line:rgba(255,212,94,.45)!important;--teal:#7fe3d4!important;--blue:#6bbbff!important;--coral:#ff9a80!important}
+html.glass{background:#0c0d16}
+html.glass body{background:transparent!important;color:#fff;font-family:var(--sans)}
+/* the ground is 1 fixed layer: cheaper on phones than a fixed background */
+html.glass::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--g-ground);pointer-events:none}
+html.glass ::selection{background:rgba(125,184,255,.35);color:#fff}
+html.glass{scrollbar-color:rgba(255,255,255,.28) transparent}
+/* parts that a page sheet can also use as classes */
+html.glass .g-card{background:var(--g-card);border:1px solid var(--g-edge);border-radius:var(--g-r);box-shadow:none}
+html.glass .g-bar{background:var(--g-bar);-webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3)}
+@media (prefers-reduced-transparency:reduce){html.glass{--g-card:#1c2036;--g-card-hi:#272b45;--g-bar:#12152a}}
+@media print{html.glass::before{display:none}}

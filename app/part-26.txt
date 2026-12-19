@@ -1,4 +1,5 @@
-4;i++){var x=bx+i*bw+bw*0.2,w=bw*0.6,f=n?res.c[i]/n:0;if(pred){ctx.strokeStyle=CFP.rgba('t1',.45);ctx.setLineDash([4,3]);ctx.strokeRect(x,base-hmax*pred[i],w,hmax*pred[i]);ctx.setLineDash([])}
+hmax=Math.min(78,Hh-base+70),n=res?res.n:0;ctx.save();ctx.strokeStyle=CFP.rgba('acc',.25);ctx.beginPath();ctx.moveTo(bx,base);ctx.lineTo(bx+4*bw,base);ctx.stroke();
+   for(var i=0;i<4;i++){var x=bx+i*bw+bw*0.2,w=bw*0.6,f=n?res.c[i]/n:0;if(pred){ctx.strokeStyle=CFP.rgba('t1',.45);ctx.setLineDash([4,3]);ctx.strokeRect(x,base-hmax*pred[i],w,hmax*pred[i]);ctx.setLineDash([])}
     if(f>0){ctx.fillStyle=COL[i];ctx.globalAlpha=0.8;ctx.fillRect(x,base-hmax*f,w,hmax*f);ctx.globalAlpha=1}
     ctx.fillStyle=COL[i];ctx.font='bold 13px ui-monospace,monospace';ctx.textAlign='center';ctx.fillText('|'+LAB[i]+'⟩',x+w/2,base+16);if(n){ctx.fillStyle=CFP.t1;ctx.font='11px ui-monospace,monospace';ctx.fillText(res.c[i],x+w/2,base-hmax*f-5)}ctx.textAlign='left'}ctx.restore();return [bx,bw,base,hmax]}
   /* what to show now: each one-qubit gate turns that qubit's arrow; CNOT and waiting blend the pair's state */
@@ -949,5 +950,4 @@ window.CFP=window.CFP||(function(){var P=null,V={acc:['--acc','#f0a63a'],t1:['--
   function lampPos(side,ang,s){return [side*XL,s*LO*Math.sin(ang*D2R),s*LO*Math.cos(ang*D2R)]}
   function glow(x,y,c,r,b){ctx.save();ctx.shadowColor=c;ctx.shadowBlur=b||12;ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();ctx.restore()}
   function label(p,t,col,font,al){var q=P(p);ctx.fillStyle=col;ctx.font=font||'12px ui-monospace,monospace';ctx.textAlign=al||'center';ctx.fillText(t,q[0],q[1]);ctx.textAlign='left'}
-  function line(a,b,col,w,dash){var p=P(a),q=P(b);ctx.save();ctx.strokeStyle=col;ctx.lineWidth=w||1;if(dash)ctx.setLineDash(dash);ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(q[0],q[1]);ctx.stroke();ctx.restore()}
-  function arrowHead(a,b,col,sz){var p=P(a),q=P(b),dx=q[0]-p[0],dy=q[1]-p[1],L=Math.hypot(dx,dy)||1,ux=dx/L,u
+  function line(a,b,col,w,dash){var p=P(a),q=P(b);ctx.save();ctx.strokeStyle=col;ctx.lineWidth=w||1;if(dash)ctx.setLineDash(dash);ctx.beginPath()

@@ -1,4 +1,5 @@
-y=dy/L,h=(sz||9)*q[3];ctx.save();ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(q[0]+ux*h*0.4,q[1]+uy*h*0.4);ctx.lineTo(q[0]-ux*h-uy*h*0.55,q[1]-uy*h+ux*h*0.55);ctx.lineTo(q[0]-ux*h+uy*h*0.55,q[1]-uy*h-ux*h*0.55);ctx.closePath();ctx.fill();ctx.restore()}
+;ctx.moveTo(p[0],p[1]);ctx.lineTo(q[0],q[1]);ctx.stroke();ctx.restore()}
+  function arrowHead(a,b,col,sz){var p=P(a),q=P(b),dx=q[0]-p[0],dy=q[1]-p[1],L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,h=(sz||9)*q[3];ctx.save();ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(q[0]+ux*h*0.4,q[1]+uy*h*0.4);ctx.lineTo(q[0]-ux*h-uy*h*0.55,q[1]-uy*h+ux*h*0.55);ctx.lineTo(q[0]-ux*h+uy*h*0.55,q[1]-uy*h-ux*h*0.55);ctx.closePath();ctx.fill();ctx.restore()}
   /* one analyser: a ring across the beam, its setting arrow, and the + and − lamps behind it */
   function analyser(side,ang,who,ltr){var x=side*XA,pts=[],i;for(i=0;i<=64;i++){var t=i/64*2*Math.PI;pts.push(P([x,RR*Math.sin(t),RR*Math.cos(t)]))}
    ctx.save();ctx.beginPath();pts.forEach(function(q,j){if(j)ctx.lineTo(q[0],q[1]);else ctx.moveTo(q[0],q[1])});ctx.closePath();ctx.fillStyle=CFP.rgba('acc',.10);ctx.fill();ctx.strokeStyle=CFP.rgba('t2',.85);ctx.lineWidth=2.2;ctx.stroke();ctx.restore();
@@ -1120,5 +1121,4 @@ var CASEV=(function(){
    var ta=B.querySelector('.cfvta'),wc=B.querySelector('.cfvwc'),msg=B.querySelector('.cfvmsg');ta.value=o.vdraft||'';
    function cnt(){wc.textContent=words(ta.value)+' words (at least '+min+')'}cnt();
    ta.oninput=function(){cnt();o.vdraft=ta.value;clearTimeout(ta._t);ta._t=setTimeout(save,600)};
-   B.querySelector('.cfvsub').onclick=function(){var t=ta.value.trim(),n=words(t);if(n<min){msg.innerHTML='Keep writing: '+n+' of '+min+' words. Say what the answer is and which findings show it.';return}
-    if(o.vd)return open(c);var j=judge(c,t);o.vd={t:t,res:j.res,found:j.found,k:j.f,at:today(),wait:1,xp:XP.wr
+   B.querySelector('.cfvsub').onclick=function(){var t=ta.value.trim(),n=words(t);if(n<min){msg.innerHTML='Keep writing: '+n+' of '+m

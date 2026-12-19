@@ -1,7 +1,7 @@
 /* ===== New look: live animations and juicier feedback. Settings → Look → Classic turns all of it off. ===== */
 var NEO=(function(){
  var LK='critical_look',MK='critical_motion',SEEN='critical_neo_seen',R=document.documentElement;
- function look(){try{var v=localStorage.getItem(LK);return v==='classic'?'classic':v==='legacy'?'legacy':v==='report'?'report':'ctl'}catch(_){return 'ctl'}}
+ function look(){try{var v=localStorage.getItem(LK);return v==='classic'?'classic':v==='legacy'?'legacy':v==='report'?'report':v==='console'?'ctl':'glass'}catch(_){return 'glass'}}
  function on(){return R.classList.contains('neo')}
  function ctl(){return R.classList.contains('ctl')}
  function motPref(){try{var v=localStorage.getItem(MK);return v==='full'||v==='less'?v:'auto'}catch(_){return 'auto'}}
@@ -142,14 +142,14 @@ var NEO=(function(){
 
  /* ---------- settings rows ---------- */
  function settingsRows(){var ts=$('themeSel');if(!ts||$('lookSel'))return;var row=ts.closest('.wrow');if(!row)return;var w=document.createElement('div');
-  w.innerHTML='<div class="wrow"><label for="lookSel">Look</label><select id="lookSel"><option value="ctl">Control room (new)</option><option value="report">Report card</option><option value="legacy">Legacy: the previous look</option><option value="classic">Classic</option></select></div><div class="wrow"><label for="motSel">Animations</label><select id="motSel"><option value="auto">Match my device</option><option value="full">Full</option><option value="less">Less movement</option></select></div>';
+  w.innerHTML='<div class="wrow"><label for="lookSel">Look</label><select id="lookSel"><option value="glass">Glass (new)</option><option value="ctl">Control room</option><option value="report">Report card</option><option value="legacy">Legacy: the previous look</option><option value="classic">Classic</option></select></div><div class="wrow"><label for="motSel">Animations</label><select id="motSel"><option value="auto">Match my device</option><option value="full">Full</option><option value="less">Less movement</option></select></div>';
   var a=w.children[0],b=w.children[1];row.parentNode.insertBefore(b,row.nextSibling);row.parentNode.insertBefore(a,row.nextSibling);$('lookSel').value=look();$('motSel').value=motPref();
   $('lookSel').onchange=function(){apply(this.value)};$('motSel').onchange=function(){try{if(this.value==='auto')localStorage.removeItem(MK);else localStorage.setItem(MK,this.value)}catch(_){}calmUpd();bgKick();coreMount()}}
 
  /* ---------- switching looks ---------- */
  function calmUpd(){R.classList.toggle('neocalm',on()&&calm())}
  setTimeout(function(){try{if(R.classList.contains('rpt')&&!ctl()&&!localStorage.getItem('critical_rpt_seen')){localStorage.setItem('critical_rpt_seen','1');toast('✨','New look: report card style','Prefer the old one? Progress → Settings → Look → Legacy','')}if(ctl()&&!localStorage.getItem('critical_ctl_seen')){localStorage.setItem('critical_ctl_seen','1');toast('✨','New look: control room','Prefer the old one? Progress → Settings → Look','')}}catch(_){}},2500);
- function apply(lk,silent){if(lk==='neo')lk='ctl';try{if(lk==='classic'||lk==='legacy'||lk==='report')localStorage.setItem(LK,lk);else localStorage.removeItem(LK)}catch(_){}R.classList.toggle('neo',lk!=='classic');R.classList.toggle('rpt',lk==='report');R.classList.toggle('ctl',lk==='ctl');
+ function apply(lk,silent){if(lk==='neo')lk='glass';var gl=lk==='glass';R.classList.toggle('glass',gl);try{if(lk==='classic'||lk==='legacy'||lk==='report')localStorage.setItem(LK,lk);else if(lk==='ctl')localStorage.setItem(LK,'console');else localStorage.removeItem(LK)}catch(_){}R.classList.toggle('neo',lk!=='classic');if(gl)lk='ctl';R.classList.toggle('rpt',lk==='report');R.classList.toggle('ctl',lk==='ctl');
   if(lk==='ctl')R.setAttribute('data-theme','dark');else{try{var tp=localStorage.getItem('critical_theme');if(tp==='light'||tp==='dark')R.setAttribute('data-theme',tp);else R.removeAttribute('data-theme')}catch(_){}}
   calmUpd();
   if(on()){fonts();bgInit();cols()}else{var h=document.querySelector('.hdr');if(h)h.classList.remove('neohide');heat()}
