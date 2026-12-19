@@ -110,7 +110,7 @@ window.CFP=window.CFP||(function(){var P=null,V={acc:['--acc','#f0a63a'],t1:['--
   cv.addEventListener('pointermove',function(e){if(!drag)return;yaw=drag[2]+(e.clientX-drag[0])*0.008;pitch=Math.max(0.12,Math.min(1.42,drag[3]+(e.clientY-drag[1])*0.008));fitView();dirty=true});
   function up(){drag=null}cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);cv.style.touchAction='none';
   setTimeout(function(){size();requestAnimationFrame(frame)},0);try{new ResizeObserver(size).observe(wrap)}catch(e){}
-  info.innerHTML='<b>Drag to rotate.</b> Position runs across, time runs towards you, and the height is |ψ|²: where the electron is likely to be. The glowing wall is the potential, and the pink dashed line is the packet\'s energy.';
+  info.innerHTML='<b>Drag to rotate.</b> Position runs across, time runs towards you, and the height is |ψ|²: where the electron is likely to be. The glowing wall is the potential, and the red dashed line is the packet\'s energy.';
   function set(c){if(run)return;cfg=Object.assign({},cfg,c);M=build(cfg);shown=0;full=false;tNow=0;front=null;dots=[];hits=[];res=null;tally();dirty=true}
   set(cfg);
   return {set:set,fire:function(N,done){if(run)return;M=build(cfg);shown=0;full=false;tNow=0;front=null;dots=[];hits=[];res={L:0,R2:0};tally();run={N:N||200,made:0,el:0,ph:'ev',EV:3.2,ME:1.8,last:performance.now(),done:done};step()},
