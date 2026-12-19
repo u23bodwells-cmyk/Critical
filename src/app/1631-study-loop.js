@@ -5,12 +5,13 @@
  function safe(f,d){try{return f()}catch(e){return d}}
  function isCtl(){return document.documentElement.classList.contains('ctl')}
  var st=document.createElement('style');st.id='slStyle';
- st.textContent='html #pBody .done-screen h2:focus,html #pBody .done-screen h2:focus-visible{outline:0!important;box-shadow:none!important}';
+ st.textContent='html.ctl.ctl #player.rev-done #pBtn{background:transparent!important;color:var(--t2,#a7a9ad)!important;border:1px solid var(--line,#2a2d31)!important;box-shadow:none!important}html.ctl.ctl #player.rev-done #pBtn:hover{color:var(--text,#e8e8e8)!important;border-color:var(--t3,#6e7177)!important}html #pBody .done-screen h2:focus,html #pBody .done-screen h2:focus-visible{outline:0!important;box-shadow:none!important}';
  document.head.appendChild(st);
 
  /* focus: remember the opener, give focus back when the player closes */
  var lastFocus=null;
  try{var _op=openPlayer;openPlayer=function(){
+  var _pl=document.getElementById('player');if(_pl)_pl.classList.remove('rev-done');
   var pl=document.getElementById('player'),a=document.activeElement;
   if(!(pl&&pl.classList.contains('open'))&&a&&a!==document.body&&!(pl&&pl.contains(a)))lastFocus=a;
   return _op.apply(this,arguments)}}catch(e){}
@@ -23,7 +24,7 @@
   if(!isCtl()||!P||!REV[P.mode])return;
   var b=document.getElementById('pBody'),ds=b&&b.querySelector('.done-screen');
   if(!ds||ds.querySelector('#dsXP')||ds.getAttribute('data-sl'))return;
-  ds.setAttribute('data-sl','1');
+  ds.setAttribute('data-sl','1');var pl=document.getElementById('player');if(pl)pl.classList.add('rev-done');
   var eb=document.createElement('div');eb.className='db-eb';eb.textContent='Debrief \u00b7 Review';
   ds.insertBefore(eb,ds.firstChild);
   var rq=window.CTL_RQ,nx=rq&&safe(rq.next,null),btn=document.createElement('button');

@@ -29173,6 +29173,7 @@ var finish_fm=finish;finish=function(){var was=typeof P!=='undefined'&&P&&P.mode
  X+'.askpill::before{margin-right:12px;content:"?";font:500 11px/14px var(--mono);width:16px;height:16px;flex:none;border:1.5px solid currentColor;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:inherit;box-sizing:border-box;font-size:10px}',
  D+X+'.hdr :is(.askpill,.calcpill,.stpill,.plpill,#whatIf,#motPill,#scrPill,#syncPill)::after{content:attr(data-rl);flex:1;order:1;font:400 14px/20px var(--sans);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
  D+X+'#whatIf>span{display:none}',
+ '@media (min-width:900px) and (max-width:1199px){'+X+'#appsBtn .pl{display:inline!important;font-size:12px!important;white-space:nowrap}'+X+'.hdr :is(#appsBtn,.askpill,.calcpill,.stpill,.plpill,#whatIf,#motPill,#scrPill,#syncPill){padding:0 12px;gap:10px}'+X+'.hdr :is(.askpill,.calcpill,.stpill,.plpill,#whatIf,#motPill,#scrPill,#syncPill)::after{font-size:12px!important}}',
  D+X+'#appsBtn .pl{font:400 14px/20px var(--sans)}',
  D+X+'.stpill .stt,'+X+'.plpill .plc{order:2;font:400 12px/16px var(--mono);color:var(--muted)}',
  D+X+'.stpill .stt:empty,'+X+'.plpill .plc:empty{display:none}',
@@ -31218,6 +31219,8 @@ function glyphMap(){return {
  cno:'<path d="M3 8l4 4 5-7 5 7 4-4-2 11H5z"/>',
  /* encouragement, toasts, small marks */
  goal:'perfect1', combo:'combo5', streak:'combo5', pace:'fu1', gift:'chest1', award:'streak30', lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+ q_check:'<circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16 9.5"/>',
+ q_dial:'<path d="M4 15a8 8 0 0 1 16 0M4 19h16M12 15l3-4"/>',
  x:'<path d="M6 6l12 12M18 6 6 18"/>', check:'<path d="m5 12 5 5 9-10"/>', done:'<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',
  ghost:'<path d="M5 21V11a7 7 0 0 1 14 0v10l-3-2-2 2-2-2-2 2-2-2z"/><path d="M9.5 11h.01M14.5 11h.01"/>',
  moon:'<path d="M20 14a8 8 0 1 1-10-10 6 6 0 0 0 10 10z"/>', eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
@@ -31230,6 +31233,10 @@ function glyphMap(){return {
 function glyph(key,label){var M=glyph.M||(glyph.M=glyphMap()),d=M[key],n=0;while(d&&d.charAt(0)!=='<'&&n++<4)d=M[d];if(!d)return '';
  return '<svg class="gl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"'+(label?' role="img" aria-label="'+label+'"':' aria-hidden="true"')+'>'+d+'</svg>'}
 window.glyph=glyph;
+/* daily quest icons: line glyphs instead of the coloured SVGs from 0080 */
+try{var _qg={xp:'combo10',book:'ten',fire:'combo5',star:'perfect10',loop:'review5',check:'q_check',dial:'q_dial',tool:'fix10'};
+ for(var _qk in _qg)if(glyph(_qg[_qk]))QICON[_qk]=glyph(_qg[_qk]);
+ if(glyph('chest1'))CHEST=glyph('chest1')}catch(e){}
 (function(){
  if(document.getElementById('ctlGlyphs'))return;
  var X='html.ctl.ctl ',P=X+'#page-review ',MONO='var(--mono,"IBM Plex Mono",monospace)',ACC='var(--acc,#f0a63a)';
@@ -31260,6 +31267,7 @@ window.glyph=glyph;
  X+'.ghbig svg,'+X+'.bedmoon svg,'+X+'.gdbig svg,'+X+'.lxbig svg{width:44px;height:44px;color:'+ACC+'}',
  X+'.lmed svg{width:20px;height:20px}',
  X+'.lmed.m1{color:var(--t3,#6e7177)}'+X+'.lmed.m2{color:var(--t2,#a7a9ad)}'+X+'.lmed.m3{color:'+ACC+'}',
+ X+'.quest .qi{color:var(--t2,#a7a9ad)}',X+'.quest.done .qi{color:'+ACC+'}',X+'.quest .qi svg{width:16px;height:16px;fill:none!important}',
  X+'.qckick svg,'+X+'.gdwhy svg,'+X+'.ghtop svg,'+X+'.bedtop svg{width:14px;height:14px;margin-right:4px}'
  ];
  var st=document.createElement('style');st.id='ctlGlyphs';st.textContent=css.join('\n');document.head.appendChild(st);
@@ -31271,12 +31279,13 @@ window.glyph=glyph;
  function safe(f,d){try{return f()}catch(e){return d}}
  function isCtl(){return document.documentElement.classList.contains('ctl')}
  var st=document.createElement('style');st.id='slStyle';
- st.textContent='html #pBody .done-screen h2:focus,html #pBody .done-screen h2:focus-visible{outline:0!important;box-shadow:none!important}';
+ st.textContent='html.ctl.ctl #player.rev-done #pBtn{background:transparent!important;color:var(--t2,#a7a9ad)!important;border:1px solid var(--line,#2a2d31)!important;box-shadow:none!important}html.ctl.ctl #player.rev-done #pBtn:hover{color:var(--text,#e8e8e8)!important;border-color:var(--t3,#6e7177)!important}html #pBody .done-screen h2:focus,html #pBody .done-screen h2:focus-visible{outline:0!important;box-shadow:none!important}';
  document.head.appendChild(st);
 
  /* focus: remember the opener, give focus back when the player closes */
  var lastFocus=null;
  try{var _op=openPlayer;openPlayer=function(){
+  var _pl=document.getElementById('player');if(_pl)_pl.classList.remove('rev-done');
   var pl=document.getElementById('player'),a=document.activeElement;
   if(!(pl&&pl.classList.contains('open'))&&a&&a!==document.body&&!(pl&&pl.contains(a)))lastFocus=a;
   return _op.apply(this,arguments)}}catch(e){}
@@ -31289,7 +31298,7 @@ window.glyph=glyph;
   if(!isCtl()||!P||!REV[P.mode])return;
   var b=document.getElementById('pBody'),ds=b&&b.querySelector('.done-screen');
   if(!ds||ds.querySelector('#dsXP')||ds.getAttribute('data-sl'))return;
-  ds.setAttribute('data-sl','1');
+  ds.setAttribute('data-sl','1');var pl=document.getElementById('player');if(pl)pl.classList.add('rev-done');
   var eb=document.createElement('div');eb.className='db-eb';eb.textContent='Debrief \u00b7 Review';
   ds.insertBefore(eb,ds.firstChild);
   var rq=window.CTL_RQ,nx=rq&&safe(rq.next,null),btn=document.createElement('button');
