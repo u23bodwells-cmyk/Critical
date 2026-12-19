@@ -26,6 +26,7 @@
 | S16 | Looks: Control room, Report card, Legacy, Classic | `1130`, `1610` to `1617` |
 | S17 | Memory black hole | `1618`, `orbit.js` |
 | S18 | Reactor simulator inside the app | `0140` |
+| S19 | Simulator experiments: seven shared scenarios on the reference model (added 19 Dec 2026) | `1205`, `shared/` |
 
 ## Critical Point, the 3D plant (`plant.js`)
 

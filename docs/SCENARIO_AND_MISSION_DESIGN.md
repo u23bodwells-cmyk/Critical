@@ -24,6 +24,9 @@ One idea for each scenario, and 5 to 15 minutes of real time.
 | `self-limit` | It levels off by itself | `fb.doppler` | Critical Point, study app |
 | `load-follow` | The turbine leads | `fb.moderator` | All three |
 | `odd-one-out` | Which meter is lying? | `inst.noise` | Critical Point |
+| `big-break` | The biggest pipe breaks | `safe.depth` | Critical Point |
+
+**Built (19 December 2026):** all seven are in `shared/scenarios/`, tested by `tests/physics/scenarios.test.js`, and playable in the study app under Learn → Simulator experiments (`src/app/1205-scenarios.js`). They run on the reference model, not the study app's smaller one.
 
 ## Example: The heat that won't stop
 
@@ -36,9 +39,9 @@ One idea for each scenario, and 5 to 15 minutes of real time.
 
 ## Existing missions
 
-All stay as they are: the checklists, 12 faults, 5 instrument failures, alarm-flood drills, Crisis Shift, graded shifts, Full Shift and Shift Day. Add an Explain step to each fault first.
+All stay as they are: the checklists, 12 faults, 5 instrument failures, alarm-flood drills, Crisis Shift, graded shifts, Full Shift and Shift Day. Add an Explain step to each fault first. **Done:** clearing a fault that was in for a minute asks “Why did that happen?” (`EXPLAIN` in `plant.js`).
 
-**Hold back:** the large-break scenario until fault A3 in the [audit](COMPLETE_REPOSITORY_AUDIT.md) is settled.
+**Large break:** fault A3 in the [audit](COMPLETE_REPOSITORY_AUDIT.md) is fixed, so `big-break` is no longer held back.
 
 ## Rules
 

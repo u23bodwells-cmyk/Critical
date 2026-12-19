@@ -41,15 +41,17 @@ M1 was estimated at 6 to 10 weeks. Much of its code is now written, but the part
 
 ## M1, what is left
 
-1. Understand and settle the large-break fault.
-2. Find sources for the constants.
-3. Add an opening test for `plant.js`.
-4. Get the tests running on GitHub.
-5. Write `UNDERSTANDING.md`.
+1. ~~Understand and settle the large-break fault.~~ Done: phase model, [notes](notes/A3-large-break.md).
+2. Find sources for the constants. Partly done: see the “Not checked” rows in [MODEL_SOURCES](MODEL_SOURCES.md).
+3. ~~Add an opening test for `plant.js`.~~ Done: `tests/e2e/simulators-open.js`.
+4. ~~Get the tests running on GitHub.~~ Done: the Tests workflow runs on every push.
+5. Write `UNDERSTANDING.md` (the owner's own explanations).
 
 ## M2
 
 Ten concepts end to end, rather than a hundred half-done. Suggested first five: period, delayed neutrons, xenon peak, decay heat, temperature feedback.
+
+**Started (19 December 2026):** nine of the ten concepts have a scenario, playable in the study app with predict, watch, notice, explain and a link back to the lessons. Still to do: `kin.critical` (a 1/M start-up scenario), and a button from each linked lesson to its experiment.
 
 ## M3
 
