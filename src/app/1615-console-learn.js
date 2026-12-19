@@ -10,6 +10,7 @@
  /* grid frame */
  P+'.show{display:grid;grid-template-columns:minmax(0,1fr);gap:0;padding:0;margin:0;max-width:none;width:auto;background:var(--bg);border-bottom:1px solid var(--line);grid-template-areas:"resume" "hero" "lv" "ro" "today" "subj"}',
  M+P+'.show{grid-template-columns:minmax(0,1fr) 400px;grid-template-areas:"resume resume" "hero ro" "lv ro" "subj today"}'+E,
+ '@media (min-width:900px) and (max-width:1199px){'+P+'.show{grid-template-columns:minmax(0,1fr) minmax(300px,36%)}}',
  P+' > *{min-width:0}',
  P+' > .resumebar{grid-area:resume}',
  P+'::before{content:"";grid-area:resume;display:block}',
@@ -195,7 +196,7 @@
 
  /* course index: units as dense tables (markup untouched) */
  var P3='html.ctl.ctl #page-learn';
- var H='var(--hl,rgba(255,255,255,.07))',H2='var(--hl2,rgba(255,255,255,.12))',T1='var(--t1,#ecebe8)',T2='var(--t2,#a7a9ad)',T3='var(--t3,#6e7177)',ACC='var(--acc,#f0a63a)',OK='var(--ok,#5fc48a)',S3='var(--s3,#1e2227)';
+ var H='var(--hl,rgba(255,255,255,.07))',H2='var(--hl2,rgba(255,255,255,.12))',T1='var(--t1,#ecebe8)',T2='var(--t2,#a7a9ad)',T3='var(--t3,#80838a)',ACC='var(--acc,#f0a63a)',OK='var(--ok,#5fc48a)',S3='var(--s3,#1e2227)';
  var css3=[
  P3+' .units{display:block;background:var(--s0,#0b0c0e);border-top:1px solid '+H+';counter-reset:cu}',
  P3+' .units>.unit{display:block;padding:0;border-bottom:1px solid '+H+';background:var(--s1,#111316);position:relative;counter-increment:cu}',
