@@ -1,4 +1,4 @@
-sideways length of the arrow after each wait. Fit C = C₀e<sup>−t/T₂</sup>, where C₀ is the starting length, to find T₂.',
+row after each wait. Fit C = C₀e<sup>−t/T₂</sup>, where C₀ is the starting length, to find T₂.',
    par:[['C0','starting length C₀',0.5,1.2,0.01,0.8,2],['T2','coherence time T₂',2,100,0.5,60,1,'µs']],
    f:function(x,P){return P.C0*Math.exp(-x/P.T2)},data:D2,x0:0,x1:60,y0:0,y1:1.1,xl:'waiting time t (µs)',yl:'coherence (sideways length)',tol:0.02,
    save:[['T2','Coherence time T₂','µs']],
@@ -942,4 +942,4 @@ CASE({id:'qm7',track:'qm',level:7,code:'QM-07',title:'Not Locally Real',
   {k:'calc',p:'Use your measured lifetime. What fraction of the atoms are still excited 100 ns after the pulse?',a:function(V){return Math.exp(-100/tV(V))},tol:0.03,u:'',hints:['N/N₀ = e<sup>−t/τ</sup> with t = 100 ns.'],e:'e<sup>−100/26.2</sup> = e<sup>−3.8</sup> ≈ 0.022, about 2%. That\'s why the lab waits about 100 ns before trying again: by then nearly every atom has decayed.'},
   {k:'draw',tag:'SKETCH',p:'Sketch |c<sub>f</sub>|² against ω<sub>fi</sub> at an early time, and again at twice that time, on the same axes.',guide:'axes',ax:['ω_fi','|c_f|²'],
    look:[['curve',2,'Two peaks drawn'],['up',1,'A rising side'],['strokes',2,'Both times shown']],
-   model:svg(axes('ω_fi','|c_f|²')+'<line x1="168" y1="180" x2="168" y2="14" stroke="#5fd4ff" s
+   model:svg(axes('ω_fi','|c_f|²')+'<line x1="168" y1="180" x2="168" y2="14" stroke="#5fd4ff" stroke-width="1" stroke-da
