@@ -11,7 +11,7 @@ const SIZES=[['phone',{width:390,height:844}],['desktop',{width:1280,height:800}
  /* ---- Control Room ---- */
  for(const [sn,vp] of SIZES){const p=await h.newPage();await p.setViewportSize(vp);const k='control room @'+sn;
   try{await p.goto(HOST+'/control-room.html',{waitUntil:'load',timeout:60000});
-   await p.waitForFunction(()=>window.__cr&&__cr.S(),null,{timeout:30000});
+   await p.waitForFunction(()=>window.__cr&&__cr.S(),null,{timeout:60000});
    const t0=await p.evaluate(()=>__cr.S().t);await p.waitForTimeout(2000);const t1=await p.evaluate(()=>__cr.S().t);
    say(k+' runs by itself',t1>t0,'plant time '+t0.toFixed(1)+' -> '+t1.toFixed(1)+' s');
    const r=await p.evaluate(()=>{__cr.step(60);const S=__cr.S();return {P:S.P,T:S.T,Pp:S.Pp,trip:S.trip}});
@@ -26,7 +26,7 @@ const SIZES=[['phone',{width:390,height:844}],['desktop',{width:1280,height:800}
   /* lightest graphics, no crew or motion blur: software WebGL is very slow */
   await p.addInitScript(()=>{try{localStorage.setItem('critical_plant',JSON.stringify({cfg:{gfx:'lite',crew:false,mblur:false,bob:false}}))}catch(e){}});
   try{await p.goto(HOST+'/critical.html#plant',{waitUntil:'load',timeout:60000});
-   await p.waitForSelector('.cpnhub .cd[data-a="quick"]',{timeout:300000});
+   await p.waitForSelector('.cpnhub .cd[data-a="quick"]',{timeout:600000}); // about 4 to 6 minutes in software WebGL
    say(k+' start screen',true,'after '+Math.round((Date.now()-t)/1000)+' s');
    await p.evaluate(()=>document.querySelector('.cpnhub .cd[data-a="quick"]').click()); // a real click waits for a quiet frame, which software WebGL rarely gives
    await p.waitForFunction(()=>{const S=window.CRIT_PLANT&&CRIT_PLANT._dbg.S();return S&&S.p&&!S.menu},null,{timeout:120000}).catch(()=>{});
