@@ -5,9 +5,10 @@
 'use strict';
 if (window.CRIT_ORBIT) return;
 
-var RI = 1.5, RO = 2.9, K_ORB = 0.55, SINK_R = 2.2;
+var RI = 1.5, RO = 2.9, K_ORB = 0.55, SINK_R = 1.0;
 var BASES = [3.0, 3.8, 4.6, 5.4, 6.2, 7.0];
 var AMBER = '#e8a33d';
+var HS = 0.5; /* world radius of the hole: the shader works in hole radii, the stars in world units */
 
 function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
 function sstep(a, b, x) { var t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }
@@ -22,7 +23,7 @@ function orbPos(r, base, ph, inc, t) { var a = ph + t * K_ORB * Math.pow(base, -
 var OCC = [
 'float holeVis(vec3 mv) {',
 '  vec3 hv = (viewMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz; float hd = length(hv);',
-'  float angH = asin(min(1.0 / hd, 0.999));',
+'  float angH = asin(min(' + HS.toFixed(3) + ' / hd, 0.999));',
 '  float ang = acos(clamp(dot(normalize(mv), normalize(hv)), -1.0, 1.0));',
 '  float behind = step(hd, dot(mv, hv / hd));',
 '  return 1.0 - behind * (1.0 - smoothstep(angH * 0.97, angH * 1.1, ang));',
@@ -57,7 +58,7 @@ OCC, ORBIT_GLSL,
 '    vec3 cRed = vec3(0.353, 0.102, 0.055);',
 '    col = mix(cRed, vec3(1.0, 0.95, 0.88), smoothstep(0.05, 0.4, s));',
 '    float pulse = 0.5 + 0.5 * sin(uTime * 3.0);',
-'    size = (4.0 + 8.5 * s * s) * persp * (1.0 + aSel * 0.45) * (1.0 + aRecent * 0.3 * pulse);',
+'    size = (2.5 + 5.2 * s * s) * persp * (1.0 + aSel * 0.45) * (1.0 + aRecent * 0.3 * pulse);',
 '    alpha = (0.75 + 0.25 * s) * (0.92 + 0.08 * sin(uTime * 1.3 + aPhase * 7.0)) * (1.0 + aRecent * 0.6 * pulse);',
 '    vS = s;',
 '#ifdef GLOW',
@@ -149,7 +150,7 @@ var BH_FS = [
 '#endif',
 'precision highp float;',
 'uniform vec3 uCam, uRight, uUp, uFwd; uniform float uTanV, uAspect, uTime, uPxW, uLens, uExposure; uniform vec2 uRes;',
-'const float RI = ' + RI.toFixed(2) + ', RO = 4.4, PI = 3.14159265;',
+'const float RI = ' + RI.toFixed(2) + ', RO = 15.0, PI = 3.14159265;',
 'float h21(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }',
 'float h11(float x) { return fract(sin(x * 127.1) * 43758.5453); }',
 'float h31(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }',
@@ -178,7 +179,7 @@ var BH_FS = [
 '  return 0.62 * vnP(vec2(a * 36.0, R * 26.0), 36.0) + 0.38 * vnP(vec2(a * 110.0, R * 70.0 + 7.0), 110.0); }',
 'vec4 disc(vec2 xz, float t, vec3 vd, float fr) {',
 '  float R = length(xz);',
-'  float inner = mix(smoothstep(RI - 0.06, RI + 0.08, R), smoothstep(RI - 0.12, RI + 0.55, R), fr), outer = 1.0 - smoothstep(RO * 0.4, RO, R); outer *= outer;',
+'  float inner = mix(smoothstep(RI - 0.06, RI + 0.08, R), smoothstep(RI - 0.12, RI + 0.55, R), fr), outer = 1.0 - smoothstep(RO * 0.25, RO, R); outer *= outer;',
 '  float rr = R * 40.0;',
 '  float fw = fwidth(rr); float f1 = 1.0 - smoothstep(0.25, 0.8, fw), f2 = 1.0 - smoothstep(0.1, 0.4, fw);',
 '  float n = 0.55 * mix(0.5, vn1(rr), 1.0 - smoothstep(0.6, 1.5, fw)) + 0.30 * mix(0.5, vn1(rr * 2.7 + 3.1), f1);',
@@ -187,21 +188,21 @@ var BH_FS = [
 '#else',
 '  n += 0.15 * 0.5;',
 '#endif',
-'  float rings = pow(smoothstep(0.18, 0.85, n), 1.6);',
+'  float rings = pow(smoothstep(0.3, 0.72, n), 1.3);',
 '  float ang = atan(xz.y, xz.x) / (2.0 * PI) + 0.5;',
 '  float om = 0.42 * pow(R, -0.5) / (2.0 * PI);',
 '  float T0 = 34.0, p0 = fract(t / T0), p1 = fract(t / T0 + 0.5), w0 = abs(1.0 - 2.0 * p0), w1 = 1.0 - w0;',
 '  float sn = (w0 * ns(ang, R, om * p0 * T0) + w1 * ns(ang, R, om * p1 * T0));',
 '  sn = 0.5 + (sn - 0.5) / max(sqrt(w0 * w0 + w1 * w1), 0.7);',
 '  float streak = smoothstep(0.2, 0.85, sn);',
-'  float dens = rings * (0.55 + 0.45 * streak);',
-'  float prof = pow(RI / R, 1.7);',
+'  float dens = rings * (0.45 + 0.55 * streak) + 0.12 * rings;',
+'  float prof = pow(RI / R, 1.05);',
 '  vec3 vel = normalize(vec3(-xz.y, 0.0, xz.x));',
-'  float beta = 0.5 / sqrt(R);',
+'  float beta = 0.72 / sqrt(R);',
 '  float D = 1.0 / (1.0 - beta * dot(vel, vd));',
 '  float Tm = pow(RI / R, 0.9);',
-'  float inten = clamp(pow(D, 3.0), 0.25, 3.0);',
-'  vec3 col = ramp(Tm * D * (0.55 + 0.75 * dens)) * inten * (0.4 + 1.3 * dens) * (0.6 + 2.2 * prof);',
+'  float inten = clamp(pow(D, 3.0), 0.2, 6.0);',
+'  vec3 col = ramp(Tm * D * (0.55 + 0.75 * dens)) * inten * (0.4 + 1.3 * dens) * (0.8 + 3.0 * prof);',
 '  float al = inner * outer * clamp((0.05 + dens) * prof * 3.2, 0.0, 1.0);',
 '  return vec4(col * (1.0 + 0.7 * fr), al * (1.0 - 0.1 * fr)); }',
 'void main() {',
@@ -220,7 +221,7 @@ var BH_FS = [
 '    float bd = dot(dir, Nb) / 0.32; float band = exp(-bd * bd);',
 '    float neb = band * (0.35 + 0.65 * f) + 0.15 * f * f;',
 '    float m2 = vn3(dir * 3.7 + 11.0);',
-'    col += mix(vec3(0.16, 0.11, 0.08), vec3(0.05, 0.07, 0.12), m2) * neb * 6.4;',
+'    col += mix(vec3(0.22, 0.15, 0.10), vec3(0.09, 0.08, 0.09), m2) * neb * 8.0;',
 '  }',
 '  if (!cap && abs(rd2.y) > 1e-4) {',
 '    float t2 = -q.y / rd2.y;',
@@ -232,7 +233,7 @@ var BH_FS = [
 '  vec3 vel = normalize(vec3(-qn.z, 0.0, qn.x) + vec3(1e-4, 0.0, 0.0)); float cosA = dot(vel, normalize(ro - qn));',
 '  float bo = clamp(0.62 + 0.9 * cosA, 0.25, 1.45);',
 '  float ex = (b - 1.02) / (0.004 + pw);',
-'  float ring = 2.2 * exp(-ex * ex) + 0.25 * exp(-pow((b - 1.05) / 0.05, 2.0));',
+'  float ring = 2.2 * exp(-ex * ex) + 0.25 * exp(-pow((b - 1.05) / 0.05, 2.0)) + 0.45 * exp(-pow((b - 1.11) / 0.012, 2.0)) + 0.3 * exp(-pow((b - 1.19) / 0.01, 2.0));',
 '  vec3 base = col * smoothstep(1.0 - pw, 1.0 + pw, b);',
 '  col = base + vec3(1.0, 0.93, 0.80) * ring * bo;',
 '  { vec3 qn2 = q / max(b, 1e-4); float ll = clamp(dot(qn2, normalize(-uRight - uUp)) * 0.5 + 0.5, 0.0, 1.0); col += vec3(1.0, 0.62, 0.28) * 0.35 * ll * ll * exp(-abs(b - 1.0) * 14.0) * step(b, 1.0); }',
@@ -243,7 +244,7 @@ var BH_FS = [
 '      if (tj > 0.0 && !(cap && tj > tc)) {',
 '        float dj = length(ro + rd * tj - ax * s); float w = 0.016 + 0.008 * abs(s);',
 '        float I = exp(-pow(dj / w, 2.0)) * smoothstep(1.05, 1.6, abs(s)) * exp(-abs(s) / 14.0) * (0.75 + 0.25 * vn1(abs(s) * 3.0 - uTime * 4.0));',
-'        float gl = exp(-pow(dj / (w * 5.0), 2.0)) * smoothstep(1.05, 1.6, abs(s)) * exp(-abs(s) / 14.0); col += vec3(0.55, 0.72, 1.0) * (0.3 * I + 0.1 * gl);',
+'        float gl = exp(-pow(dj / (w * 5.0), 2.0)) * smoothstep(1.05, 1.6, abs(s)) * exp(-abs(s) / 14.0); col += vec3(0.55, 0.72, 1.0) * (0.13 * I + 0.07 * gl);',
 '      }',
 '    }',
 '  }',
@@ -364,7 +365,7 @@ function mount(container, opts) {
   var overlay, xh, labelEls = [], g2 = null;
   var bgDirs = [], r0 = rng(77);
   for (var bi = 0; bi < 600; bi++) { var u = r0() * 2 - 1, ph = r0() * Math.PI * 2, sq = Math.sqrt(1 - u * u); bgDirs.push([sq * Math.cos(ph), u, sq * Math.sin(ph), Math.pow(r0(), 3)]); }
-  function defaults() { var land = (container.clientWidth || 1) / (container.clientHeight || 1) >= 0.8; S.dist = S.distT = land ? 14.5 : 16; S.yaw = 0.55; S.pitch = 0.30; S.tgt = [0, 0, 0]; }
+  function defaults() { var land = (container.clientWidth || 1) / (container.clientHeight || 1) >= 0.8; S.dist = S.distT = land ? 11 : 13; S.yaw = 0.55; S.pitch = 0.22; S.tgt = [0, 0, 0]; }
   if (getComputedStyle(container).position === 'static') container.style.position = 'relative';
   container.style.overflow = 'hidden'; container.style.background = '#000';
   overlay = document.createElement('div'); overlay.style.cssText = 'position:absolute;inset:0;pointer-events:none;overflow:hidden;font:500 10px/1 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.09em;text-transform:uppercase';
@@ -392,7 +393,7 @@ function mount(container, opts) {
     var v = [P[0] - c.C[0], P[1] - c.C[1], P[2] - c.C[2]], hv = [-c.C[0], -c.C[1], -c.C[2]], hd = c.hd;
     if (dot(v, hv) / hd <= hd) return false;
     var ang = Math.acos(clamp(dot(v, hv) / (Math.sqrt(dot(v, v)) * hd), -1, 1));
-    return ang < Math.asin(Math.min(1 / hd, 0.999)) * 1.03;
+    return ang < Math.asin(Math.min(HS / hd, 0.999)) * 1.03;
   }
   function starPos(s, t) { return orbPos(orbR(s.base, s.str, s.seed), s.base, s.phase, s.inc, t); }
 
@@ -406,14 +407,14 @@ function mount(container, opts) {
     var gidx = {}; gl.forEach(function (g, i) { gidx[g.id] = i; });
     var gOf = function (o) { var id = o.group != null ? o.group : o.subject; if (gidx[id] == null) { gidx[id] = gl.length; gl.push({ id: id, name: String(id) }); } return gidx[id]; };
     var sg = st.map(gOf), dg = du.map(gOf), G = Math.max(1, gl.length);
-    var GP = gl.map(function (g, gi) { var h = rng(hashStr('g' + g.id)); return { phi: gi / G * 6.2832 + 0.4 * h(), base: 3.9 + 2.0 * ((gi * 0.618) % 1), inc: -0.35 + 1.5 * ((gi * 0.37) % 1) }; });
+    var GP = gl.map(function (g, gi) { var h = rng(hashStr('g' + g.id)); return { phi: gi / G * 6.2832 + 0.4 * h(), base: 1.9 + 1.8 * ((gi * 0.618) % 1), inc: -0.3 + 1.6 * ((gi * 0.37) % 1) }; });
     S.stars = st.map(function (o, k) {
       var h = rng(hashStr(o.lid)), gi = sg[k], P = GP[gi];
-      return { lid: o.lid, subject: o.subject, title: o.title, si: gi, gi: gi, base: P.base, str: clamp(o.strength == null ? 0.5 : o.strength, 0, 1), phase: P.phi + gauss(h) * 0.13, inc: P.inc + gauss(h) * 0.10, seed: h() * 2 - 1, dim: 1, lit: 1, next: !!o.next, recent: clamp(o.recent || 0, 0, 1) };
+      return { lid: o.lid, subject: o.subject, title: o.title, si: gi, gi: gi, base: P.base, str: clamp(o.strength == null ? 0.5 : o.strength, 0, 1), phase: P.phi + gauss(h) * 0.30, inc: P.inc + gauss(h) * 0.16, seed: h() * 2 - 1, dim: 1, lit: 1, next: !!o.next, recent: clamp(o.recent || 0, 0, 1) };
     });
     S.dust = du.map(function (o, k) {
       var h = rng(hashStr('d' + o.lid)), gi = dg[k], P = GP[gi];
-      return { lid: o.lid, subject: o.subject, si: gi, gi: gi, base: P.base, str: 0.5, phase: P.phi + gauss(h) * 0.55, inc: P.inc + gauss(h) * 0.3, seed: (h() * 2 - 1) * 2.5, dim: 1, lit: 1, next: !!o.next, recent: 0 };
+      return { lid: o.lid, subject: o.subject, si: gi, gi: gi, base: P.base, str: 0.5, phase: P.phi + gauss(h) * 0.7, inc: P.inc + gauss(h) * 0.5, seed: (h() * 2 - 1) * 2.5, dim: 1, lit: 1, next: !!o.next, recent: 0 };
     });
     S.byLid = {}; S.stars.forEach(function (s) { S.byLid[s.lid] = s; });
     S.groups = gl.map(function (g, gi) { return { id: g.id, name: g.name, n: 0, gi: gi }; });
@@ -536,7 +537,7 @@ function mount(container, opts) {
       var mkMat = function (vs, fs, u) { return new THREE.ShaderMaterial({ uniforms: u, vertexShader: vs, fragmentShader: fs, transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending }); };
       var us = common(); us.uDust = { value: 0 }; us.uNext = { value: calm ? 0 : 1 };
       var ud = common(); ud.uDust = { value: 1 }; ud.uNext = { value: calm ? 0 : 1 };
-      var ub = common(); var ut = common(); ut.uSeg = { value: 6 }; ut.uAlpha = { value: 0.085 };
+      var ub = common(); var ut = common(); ut.uSeg = { value: 6 }; ut.uAlpha = { value: 0.12 };
       var mats = { star: mkMat(STAR_VS, STAR_FS, us), dust: mkMat(STAR_VS, STAR_FS, ud), bg: mkMat(BG_VS, BG_FS, ub), thr: mkMat(THREAD_VS, THREAD_FS, ut) };
       mats.glow = mkMat(STAR_VS, STAR_FS, us); mats.glow.defines = { GLOW: '' };
       var BGN = 4000, bgPos = new Float32Array(BGN * 3), bgB = new Float32Array(BGN), bgC = new Float32Array(BGN), bgT = new Float32Array(BGN), r1 = rng(78);
@@ -586,11 +587,11 @@ function mount(container, opts) {
     S.dirty = true; schedule();
   }
   function resetCam() {
-    var d = S.w / S.h >= 0.8 ? 14.5 : 16;
+    var d = S.w / S.h >= 0.8 ? 11 : 13;
     S.sel = null; syncAttrs('stars'); S.selFrom = S.selBlend; S.selK = 0; S.vy = S.vp = 0;
     S.focusG = null;
-    if (calm) { S.yaw = 0.55; S.pitch = 0.30; S.dist = S.distT = d; S.selBlend = 0; S.selK = null; S.tgt = [0, 0, 0]; }
-    else S.tween = { k: 0, yaw: S.yaw, pitch: S.pitch, dist: S.dist, ty: 0.55, tp: 0.30, td: d, tg0: S.tgt.slice(), tg1: [0, 0, 0] };
+    if (calm) { S.yaw = 0.55; S.pitch = 0.22; S.dist = S.distT = d; S.selBlend = 0; S.selK = null; S.tgt = [0, 0, 0]; }
+    else S.tween = { k: 0, yaw: S.yaw, pitch: S.pitch, dist: S.dist, ty: 0.55, tp: 0.22, td: d, tg0: S.tgt.slice(), tg1: [0, 0, 0] };
     S.distT = d; S.dirty = true; schedule();
   }
 
@@ -746,8 +747,8 @@ function mount(container, opts) {
     var cam = A.cam, U = A.bhU;
     cam.fov = 2 * Math.atan(c.tanV) * 180 / Math.PI; cam.aspect = c.aspect; cam.position.set(c.C[0], c.C[1], c.C[2]); cam.up.set(0, 1, 0);
     cam.lookAt(S.tgt[0], S.tgt[1], S.tgt[2]); cam.updateProjectionMatrix(); cam.updateMatrixWorld(true);
-    U.uCam.value.set(c.C[0], c.C[1], c.C[2]); U.uRight.value.set(c.right[0], c.right[1], c.right[2]); U.uUp.value.set(c.up[0], c.up[1], c.up[2]); U.uFwd.value.set(c.fwd[0], c.fwd[1], c.fwd[2]);
-    U.uTanV.value = c.tanV; U.uAspect.value = c.aspect; U.uTime.value = S.time; U.uPxW.value = 2 * c.tanV * c.hd / S.h * 1.2;
+    U.uCam.value.set(c.C[0] / HS, c.C[1] / HS, c.C[2] / HS); U.uRight.value.set(c.right[0], c.right[1], c.right[2]); U.uUp.value.set(c.up[0], c.up[1], c.up[2]); U.uFwd.value.set(c.fwd[0], c.fwd[1], c.fwd[2]);
+    U.uTanV.value = c.tanV; U.uAspect.value = c.aspect; U.uTime.value = S.time; U.uPxW.value = 2 * c.tanV * c.hd / S.h * 1.2 / HS;
     var pr = renderer.getPixelRatio();
     if (A.thr && A.thrSeg !== segN()) buildThreads();
     if (A.glow) A.glow.visible = tierB() < 2;
