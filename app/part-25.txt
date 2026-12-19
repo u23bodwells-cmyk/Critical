@@ -1,4 +1,6 @@
-p?1:-1,u:0,j:[(Math.random()-0.5)*0.16,(Math.random()-0.5)*0.16,(Math.random()-0.5)*0.16]})}
+th.min(0.5,(now-run.last)/1000);run.last=now;run.el+=dt;
+   if(run.ph==='ev'){fr=Math.min(1,run.el/run.EV);var v=cur();trail.push(v);if(trail.length>160)trail.shift();if(fr>=1){run.ph='me';run.el=0}}
+   else{var want=Math.min(run.N,Math.floor(run.el/run.ME*run.N));while(run.made<want){var up=Math.random()<run.p;run.made++;dots.push({s:up?1:-1,u:0,j:[(Math.random()-0.5)*0.16,(Math.random()-0.5)*0.16,(Math.random()-0.5)*0.16]})}
     dots.forEach(function(d){if(d.u<1){d.u+=dt/0.45;if(d.u>=1){d.u=1;if(d.s>0)res.U++;else res.D++}}});tally();
     if(run.made>=run.N&&dots.every(function(d){return d.u>=1})){var r=run;run=null;if(r.done)r.done(res);return}}
    setTimeout(step,30)}
@@ -951,6 +953,4 @@ CASE({id:'qm4',track:'qm',level:4,code:'QM-04',title:'The Element That Wasn\'t',
  var AX='stroke="#5fd4ff" stroke-width="2" fill="none"',TX='fill="#bfe3ff" font-size="12" font-family="ui-monospace,monospace"';
  function svg(inner){return '<svg viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg">'+inner+'</svg>'}
  function arr(x1,y1,x2,y2,col,lab,lx,ly){var a=Math.atan2(y2-y1,x2-x1),h=10;return '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+col+'" stroke-width="3"/><path d="M'+x2+' '+y2+' L'+(x2-h*Math.cos(a-0.4)).toFixed(1)+' '+(y2-h*Math.sin(a-0.4)).toFixed(1)+' L'+(x2-h*Math.cos(a+0.4)).toFixed(1)+' '+(y2-h*Math.sin(a+0.4)).toFixed(1)+'Z" fill="'+col+'"/>'+(lab?'<text x="'+lx+'" y="'+ly+'" '+TX+' fill="'+col+'">'+lab+'</text>':'')}
- function wavy(x1,y1,x2,y2,col){var d='',L=Math.hypot(x2-x1,y2-y1),nx=-(y2-y1)/L,ny=(x2-x1)/L;for(var i=0;i<=60;i++){var u=i/60,w=Math.sin(u*Math.PI*10)*6;d+=(i?'L':'M')+(x1+(x2-x1)*u+nx*w).toFixed(1)+' '+(y1+(y2-y1)*u+ny*w).toFixed(1)}return '<path d="'+d+'" stroke="'+col+'" stroke-width="3" fill="none"/>'}
- function dot(x,y,col,lab,lx,ly){return '<circle cx="'+x+'" cy="'+y+'" r="6" fill="'+col+'"/>'+(lab?'<text x="'+lx+'" y="'+ly+'" '+TX+' fill="'+col+'">'+lab+'</text>':'')}
- function ballSvg(cx,cy,r){re
+ function wavy(x1,y1,x2,y2,col){var d='',L=Math.hypot(x2-x1,y2-y1),nx=-(y2-y1)/L,ny=(x2-x1)/L;for(var i=0;i<=60;i++){var u=i/60,w=Math.sin(u*Math.PI*10)*6;d+=(i?'L':'M')+(x1

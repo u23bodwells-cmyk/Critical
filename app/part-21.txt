@@ -1,3 +1,6 @@
+-------- quick checks: a teach card that nothing asks about gets a fill-the-gap question straight after it ----------
+   built when the lesson is played (the lesson itself is untouched, and every original card keeps its usual key),
+   from the card's own key terms in bold, with other key terms from the same unit as the wrong options */
 var QC_SKIP=/key points|summary|in short|recap|remember|well done|what'?s next|coming up|you'?ve just|the plan|why this matters|exam technique/i;
 function qcTerms(h){var d=document.createElement('div');d.innerHTML=h;return [].map.call(d.querySelectorAll('b,strong'),function(b){return qcClean(b.textContent)}).filter(qcOk)}
 function qcClean(t){return String(t||'').replace(/\s+/g,' ').replace(/^[\s:;,.(]+|[\s:;,.)]+$/g,'').trim()}
@@ -1046,6 +1049,4 @@ function bedHome(){var D=bedMerged(),xp=(S.hist&&S.hist[D.d])||0,acc=D.asked?Mat
   (D.lessons.length?'<ul class="bedls">'+D.lessons.map(function(z){return '<li>✓ '+qcEsc(bedPlain(z.t))+'</li>'}).join('')+'</ul>':'')+
   ((S.streak||0)>0?'<p class="bedmood">🔥 '+S.streak+'-day streak.</p>':'')+'</div>'+
   '<div class="bedcard"><h2>'+(qs.length?qs.length+' questions, about 5 minutes':'Nothing to review tonight')+'</h2><p class="bedmood">'+(qs.length?(D.miss.length?'Each one is like something you got wrong today: the same idea, but a different question.':'Questions from what you\'ve been learning, to settle it before sleep.'):'Do a lesson tomorrow and tonight\'s review will be ready for you then.')+'</p>'+(qs.length?'<button type="button" class="bedgo" id="bedGo">Start</button>':'<button type="button" class="bedgo" data-a="close2">Good night</button>')+'</div>'+
-  '<p class="bedtip">Reviewing just before sleep helps your brain keep what you learned. Keep the screen dim and stop when you\'re done.</p></div>';
- bedWire();var g=bedEl.querySelector('#bedGo');if(g)g.onclick=function(){bedRun(qs,0,0,[])};var c2=bedEl.querySelector('[data-a=close2]');if(c2)c2.onclick=bedClose}
-function bedRun(qs,i,right,missed){if(!bedEl)return;if(i>=qs.length){bedEnd(qs.length
+  '<p class="bedtip">Reviewing just before sleep helps your b

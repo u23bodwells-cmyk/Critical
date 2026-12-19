@@ -1,4 +1,8 @@
-ntentEditable))return;
+><span>'+r[1]+'</span><kbd>'+r[0]+'</kbd></div>'}).join('')+'</div>';
+o.addEventListener('click',function(e){if(e.target===o)helpClose()});document.body.appendChild(o)}
+document.addEventListener('keydown',function(e){
+if(e.ctrlKey||e.metaKey||e.altKey)return;
+var t=e.target,tag=t&&t.tagName;if(tag==='INPUT'||tag==='TEXTAREA'||(t&&t.isContentEditable))return;
 if(helpOpen()){if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();helpClose()}return}
 var md=$('modal');if((md&&md.classList.contains('open'))||document.querySelector('.shmod')||document.querySelector('.calcsheet.open'))return;
 if(e.key==='Escape'){var p=$('player');if(p&&p.classList.contains('open')){e.preventDefault();$('pClose').click()}}

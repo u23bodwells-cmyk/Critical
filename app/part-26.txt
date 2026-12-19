@@ -1,4 +1,6 @@
-turn '<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="rgba(95,212,255,.06)" stroke="#5fd4ff" stroke-width="1.5"/><line x1="'+cx+'" y1="'+(cy-r-8)+'" x2="'+cx+'" y2="'+(cy+r+8)+'" stroke="#5fd4ff" stroke-width="1" stroke-dasharray="3 4"/><line x1="'+(cx-r-8)+'" y1="'+cy+'" x2="'+(cx+r+8)+'" y2="'+cy+'" stroke="#5fd4ff" stroke-width="1" stroke-dasharray="3 4"/>'}
++(x2-x1)*u+nx*w).toFixed(1)+' '+(y1+(y2-y1)*u+ny*w).toFixed(1)}return '<path d="'+d+'" stroke="'+col+'" stroke-width="3" fill="none"/>'}
+ function dot(x,y,col,lab,lx,ly){return '<circle cx="'+x+'" cy="'+y+'" r="6" fill="'+col+'"/>'+(lab?'<text x="'+lx+'" y="'+ly+'" '+TX+' fill="'+col+'">'+lab+'</text>':'')}
+ function ballSvg(cx,cy,r){return '<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="rgba(95,212,255,.06)" stroke="#5fd4ff" stroke-width="1.5"/><line x1="'+cx+'" y1="'+(cy-r-8)+'" x2="'+cx+'" y2="'+(cy+r+8)+'" stroke="#5fd4ff" stroke-width="1" stroke-dasharray="3 4"/><line x1="'+(cx-r-8)+'" y1="'+cy+'" x2="'+(cx+r+8)+'" y2="'+cy+'" stroke="#5fd4ff" stroke-width="1" stroke-dasharray="3 4"/>'}
  /* Day 1: the phase sweep, fraction "+" = ½(1 + r cos φ) with r = 0.80, 1000 qubits per setting */
  var D1=[[0,0.902],[30,0.843],[60,0.714],[90,0.494],[120,0.32],[150,0.158],[180,0.096],[210,0.156],[240,0.302],[270,0.507],[300,0.704],[330,0.823]];
  /* Day 2: the coherence after waiting t µs, C = e^(−t/T₂) with T₂ = 20 µs, plus noise */
@@ -931,6 +933,4 @@ CASE({id:'qm6',track:'qm',level:6,code:'QM-06',title:'The Missing Pages',
   return inst};
  /* the briefing's sneak peek: a loop of demo runs, ending each lap with a full CHSH test */
  CF.K.chsh.demo=function(box,c,alive){var M=chsh(box),runs=[{cfg:{src:'q',vis:1,a:0,b:0},t:'Alice and Bob both at 0°. Watch the lamps: every pair comes out opposite.'},{cfg:{src:'q',vis:1,a:0,b:60},t:'Bob turns to 60°. Now a quarter of the pairs come out the same.'},{cfg:{src:'q',vis:1,a:0,b:90},t:'At 90° apart the two sides look completely unrelated.'},{cfg:{src:'q',vis:1,chsh:[0,90,45,135]},t:'A full CHSH test on entangled pairs: four settings, one number. Local theories can never beat 2.'},{cfg:{src:'h',vis:1,chsh:[0,90,45,135]},t:'The same test with pairs that carry hidden instructions. Watch |S|.'}],k=0;
-  (function nx(){if(!alive())return;var r=runs[k%runs.length];k++;M.set(r.cfg);M.say('<b>Demo run '+k+':</b> '+r.t+' On Day '+c.days.length+' you\'ll predict every result first.');
-   var after=function(res){if(res&&res.S!=null)M.say('<b>Demo run '+k+':</b> |S| = '+Math.abs(res.S).toFixed(2)+(Math.abs(res.S)>2?', beyond anything a local theory allows.':', right at the local limit.')+' On Day '+c.days.length+' you\'ll predict it first.');setTimeout(nx,1800)};
-   if(r.cfg.ch
+  (function nx(){if(!alive())return;var r=runs[k%runs.length];k++;M.set(r.cfg);M.say('<b>Demo run '+k+':</b> '+r.t+' On Day '+c.days.length

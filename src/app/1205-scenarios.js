@@ -12,7 +12,8 @@ var SCN=(function(){
  function ver(){try{return String(APPV).split(' ')[0]}catch(e){return ''}}
  function script(src){return new Promise(function(res,rej){var s=document.createElement('script');s.src=src+'?v='+encodeURIComponent(ver());s.onload=res;s.onerror=function(){s.remove();rej(new Error(src))};document.head.appendChild(s)})}
  function json(u){return fetch(u+'?v='+encodeURIComponent(ver())).then(function(r){if(!r.ok)throw new Error(u);return r.json()})}
- function load(){if(LIB)return LIB;
+ var LOCAL=location.protocol==='file:'; /* a page opened from a file cannot fetch the shared files: the experiments need the website or the installed app */
+ function load(){if(LOCAL)return Promise.reject(new Error('file'));if(LIB)return LIB;
   LIB=Promise.all([window.CRIT_MODEL?0:script('core/plant-model.js'),window.CritRunner?0:script('shared/runner.js'),json('shared/signals.json'),json('shared/concepts.json'),json('shared/scenarios/index.json')])
    .then(function(r){SIG=r[2];CON=r[3];LIST=r[4].scenarios;return Promise.all(LIST.map(function(id){return json('shared/scenarios/'+id+'.json').then(function(s){SC[id]=s})}))})
    .catch(function(e){LIB=null;throw e});return LIB}
@@ -48,7 +49,7 @@ var SCN=(function(){
  function close(){stop();if(sh)sh.classList.remove('open')}
  function stop(){if(raf)cancelAnimationFrame(raf);raf=0;run=null}
  function open(id){ensure();sh.classList.add('open');box.innerHTML='<p class="scnmut">Loading the reactor model…</p>';
-  load().then(function(){if(id&&SC[id])show(id);else list()}).catch(function(){box.innerHTML='<p>The simulator files could not be loaded. Check your connection, then try again.</p><button class="scngo" type="button">Try again</button>';box.querySelector('button').onclick=function(){open(id)}})}
+  load().then(function(){if(id&&SC[id])show(id);else list()}).catch(function(){box.innerHTML='<p>'+(LOCAL?'The experiments need Critical opened from the website or the installed app, not from a saved file.':'The simulator files could not be loaded. Check your connection, then try again.')+'</p><button class="scngo" type="button">Try again</button>';box.querySelector('button').onclick=function(){open(id)}})}
 
  /* ---------- the list ---------- */
  function list(){stop();
@@ -120,7 +121,7 @@ var SCN=(function(){
   var at=$('cpnCard')||$('arnCard')||pg.querySelector('.hero');if(at&&at.parentNode)at.parentNode.insertBefore(c,at.nextSibling);else pg.insertBefore(c,pg.firstChild);
   c.querySelector('#scnGo').onclick=function(){open()}}
  /* a lesson's done screen offers the experiments for its unit */
- function doneLink(uid){load().then(function(){var ids=LIST.filter(function(id){return SC[id].lessons.some(function(l){return l.unit===uid})});var ds=document.querySelector('#pBody .done-screen');
+ function doneLink(uid){if(LOCAL)return;load().then(function(){var ids=LIST.filter(function(id){return SC[id].lessons.some(function(l){return l.unit===uid})});var ds=document.querySelector('#pBody .done-screen');
   if(!ids.length||!ds||ds.querySelector('.scndone'))return;var d=el('div','scndone');d.style.cssText='margin-top:14px;display:flex;flex-direction:column;gap:8px;align-items:center';
   d.innerHTML=ids.map(function(id){return '<button class="scngo" type="button" data-id="'+E(id)+'">🔬 Try it in the simulator: '+E(SC[id].title)+'</button>'}).join('');ds.appendChild(d);
   [].forEach.call(d.querySelectorAll('button'),function(b){b.onclick=function(){var c=$('pClose');try{if(typeof closePlayer==='function')closePlayer();else if(c)c.click()}catch(e){if(c)c.click()}open(b.dataset.id)}})}).catch(function(){})}
