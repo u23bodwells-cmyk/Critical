@@ -1,4 +1,11 @@
-="bednum">'+q.b.map(function(bb,k){return (bb.pre?'<span>'+bb.pre+'</span>':'')+'<input class="bedin'+(bb.sup?' sup':'')+'" inputmode="decimal" autocomplete="off" aria-label="'+qcEsc(bb.label||('Answer '+(k+1)))+'">'+(bb.post?'<span>'+bb.post+'</span>':'')}).join('')+'</div><button type="button" class="bedgo sm" id="bedChk">Check</button>';
+,right,missed);return}var q=qs[i],L='',dots='';for(var j=0;j<qs.length;j++)dots+='<i class="'+(j<i?'done':j===i?'now':'')+'"></i>';
+ bedEl.innerHTML='<div class="bedw">'+bedTop('Question '+(i+1)+' of '+qs.length)+'<div class="beddots">'+dots+'</div><div class="bedcard"><p class="bedk">'+qcEsc(q._why||'')+'</p><div class="bedq">'+q.p+'</div><div id="bedA"></div><div class="bedfb" id="bedFb"></div></div><button type="button" class="bedgo" id="bedNext" hidden>Next</button></div>';
+ bedWire();var A=bedEl.querySelector('#bedA'),fb=bedEl.querySelector('#bedFb'),nx=bedEl.querySelector('#bedNext'),done=false;
+ function fin(ok,ans){if(done)return;done=true;if(ok)right++;else missed.push(q);try{if(q._k)lxWeakBED(q._k,ok,false)}catch(e){}
+  fb.innerHTML=(ok?'<b class="bedok">✓ Yes, that\'s right.</b>':'<b class="bedno">Not quite.</b> The answer is <b>'+ans+'</b>.')+(q.e?'<div class="bede">'+q.e+'</div>':'');nx.hidden=false;nx.textContent=i+1>=qs.length?'Finish':'Next';try{nx.focus({preventScroll:true})}catch(e){}}
+ nx.onclick=function(){bedRun(qs,i+1,right,missed)};
+ if(q.o){var box=document.createElement('div');box.className='bedopts';A.appendChild(box);shuffle(q.o.map(function(_,k){return k})).forEach(function(k){var b=document.createElement('button');b.type='button';b.className='bedopt';b.innerHTML=q.o[k];b.onclick=function(){if(done)return;[].forEach.call(box.children,function(x){x.disabled=true});b.classList.add(k===0?'ok':'no');if(k!==0)[].forEach.call(box.children,function(x){if(x.innerHTML===q.o[0])x.classList.add('ok')});fin(k===0,q.o[0])};box.appendChild(b)})}
+ else{A.innerHTML='<div class="bednum">'+q.b.map(function(bb,k){return (bb.pre?'<span>'+bb.pre+'</span>':'')+'<input class="bedin'+(bb.sup?' sup':'')+'" inputmode="decimal" autocomplete="off" aria-label="'+qcEsc(bb.label||('Answer '+(k+1)))+'">'+(bb.post?'<span>'+bb.post+'</span>':'')}).join('')+'</div><button type="button" class="bedgo sm" id="bedChk">Check</button>';
   var ins=A.querySelectorAll('input'),chk=A.querySelector('#bedChk');
   function check(){var vals=[].map.call(ins,function(x){return parseNum(x.value)});if(vals.some(function(v){return isNaN(v)})){fb.textContent='Type a number in each box.';return}
    var ok=q.b.every(function(bb,k){var tol=bb.tol==null?0.01:Math.max(bb.tol,0.005);return bb.a===0?Math.abs(vals[k])<1e-9:Math.abs(vals[k]-bb.a)<=Math.abs(bb.a)*(tol+1e-9)});[].forEach.call(ins,function(x){x.disabled=true});chk.remove();
@@ -1040,13 +1047,4 @@ var MIS={
  k1:['Delayed neutrons are so few that they don\'t matter.',0,'Only about 0.65% are delayed, but they slow the reactor\'s response from milliseconds to seconds. That\'s what makes it controllable.'],
  k5:['Decay heat drops to zero within an hour of shutdown.',0,'It\'s still about 1% after a few hours and matters for weeks. That\'s why the Fukushima reactors overheated after losing power.'],
  p2:['Lead is a good shield against neutrons.',0,'Lead is great for gamma rays but poor for neutrons. Neutrons need light nuclei (water, concrete, plastic) to slow them, plus an absorber like boron.'],
- e3:['E = mc² only applies to nuclear reactions.',0,'It applies to everything. In chemistry the mass change is far too small to measure; in nuclear reactions it\'s about a million times bigger.'],
- m1:['10⁻³ is a negative number.',0,'It\'s 0.001, a small positive number. The minus is in the power, not the number.'],
- m3:['log(a + b) = log a + log b',0,'The rule is log(ab) = log a + log b. Logs turn multiplying into adding, not adding into adding.'],
- s2:['The pressuriser is completely full of water.',0,'It\'s part water, part steam. Heaters and sprays grow or shrink the steam bubble to control the pressure.'],
- 't2-1-2':['A beta particle comes from the atom\'s electron shells.',0,'A beta-minus particle is made in the nucleus when a neutron turns into a proton.'],
- 't2-2-2':['A nucleus\'s cross section is just its physical size.',0,'It\'s an effective target area that depends on the neutron\'s energy. Xe-135\'s is millions of times bigger than its real size.'],
- 't2-3-3':['A bigger core leaks a smaller fraction of its neutrons.',1,'True. Volume grows faster than surface area, so a bigger core keeps more of its neutrons.'],
- 't3-2-1':['Xenon disappears as soon as the reactor shuts down.',0,'It builds up for several hours after shutdown, from iodine-135 decaying, before decaying away over a day or two.'],
- 'qm1-1-1':['Light needs a medium to travel through, like sound does.',0,'Light is an electromagnetic wave and crosses empty space. That\'s how sunlight reaches us.'],
- 'qm1-1-2':['Brighter light knocks out faster electrons.',0,'Brighter means more photons, so more electrons, but each photon\'s energy depends only on f
+ e3:['E = mc² only applies to

@@ -25,8 +25,9 @@ One idea for each scenario, and 5 to 15 minutes of real time.
 | `load-follow` | The turbine leads | `fb.moderator` | All three |
 | `odd-one-out` | Which meter is lying? | `inst.noise` | Critical Point |
 | `big-break` | The biggest pipe breaks | `safe.depth` | Critical Point |
+| `first-critical` | Creeping up on critical | `kin.critical` | Critical Point, study app |
 
-**Built (19 December 2026):** all seven are in `shared/scenarios/`, tested by `tests/physics/scenarios.test.js`, and playable in the study app under Learn → Simulator experiments (`src/app/1205-scenarios.js`). They run on the reference model, not the study app's smaller one.
+**Built (19 December 2026):** all eight are in `shared/scenarios/`, tested by `tests/physics/scenarios.test.js`, and playable in the study app under Learn → Simulator experiments (`src/app/1205-scenarios.js`). They run on the reference model, not the study app's smaller one.
 
 ## Example: The heat that won't stop
 

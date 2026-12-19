@@ -50,7 +50,7 @@
     });
     return errs;
   }
-  var STATS = ['max', 'min', 'mean', 'final', 'first', 'at', 'timeOfMax', 'timeOfMin', 'range', 'change', 'period'];
+  var STATS = ['max', 'min', 'mean', 'final', 'first', 'at', 'timeOfMax', 'timeOfMin', 'range', 'change', 'period', 'ratio'];
   var EVENTS = { trip: [], setLoad: ['mw'], moveRods: ['steps'], fault: ['name', 'on'], instrument: ['id', 'on'] };
   function validateScenario(sc, ctx) { // ctx = { signals: [ids], concepts: [ids] }
     var errs = [], id = sc && sc.id, w = 'scenario ' + (id || '?');
@@ -61,6 +61,7 @@
     need(isStr(sc.title), 'needs a "title"');
     need(Array.isArray(sc.concepts) && sc.concepts.length && sc.concepts.every(function (c) { return (ctx.concepts || []).indexOf(c) >= 0; }), '"concepts" must list known concept ids');
     need(sc.start && isNum(sc.start.powerMW) && sc.start.powerMW >= 0, '"start.powerMW" must be a number');
+    need(!sc.start || sc.start.from == null || (isNum(sc.start.from) && isNum(sc.start.pc) && sc.start.from < sc.start.pc), '"start.from" must be a rod position below "start.pc"');
     need(!sc.start || sc.start.powerMW > 0 || isNum(sc.start.pc), 'a zero-power start needs "start.pc" (the control bank position to make critical at)');
     need(isNum(sc.seed), '"seed" must be a number');
     need(isNum(sc.duration) && sc.duration > 0, '"duration" (seconds) must be a positive number');
@@ -81,7 +82,7 @@
       if (c.stat === 'at' && !isNum(c.at)) errs.push(cw + ': stat "at" needs a time "at"');
       if (c.min == null && c.max == null && c.value == null) errs.push(cw + ': needs "min", "max" or (for measured) "value"');
     });
-    (sc.chart || []).forEach(function (pn, i) { if (!pn || !Array.isArray(pn.signals) || !pn.signals.length) return errs.push(w + ' chart panel #' + i + ': needs a list of signals'); if (pn.signals.length > 1) errs.push(w + ' chart panel #' + i + ': one signal per panel (two units on one axis mislead)'); pn.signals.forEach(function (g) { if (!sig[g]) errs.push(w + ' chart panel #' + i + ': unknown signal ' + JSON.stringify(g)); }); });
+    (sc.chart || []).forEach(function (pn, i) { if (!pn || !Array.isArray(pn.signals) || !pn.signals.length) return errs.push(w + ' chart panel #' + i + ': needs a list of signals'); if (pn.log && pn.invm) errs.push(w + ' chart panel #' + i + ': choose log or invm, not both'); if (pn.signals.length > 1) errs.push(w + ' chart panel #' + i + ': one signal per panel (two units on one axis mislead)'); pn.signals.forEach(function (g) { if (!sig[g]) errs.push(w + ' chart panel #' + i + ': unknown signal ' + JSON.stringify(g)); }); });
     var d = sc.debrief, pts = d && Array.isArray(d.rubric) ? d.rubric.map(function (r) { return r && r.points; }).join() : '';
     need(d && isStr(d.question) && pts === '0,1,2,3' && d.rubric.every(function (r) { return isStr(r.answer); }), '"debrief" needs a question and a "rubric" of four answers worth 0, 1, 2 and 3 points, in that order');
     need(Array.isArray(sc.lessons) && sc.lessons.length > 0 && sc.lessons.every(function (l) { return isStr(l.unit); }), '"lessons" must list units, each with a "unit" id');
@@ -114,6 +115,7 @@
     switch (name) {
       case 'max': return mx; case 'min': return mn; case 'range': return mx - mn;
       case 'mean': return b.reduce(function (s, x) { return s + x; }, 0) / b.length;
+      case 'ratio': return b[b.length - 1] / b[0];
       case 'final': return b[b.length - 1]; case 'first': return b[0]; case 'change': return b[b.length - 1] - b[0];
       case 'timeOfMax': return a[b.indexOf(mx)]; case 'timeOfMin': return a[b.indexOf(mn)];
       case 'at': var k = 0; a.forEach(function (x, j) { if (Math.abs(x - at) < Math.abs(a[k] - at)) k = j; }); return b[k];
@@ -168,6 +170,10 @@
       // without the block, any rise trips the reactor on source range high flux. Delayed-neutron precursors start in balance with the power.
       p.n = sc.start.n || 1e-6; for (var g = 0; g < 6; g++) p.c[g] = M.BI[g] * p.n / (M.GEN * M.LI[g]);
       p.srBlk = [true, true]; p.lnPrev = Math.log(p.n); p.sur = 0;
+      if (sc.start.from != null) { // start subcritical: rods back to "from", power held up only by the start-up source (source multiplication), source range live
+        p.pc = sc.start.from; M.setOverlap(p); var rho = M.rhoPcm(p) * 1e-5;
+        p.n = rho < 0 ? M.SRC * M.GEN / -rho : 1e-9; for (var g2 = 0; g2 < 6; g2++) p.c[g2] = M.BI[g2] * p.n / (M.GEN * M.LI[g2]);
+        p.srBlk = [false, false]; p.lnPrev = Math.log(p.n); }
     }
     p.sel = sc.start.rodMode || 'MAN'; // 'MAN': rods stay where the scenario puts them; 'AUTO': rod control follows temperature
     var byId = {}; signalsDoc.signals.forEach(function (s) { byId[s.id] = s; });
@@ -175,7 +181,7 @@
     var read = {}, out = { scenarioId: sc.id, schemaVersion: VERSION, seed: sc.seed, dt: dt, times: [], series: {}, events: [] };
     Object.keys(wanted).forEach(function (id) { if (!byId[id]) throw new Error('Scenario ' + sc.id + ' uses an unknown signal "' + id + '"'); read[id] = reader(byId[id], M); out.series[id] = []; });
     var due = opts.skipEvents ? [] : sc.events.slice().sort(function (a, b) { return a.at - b.at; }), jobs = [];
-    M.niTick(p, dt); // instruments read once before the first record, so meters do not start at 0
+    for (var w0 = 0; w0 < 300; w0++) M.niTick(p, 0.1); // 30 s for the meters to settle before the first record (the plant itself does not move)
     function record(t) { out.times.push(t); Object.keys(read).forEach(function (id) { out.series[id].push(read[id](p)); }); }
     var i = 0, R = { out: out, steps: steps, result: null, plant: p, step: function (n) {
       for (var m = 0; m < n && R.result === null; m++, i++) {

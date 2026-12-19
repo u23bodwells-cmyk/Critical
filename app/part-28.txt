@@ -1,4 +1,18 @@
- i.now{background:var(--amber)}'+
+ateElement('div');w.className='wrow';
+  w.innerHTML='<label for="oqSel">When you open Critical</label><select id="oqSel"><option value="on">Start with one question</option><option value="off">Show the menu</option></select>';
+  after.parentNode.insertBefore(w,after.nextSibling);$('oqSel').value=on()?'on':'off';
+  $('oqSel').onchange=function(){try{if(this.value==='off')localStorage.setItem(K,'off');else localStorage.removeItem(K)}catch(_){}try{SYNC.mark()}catch(_){}}}
+ var rr=renderReview;renderReview=function(){var r=rr.apply(this,arguments);try{row()}catch(e){if(window.console)console.error(e)}return r};
+ return {go:go,on:on}
+})();
+try{window.OPENQ=OPENQ}catch(_){}
+/* ---------- the stuck helper: guided mode after two misses on the same kind of question ----------
+   When a question type keeps beating you, it gets broken into small steps, each with one small answer, a hint
+   that gives the reason for that step, and kind feedback. You always finish by getting it right. Used by the
+   practice drills (WIDGETS.calcDrill) and the lesson's own question cards. Being stuck never costs the combo. */
+(function(){var css=document.createElement('style');css.textContent=
+ '.gd{margin-top:6px;border:1.5px dashed var(--line);border-radius:14px;padding:12px 14px;background:color-mix(in srgb,var(--panel) 92%,var(--glow,#0a9fd0) 8%)}'+
+ '.gdhd{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);font-weight:600}.gdhd .gddots{display:flex;gap:4px;margin-left:auto}.gddots i{width:18px;height:6px;border-radius:4px;background:var(--line)}.gddots i.on{background:var(--good-line)}.gddots i.now{background:var(--amber)}'+
  '.gddone{margin:8px 0 0;padding:0;list-style:none;font-size:15px}.gddone li{padding:3px 0;color:var(--muted)}.gddone li b{color:var(--good)}'+
  '.gdask{font-size:17px;margin:10px 0 6px;line-height:1.5}.gdline{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:20px}.gdline input{width:110px;font-size:20px;padding:9px 10px;border-radius:12px;border:2px solid var(--line)}'+
  '.gdline input.ok{border-color:var(--good-line)}.gdline input.meh{border-color:var(--amber)}.gdopts{display:flex;flex-direction:column;gap:8px}.gdopts .opt{text-align:left}'+
@@ -2050,16 +2064,4 @@ o.innerHTML='<div class="pkbox" role="dialog" aria-modal="true" aria-label="Keyb
 o.addEventListener('click',function(e){if(e.target===o)helpClose()});document.body.appendChild(o)}
 document.addEventListener('keydown',function(e){
 if(e.ctrlKey||e.metaKey||e.altKey)return;
-var t=e.target,tag=t&&t.tagName;if(tag==='INPUT'||tag==='TEXTAREA'||(t&&t.isContentEditable))return;
-if(helpOpen()){if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();helpClose()}return}
-var md=$('modal');if((md&&md.classList.contains('open'))||document.querySelector('.shmod')||document.querySelector('.calcsheet.open'))return;
-if(e.key==='Escape'){var p=$('player');if(p&&p.classList.contains('open')){e.preventDefault();$('pClose').click()}}
-else if(e.key==='?'){e.preventDefault();helpShow()}
-});
-})();
-UNITS.forEach(function(u){u.lessons.forEach(function(l){l.cards.forEach(function(c){if(c.t==='W'&&c.w==='calcDrill'&&c.par&&!c.par.rule&&c.e)c.par.rule=c.e})})});
-/* XP earned in other Critical apps (Chain) waits in critical_xp_inbox as {days:{'YYYY-MM-DD':xp}} until Critical is open, then lands here as normal XP on the day it was earned, so it counts for the streak, daily goal and season pass */
-(function(){var K='critical_xp_inbox';function take(){var o=null;try{o=JSON.parse(localStorage.getItem(K)||'null')}catch(e){}if(!o||!o.days)return;try{localStorage.removeItem(K)}catch(e){}
-  var t=today(),tot=0;Object.keys(o.days).sort().forEach(function(d){var n=Math.round(+o.days[d]||0);if(n<=0||!/^\d{4}-\d{2}-\d{2}$/.test(d)||d>t)return;tot+=n;if(d===t)addXP(n);else{S.xp+=n;S.hist[d]=(S.hist[d]||0)+n;pruneHist();save();updHeader()}});
-  if(tot){try{checkBadges()}catch(e){}try{toast('📱','+'+tot.toLocaleString('en-GB')+' XP from Chain','Your scrolling counts towards your season pass','quest')}catch(e){}}}
- setTimeout(take,1200);document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(take,300)});addEventListener('storage',funct
+var t=e.target,tag=t&&t.tagName;if(tag==='INPUT'||tag==='TEXTAREA'||(t&&t.isCo

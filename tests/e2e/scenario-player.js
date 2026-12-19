@@ -13,7 +13,7 @@ const OUT=process.argv[2];
  say('the Learn page has the experiments card',await p.evaluate(()=>!!document.querySelector('#scnCard #scnGo')));
  await p.click('#scnGo');await p.waitForSelector('.scnit',{timeout:30000});
  const items=await p.evaluate(()=>[...document.querySelectorAll('.scnit b')].map(b=>b.textContent));
- say('seven experiments are listed',items.length===7,items.join(' | '));
+ say('eight experiments are listed',items.length===8,items.join(' | '));
  await p.click('.scnit[data-id="step-100"]');
  say('Run waits for a prediction',await p.evaluate(()=>document.querySelector('[data-a=run]').disabled));
  await p.click('.scnopt[data-i="1"]');await p.click('[data-a=run]');
@@ -42,6 +42,19 @@ const OUT=process.argv[2];
  await p.waitForSelector('.scnafter .scnchk',{timeout:90000});
  const bb=await p.evaluate(()=>[...document.querySelectorAll('.scnchk li')].slice(0,5).map(li=>li.textContent));
  say('the big break passes every check in the browser',bb.length===5&&bb.every(t=>t.startsWith('✓')),bb.join(' / ').slice(0,220));
+ /* going critical: 1/M falls towards zero */
+ await p.evaluate(()=>SCN_OPEN('first-critical'));await p.waitForSelector('.scnopt[data-i="1"]',{timeout:30000});await p.click('.scnopt[data-i="1"]');await p.click('[data-a=run]');
+ await p.waitForSelector('.scnafter .scnchk',{timeout:90000});
+ const fc=await p.evaluate(()=>{const li=[...document.querySelectorAll('.scnchk li')].slice(0,3).map(l=>l.textContent);const rows=[...document.querySelectorAll('.scntab tr')].slice(1).map(r=>[...r.children].map(td=>td.textContent));const inv=rows.map(r=>parseFloat(r[2])).filter(isFinite);return {li,first:inv[1],last:inv[inv.length-1],h:[...document.querySelectorAll('.scnpanel h4')].map(h=>h.textContent)}});
+ say('going critical passes every check',fc.li.length===3&&fc.li.every(t=>t.startsWith('✓')),fc.li.join(' / ').slice(0,200));
+ say('the 1/M panel falls from 1 towards zero',fc.h[1].indexOf('1/M')>=0&&fc.first>0.9&&fc.first<1.1&&fc.last<0.35,'1/M '+fc.first+' -> '+fc.last);
+ /* a lesson's done screen offers its experiment */
+ await p.evaluate(()=>{const sh=document.querySelector('.scnsheet');if(sh)sh.classList.remove('open');const T=__T(),ui=T.UNITS.findIndex(u=>u.id==='statics');T.startLesson(ui,0)});await p.waitForTimeout(600);
+ await p.evaluate(()=>__T().finish());await p.waitForSelector('#pBody .done-screen .scndone button',{timeout:20000}).catch(()=>{});
+ const db=await p.evaluate(()=>[...document.querySelectorAll('#pBody .done-screen .scndone button')].map(b=>b.textContent));
+ say('a finished lesson offers its experiment',db.some(t=>/Creeping up on critical/.test(t)),db.join(' | '));
+ if(db.length){await p.evaluate(()=>document.querySelector('#pBody .done-screen .scndone button').click());await p.waitForSelector('.scnsheet.open .scnopt',{timeout:30000}).catch(()=>{});
+  say('the button closes the lesson and opens the experiment',await p.evaluate(()=>!document.querySelector('#player.open')&&/Creeping up on critical/.test(document.querySelector('.scnsheet.open h3')?document.querySelector('.scnsheet.open h3').textContent:'')))}
  const sw=await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1&&document.querySelector('.scnbox').scrollWidth<=document.querySelector('.scnbox').clientWidth+1);
  say('no sideways scrolling on a phone',sw);
  await finish(h,bad)})();

@@ -1,4 +1,16 @@
->200||!/^[A-Z0-9"“]/.test(sen)||!/[.!?"”]$/.test(sen))continue;
+var QC_SKIP=/key points|summary|in short|recap|remember|well done|what'?s next|coming up|you'?ve just|the plan|why this matters|exam technique/i;
+function qcTerms(h){var d=document.createElement('div');d.innerHTML=h;return [].map.call(d.querySelectorAll('b,strong'),function(b){return qcClean(b.textContent)}).filter(qcOk)}
+function qcClean(t){return String(t||'').replace(/\s+/g,' ').replace(/^[\s:;,.(]+|[\s:;,.)]+$/g,'').trim()}
+function qcOk(t){return t.length>=3&&t.length<=32&&!/[=<>÷×+()\[\]\/]/.test(t)&&/[a-z]/i.test(t)&&t.split(' ').length<=4}
+function qcEsc(t){return String(t).replace(/[&<>"]/g,function(ch){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]})}
+function qcNum(t){return /\d/.test(t)}
+function qcCls(x){var w=x.toLowerCase().split(' ').pop();return /ing$/.test(w)?'ing':/ed$/.test(w)?'ed':/ly$/.test(w)?'ly':/(er|est)$/.test(w)&&w.length>4?'er':/[^su]s$/.test(w)?'s':'o'}
+function qcCase(x,up){if(/[A-Z].*[A-Z]/.test(x)||/^[A-Z]{2}/.test(x))return x;return up?x.charAt(0).toUpperCase()+x.slice(1):x.charAt(0).toLowerCase()+x.slice(1)}
+function qcBuild(c,pool,avoid){var d=document.createElement('div');d.innerHTML=c.h;var hs=[].slice.call(d.querySelectorAll('b,strong'));
+ for(var i=0;i<hs.length;i++){var term=qcClean(hs[i].textContent);if(!qcOk(term)||(avoid&&avoid[term]))continue;
+  var blk=hs[i].closest('p,li,td,div.kn')||d,txt=blk.textContent.replace(/\s+/g,' ').trim(),ss=txt.replace(/([.!?])\s+(?=[A-Z0-9"“(])/g,'$1\u0001').split('\u0001'),sen=null;
+  for(var j=0;j<ss.length;j++){if(ss[j].indexOf(term)>=0){sen=ss[j].trim();break}}
+  if(!sen||sen.length<30||sen.length>200||!/^[A-Z0-9"“]/.test(sen)||!/[.!?"”]$/.test(sen))continue;
   var lo=sen.toLowerCase(),tl=term.toLowerCase();if(lo.split(tl).length!==2)continue;
   var at=sen.indexOf(term),bef=sen.slice(0,at),aft=sen.slice(at+term.length);if(/^\s*\(/.test(aft)||/\(\s*$/.test(bef))continue;
   if((bef+' '+aft).replace(/[^A-Za-z ]/g,' ').trim().split(/\s+/).filter(function(w){return w.length>1}).length<5)continue;
@@ -1036,11 +1048,4 @@ function bedHome(){var D=bedMerged(),xp=(S.hist&&S.hist[D.d])||0,acc=D.asked?Mat
   '<div class="bedcard"><h2>'+(qs.length?qs.length+' questions, about 5 minutes':'Nothing to review tonight')+'</h2><p class="bedmood">'+(qs.length?(D.miss.length?'Each one is like something you got wrong today: the same idea, but a different question.':'Questions from what you\'ve been learning, to settle it before sleep.'):'Do a lesson tomorrow and tonight\'s review will be ready for you then.')+'</p>'+(qs.length?'<button type="button" class="bedgo" id="bedGo">Start</button>':'<button type="button" class="bedgo" data-a="close2">Good night</button>')+'</div>'+
   '<p class="bedtip">Reviewing just before sleep helps your brain keep what you learned. Keep the screen dim and stop when you\'re done.</p></div>';
  bedWire();var g=bedEl.querySelector('#bedGo');if(g)g.onclick=function(){bedRun(qs,0,0,[])};var c2=bedEl.querySelector('[data-a=close2]');if(c2)c2.onclick=bedClose}
-function bedRun(qs,i,right,missed){if(!bedEl)return;if(i>=qs.length){bedEnd(qs.length,right,missed);return}var q=qs[i],L='',dots='';for(var j=0;j<qs.length;j++)dots+='<i class="'+(j<i?'done':j===i?'now':'')+'"></i>';
- bedEl.innerHTML='<div class="bedw">'+bedTop('Question '+(i+1)+' of '+qs.length)+'<div class="beddots">'+dots+'</div><div class="bedcard"><p class="bedk">'+qcEsc(q._why||'')+'</p><div class="bedq">'+q.p+'</div><div id="bedA"></div><div class="bedfb" id="bedFb"></div></div><button type="button" class="bedgo" id="bedNext" hidden>Next</button></div>';
- bedWire();var A=bedEl.querySelector('#bedA'),fb=bedEl.querySelector('#bedFb'),nx=bedEl.querySelector('#bedNext'),done=false;
- function fin(ok,ans){if(done)return;done=true;if(ok)right++;else missed.push(q);try{if(q._k)lxWeakBED(q._k,ok,false)}catch(e){}
-  fb.innerHTML=(ok?'<b class="bedok">✓ Yes, that\'s right.</b>':'<b class="bedno">Not quite.</b> The answer is <b>'+ans+'</b>.')+(q.e?'<div class="bede">'+q.e+'</div>':'');nx.hidden=false;nx.textContent=i+1>=qs.length?'Finish':'Next';try{nx.focus({preventScroll:true})}catch(e){}}
- nx.onclick=function(){bedRun(qs,i+1,right,missed)};
- if(q.o){var box=document.createElement('div');box.className='bedopts';A.appendChild(box);shuffle(q.o.map(function(_,k){return k})).forEach(function(k){var b=document.createElement('button');b.type='button';b.className='bedopt';b.innerHTML=q.o[k];b.onclick=function(){if(done)return;[].forEach.call(box.children,function(x){x.disabled=true});b.classList.add(k===0?'ok':'no');if(k!==0)[].forEach.call(box.children,function(x){if(x.innerHTML===q.o[0])x.classList.add('ok')});fin(k===0,q.o[0])};box.appendChild(b)})}
- else{A.innerHTML='<div class
+function bedRun(qs,i,right,missed){if(!bedEl)return;if(i>=qs.length){bedEnd(qs.length

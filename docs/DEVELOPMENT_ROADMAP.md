@@ -51,7 +51,7 @@ M1 was estimated at 6 to 10 weeks. Much of its code is now written, but the part
 
 Ten concepts end to end, rather than a hundred half-done. Suggested first five: period, delayed neutrons, xenon peak, decay heat, temperature feedback.
 
-**Started (19 December 2026):** nine of the ten concepts have a scenario, playable in the study app with predict, watch, notice, explain and a link back to the lessons. Still to do: `kin.critical` (a 1/M start-up scenario), and a button from each linked lesson to its experiment.
+**Started (19 December 2026):** every one of the ten concepts has a scenario, playable in the study app with predict, watch, notice, explain and a link back to the lessons. All ten concepts now have one (`first-critical` covers `kin.critical` with a 1/M plot), and a finished lesson in a linked unit offers its experiment on the done screen.
 
 ## M3
 

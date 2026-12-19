@@ -1,0 +1,26 @@
+{ "schemaVersion": 1, "id": "first-critical", "title": "Creeping up on critical",
+  "concepts": ["kin.critical"],
+  "intro": "The reactor is shut down, with only the start-up source making neutrons. You will pull the control rods out 20 steps at a time, four times, waiting 90 seconds after each pull. The source range detector counts the neutrons. Nobody has told you where the reactor goes critical: the counts will.",
+  "start": { "powerMW": 0, "pc": 300, "from": 200 }, "seed": 1, "dt": 0.1, "duration": 450,
+  "record": { "every": 1, "signals": ["ni.sr1", "rods.position", "core.reactivity", "trip.state"] },
+  "chart": [{"signals":["ni.sr1"],"log":true},{"signals":["ni.sr1"],"invm":true},{"signals":["rods.position"]}],
+  "events": [{ "at": 30, "do": "moveRods", "steps": 20 }, { "at": 120, "do": "moveRods", "steps": 20 }, { "at": 210, "do": "moveRods", "steps": 20 }, { "at": 300, "do": "moveRods", "steps": 20 }],
+  "predict": { "question": "Each pull takes out the same 20 steps. What happens to the count rate after each pull?",
+    "options": ["It goes up by the same amount each time", "It goes up by more each time", "It goes up by less each time", "It stays the same until the reactor is critical"],
+    "answer": 1,
+    "why": "Below critical, each neutron from the source is multiplied by 1 ÷ (1 − k). As k gets close to 1, the same small step in k makes a much bigger difference, so the count rate climbs faster with every pull. Plotting 1/M (the starting count rate divided by the count now) gives a line that falls towards zero, and where it would reach zero is the critical rod position." },
+  "success": [
+    { "id": "rises", "label": "The count rate rises more than four times", "signal": "ni.sr1", "stat": "ratio", "from": 25, "min": 4 },
+    { "id": "subcritical", "label": "The reactor stays below critical", "signal": "core.reactivity", "stat": "max", "max": 0 },
+    { "id": "no-trip", "label": "No trip (source range trip at 100,000 counts a second)", "signal": "trip.state", "stat": "max", "max": 0 }
+  ],
+  "measured": [
+    { "id": "mult", "label": "Count rate at the end ÷ at the start", "signal": "ni.sr1", "stat": "ratio", "from": 25, "value": 4.9 },
+    { "id": "rods", "label": "Rods at the end (steps)", "signal": "rods.position", "stat": "final", "value": 280 } ],
+  "debrief": { "question": "Using the 1/M graph, where do you think the reactor would go critical, and why does that method work?",
+    "rubric": [
+      { "points": 0, "answer": "No estimate, or 'when the counts get big'." },
+      { "points": 1, "answer": "An estimate near 300 steps, without saying how." },
+      { "points": 2, "answer": "Extend the 1/M line to where it reaches zero: about 300 steps. 1/M is proportional to 1 − k, which falls to zero at critical." },
+      { "points": 3, "answer": "As 2, and says why operators use it: the counts alone shoot up without warning near critical, while 1/M falls in a near-straight line, so each new point gives a safer prediction before the next pull." } ] },
+  "lessons": [{ "unit": "statics" }, { "unit": "m3-4" }] }

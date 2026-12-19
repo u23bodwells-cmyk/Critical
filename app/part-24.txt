@@ -1,4 +1,11 @@
-(255,160,140,.85);font:800 10px ui-monospace,monospace;letter-spacing:.2em;padding:2px 8px;border-radius:4px;pointer-events:none}
+0 14px;font-size:13px;color:#cfe6ff;line-height:1.45}.cfobj b{display:block;font-size:15px;color:#fff;margin-bottom:4px}
+.cfside dl{display:grid;grid-template-columns:1fr auto;gap:6px 10px;font-size:12px;margin:0 0 14px}.cfside dt{color:#9fc3e6}.cfside dd{margin:0;font-family:ui-monospace,monospace;color:#7ef9ff;text-align:right}.cfside dd small{color:#8fb3d9}
+.cfprog{height:6px;border-radius:6px;background:rgba(95,212,255,.12);overflow:hidden;margin-bottom:6px}.cfprog i{display:block;height:100%;background:linear-gradient(90deg,#5fd4ff,#4ade80)}
+@media (min-width:1180px){.cfws{grid-template-columns:250px minmax(0,820px) 250px;max-width:1420px;gap:22px;padding:0 16px}.cfws>.cfplay{order:2;padding:14px 0 150px}.cfpstrip,.cfws .cfbar{display:none}
+ .cfproc,.cfside{display:block;position:sticky;top:14px;align-self:start;margin:14px 0 0;max-height:calc(100vh - 220px);overflow:auto}.cfproc{order:1}.cfside{order:3}}
+.cfdoc{position:relative;margin-top:30px;border:1px solid rgba(255,214,150,.3);border-radius:0 14px 14px 14px;padding:22px 20px 14px;background:linear-gradient(180deg,rgba(48,38,20,.38),rgba(10,16,30,.62)),repeating-linear-gradient(0deg,rgba(255,230,180,.04) 0 1px,transparent 1px 28px)}
+.cfdtab{position:absolute;left:-1px;top:-23px;height:22px;padding:0 12px;border:1px solid rgba(255,214,150,.3);border-bottom:none;border-radius:8px 8px 0 0;background:rgba(48,38,20,.7);font:600 10px/22px ui-monospace,monospace;letter-spacing:.14em;color:#ffd79a;white-space:nowrap}
+.cfdstamp{position:absolute;right:14px;top:12px;transform:rotate(-6deg);border:2px solid rgba(255,140,120,.55);color:rgba(255,160,140,.85);font:800 10px ui-monospace,monospace;letter-spacing:.2em;padding:2px 8px;border-radius:4px;pointer-events:none}
 .cfdoc .cfprose h2,.cfdoc .cfprose h3{color:#ffe7c2;margin-top:2px;padding-right:80px}.cfdoc .cftab th{background:rgba(255,214,150,.06)}
 .cfbar{height:4px;background:rgba(95,212,255,.12);border-radius:4px;overflow:hidden;margin-bottom:16px}.cfbar i{display:block;height:100%;background:linear-gradient(90deg,#1fb6ff,#7c5cff);transition:width .3s}
 .cfcard{font-size:16px;line-height:1.6}.cfcard h2{font-size:24px;margin:6px 0 10px}
@@ -986,18 +993,4 @@ try{window.GOAL=GOAL}catch(_){}
    cnt.innerHTML='<div><span>Spins measured along '+AXL[cfg.m]+'</span><b>'+n+'</b></div><div class="u"><span>'+nm[0]+' (+'+AXL[cfg.m]+')</span><b>'+res.U+' · '+pc(n?res.U/n:0)+'</b></div><div class="d"><span>'+nm[1]+' (−'+AXL[cfg.m]+')</span><b>'+res.D+' · '+pc(n?res.D/n:0)+'</b></div>'}
   function step(){if(!run||anim.stop)return;var now=performance.now(),dt=Math.min(0.5,(now-run.last)/1000);run.last=now;run.el+=dt;
    if(run.ph==='ev'){fr=Math.min(1,run.el/run.EV);var v=cur();trail.push(v);if(trail.length>160)trail.shift();if(fr>=1){run.ph='me';run.el=0}}
-   else{var want=Math.min(run.N,Math.floor(run.el/run.ME*run.N));while(run.made<want){var up=Math.random()<run.p;run.made++;dots.push({s:up?1:-1,u:0,j:[(Math.random()-0.5)*0.16,(Math.random()-0.5)*0.16,(Math.random()-0.5)*0.16]})}
-    dots.forEach(function(d){if(d.u<1){d.u+=dt/0.45;if(d.u>=1){d.u=1;if(d.s>0)res.U++;else res.D++}}});tally();
-    if(run.made>=run.N&&dots.every(function(d){return d.u>=1})){var r=run;run=null;if(r.done)r.done(res);return}}
-   setTimeout(step,30)}
-  cv.addEventListener('pointerdown',function(e){drag=[e.clientX,e.clientY,yaw,pitch];try{cv.setPointerCapture(e.pointerId)}catch(_){}});
-  cv.addEventListener('pointermove',function(e){if(!drag)return;yaw=drag[2]-(e.clientX-drag[0])*0.01;pitch=Math.max(-1.2,Math.min(1.3,drag[3]+(e.clientY-drag[1])*0.01))});
-  cv.addEventListener('pointerup',function(){drag=null});cv.style.touchAction='none';
-  setTimeout(function(){size();requestAnimationFrame(frame)},0);try{new ResizeObserver(size).observe(wrap)}catch(e){}
-  info.innerHTML='<b>Drag to rotate.</b> The cyan arrow is the spin. The gold arrow is the magnetic field it turns round. The pink dashed line is the direction you measure along: each spin lands at one end or the other.';
-  return {set:function(c){if(run)return;cfg=Object.assign({},cfg,c);fr=0;trail=[];dots=[];res=null;tally()},ghost:function(v){ghost=v},
-   fire:function(N,done){if(run)return;fr=0;trail=[evolve(cfg,0)];dots=[];res={U:0,D:0};tally();run={N:N||200,made:0,el:0,ph:'ev',EV:2.4,ME:2.2,p:pPlus(cfg),last:performance.now(),done:done};step()},
-   busy:function(){return !!run},say:function(h){info.innerHTML=h}}}
-
- CF.K.bloch=function(card,B,rec){el('div','cfprompt',card.p,B);var S=bloch(B),ctl=el('div','cf3dctl',null,B);
-  if(card.mode==='lab
+   else{var want=Math.min(run.N,Math.floor(run.el/run.ME*run.N));while(run.made<want){var up=Math.random()<run.p;run.made++;dots.push({s:u
