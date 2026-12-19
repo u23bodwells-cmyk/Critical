@@ -17,7 +17,7 @@ function rng(seed) { var a = seed >>> 0; return function () { a = (a + 0x6D2B79F
 function bandBase(i) { return i < BASES.length ? BASES[i] : 3.0 + 0.8 * i; }
 /* The one orbit formula. The vertex shader below is a line-for-line copy; picking uses this. */
 function orbR(base, s, seed) { var r = base + (s - 0.5) * 0.7 + seed * 0.16, w = clamp(1 - s / 0.15, 0, 1); return r + (SINK_R - r) * w; }
-function orbPos(r, base, ph, inc, t) { var a = ph + t * K_ORB * Math.pow(base, -1.5), z = r * Math.sin(a); return [r * Math.cos(a), z * Math.sin(inc), z * Math.cos(inc)]; }
+function orbPos(r, base, ph, hg, t) { var a = ph + t * K_ORB * Math.pow(base, -1.5), z = r * Math.sin(a), f = clamp((r - SINK_R) / Math.max(base - SINK_R, 0.1), 0, 1); return [r * Math.cos(a), z * 0.05 + hg * f, z]; }
 
 /* ---------------------------------------------------------------- shaders ---------------------------------------------------------------- */
 var OCC = [
@@ -32,7 +32,7 @@ var OCC = [
 
 var ORBIT_GLSL = [
 'float orbR(float base, float s, float seed) { float r = base + (s - 0.5) * 0.7 + seed * 0.16; float w = clamp(1.0 - s / 0.15, 0.0, 1.0); return r + (' + SINK_R.toFixed(2) + ' - r) * w; }',
-'vec3 orbPos(float r, float base, float ph, float inc, float t) { float a = ph + t * ' + K_ORB.toFixed(3) + ' * pow(base, -1.5); float z = r * sin(a); return vec3(r * cos(a), z * sin(inc), z * cos(inc)); }'
+'vec3 orbPos(float r, float base, float ph, float hg, float t) { float a = ph + t * ' + K_ORB.toFixed(3) + ' * pow(base, -1.5); float z = r * sin(a); float f = clamp((r - ' + SINK_R.toFixed(2) + ') / max(base - ' + SINK_R.toFixed(2) + ', 0.1), 0.0, 1.0); return vec3(r * cos(a), z * 0.05 + hg * f, z); }'
 ].join('\n');
 
 var STAR_VS = [
@@ -93,7 +93,7 @@ var STAR_FS = [
 var THREAD_GLSL = 'vec3 threadPos(vec3 PA, vec3 PB, float t) { return mix(PA, PB, t) + normalize(PA + PB + 1e-4) * sin(3.14159 * t) * 0.12 * length(PB - PA); }';
 var THREAD_VS = [
 'attribute vec4 aA, aB; attribute vec2 aDimAB; attribute float aSA, aSB, aT, aKind;',
-'uniform float uSeg, uAlpha;',
+'uniform float uSeg, uAlpha, uOff;',
 'uniform float uTime;',
 'varying float vA;',
 OCC, ORBIT_GLSL, THREAD_GLSL,
@@ -102,9 +102,9 @@ OCC, ORBIT_GLSL, THREAD_GLSL,
 '  vec3 PB = orbPos(orbR(aB.x, aSB, aB.w), aB.x, aB.y, aB.z, uTime);',
 '  vec3 P = threadPos(PA, PB, min(aT / uSeg, 1.0));',
 '  vec4 mv = viewMatrix * vec4(P, 1.0);',
-'  gl_Position = projectionMatrix * mv;',
+'  gl_Position = projectionMatrix * mv; gl_Position.x += step(2.5, aKind) * uOff * gl_Position.w;',
 '  float dim = min(aDimAB.x, aDimAB.y);',
-'  vA = uAlpha * mix(0.45, 1.0, min(clamp(aSA, 0.0, 1.0), clamp(aSB, 0.0, 1.0))) * dim * (aKind > 1.5 ? 4.0 : (aKind > 0.5 ? 0.55 : 1.5)) * holeVis(mv.xyz);',
+'  vA = uAlpha * mix(0.45, 1.0, min(clamp(aSA, 0.0, 1.0), clamp(aSB, 0.0, 1.0))) * dim * (aKind > 1.5 ? 3.5 : (aKind > 0.5 ? 0.55 : 1.5)) * holeVis(mv.xyz);',
 '}'
 ].join('\n');
 var THREAD_FS = 'varying float vA; void main() { gl_FragColor = vec4(0.86, 0.9, 1.0, vA); }';
@@ -188,12 +188,13 @@ var BH_FS = [
 '#else',
 '  n += 0.15 * 0.5;',
 '#endif',
-'  float rx = R * 16.0, rcell = floor(rx), rh = h11(rcell + 1.7), rfw = fwidth(rx);',
+'  float rx = R * 18.0, rcell = floor(rx), rh = h11(rcell + 1.7), rfw = fwidth(rx);',
 '  float rw = 0.07 + 0.2 * rh * rh, rd = abs(fract(rx) - 0.5);',
-'  float rline = (1.0 - smoothstep(rw - rfw * 0.6, rw + rfw * 0.6, rd)) * (0.45 + 0.55 * h11(rcell * 1.31 + 9.0));',
+'  float rn = 0.35 * vn1(R * 3.0), rtri = max(0.0, 1.0 - abs(fract(rx + rn) - 0.5) * 2.0);',
+'  float rline = pow(rtri, 8.0) * (0.35 + 0.65 * h11(floor(rx + rn) + 9.0)) * 2.4;',
 '  float rx2 = R * 41.0, rc2 = floor(rx2), rd2 = abs(fract(rx2) - 0.5), rfw2 = fwidth(rx2);',
 '  rline += 0.55 * (1.0 - smoothstep(0.05 - rfw2 * 0.6, 0.05 + 0.1 * h11(rc2) + rfw2 * 0.6, rd2)) * step(0.45, h11(rc2 + 4.0)) * (1.0 - smoothstep(0.4, 0.9, rfw2));',
-'  float rings = mix(rline, 0.32, smoothstep(0.35, 0.9, rfw));',
+'  float rings = mix(rline, 0.3, smoothstep(0.3, 0.8, rfw));',
 '  float ang = atan(xz.y, xz.x) / (2.0 * PI) + 0.5;',
 '  float om = 0.42 * pow(R, -0.5) / (2.0 * PI);',
 '  float T0 = 34.0, p0 = fract(t / T0), p1 = fract(t / T0 + 0.5), w0 = abs(1.0 - 2.0 * p0), w1 = 1.0 - w0;',
@@ -206,8 +207,8 @@ var BH_FS = [
 '  float beta = 0.72 / sqrt(R);',
 '  float D = 1.0 / (1.0 - beta * dot(vel, vd));',
 '  float Tm = pow(RI / R, 0.9);',
-'  float inten = clamp(pow(D, 3.0), 0.2, 4.0);',
-'  vec3 col = ramp(Tm * D * (0.55 + 0.75 * dens)) * inten * (0.4 + 1.3 * dens) * (0.5 + 1.6 * prof);',
+'  float inten = clamp(pow(D, 3.0), 0.2, 3.0);',
+'  vec3 col = ramp(min(Tm * D * (0.55 + 0.75 * dens), 1.15)) * inten * (0.4 + 1.3 * dens) * (0.6 + 2.0 * prof);',
 '  float al = inner * outer * clamp((0.05 + dens) * prof * 3.2, 0.0, 1.0);',
 '  return vec4(col * (1.0 + 0.7 * fr), al * (1.0 - 0.1 * fr)); }',
 'void main() {',
@@ -413,14 +414,14 @@ function mount(container, opts) {
     var gidx = {}; gl.forEach(function (g, i) { gidx[g.id] = i; });
     var gOf = function (o) { var id = o.group != null ? o.group : o.subject; if (gidx[id] == null) { gidx[id] = gl.length; gl.push({ id: id, name: String(id) }); } return gidx[id]; };
     var sg = st.map(gOf), dg = du.map(gOf), G = Math.max(1, gl.length);
-    var GP = gl.map(function (g, gi) { var h = rng(hashStr('g' + g.id)); return { phi: gi / G * 6.2832 + 0.4 * h(), base: (gi % 6 === 5 ? 2.3 : 2.3 + 1.7 * ((gi * 0.618) % 1)), inc: (gi % 6 === 5 ? -0.1 : 0.2 + 0.95 * ((gi * 0.37) % 1)) }; });
+    var GP = gl.map(function (g, gi) { var h = rng(hashStr('g' + g.id)); return { phi: gi / G * 6.2832 + 0.4 * h(), base: (gi % 5 === 4 ? 3.3 : 3.9 - 0.8 * (0.3 + 1.7 * ((gi * 0.37) % 1))), inc: (gi % 5 === 4 ? -0.4 : 0.3 + 1.7 * ((gi * 0.37) % 1)) }; });
     S.stars = st.map(function (o, k) {
       var h = rng(hashStr(o.lid)), gi = sg[k], P = GP[gi];
-      return { lid: o.lid, subject: o.subject, title: o.title, si: gi, gi: gi, base: P.base, str: clamp(o.strength == null ? 0.5 : o.strength, 0, 1), phase: P.phi + gauss(h) * 0.30, inc: P.inc + gauss(h) * 0.12, seed: h() * 2 - 1, dim: 1, lit: 1, next: !!o.next, recent: clamp(o.recent || 0, 0, 1) };
+      return { lid: o.lid, subject: o.subject, title: o.title, si: gi, gi: gi, base: P.base, str: clamp(o.strength == null ? 0.5 : o.strength, 0, 1), phase: P.phi + gauss(h) * 0.30, inc: P.inc + gauss(h) * 0.38, seed: h() * 2 - 1, dim: 1, lit: 1, next: !!o.next, recent: clamp(o.recent || 0, 0, 1) };
     });
     S.dust = du.map(function (o, k) {
       var h = rng(hashStr('d' + o.lid)), gi = dg[k], P = GP[gi];
-      return { lid: o.lid, subject: o.subject, si: gi, gi: gi, base: P.base, str: 0.5, phase: P.phi + gauss(h) * 0.7, inc: P.inc + gauss(h) * 0.5, seed: (h() * 2 - 1) * 2.5, dim: 1, lit: 1, next: !!o.next, recent: 0 };
+      return { lid: o.lid, subject: o.subject, si: gi, gi: gi, base: P.base, str: 0.5, phase: P.phi + gauss(h) * 0.7, inc: P.inc + gauss(h) * 0.45, seed: (h() * 2 - 1) * 2.5, dim: 1, lit: 1, next: !!o.next, recent: 0 };
     });
     S.byLid = {}; S.stars.forEach(function (s) { S.byLid[s.lid] = s; });
     S.groups = gl.map(function (g, gi) { return { id: g.id, name: g.name, n: 0, gi: gi }; });
@@ -474,16 +475,17 @@ function mount(container, opts) {
   function buildThreads() {
     if (mode !== 'webgl' || !A) return;
     if (A.thr) { A.main.remove(A.thr); A.thr.geometry.dispose(); A.thr = null; }
-    var L = S.links; { var ds = L.map(function (l, ix) { var p = starPos(l.a, 0), q = starPos(l.b, 0); return [Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]) * (l.kind === 'x' ? 0 : 1), ix]; }).sort(function (x, y) { return y[0] - x[0]; }); S.longLinks = {}; for (var di = 0; di < Math.min(5, ds.length); di++) if (ds[di][0] > 0) S.longLinks[ds[di][1]] = 1; }
-    var seg = segN(), nv = L.length * seg * 2; A.thrSeg = seg; A.ut.uSeg.value = seg; S.linkVer++;
+    var L = S.links, TL = []; { var ds = L.map(function (l, ix) { var p = starPos(l.a, 0), q = starPos(l.b, 0); return [Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]) * (l.kind === 'x' ? 0 : 1), ix]; }).sort(function (x, y) { return y[0] - x[0]; }); S.longLinks = {}; for (var di = 0; di < Math.min(5, ds.length); di++) if (ds[di][0] > 0) S.longLinks[ds[di][1]] = 1;
+    L.forEach(function (l, i) { TL.push({ l: l, k: l.kind === 'x' ? 1 : (S.longLinks[i] ? 2 : 0) }); if (S.longLinks[i]) TL.push({ l: l, k: 3 }); }); S.thrList = TL; }
+    var seg = segN(), nv = TL.length * seg * 2; A.thrSeg = seg; A.ut.uSeg.value = seg; S.linkVer++;
     if (!nv) return;
     var geo = new THREE.BufferGeometry(), at = { aA: new Float32Array(nv * 4), aB: new Float32Array(nv * 4), aDimAB: new Float32Array(nv * 2), aSA: new Float32Array(nv), aSB: new Float32Array(nv), aT: new Float32Array(nv), aKind: new Float32Array(nv) };
     geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(nv * 3), 3));
     var sizes = { aA: 4, aB: 4, aDimAB: 2, aSA: 1, aSB: 1, aT: 1, aKind: 1 };
     for (var k in at) geo.setAttribute(k, new THREE.BufferAttribute(at[k], sizes[k]));
     var v = 0;
-    for (var i = 0; i < L.length; i++) {
-      var a = L[i].a, b = L[i].b, kd = L[i].kind === 'x' ? 1 : (S.longLinks[i] ? 2 : 0);
+    for (var i = 0; i < TL.length; i++) {
+      var a = TL[i].l.a, b = TL[i].l.b, kd = TL[i].k;
       for (var j = 0; j < seg; j++) for (var e = 0; e < 2; e++, v++) {
         at.aA.set([a.base, a.phase, a.inc, a.seed], v * 4); at.aB.set([b.base, b.phase, b.inc, b.seed], v * 4); at.aT[v] = j + e; at.aKind[v] = kd;
       }
@@ -494,9 +496,9 @@ function mount(container, opts) {
   }
   function syncThreads() {
     if (!A || !A.thr) return;
-    var g = A.thr.geometry, at = g.attrs, seg = g.seg, L = S.links, v = 0;
+    var g = A.thr.geometry, at = g.attrs, seg = g.seg, L = S.thrList, v = 0;
     for (var i = 0; i < L.length; i++) {
-      var a = L[i].a, b = L[i].b;
+      var a = L[i].l.a, b = L[i].l.b;
       for (var n = seg * 2; n > 0; n--, v++) { at.aSA[v] = a.str; at.aSB[v] = b.str; at.aDimAB[v * 2] = a.dim; at.aDimAB[v * 2 + 1] = b.dim; }
     }
     ['aSA', 'aSB', 'aDimAB'].forEach(function (k) { g.getAttribute(k).needsUpdate = true; });
@@ -544,7 +546,7 @@ function mount(container, opts) {
       var mkMat = function (vs, fs, u) { return new THREE.ShaderMaterial({ uniforms: u, vertexShader: vs, fragmentShader: fs, transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending }); };
       var us = common(); us.uDust = { value: 0 }; us.uNext = { value: calm ? 0 : 1 };
       var ud = common(); ud.uDust = { value: 1 }; ud.uNext = { value: calm ? 0 : 1 };
-      var ub = common(); var ut = common(); ut.uSeg = { value: 6 }; ut.uAlpha = { value: 0.12 };
+      var ub = common(); var ut = common(); ut.uSeg = { value: 6 }; ut.uAlpha = { value: 0.12 }; ut.uOff = { value: 0.002 };
       var mats = { star: mkMat(STAR_VS, STAR_FS, us), dust: mkMat(STAR_VS, STAR_FS, ud), bg: mkMat(BG_VS, BG_FS, ub), thr: mkMat(THREAD_VS, THREAD_FS, ut) };
       mats.glow = mkMat(STAR_VS, STAR_FS, us); mats.glow.defines = { GLOW: '' };
       var BGN = 4000, bgPos = new Float32Array(BGN * 3), bgB = new Float32Array(BGN), bgC = new Float32Array(BGN), bgT = new Float32Array(BGN), r1 = rng(78);
@@ -760,7 +762,7 @@ function mount(container, opts) {
     if (A.thr && A.thrSeg !== segN()) buildThreads();
     if (A.glow) A.glow.visible = tierB() < 2;
     [A.us, A.ud, A.ub, A.ut].forEach(function (u) { u.uTime.value = S.time; u.uPR.value = pr; u.uDist.value = c.hd; u.uAspect.value = c.aspect; u.uTanV.value = c.tanV; });
-    fxUpdate(c, pr);
+    A.ut.uOff.value = 2.0 / S.w; fxUpdate(c, pr);
     renderer.setRenderTarget(null); renderer.clear();
     if (A.rt) { renderer.setRenderTarget(A.rt); renderer.render(A.bhs, A.oc); renderer.setRenderTarget(null); renderer.render(A.cps, A.oc); }
     else renderer.render(A.bhs, A.oc);
