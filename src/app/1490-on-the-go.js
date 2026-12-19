@@ -15,9 +15,9 @@ function goCards(l,ui){var out=[],nT=0;l.cards.forEach(function(c){
   else if(c.t==='O'&&c.items){if(goMathy(c.items))return;out.push(Object.assign({},c,{_auto:1,_key:null}))}
   else if(c.t==='W'&&GO_W[c.w])out.push(Object.assign({},c,{_auto:1,_key:null}))});
  if(nT<2)return null;
- var mz=MIS[l.id];if(mz)out.unshift({t:'Q',p:'<span class="gymk">🤔 True or false?</span><br><b>'+mz[0]+'</b>',o:mz[1]?['True','False']:['False','True'],a:0,e:(mz[1]?'':'Many people think this, but it\'s false. ')+mz[2],_auto:1,_key:null,_mcFix:1,_mis:1});
- if(LABEL[l.id]&&DIAS[LABEL[l.id]])out.push(Object.assign(W('labelDia',{d:LABEL[l.id]},'🏷 Label the diagram',''),{_auto:1,_key:null}));
- var u=UNITS[ui];if(u.lessons[u.lessons.length-1]===l&&CMAP[u.id])out.push(Object.assign(W('cmap',CMAP[u.id],'🗺 Concept map: '+u.title,''),{_auto:1,_key:null}));
+ var mz=MIS[l.id];if(mz)out.unshift({t:'Q',p:'<span class="gymk">True or false?</span><br><b>'+mz[0]+'</b>',o:mz[1]?['True','False']:['False','True'],a:0,e:(mz[1]?'':'Many people think this, but it\'s false. ')+mz[2],_auto:1,_key:null,_mcFix:1,_mis:1});
+ if(LABEL[l.id]&&DIAS[LABEL[l.id]])out.push(Object.assign(W('labelDia',{d:LABEL[l.id]},'Label the diagram',''),{_auto:1,_key:null}));
+ var u=UNITS[ui];if(u.lessons[u.lessons.length-1]===l&&CMAP[u.id])out.push(Object.assign(W('cmap',CMAP[u.id],'Concept map: '+u.title,''),{_auto:1,_key:null}));
  return out}
 function goSubOpen(s){return !s[3]||alOpen()}
 function goUnits(tr){var o=[];UNITS.forEach(function(u,ui){if(trk(ui)===tr&&!(tr==='qm'&&(u.level||1)>=6))o.push(ui)});o.sort(function(a,b){return ((UNITS[a].level||1)-(UNITS[b].level||1))||a-b});return o}
