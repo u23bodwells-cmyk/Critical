@@ -46,6 +46,7 @@
  function build(){
   var pg=document.getElementById('page-learn'),ro=pg&&pg.querySelector(':scope>.cl-ro');if(!ro)return;
   var old=document.getElementById('rqCard');if(old)old.remove();
+  if(safe(function(){return !Object.keys(S.done||{}).length&&!S.xp},false))return;/* first run: the checklist replaces this card */
   var Q=queues(),n=total(Q),c=document.createElement('section');c.id='rqCard';c.setAttribute('aria-label','Review queue');
   var first=null;Q.forEach(function(q){if(!first&&q.n)first=q});
   var h='<div class="rq-h"><span class="rq-eb">';
@@ -70,6 +71,7 @@
   if(!sp){sp=document.createElement('span');sp.className='si rqs';sp.innerHTML='<span class="k">Due</span><b data-k="due">0</b>';bar.insertBefore(sp,bar.querySelector('.grow'))}
   if(document.hidden||getComputedStyle(bar).display==='none')return;
   var n=total(queues()),b=sp.querySelector('b'),s=String(n);if(b.textContent!==s)b.textContent=s;b.className=n?'am':''}
+ window.CTL_RQ={n:function(){return total(queues())},go:function(){var Q=queues(),f=null;Q.forEach(function(q){if(!f&&q.n)f=q});if(f)f.go()}};
  try{sbar()}catch(e){}
  setInterval(function(){try{sbar()}catch(e){}},5000);
 

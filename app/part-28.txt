@@ -1,4 +1,9 @@
-t penny" ... */
+)\s*\/\s*(\d*\.?\d+)\s*$/);if(fr)return {frac:+fr[2]?(+fr[1])/(+fr[2]):NaN,m:''};
+ var m=t.match(/^([-+]?(?:\d+\.?\d*|\.\d+))(?:\s*(?:[x×*·]\s*10\s*(?:\^|\*\*)?\s*\(?([-+]?\d+)\)?|[eE]([-+]?\d+)))?(.*)$/);if(!m)return null;
+ var rest=m[4].trim();if(rest&&/^[-+*\/^.\d]/.test(rest))return null;var ex=m[2]!=null?m[2]:m[3]!=null?m[3]:null;return {m:m[1],ex:ex,v:Number(m[1])*(ex!=null?Math.pow(10,+ex):1)}}
+function numLoose(s){var c=numClean(s);if(!c)return NaN;return c.frac!=null?c.frac:c.v}
+var parseNum_fm=parseNum;parseNum=function(s){var r=parseNum_fm(s);if(!isNaN(r))return r;return numLoose(s)};
+/* how precise the question asks for: "(3 s.f.)", "2 decimal places", "nearest penny" ... */
 function numPrec(p){var t=String(p||'').replace(/<[^>]+>/g,' '),m=t.match(/(\d+)\s*(?:s\.\s?f\.?|sf\b|sig\.?\s*figs?|significant\s+fig)/i);if(m)return {sf:+m[1],stated:1};
  m=t.match(/(\d+)\s*(?:d\.\s?p\.?|dp\b|decimal\s+places?)/i);if(m)return {dp:+m[1],stated:1};if(/nearest (penny|cent|pence)/i.test(t))return {dp:2,stated:1};if(/nearest (whole number|integer)/i.test(t))return {dp:0,stated:1};return null}
 function numSig(x){if(!x||!isFinite(x))return 0;var s=Math.abs(x).toPrecision(12).replace(/e.*$/,'').replace('.','').replace(/^0+/,'').replace(/0+$/,'');return s.length}
@@ -2100,11 +2105,4 @@ else if(e.key==='?'){e.preventDefault();helpShow()}
  H+'.pldays button.on.td::after{display:none}',
  H+'.pldays button.full::before,'+H+'.pldays button.quick::before{content:"";top:5px;right:5px;width:6px;height:6px;border-radius:50%;background:'+OK+'}',
  H+'.pldays button.quick::before{background:'+ACC+'}',
- H+'.pldh b{font:600 var(--fs-lg,19px)/24px var(--sans)}',
- H+'.pldh span{font:400 var(--fs-xs,11px)/16px var(--mono);letter-spacing:.06em;text-transform:uppercase;font-variant-numeric:tabular-nums;color:'+T3+'}',
- /* three-week grid */
- H+'.plgrid{background:var(--s1,#111316);border:1px solid '+HL2+';border-radius:'+R2+';font-variant-numeric:tabular-nums}',
- H+'.plgr{gap:0;margin:0;border-top:1px solid '+HL+'}',
- H+'.plgr span{font:400 var(--fs-xs,11px)/16px var(--mono);color:'+T3+';padding:4px 0}',
- H+'.plgr .gl{font:400 var(--fs-sm,13px)/18px var(--sans);color:'+T1+'}',
- H+'.plgc{aspect-ratio:auto;height:22px;border-radius:0;border:0;border-left:1px solid '+HL+';background:transpar
+ H+'.pldh b{f

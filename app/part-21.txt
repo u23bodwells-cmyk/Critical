@@ -1,4 +1,8 @@
-<div class="lsx" style="text-align:center"><div style="font-size:52px;line-height:1.2">'+(P.mode==='exam'?'📝':P.mode==='weak'?'🧠':'🔀')+'</div><h2 class="lst">'+(P.mode==='weak'?'Weak skills practised':P.mode==='exam'?'Exam-style set done':'Mixed practice done')+'</h2><p class="lsh">'+(P.mode==='weak'?'The ones you got right will come back after a longer gap.':'Nice work. Come back to it whenever you like.')+'</p></div>';
+ack after a day or more');return}var ui=null;
+ UNITS.some(function(u,i){return u.lessons.some(function(l){return l.cards.some(function(c){if(isDrill(c)&&c.par&&[].concat(c.par.skill||[]).indexOf(due[0])>=0){ui=i;return true}return false})})});
+ lxPlay('weak',ui,W('calcDrill',{skill:due,need:Math.min(8,3+due.length),title:due.length+' skill'+(due.length>1?'s':'')+' due',noEx:true},'<b>Weak skills.</b> Skills you slipped up on before. Each one you get right comes back after a longer gap.'),'Weak skills')}
+var finLX=finish;finish=function(){if(P&&(P.mode==='mix'||P.mode==='weak'||P.mode==='exam')){P.finished=true;$('pBar').style.width='100%';var b=$('pBody');
+  b.innerHTML='<div class="lsx" style="text-align:center"><div style="font-size:52px;line-height:1.2">'+(P.mode==='exam'?'📝':P.mode==='weak'?'🧠':'🔀')+'</div><h2 class="lst">'+(P.mode==='weak'?'Weak skills practised':P.mode==='exam'?'Exam-style set done':'Mixed practice done')+'</h2><p class="lsh">'+(P.mode==='weak'?'The ones you got right will come back after a longer gap.':'Nice work. Come back to it whenever you like.')+'</p></div>';
   foot('','','');skipBtn(null);mainBtn('Done',function(){closePlayer()});return}return finLX.apply(this,arguments)};
 /* ---- the lesson map: medals on lessons, mastery count and unit practice buttons ---- */
 function decorLearn(){var pg=$('page-learn');if(!pg)return;var md=lxGet().medal;
@@ -1013,6 +1017,4 @@ function ghRun(ui,tag,ghost){var u=UNITS[ui],pool=ghostPool(ui),order=shuffle(po
  function done(ok,ans){var q=pool[order[i]],fb=ghEl.querySelector('#ghFb');tl.push([Date.now()-t0,ok?1:0]);per[q.id]=ok?1:0;if(ok){score++;pos(me,score/N);ghEl.querySelector('#ghS').textContent=score+' / '+N+' right'}
   fb.className='ghfb '+(ok?'ok':'no');fb.innerHTML=ok?'✓ Right':'✗ It was <b>'+ans+'</b>';try{sfx(ok?'right':'wrong')}catch(e){}i++;setTimeout(show,ok?500:1300)}
  function finish(){clearInterval(ghEl._iv);var time=Date.now()-t0,run={at:Date.now(),d:today(),tag:tag,score:score,n:N,time:time,tl:tl,per:per},runs=ghRuns(u.id),before=runs.filter(function(r){return r.tag==='before'})[0],prev=ghost;ghSave(u.id,run);
-  var beat=prev&&(score>prev.score||(score===prev.score&&time<prev.time));try{addXP(score*2+(beat?15:0))}catch(e){}
-  function cmp(a,b,lab){if(!b)return '';var ds=a.score-b.score,dt=Math.round((b.time-a.time)/1000);return '<div class="ghcmp"><b>'+lab+'</b><span>'+b.score+' → <b>'+a.score+'</b> right '+(ds>0?'<em class="up">+'+ds+'</em>':ds<0?'<em class="dn">'+ds+'</em>':'')+'</span><span>'+ghFmt(b.time)+' → <b>'+ghFmt(a.time)+'</b> '+(dt>0?'<em class="up">'+dt+' s faster</em>':dt<0?'<em class="dn">'+(-dt)+' s slower</em>':'')+'</span></div>'}
-  var rows=pool.map(function(q){var w=prev&&prev.per?prev.per[q.id]:undefined,n=per[q.id];return '<div class="ghrow"><span class="ghrq">'+bedPlain(q.p).slice(0,90)+'</span><span class="ghrr">'+(w===undefined?'':w?'✓'
+  var beat=prev&&(score>prev.score||(score===prev.score&&time<prev.time));try{addXP(s

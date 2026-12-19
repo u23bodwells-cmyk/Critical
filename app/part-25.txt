@@ -1,4 +1,8 @@
-<td>851</td><td>1004</td></tr></table><ul class="cfdata"><li><b>Route A alone</b> about 360</li><li><b>Route B alone</b> about 160</li></ul><p>At 180° the signal almost vanishes, though both routes are on. Today: explain the dip, and find the two amplitudes hidden in this table.</p>`},
+as a size?']},
+ days:[
+ /* ---------------- DAY 1 ---------------- */
+ {t:'The signal that cancels itself',sub:'Add complex amplitudes, fit an interference pattern and find two hidden amplitudes',mins:45,cards:[
+  {k:'T',h:`<h2>Exhibit A: the receiver</h2><p>The scanner's receiver combines a radio signal arriving by two routes, A and B. An engineer delays route B, shifting its phase by φ, and logs the reading:</p><table class="cftab"><tr><th>Phase shift φ (°)</th><td>0</td><td>45</td><td>90</td><td>135</td><td>180</td><td>225</td><td>270</td><td>315</td><td>360</td></tr><tr><th>Reading</th><td>993</td><td>866</td><td>512</td><td>186</td><td>44</td><td>177</td><td>529</td><td>851</td><td>1004</td></tr></table><ul class="cfdata"><li><b>Route A alone</b> about 360</li><li><b>Route B alone</b> about 160</li></ul><p>At 180° the signal almost vanishes, though both routes are on. Today: explain the dip, and find the two amplitudes hidden in this table.</p>`},
   {k:'think',p:'Route A alone gives 360 and route B alone gives 160, yet together they give almost nothing at 180°. What\'s the best explanation?',o:[
    ['Each route has a complex amplitude. Amplitudes add first and are squared afterwards, so two amplitudes pointing opposite ways can cancel.',1,'That\'s the core rule of Level 3: P = |a + b|². Readings (probabilities) don\'t add; amplitudes do. Opposite phases subtract before you square.'],
    ['The two signals use up each other\'s energy.',0,'Energy isn\'t destroyed at the dark point: it turns up at other phases, where the reading is bigger than 360 + 160.'],
@@ -934,7 +938,4 @@ CASE({id:'qm5',track:'qm',level:5,code:'QM-05',title:'The Frontier Proposal',
   {k:'plot',tag:'EXPLORE',p:'Slide the arrow length r from 1 (a perfect superposition) down to 0 (a 50/50 mixture). The orange curve is the phase sweep; the dashed curve is what a perfect |+⟩ gives. Watch the coherence and the purity.',
    par:[['r','arrow length r',0,1,0.01,0.8,2]],f:function(x,P){return 0.5*(1+P.r*Math.cos(x*Math.PI/180))},f2:function(x){return 0.5*(1+Math.cos(x*Math.PI/180))},
    read:function(P){return '<div class="cfreadg"><span>Coherence (off-diagonal) <b>'+(P.r/2).toFixed(2)+'</b></span><span>Purity <b>'+(0.5*(1+P.r*P.r)).toFixed(2)+'</b></span><span>State <b>'+purityTxt(P.r)+'</b></span></div>'},x0:0,x1:360,y0:0,y1:1.1,xl:'phase turned φ (°)',yl:'fraction measured +'},
-  {k:'calc',p:'The panel suspects the source makes a perfect |+⟩ some of the time and a completely random qubit (ρ = ½ × identity) the rest. With a fraction p perfect, ρ = p|+⟩⟨+| + (1 − p)½I. Its off-diagonal entry is p/2, so x = p. What fraction p of the qubits come out perfect? Give it as a decimal.',a:function(V){return rV(V)},tol:0.02,u:'',
-   hints:['The arrow lies along x, so x = r.'],e:'p = r = 0.80: one qubit in five is scrambled by noise before it leaves the source. That\'s ρ = Σpᵢ|ψᵢ⟩⟨ψᵢ| at work.'},
-  {k:'choice',p:'Where is the source\'s state in the Bloch ball?',o:['Inside the ball, 0.8 of the way from the centre towards |+⟩','On the surface, at |+⟩','At the centre','At the top, |0⟩'],a:0,
-   why:{1:'Only pure states sit on the surface, and r = 0.8 <
+  {k:'calc',p:'The panel suspects the source makes a perfect |+⟩ some of the time and a comple

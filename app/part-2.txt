@@ -1,4 +1,6 @@
-play:inline-block;width:.5em;height:.62em;border:1.5px solid currentColor;border-radius:2px;vertical-align:middle;box-sizing:border-box;opacity:.85}sup .kbx,.ks .kbx{border-width:1px}'+
+shon .sh{background:var(--accent);color:var(--on-accent,#fff)}'+
+ '.calcgrid .hs .km{display:block;padding-top:9px}.calcgrid .ks{position:absolute;left:0;right:0;top:3px;font-size:9.5px;font-weight:700;color:var(--accent);white-space:nowrap}.calcsheet.shon .hs{border-color:var(--accent)}.calcsheet.shon .hs .km{opacity:.35;font-size:.8em}.calcsheet.shon .hs .ks{font-size:12px}'+
+ '.calcgrid button sup{font-size:.6em}.kfr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:.9;font-size:.85em}.kfr>i{font-style:normal;line-height:0}.kfr>i:first-child{border-bottom:1.5px solid currentColor;padding-bottom:2px;margin-bottom:2px}.kbx{display:inline-block;width:.5em;height:.62em;border:1.5px solid currentColor;border-radius:2px;vertical-align:middle;box-sizing:border-box;opacity:.85}sup .kbx,.ks .kbx{border-width:1px}'+
  '.calchist{margin-top:8px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:thin}.calchist:empty{display:none}.chl{display:flex;flex:none;align-items:stretch;border:1px solid var(--line);border-radius:var(--r2,6px);overflow:hidden}.chl button{font-family:var(--mono);font-size:14px;border:0;background:none;color:var(--muted);min-height:40px;padding:2px 8px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;touch-action:manipulation}.chl .che{max-width:190px;text-align:left}.chl .cha{max-width:120px;color:var(--text);font-weight:700;background:var(--soft)}'+
  '.calcpill{font-size:16px}';document.head.appendChild(css);
  var BX='<i class="kbx"></i>',KF='<span class="kfr"><i>'+BX+'</i><i>'+BX+'</i></span>';
@@ -1131,11 +1133,4 @@ var PLAN=(function(){
   var h=todayI()<5?homeGet():null,A=h&&!h.off?h.at:null,info={shift:0,skip:[],skipK:[],at:A};
   if(A==null||Math.abs(A-T[0].m)<3){info.rows=T.map(function(r){return [r.m,r.l,r.k]});return info}
   var X=T.filter(function(r){return !FLEX[r.k]&&r.k!=='free'}).map(function(r){return {m:r.m,e:r.k==='sleep'?r.m+600:r.m+r.d,l:r.l,k:r.k}}).filter(function(x){return x.e>A}),
-   lim=X.filter(function(x){return x.k==='read'||x.k==='sleep'}).reduce(function(a,x){return Math.min(a,x.m)},24*60),F=T.filter(function(r){return FLEX[r.k]});
-  function place(brk){var cur=A,out=[],skip=[],full=false;
-   F.forEach(function(f){var d=f.k==='home'?Math.min(f.d,brk):f.d,st=cur,mv=true,g=0;
-    if(f.k==='home'){var hit=X.filter(function(x){return st<x.e&&st+d>x.m})[0];if(hit&&hit.m-st>=10)d=hit.m-st}
-    while(mv&&g++<20){mv=false;X.forEach(function(x){if(st<x.e&&st+d>x.m){st=x.e;mv=true}})}
-    if(full||st+d>lim){full=true;skip.push(f)}else{out.push({m:st,e:st+d,l:f.l,k:f.k});cur=st+d}});
-   return {out:out,skip:skip}}
-  var P1=place(999);if(P1.skip.length){var P2=place(10);if(P2.skip.length<P1.skip.length)P1=P
+   lim=X.filter(function(x){return x.k==='read'||x.k==
