@@ -1,4 +1,13 @@
- dP/dt = (2π/ħ)|V<sub>fi</sub>|²ρ','A probability growing linearly in t is a constant rate']],
+² × 4.0 × 10³ = 2.51 × 10⁻⁸ eV. Now divide by ħ in eV s.'],e:'Γ = 2.51 × 10⁻⁸ ÷ 6.58 × 10⁻¹⁶ = 3.82 × 10⁷ s⁻¹. Each excited atom has about a 3.8% chance of decaying in every nanosecond.'},
+  {k:'calc',p:'What lifetime τ = 1/Γ does the golden rule predict? Give it in nanoseconds.',a:function(V){return 100/gV(V)},tol:0.02,u:'ns',save:['tauGR','Lifetime from the golden rule','ns'],hints:['τ = 1 ÷ (3.82 × 10⁷) seconds.'],e:'τ = 1 ÷ 3.82 × 10⁷ = 2.62 × 10⁻⁸ s = 26.2 ns. That\'s the number in the thesis.'},
+  {k:'fit',tag:'DATA',p:'Now the measurement. Fit N = N₀e<sup>−t/τ</sup> to the lab\'s counts. Find the starting count N₀ and the lifetime τ.',
+   par:[['N0','starting count N₀',500,1500,10,800,0],['tau','lifetime τ',5,60,0.1,15,1,'ns']],
+   f:function(x,P){return P.N0*Math.exp(-x/P.tau)},data:D1,x0:0,x1:100,y0:0,y1:1100,xl:'time after the pulse (ns)',yl:'atoms still excited',tol:0.02,
+   save:[['tau','Measured lifetime τ','ns']],
+   hints:['At t = 0 the count is about 1000.','After one lifetime the count falls to 1/e ≈ 37% of the start, about 370. Where does the data reach 370?'],
+   e:'N₀ ≈ 1000 and τ ≈ 26 ns, matching the 26.2 ns from the golden rule. Your theory chapter and the lab agree.'},
+  {k:'derive',tag:'PROOF',p:'The examiner wants the golden rule derived, not quoted. Put the derivation in order, starting from first-order perturbation theory.',
+   lines:[['c<sub>f</sub>(t) = (1/iħ) ∫₀ᵗ V<sub>fi</sub> e<sup>iω<sub>fi</sub>t′</sup> dt′','start'],['|c<sub>f</sub>|² = |V<sub>fi</sub>|² × 4sin²(ω<sub>fi</sub>t/2) ÷ (ħ²ω<sub>fi</sub>²)','Do the integral for a constant V switched on at t = 0, then take the size squared'],['For long times, 4sin²(ω<sub>fi</sub>t/2) ÷ ω<sub>fi</sub>² → 2πt δ(ω<sub>fi</sub>)','The peak grows as t² and narrows as 1/t, so its area grows as t'],['Summing over final states with density ρ: P = (2π/ħ)|V<sub>fi</sub>|²ρ t','The delta function picks out the states with the right energy'],['Γ = dP/dt = (2π/ħ)|V<sub>fi</sub>|²ρ','A probability growing linearly in t is a constant rate']],
    extra:['Square each matrix element separately and add','Energy doesn\'t have to be conserved at long times','Set t = 0 first'],
    e:'Fermi\'s golden rule. The same few lines give beta decay rates, photon absorption and neutron capture.'},
   {k:'plot',tag:'EXPLORE',p:'For a constant push, the chance of having jumped is proportional to 4sin²(ω<sub>fi</sub>t/2) ÷ ω<sub>fi</sub>². The orange curve is it at time t; the dashed curve is at t = 1. Make t bigger. What happens to the height of the peak, its width and its area?',
@@ -1155,15 +1164,4 @@ function numClean(s){var t=String(s==null?'':s).trim().replace(/[−–]/g,'-').
  var rest=m[4].trim();if(rest&&/^[-+*\/^.\d]/.test(rest))return null;var ex=m[2]!=null?m[2]:m[3]!=null?m[3]:null;return {m:m[1],ex:ex,v:Number(m[1])*(ex!=null?Math.pow(10,+ex):1)}}
 function numLoose(s){var c=numClean(s);if(!c)return NaN;return c.frac!=null?c.frac:c.v}
 var parseNum_fm=parseNum;parseNum=function(s){var r=parseNum_fm(s);if(!isNaN(r))return r;return numLoose(s)};
-/* how precise the question asks for: "(3 s.f.)", "2 decimal places", "nearest penny" ... */
-function numPrec(p){var t=String(p||'').replace(/<[^>]+>/g,' '),m=t.match(/(\d+)\s*(?:s\.\s?f\.?|sf\b|sig\.?\s*figs?|significant\s+fig)/i);if(m)return {sf:+m[1],stated:1};
- m=t.match(/(\d+)\s*(?:d\.\s?p\.?|dp\b|decimal\s+places?)/i);if(m)return {dp:+m[1],stated:1};if(/nearest (penny|cent|pence)/i.test(t))return {dp:2,stated:1};if(/nearest (whole number|integer)/i.test(t))return {dp:0,stated:1};return null}
-function numSig(x){if(!x||!isFinite(x))return 0;var s=Math.abs(x).toPrecision(12).replace(/e.*$/,'').replace('.','').replace(/^0+/,'').replace(/0+$/,'');return s.length}
-function numTyped(raw){var c=numClean(raw);if(!c||c.frac!=null)return null;var m=c.m.replace(/^[-+]/,''),parts=m.split('.'),ip=parts[0]||'',fp=parts[1]||'',all=(ip+fp).replace(/^0+/,'');if(!fp)all=all.replace(/0+$/,'');return {sf:all.length||1,dp:fp.length}}
-function numRnd(v,pr){if(pr.sf)return Number(Number(v).toPrecision(pr.sf));var f=Math.pow(10,pr.dp);return Math.round(v*f)/f}
-function numShow(v,pr){var s=pr.sf?Number(v).toPrecision(pr.sf):Number(v).toFixed(pr.dp);if(/e/.test(s))s=String(numRnd(v,pr));return s.replace(/^-/,'−')}
-function numPrecTxt(pr){return pr.sf?pr.sf+' significant figure'+(pr.sf===1?'':'s'):pr.dp===0?'a whole number':pr.dp+' decimal place'+(pr.dp===1?'':'s')}
-function numSfWhat(pr){return pr.sf?'Count '+pr.sf+' digit'+(pr.sf===1?'':'s')+' from the first non-zero digit, then look at the next digit: 5 or more rounds up.':pr.dp===0?'Look at the first digit after the point: 5 or more rounds up.':'Keep '+pr.dp+' digit'+(pr.dp===1?'':'s')+' after the point, then look at the next digit: 5 or more rounds up.'}
-/* judge a typed number. o.prompt: the question (for the precision asked); o.nearUsed: a "Nearly!" was already given.
-   Returns {ok, v, tip} or {ok:false, near:'message'} or {nan:true}. */
-function numJudge(raw,a,tol,o){o=o||{};var v=parseNum(raw);if(isNaN(v)||!isFinite(a))return {nan:isNaN(v),ok:false,v:v}
+/* how precise the question asks for: "(3 s.f.)", "2 decimal places", "neares

@@ -1,4 +1,10 @@
-,
+play:inline-block;width:.5em;height:.62em;border:1.5px solid currentColor;border-radius:2px;vertical-align:middle;box-sizing:border-box;opacity:.85}sup .kbx,.ks .kbx{border-width:1px}'+
+ '.calchist{margin-top:8px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:thin}.calchist:empty{display:none}.chl{display:flex;flex:none;align-items:stretch;border:1px solid var(--line);border-radius:var(--r2,6px);overflow:hidden}.chl button{font-family:var(--mono);font-size:14px;border:0;background:none;color:var(--muted);min-height:40px;padding:2px 8px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;touch-action:manipulation}.chl .che{max-width:190px;text-align:left}.chl .cha{max-width:120px;color:var(--text);font-weight:700;background:var(--soft)}'+
+ '.calcpill{font-size:16px}';document.head.appendChild(css);
+ var BX='<i class="kbx"></i>',KF='<span class="kfr"><i>'+BX+'</i><i>'+BX+'</i></span>';
+ /* [label, key, class, shift label, shift key] */
+ var KFN=[['SHIFT','SHIFT','sh'],['◀','L','nav'],['▲','U','nav'],['▼','D','nav'],['▶','R','nav'],['S⇔D','SD','fn','a b/c','MIX'],
+  [KF,'FRAC','fn'],['√'+BX,'SQRT','fn','ⁿ√'+BX,'ROOT'],['x²','SQ','fn','x³','CUBE'],['x<sup>'+BX+'</sup>','POW','fn'],['(','(','fn'],[')',')','fn'],
   ['sin','sin(','fn','sin⁻¹','asin('],['cos','cos(','fn','cos⁻¹','acos('],['tan','tan(','fn','tan⁻¹','atan('],['ln','ln(','fn','eˣ','EXP'],['log','log(','fn','10ˣ','TENX'],['x⁻¹','INV','fn']];
  var KN=[['π','π','fn'],['e','e','fn'],['n!','!','fn'],['(−)','NEG','fn'],['Ans','Ans','fn'],
   ['7','7'],['8','8'],['9','9'],['DEL','DEL','clr'],['AC','AC','clr'],
@@ -8,7 +14,7 @@
  var AR={FRAC:'Fraction',SQRT:'Square root',POW:'Power',X10:'Times ten to the power',SD:'Switch fraction and decimal',L:'Left',R:'Right',U:'Up',D:'Down',NEG:'Negative'};
  function kb(k){return '<button type="button" class="'+(k[2]||'')+(k[3]?' hs':'')+'" data-k="'+k[1]+'"'+(k[4]?' data-sk="'+k[4]+'"':'')+' aria-label="'+(AR[k[1]]||k[0].replace(/<[^>]+>/g,''))+'">'+(k[3]?'<span class="ks">'+k[3]+'</span>':'')+'<span class="km">'+k[0]+'</span></button>'}
  var sh=document.createElement('div');sh.className='calcsheet';
- sh.innerHTML='<div class="calcbox" role="dialog" aria-modal="true" aria-label="Calculator"><div class="calchd"><b>Calculator</b><button class="calcmode calcpc" type="button" data-pc="paste" title="Paste a number (Ctrl+V)">📋 Paste</button><button class="calcmode calcpc" type="button" data-pc="copy" title="Copy the answer (Ctrl+C)">Copy</button><button class="calcmode" type="button" title="Angle unit">DEG</button><button class="calcx" type="button" aria-label="Close">✕</button></div><div class="calcscr"><div class="calcexp" aria-live="polite"></div><div class="calcres" title="Tap to switch fraction / decimal (S⇔D)">0</div></div><div class="calcuse"><button type="button" data-u="use">Use answer ↵</button></div><div class="calcgrid cfn">'+KFN.map(kb).join('')+'</div><div class="calcgrid cnum">'+KN.map(kb).join('')+'</div><div class="calchist"></div></div>';
+ sh.innerHTML='<div class="calcbox" role="dialog" aria-modal="true" aria-label="Calculator"><div class="calchd"><b>Calculator</b><button class="calcmode calcpc" type="button" data-pc="paste" title="Paste a number (Ctrl+V)">Paste</button><button class="calcmode calcpc" type="button" data-pc="copy" title="Copy the answer (Ctrl+C)">Copy</button><button class="calcmode" type="button" title="Angle unit">DEG</button><button class="calcx" type="button" aria-label="Close">✕</button></div><div class="calcscr"><div class="calcexp" aria-live="polite"></div><div class="calcres" title="Tap to switch fraction / decimal (S⇔D)">0</div></div><div class="calcuse"><button type="button" data-u="use">Use answer ↵</button></div><div class="calcgrid cfn">'+KFN.map(kb).join('')+'</div><div class="calcgrid cnum">'+KN.map(kb).join('')+'</div><div class="calchist"></div></div>';
  document.body.appendChild(sh);
  var exEl=sh.querySelector('.calcexp'),resEl=sh.querySelector('.calcres'),useB=sh.querySelector('[data-u=use]'),histEl=sh.querySelector('.calchist'),modeB=sh.querySelector('.calcmode'),target=null,last=null,lastShow=null;
  function err(e){return e===MA?'Maths error (e.g. ÷ 0 or √ of a negative)':e===EM?'Fill in the empty box':'Check the brackets and signs'}
@@ -1132,15 +1138,4 @@ var PLAN=(function(){
     while(mv&&g++<20){mv=false;X.forEach(function(x){if(st<x.e&&st+d>x.m){st=x.e;mv=true}})}
     if(full||st+d>lim){full=true;skip.push(f)}else{out.push({m:st,e:st+d,l:f.l,k:f.k});cur=st+d}});
    return {out:out,skip:skip}}
-  var P1=place(999);if(P1.skip.length){var P2=place(10);if(P2.skip.length<P1.skip.length)P1=P2}
-  info.skip=P1.skip.map(function(f){return f.l});info.skipK=P1.skip.map(function(f){return f.k});
-  var all=P1.out.concat(X).sort(function(a,b){return a.m-b.m}),R=[],end=A;
-  all.forEach(function(r){if(r.m-end>=10&&r.m>A)R.push([end,'Free time','free']);R.push([r.m,r.l,r.k]);end=Math.max(end,r.k==='sleep'?r.m:r.e)});
-  info.shift=A-T[0].m;info.rows=R;return info}
- function nowRow(){if(todayI()>4)return -1;var R=sched().rows,m=nowMin(),k=-1;for(var i=0;i<R.length;i++)if(R[i][0]<=m)k=i;return k}
- var view=(S.plView==='day'||S.plView==='hab'||S.plView==='tst'||S.plView==='smt')?S.plView:'plan',editing=null;
- function setView(v){view=v;S.plView=v;save();editing=null;paint()}
- [].forEach.call(sh.querySelectorAll('.plseg button'),function(b){b.onclick=function(){setView(b.dataset.v)}});
- function paintDay(){var D2=$q('.pldv'),SC=sched(),R=SC.rows,t=todayI(),school=t<5,k=nowRow(),L=$q('.pldl'),now=$q('[data-k=now]'),A=$q('[data-k=dacts]'),hm=homeGet();L.innerHTML='';A.innerHTML='';
-  if(editing){now.innerHTML='<b>Edit your usual school day</b>Change any time or name. Rows sort themselves by time when you save. If you get home late, the first part still moves later by itself.';
-   editing.forEach(function(r,i){var e=document.createElem
+  var P1=place(999);if(P1.skip.length){var P2=place(10);if(P2.skip.length<P1.skip.length)P1=P
