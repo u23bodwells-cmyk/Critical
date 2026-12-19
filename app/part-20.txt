@@ -1,4 +1,9 @@
-g.fillStyle=pal[0];g.beginPath();g.arc(x,y,5,0,6.283);g.fill()}
+.cos(a)*260,vy:Math.sin(a)*260,drag:1,life:1.25,gen:0,split:.2,n:1})}
+  var rings=st==='ring'?[0,.13,.26]:null,atom=st==='atom';
+  function heart(cx,cy,s){g.beginPath();g.moveTo(cx,cy+s*.35);g.bezierCurveTo(cx-s,cy-s*.4,cx-s*.45,cy-s,cx,cy-s*.45);g.bezierCurveTo(cx+s*.45,cy-s,cx+s,cy-s*.4,cx,cy+s*.35);g.fill()}
+  function frame(now){var dt=Math.min(.05,(now-last)/1000),t=(now-T0)/1000;last=now;g.clearRect(0,0,W,H);
+   if(rings){g.lineCap='round';rings.forEach(function(r0,k){var u=(t-r0)/.75;if(u<0||u>1)return;g.globalAlpha=1-u;g.strokeStyle=pal[k%pal.length];g.lineWidth=4*(1-u)+.6;g.beginPath();g.arc(x,y,12+u*95,0,6.283);g.stroke()});
+    g.globalAlpha=Math.max(0,1-t/.5);g.fillStyle=pal[0];g.beginPath();g.arc(x,y,5,0,6.283);g.fill()}
    if(atom){var u=Math.min(1,t/.9),rad=16+u*48;g.globalAlpha=Math.max(0,1-Math.max(0,t-.55)/.45);g.lineWidth=1.6;for(var k=0;k<3;k++){g.save();g.translate(x,y);g.rotate(k*1.047);g.strokeStyle=pal[k%pal.length];g.beginPath();g.ellipse(0,0,rad,rad*.38,0,0,6.283);g.stroke();var ea=t*9+k*2.1;g.fillStyle='#ffffff';g.beginPath();g.arc(Math.cos(ea)*rad,Math.sin(ea)*rad*.38,3.2,0,6.283);g.fill();g.restore()}g.fillStyle=pal[0];g.beginPath();g.arc(x,y,5+u*2,0,6.283);g.fill()}
    var born=[];
    A.forEach(function(p){var u=(t-p.t0)/p.life;if(u<0||u>1){p.dead=u>1;return}
@@ -891,8 +896,4 @@ function startMix(ui){var sk=unitSkills(ui,true),bk=sk.length?null:unitBank(ui,t
  lxPlay('mix',ui,W('calcDrill',{skill:sk.length?sk:undefined,bank:bk||undefined,need:Math.min(8,Math.max(5,sk.length+3)),title:UNITS[ui].title,mix:true,noEx:true},'<b>Mixed practice.</b> Every skill from this unit, shuffled, so you have to work out which method each question needs.'),'Mixed practice')}
 function startExam(ui){var sk=unitSkills(ui,true),bk=sk.length?null:unitBank(ui,true);if(!sk.length&&(!bk||bk.length<4)){toast('📝','Not enough for an exam set yet','Finish more lessons in this unit first');return}
  lxPlay('exam',ui,W('examSet',{skill:sk.length?sk:undefined,bank:bk||undefined,n:5,title:UNITS[ui].title},'<b>Exam-style set.</b> Five parts worth 2 marks each. A method hint costs a mark. Mark scheme after every part.'),'Exam-style set')}
-function startWeak(){var due=lxDue().slice(0,6);if(!due.length){toast('🧠','Nothing due today','Weak skills come back after a day or more');return}var ui=null;
- UNITS.some(function(u,i){return u.lessons.some(function(l){return l.cards.some(function(c){if(isDrill(c)&&c.par&&[].concat(c.par.skill||[]).indexOf(due[0])>=0){ui=i;return true}return false})})});
- lxPlay('weak',ui,W('calcDrill',{skill:due,need:Math.min(8,3+due.length),title:due.length+' skill'+(due.length>1?'s':'')+' due',noEx:true},'<b>Weak skills.</b> Skills you slipped up on before. Each one you get right comes back after a longer gap.'),'Weak skills')}
-var finLX=finish;finish=function(){if(P&&(P.mode==='mix'||P.mode==='weak'||P.mode==='exam')){P.finished=true;$('pBar').style.width='100%';var b=$('pBody');
-  b.innerHTML='
+function startWeak(){var due=lxDue().slice(0,6);if(!due.length){toast('🧠','Nothing due today','Weak skills come b

@@ -1,4 +1,11 @@
-2}
+='sleep'}).reduce(function(a,x){return Math.min(a,x.m)},24*60),F=T.filter(function(r){return FLEX[r.k]});
+  function place(brk){var cur=A,out=[],skip=[],full=false;
+   F.forEach(function(f){var d=f.k==='home'?Math.min(f.d,brk):f.d,st=cur,mv=true,g=0;
+    if(f.k==='home'){var hit=X.filter(function(x){return st<x.e&&st+d>x.m})[0];if(hit&&hit.m-st>=10)d=hit.m-st}
+    while(mv&&g++<20){mv=false;X.forEach(function(x){if(st<x.e&&st+d>x.m){st=x.e;mv=true}})}
+    if(full||st+d>lim){full=true;skip.push(f)}else{out.push({m:st,e:st+d,l:f.l,k:f.k});cur=st+d}});
+   return {out:out,skip:skip}}
+  var P1=place(999);if(P1.skip.length){var P2=place(10);if(P2.skip.length<P1.skip.length)P1=P2}
   info.skip=P1.skip.map(function(f){return f.l});info.skipK=P1.skip.map(function(f){return f.k});
   var all=P1.out.concat(X).sort(function(a,b){return a.m-b.m}),R=[],end=A;
   all.forEach(function(r){if(r.m-end>=10&&r.m>A)R.push([end,'Free time','free']);R.push([r.m,r.l,r.k]);end=Math.max(end,r.k==='sleep'?r.m:r.e)});
@@ -2142,7 +2149,4 @@ N(`dN/dt = −0.05N, and right now N = 400. What is dN/dt?`,-20,0.01,'per second
 T(`<h3>Where this leads</h3><p>Reactor kinetics uses equations like this one:</p><div class="eq">dn/dt = ((ρ − β)/Λ) n + λC</div><div class="key"><div class="kt">What each part means</div><div class="krow"><span class="ks">n</span><span class="km">number of neutrons in the core</span><span class="ku">a count (or neutrons per cm³)</span></div><div class="krow"><span class="ks">ρ</span><span class="km">reactivity</span><span class="ku">no unit</span></div><div class="krow"><span class="ks">β</span><span class="km">“beta”, the fraction of neutrons that are <b>delayed</b> (about 0.0065)</span><span class="ku">no unit</span></div><div class="krow"><span class="ks">Λ</span><span class="km">“capital lambda”, time from one neutron generation to the next</span><span class="ku">seconds (s)</span></div><div class="krow"><span class="ks">λ</span><span class="km">decay constant of the atoms that give off delayed neutrons</span><span class="ku">per second (s<sup>−1</sup>)</span></div><div class="krow"><span class="ks">C</span><span class="km">number of those atoms waiting to decay</span><span class="ku">a count</span></div><div class="kn">You don’t need to solve this one: just see that it says “change in neutrons depends on reactivity and on delayed neutrons”.</div></div><p>It looks scary, but it's the same idea: the rate of change of neutrons depends on how many there are. You'll use it in unit 5 and in the control room.</p>`),
 Q(`If dN/dt = kN and k is positive, what happens to N?`,['It falls to zero','It grows exponentially','It stays constant','It grows in a straight line'],1,`A positive rate proportional to N means growth that keeps speeding up: exponential growth.`)]),
 L('m6','Counting statistics',8,[
-T(`<h3>Randomness in the readings</h3><p>Radioactive decay is random, and so is neutron detection at low power. A detector averaging 100 counts per second won't show exactly 100 every second.</p>`),
-W('poisson',{},`Choose an average count rate, then press <b>Count</b> to take fifty 1-second counts. Compare how spread out the results are for low and high rates.`,null),
-T(`<h3>The square-root rule</h3><p>For random counts, the typical spread (standard deviation) is about <b>√N</b>:</p><table><tr><th>Counts</th><th>Spread</th><th>Relative spread</th></tr><tr><td>100</td><td>±10</td><td>10%</td></tr><tr><td>10,000</td><td>±100</td><td>1%</td></tr></table><p>More counts means a more precise reading.</p>`),
-N(`You record 2500 counts. What's the standard deviat
+T(`<h3>Randomness in the readings</h3><p>Radioactive decay is random, and so is neut
