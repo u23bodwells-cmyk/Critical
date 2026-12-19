@@ -1,4 +1,35 @@
-of ONE==='undefined'||!ONE.finish)return;var f=ONE.finish;ONE.finish=function(){var q=typeof P!=='undefined'&&P&&P.qk3,r=f.apply(this,arguments);if(q)try{var h=document.querySelector('#pBody .done-screen h2');if(h)h.textContent=P.right>=P.cards.length?'3 for 3! 🎉':'3 more done 🎉';var om=$('oneMore');if(om)om.closest('.dblock').remove();qk3Offer(true)}catch(e){}return r}})();
+;tol=tol==null?0.01:tol;
+ var eq=function(x,y){return Math.abs(x-y)<=Math.max(Math.abs(y)*1e-9,1e-12)},within=a===0?Math.abs(v)<=(tol||1e-9):Math.abs(v-a)<=Math.abs(a)*(tol+1e-9);
+ var st=numPrec(o.prompt),pr=st||(Math.abs(a-Math.round(a))>1e-9&&numSig(a)>=3?{sf:numSig(a)}:null),ty=numTyped(raw);
+ var more=pr&&ty&&(pr.sf?ty.sf>pr.sf:ty.dp>pr.dp),fewer=pr&&ty&&(pr.sf?ty.sf<pr.sf:ty.dp<pr.dp),rOK=pr&&a!==0&&eq(numRnd(v,pr),numRnd(a,pr));
+ var tipMore=pr?'Next time round it to '+(pr.sf?pr.sf+' s.f.':pr.dp===0?'a whole number':pr.dp+' d.p.')+': '+numShow(v,pr):'';
+ if(eq(v,a))return {ok:true,v:v};
+ if(rOK)return {ok:true,v:v,tip:more?tipMore:''};
+ if(within){if(st&&!o.nearUsed&&(fewer||(ty&&!more)))return {ok:false,v:v,near:'Round to '+numPrecTxt(pr)+'. '+numSfWhat(pr)};
+  return {ok:true,v:v,tip:more?tipMore:pr?'The full answer is '+numShow(a,pr)+(pr.sf?' ('+pr.sf+' s.f.)':'')+'.':''}}
+ if(!o.nearUsed&&a!==0&&v!==0){var t2=Math.max(tol,0.005),nr=function(x){return Math.abs(x-a)<=Math.abs(a)*(t2+1e-9)||(pr&&eq(numRnd(x,pr),numRnd(a,pr)))};
+  if(nr(-v))return {ok:false,v:v,near:'Check the sign: should the answer be positive or negative?'};
+  for(var k=1;k<=12;k++)if(nr(v*Math.pow(10,k))||nr(v/Math.pow(10,k)))return {ok:false,v:v,near:'Your digits look right. Check the power of ten'+(/[x×]\s*10|e[-+]?\d/i.test(String(raw))?'':' (or the units)')+'.'};
+  if(st&&Math.abs(v-a)<=Math.max(Math.abs(a)*0.03,1.01*(pr.sf?Math.pow(10,Math.floor(Math.log10(Math.abs(a)))-pr.sf+1):Math.pow(10,-pr.dp))))return {ok:false,v:v,near:'Round to '+numPrecTxt(pr)+'. '+numSfWhat(pr)}}
+ return {ok:false,v:v}}
+/* other checkers that only have the number: accept a value that rounds to the answer */
+var numOK_fm=numOK;numOK=function(c,v){return numOK_fm(c,v)||numJudge(String(v),c.a,c.tol==null?0.02:c.tol,{prompt:c.p,nearUsed:1}).ok};
+/* ---- flow in the lesson player ---- */
+(function(){var css=document.createElement('style');css.textContent='.pfoot.ok{cursor:pointer}.fmtip{margin-top:4px;font-size:14.5px;color:var(--muted)}.fmnear{color:var(--warn,#b26b00)}details.gdx.fmwhy summary{font-size:14px}'+
+ '.cdcard.mdc.cdwait{animation:fmWait .32s ease-in-out}.cdcard.mdc.cdwait .cdbox,.cdcard.mdc.cdwait .opt.sel{box-shadow:0 0 0 4px color-mix(in srgb,var(--glow,#0a9fd0) 35%,transparent)}@keyframes fmWait{30%{transform:scale(1.012)}100%{transform:none}}'+
+ '.mdchip.mdauto{cursor:pointer;border:0;font:inherit}.mdchip.mdauto:not(.on){opacity:.6}.cdsur{animation:cdPop .5s ease-out}'+
+ '.qk3{margin-top:14px;text-align:center}.qk3 .wbtn{font-size:16px;padding:12px 18px}.qk3 p{margin:0 0 8px;color:var(--muted);font-size:14.5px}';document.head.appendChild(css)})();
+/* long explanations after a right answer fold away behind "Why?" (still one tap away) */
+var foot_fm=foot;foot=function(st,head,body){try{if(st==='ok'&&body&&body.indexOf('<details')<0){var d=document.createElement('div');d.innerHTML=body;if(d.textContent.length>170)body='<details class="gdx fmwhy"><summary>Why?</summary>'+body+'</details>'}}catch(e){}return foot_fm.apply(this,arguments.length>2?[st,head,body].concat([].slice.call(arguments,3)):[st,head,body])};
+/* after a right answer, tap anywhere on the feedback bar (or press Enter) to go on */
+(function(){var f=$('pFoot');if(!f)return;f.addEventListener('click',function(e){if(!P||!f.classList.contains('ok'))return;if(e.target.closest('button,a,input,details,summary,select,textarea,label'))return;var b=$('pBtn');if(b&&!b.disabled&&P.onMain)P.onMain()})})();
+/* the end of a lesson: "Keep going? 3 quick cards" from lessons you've already done (easy wins) */
+function qk3Cards(){var cs=[];try{UNITS.forEach(function(u,ui){u.lessons.forEach(function(l){if(!S.done[l.id])return;l.cards.forEach(function(x,ci){if(x.t==='Q'&&x.o&&typeof x.a==='number'&&!S.wrong[l.id+'#'+ci])cs.push(Object.assign({},x,{_key:l.id+'#'+ci,_src:u.title+' · '+l.title}))})})})}catch(e){}return shuffle(cs).slice(0,3)}
+function qk3Start(){var cs=qk3Cards();if(cs.length<3)return false;if(document.querySelector('#player.open'))closePlayer();
+ P={mode:'one',qk3:1,cards:cs,i:0,xp:0,right:0,asked:0,title:'3 quick cards',color:'#534AB7',unit:'3 quick cards',combo:0,best:0,cbonus:0,mistakes:0,fixed:0,newBadges:[],levelUp:null};openPlayer();return true}
+function qk3Offer(more){var b=$('pBody');if(!b||b.querySelector('.qk3')||qk3Cards().length<3)return;var d=el('div','qk3',(more?'<p>Nice run. Another 3? About a minute.</p>':'<p>On a roll? Keep going: 3 quick cards, about 1 min.</p>')+'<button type="button" class="wbtn pri" id="qk3Go">'+(more?'3 more →':'Keep going →')+'</button>',b);d.querySelector('button').onclick=function(){qk3Start()}}
+var finish_fm=finish;finish=function(){var was=typeof P!=='undefined'&&P&&P.mode==='lesson'&&!P.finished,r=finish_fm.apply(this,arguments);if(was)try{if(P&&P.finished&&P.mode==='lesson')qk3Offer(false)}catch(e){}return r};
+(function(){if(typeof ONE==='undefined'||!ONE.finish)return;var f=ONE.finish;ONE.finish=function(){var q=typeof P!=='undefined'&&P&&P.qk3,r=f.apply(this,arguments);if(q)try{var h=document.querySelector('#pBody .done-screen h2');if(h)h.textContent=P.right>=P.cards.length?'3 for 3! 🎉':'3 more done 🎉';var om=$('oneMore');if(om)om.closest('.dblock').remove();qk3Offer(true)}catch(e){}return r}})();
 /* ===== Control-room look: tokens, header, learn page ===== */
 /* Dark-only, flat, one amber accent. Everything is scoped to html.ctl, so Report, Legacy and Classic are untouched. */
 (function(){
@@ -2085,62 +2116,4 @@ else if(e.key==='?'){e.preventDefault();helpShow()}
  H+':is(.plgo,.plbig,.stbtn){border-radius:'+R2+';font-weight:600;transition:background var(--d1,120ms),transform var(--d1,120ms)}',
  H+':is(.plgo,.plbig,.stbtn):active{transform:translateY(1px)}',
  H+':is(.plgo,.plbig,.stbtn):focus-visible{outline:0;box-shadow:0 0 0 2px var(--s0,#0b0c0e),0 0 0 4px var(--acc-line,rgba(240,166,58,.45))}',
- H+':is(.plgo,.stbtn).alt{background:transparent;border:1px solid '+HL2+';color:'+T1+'}',
- H+':is(.plgo,.stbtn).alt:hover{background:'+S3+'}',
- H+':is(.plsheet,.stsheet) :is(input,select,textarea){border-radius:'+R1+';border:1px solid '+HL2+';background:var(--s0,#0b0c0e)}',
- H+':is(.plsheet,.stsheet) :is(input,select,textarea):focus-visible{outline:0;border-color:var(--acc-line,rgba(240,166,58,.45));box-shadow:0 0 0 2px '+DIM+'}',
- /* path card, others, smart */
- H+'.pplist li{border-radius:'+R1+'}',
- H+'.pp-next{background:'+DIM+'}',
- H+'.pplist .ppd{font-variant-numeric:tabular-nums}',
- H+'.plx2f label,'+H+'.plpgf label,'+H+'.plcopy label{font:500 var(--fs-xs,11px)/16px var(--mono);text-transform:uppercase;letter-spacing:.08em;color:'+T3+'}',
- H+'.smnow .placts button{font:500 var(--fs-sm,13px)/18px var(--sans);border:1px solid '+HL2+';border-radius:'+R2+';background:transparent;color:'+T1+';padding:7px 12px;cursor:pointer}',
- H+'.smnow .placts button:hover{background:'+S3+'}',
- H+'.sme{font:500 11px/20px var(--mono);color:'+ACC+';letter-spacing:.08em;width:22px;text-align:left}',
- H+'.smnight{background:var(--s2,#171a1e);border-radius:'+R2+'}',
- H+'.smmoon{width:6px;height:6px;border-radius:50%;background:'+ACC+';margin-top:8px;font-size:0}',
- H+'.plcarry{background:'+DIM+';border-radius:'+R1+'}',
- /* banners */
- H+':is(.plban,.stbanner){background:var(--s2,#171a1e);border:1px solid '+HL2+';border-left:2px solid '+ACC+';border-radius:'+R2+';box-shadow:inset 0 1px 0 rgba(255,255,255,.04);padding:12px 14px}',
- H+':is(.plban,.stbanner) p{font:400 var(--fs-sm,13px)/19px var(--sans);color:'+T1+'}',
- H+':is(.plban,.stbanner) .stx{border-radius:'+R1+'}',
- H+'.plban .plcd{font-family:var(--mono);font-variant-numeric:tabular-nums;color:'+ACC+'}',
- H+'.plcdm{height:2px;background:'+HL2+';overflow:hidden}',
- H+'.plcdm i{display:block;height:100%;width:100%;background:'+ACC+';transition:width 1s linear}',
- '.plban-toast,'+H+'body .plban.plban-toast{bottom:calc(96px + env(safe-area-inset-bottom))}',
- '@media (prefers-reduced-motion:reduce){'+H+'.plcdm i{transition:none}'+H+':is(.plgo,.plbig,.stbtn){transition:none}}'
- ].join('\n');
- var st=document.createElement('style');st.id='ctl-plan-css';st.textContent=css;document.head.appendChild(st);
-})();
-/* ===== Review queue: everything due, on Learn and in the status bar ===== */
-(function(){
- if(document.getElementById('rqStyle'))return;
- var X='html.ctl.ctl ';
- var css=[
- X+'#rqCard{grid-column:1/-1;position:relative;background:var(--s1,#111316);border:1px solid var(--hl,rgba(255,255,255,.07));border-radius:var(--r2,6px);padding:14px 16px;margin:0 0 12px;box-shadow:inset 0 1px 0 rgba(255,255,255,.04);font-variant-numeric:tabular-nums;min-width:0;box-sizing:border-box}',
- X+'#rqCard .rq-h{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 10px}',
- X+'#rqCard .rq-eb{font:500 var(--fs-xs,11px)/16px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--t2,#a7a9ad);flex:1;min-width:0}',
- X+'#rqCard .rq-eb b{color:var(--acc,#f0a63a);font-weight:500}',
- X+'#rqCard .rq-seg{display:flex;gap:2px;height:2px;margin:0 0 10px}',
- X+'#rqCard .rq-seg i{flex:1;background:var(--hl2,rgba(255,255,255,.12))}',
- X+'#rqCard .rq-seg i.on{background:var(--acc,#f0a63a)}',
- X+'#rqCard .rq-row{display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--hl,rgba(255,255,255,.07));font-size:var(--fs-sm,13px);color:var(--t1,#ecebe8);min-width:0}',
- X+'#rqCard .rq-n{font:500 13px/16px var(--mono);width:28px;text-align:right;color:var(--t1,#ecebe8);flex:none}',
- X+'#rqCard .rq-row.z .rq-n,'+X+'#rqCard .rq-row.z .rq-l{color:var(--t3,#6e7177)}',
- X+'#rqCard .rq-l{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
- X+'#rqCard .rq-b{font:500 12px/16px var(--sans);min-height:32px;padding:0 12px;border-radius:var(--r2,6px);border:1px solid var(--hl2,rgba(255,255,255,.12));background:transparent;color:var(--t1,#ecebe8);cursor:pointer;flex:none}',
- X+'#rqCard .rq-b:hover{background:var(--s3,#1e2227)}',
- X+'#rqCard .rq-b:active{transform:translateY(1px)}',
- X+'#rqCard .rq-b.p{background:var(--acc,#f0a63a);border-color:var(--acc,#f0a63a);color:#1a1206}',
- X+'#rqCard .rq-b:focus-visible{outline:0;box-shadow:0 0 0 2px var(--s0,#0b0c0e),0 0 0 4px var(--acc-line,rgba(240,166,58,.45))}',
- X+'#ctlStatus .si.rqs b.am{color:var(--acc,#f0a63a)}',
- '@media (max-width:900px){'+X+'#rqCard{padding:12px}'+X+'#rqCard .rq-h .rq-b{width:100%}}'
- ].join('\n');
- var st=document.createElement('style');st.id='rqStyle';st.textContent=css;document.head.appendChild(st);
-
- function safe(f,d){try{return f()}catch(e){return d}}
- function queues(){
-  return [
-   {k:'idea',l:'Ideas',n:safe(function(){return ideasDue().length},0),go:function(){ideaReview()}},
-   {k:'sym',l:'Symbols',n:safe(function(){return symDue().length},0),go:function(){symReview()}},
-   {k:'fx',l:'
+ H+':is(.plgo,

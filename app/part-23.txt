@@ -415,6 +415,9 @@ try{window.CHAL=CHAL}catch(_){}
 var CASES=[];function CASE(d){CASES.push(d);return d}
 var CASE_MEMOS={};function CASEMEMO(id,list){CASE_MEMOS[id]=list;return list}
 var CASE_ARCS={};function CASEARC(id,a){CASE_ARCS[id]=a;return a}
+/* canvas colours come from the design tokens, read once */
+var CFK=(function(){var c=null;return function(){if(!c){var st=getComputedStyle(document.documentElement),g=function(n,f){return (st.getPropertyValue(n)||'').trim()||f};c={acc:g('--acc','#f0a63a'),ok:g('--ok','#5fc48a'),err:g('--err','#ef6a5b'),t1:g('--t1','#ecebe8'),s1:g('--s1','#111316')}}return c}})();
+var CFLK=function(o){return '<svg class="cfpadlk" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" role="img" aria-label="'+(o?'unlocked':'locked')+'"><rect x="2.2" y="5.4" width="7.6" height="5" rx="1"/><path d="'+(o?'M4 5.4V3.6a2 2 0 0 1 3.9-.6':'M4 5.4V3.8a2 2 0 0 1 4 0v1.6')+'"/></svg>'};
 var CF=(function(){
  var DRAWK='critical_cfdraw',R=null,RAF=[],NOWF=function(){return new Date()};
  function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(ch){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]})}
@@ -468,7 +471,7 @@ var CF=(function(){
   x.querySelector('.cfhr').innerHTML=videoDone(c)?'<span class="cfrig" title="Rigour: how much you worked it out yourself (hints and wrong tries lower it)">RIGOUR <b>'+rigour(c)+'%</b> <i>'+grade(rigour(c))+'</i></span>':''}
 
  /* ---------- stage 1: video explain ---------- */
- function video(c){var x=open(),v=c.video,o=st(c);stopAnims();head(c,'🎬 Briefing video');var B=x.querySelector('.cfbody');
+ function video(c){var x=open(),v=c.video,o=st(c);stopAnims();head(c,' Briefing video');var B=x.querySelector('.cfbody');
   B.innerHTML='<div class="cfwrap cfvid"><div class="cfkick">STAGE 2 OF 3 · BRIEFING VIDEO</div><h1>'+esc(v.title)+'</h1><p class="cflede">'+v.intro+'</p>'+
    '<div class="cfframe"><iframe src="https://www.youtube-nocookie.com/embed/'+esc(v.yt)+'?rel=0&modestbranding=1" title="'+esc(v.title)+'" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe></div>'+
    '<p class="cfsmall">'+esc(v.by)+' · <a href="https://www.youtube.com/watch?v='+esc(v.yt)+'" target="_blank" rel="noopener">Open it on YouTube</a> if it won\'t play here.</p>'+
@@ -481,13 +484,13 @@ var CF=(function(){
    var first=!o.vid;o.vr=t;if(first){o.vid=today();addXP(40);toast('🎬','Video done: +40 XP','The big project is open')}save();hub(c)}}
 
  /* ---------- stage 3: the project hub ---------- */
- function hub(c){if(!videoDone(c))return video(c);var x=open(),o=st(c),sc=schedule(c);stopAnims();park();head(c,'🗂 Big project');var B=x.querySelector('.cfbody'),fin=done(c);
+ function hub(c){if(!videoDone(c))return video(c);var x=open(),o=st(c),sc=schedule(c);stopAnims();park();head(c,' Big project');var B=x.querySelector('.cfbody'),fin=done(c);
   if(!o.t0){o.t0=today();save()}
   var nb=Object.keys(o.V),ev=[];c.days.forEach(function(d,di){d.cards.forEach(function(cd,i){var r=o.s[cardKey(c,di,i)];if(cd.k==='T'&&r&&r.ok)ev.push([di,i,cd])})});
   B.innerHTML='<div class="cfwrap"><div class="cfhero"><div class="cfstamp">CLASSIFIED<br><small>'+esc(c.code)+'</small></div><div class="cfkick">STAGE 3 OF 3 · BIG PROJECT · '+esc(modeName(c.track))+' LEVEL '+c.level+'</div><h1>'+esc(c.title)+'</h1><p class="cflede">'+c.tagline+'</p><details class="cfintro"><summary>▸ Background</summary>'+c.intro+'</details></div>'+
    '<div class="cfcols"><div class="cfdays">'+c.days.map(function(d,i){var s=sc[i],dn=!!s.done,op=!dn&&s.open,o2=o.s,tot=d.cards.length,dd=0;d.cards.forEach(function(_,j){if(o2[cardKey(c,i,j)]&&o2[cardKey(c,i,j)].ok)dd++});
-     return '<button type="button" class="cfday'+(dn?' dn':op?' op':' lk')+'" data-d="'+i+'"><span class="cfdn">DAY '+(i+1)+'</span><span class="cfdb"><b>'+esc(d.t)+'</b><span>'+esc(d.sub)+'</span><span class="cfdm">'+(dn?'✓ Solved '+nice(parseD(s.done)):op?(dd?dd+' of '+tot+' steps logged · carry on':'Open now · '+tot+' steps · about '+d.mins+' min'):esc(lockWhy(c,i)))+(timeOn(c,i)>=60?' · ⏱ '+fmtT(timeOn(c,i)):'')+'</span></span><span class="cfdbar"><i style="width:'+(dd/tot*100)+'%"></i></span></button>'}).join('')+
-    (fin?'<button type="button" class="cfbtn pri cfrep">📄 Read your case report</button>':'')+'</div>'+
+     return '<button type="button" class="cfday'+(dn?' dn':op?' op':' lk')+'" data-d="'+i+'"><span class="cfdn">DAY '+(i+1)+'</span><span class="cfdb"><b>'+esc(d.t)+'</b><span>'+esc(d.sub)+'</span><span class="cfdm">'+(dn?'✓ Solved '+nice(parseD(s.done)):op?(dd?dd+' of '+tot+' steps logged · carry on':'Open now · '+tot+' steps · about '+d.mins+' min'):esc(lockWhy(c,i)))+(timeOn(c,i)>=60?' ·  '+fmtT(timeOn(c,i)):'')+'</span></span><span class="cfdbar"><i style="width:'+(dd/tot*100)+'%"></i></span></button>'}).join('')+
+    (fin?'<button type="button" class="cfbtn pri cfrep"> Read your case report</button>':'')+'</div>'+
     '<aside class="cfnb"><div class="cfpt">LAB NOTEBOOK</div>'+(nb.length?'<dl>'+nb.map(function(k){var v=o.V[k];return '<dt>'+v.l+'</dt><dd>'+fmtH(v.v)+(v.u?' <small>'+esc(v.u)+'</small>':'')+'</dd>'}).join('')+'</dl>':'<p class="cfsmall">Results you work out go here, and later days use them.</p>')+
     '<div class="cfpt">TIME ON THE CASE</div><p class="cftime"><b>'+fmtT(timeOn(c))+'</b> logged</p>'+
     '<div class="cfpt">EVIDENCE LOCKER · '+ev.length+' DOCUMENT'+(ev.length===1?'':'S')+'</div>'+(ev.length?'<ul class="cflock">'+ev.map(function(e){return '<li><button type="button" class="cflk" data-ev="'+e[0]+':'+e[1]+'"><span>'+esc(c.code)+' · D'+(e[0]+1)+'-'+String(e[1]+1).padStart(2,'0')+'</span>'+esc(stepTitle(e[2]))+'</button></li>'}).join('')+'</ul>':'<p class="cfsmall">Documents you examine are filed here, so you can re-read them at any time.</p>')+
@@ -503,7 +506,7 @@ var CF=(function(){
  function brief(c,di,resume){var x=open(),o=st(c),d=c.days[di],m=(CASE_MEMOS[c.id]||[])[di],hy=o.hy[di]||{};stopAnims();park();head(c,'Day '+(di+1)+' briefing');var B=x.querySelector('.cfbody');
   var cnt={},ord=[];d.cards.forEach(function(cd){var k=kindOf(cd);if(!cnt[k[0]]){cnt[k[0]]=[k[1],0];ord.push(k[0])}cnt[k[0]][1]++});var carried=Object.keys(o.V).length;
   B.innerHTML='<div class="cfwrap cfbrief"><div class="cfkick">DAY '+(di+1)+' OF '+c.days.length+' · BRIEFING · CASE FILE '+esc(c.code)+'</div><h1>'+esc(d.t)+'</h1><p class="cflede">'+esc(d.sub)+'</p>'+
-   (m?'<div class="cfmemo"><div class="cfmh"><span class="cfmt">✉ INCOMING MEMO</span><dl><dt>From</dt><dd>'+esc(m.from)+'</dd><dt>To</dt><dd>You, lead investigator</dd><dt>Subject</dt><dd><b>'+esc(m.subj)+'</b></dd><dt>Date</dt><dd>'+esc(nice(NOWF()))+'</dd></dl></div><div class="cfmb">'+m.body+'</div></div>':'')+
+   (m?'<div class="cfmemo"><div class="cfmh"><span class="cfmt"> INCOMING MEMO</span><dl><dt>From</dt><dd>'+esc(m.from)+'</dd><dt>To</dt><dd>You, lead investigator</dd><dt>Subject</dt><dd><b>'+esc(m.subj)+'</b></dd><dt>Date</dt><dd>'+esc(nice(NOWF()))+'</dd></dl></div><div class="cfmb">'+m.body+'</div></div>':'')+
    '<div class="cfpanel cftoday"><div class="cfpt">TODAY · '+d.cards.length+' STEPS · ~'+d.mins+' MIN'+(carried?' · '+carried+' RESULT'+(carried===1?'':'S')+' IN YOUR NOTEBOOK':'')+'</div><div class="cfkinds">'+ord.map(function(k){return '<span><i>'+cnt[k][0]+'</i>'+cnt[k][1]+'× '+k+'</span>'}).join('')+'</div>'+
    '<label class="cfhypl"><span>Your prediction for today <em>(optional, checked at the end)</em></span><input type="text" class="cfhyp" maxlength="200" placeholder="I expect that…" value="'+esc(hy.h||'')+'"></label></div>'+
    '<div class="cfbtnrow"><button type="button" class="cfbtn cfbhub">Back to the case file</button><button type="button" class="cfbtn pri cfbgo">'+(resume!=null?'Back to the bench ▸':'Start Day '+(di+1)+' ▸')+'</button></div></div>';
@@ -523,7 +526,7 @@ var CF=(function(){
    '<div class="cfpanel"><div class="cfpt">YOUR HYPOTHESIS</div>'+(hy.h?'<blockquote class="cfhq">'+esc(hy.h)+'</blockquote><p class="cfsmall">Did today\'s results back it up?</p><div class="cfhv">'+VV.map(function(v){return '<button type="button" class="cfbtn '+v[0]+(hy.v===v[0]?' on':'')+'" data-v="'+v[0]+'">'+v[1]+'</button>'}).join('')+'</div>':'<p class="cfsmall">No prediction today.</p>')+
    '<label class="cfq"><span>One line for the record (optional):</span><input type="text" class="cfhn2" maxlength="200" value="'+esc(hy.n||'')+'" placeholder="Today showed that…"></label></div></div>'+
    '<div class="cfpanel cfnext"><div class="cfpt">'+(last?'THE CASE':'NEXT UP · DAY '+(di+2))+'</div>'+(last?'<p>That was the final day of the investigation.</p>':'<p><b>'+esc(nd.t)+'</b> · '+esc(nd.sub)+'</p><p class="cfsmall">'+(nOpen?'It\'s open now.':esc(lockWhy(c,di+1)))+'</p>')+'</div>'+
-   '<div class="cfbtnrow"><button type="button" class="cfbtn cfdhub">Back to the case file</button>'+(nOpen?'<button type="button" class="cfbtn pri cfdnx">Day '+(di+2)+' briefing ▸</button>':last&&done(c)?'<button type="button" class="cfbtn pri cfdrp">📄 Read your case report</button>':'')+'</div></div>';
+   '<div class="cfbtnrow"><button type="button" class="cfbtn cfdhub">Back to the case file</button>'+(nOpen?'<button type="button" class="cfbtn pri cfdnx">Day '+(di+2)+' briefing ▸</button>':last&&done(c)?'<button type="button" class="cfbtn pri cfdrp"> Read your case report</button>':'')+'</div></div>';
   B.scrollTop=0;
   [].forEach.call(B.querySelectorAll('[data-v]'),function(b){b.onclick=function(){hy.v=b.dataset.v;save();[].forEach.call(B.querySelectorAll('[data-v]'),function(z){z.classList.toggle('on',z===b)})}});
   var ni=B.querySelector('.cfhn2');ni.oninput=function(){hy.n=ni.value.trim();clearTimeout(ni._t);ni._t=setTimeout(save,600)};
@@ -533,7 +536,7 @@ var CF=(function(){
  function play(c,di,at){var x=open(),o=st(c),d=c.days[di];stopAnims();
   var i=at!=null?at:0;if(at==null){while(i<d.cards.length&&o.s[cardKey(c,di,i)]&&o.s[cardKey(c,di,i)].ok)i++;if(i>=d.cards.length)i=0}
   R={c:c,di:di,i:i};head(c,'Day '+(di+1)+': '+esc(d.t));
-  var B=x.querySelector('.cfbody');B.innerHTML='<div class="cfws"><button type="button" class="cfpstrip" aria-expanded="false"></button><aside class="cfproc" aria-label="Today\'s procedure"></aside><div class="cfplay"><div class="cfbar"><i></i></div><div class="cfcard"></div><div class="cfhint"></div></div><aside class="cfside" aria-label="Objective and lab notebook"></aside></div><footer class="cffoot"><div class="cffb"></div><div class="cfbtns"><button type="button" class="cfbtn cfback" aria-label="Previous step">←</button><button type="button" class="cfbtn cfhb">📘 Manual</button><button type="button" class="cfbtn pri cfmain">Next step ▸</button></div></footer>';
+  var B=x.querySelector('.cfbody');B.innerHTML='<div class="cfws"><button type="button" class="cfpstrip" aria-expanded="false"></button><aside class="cfproc" aria-label="Today\'s procedure"></aside><div class="cfplay"><div class="cfbar"><i></i></div><div class="cfcard"></div><div class="cfhint"></div></div><aside class="cfside" aria-label="Objective and lab notebook"></aside></div><footer class="cffoot"><div class="cffb"></div><div class="cfbtns"><button type="button" class="cfbtn cfback" aria-label="Previous step">←</button><button type="button" class="cfbtn cfhb"> Manual</button><button type="button" class="cfbtn pri cfmain">Next step ▸</button></div></footer>';
   var ws=B.querySelector('.cfws'),pst=B.querySelector('.cfpstrip');pst.onclick=function(){var on=ws.classList.toggle('open');pst.setAttribute('aria-expanded',on?'true':'false')};
   show()}
  function show(){stopAnims();tick();var x=shell(),c=R.c,d=c.days[R.di],card=d.cards[R.i],o=st(c),key=cardKey(c,R.di,R.i),rec=o.s[key]||(o.s[key]={}),B=x.querySelector('.cfcard'),F=x.querySelector('.cffb'),M=x.querySelector('.cfmain'),H=x.querySelector('.cfhb'),HB=x.querySelector('.cfhint');
@@ -543,8 +546,8 @@ var CF=(function(){
   var inst=(K[card.k]||K.T)(card,B,rec,c)||{};bench();
   var hints=(card.hints||[]).slice();if(inst.autoHints)hints=inst.autoHints(hints);
   function hintOut(){HB.innerHTML=hints.slice(0,rec.h).map(function(h,j){return '<div class="cfhn"><b>Lab manual, note '+(j+1)+'</b> '+(typeof h==='function'?h():h)+'</div>'}).join('')}
-  H.style.display=hints.length&&!rec.ok?'':'none';H.textContent='📘 Manual '+(Math.min(rec.h,hints.length))+'/'+hints.length;if(rec.h)hintOut();
-  H.onclick=function(){if(rec.h>=hints.length)return;rec.h++;save();H.textContent='📘 Manual '+rec.h+'/'+hints.length;hintOut();try{HB.lastChild.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}if(inst.onHint)inst.onHint(rec.h)};
+  H.style.display=hints.length&&!rec.ok?'':'none';H.textContent=' Manual '+(Math.min(rec.h,hints.length))+'/'+hints.length;if(rec.h)hintOut();
+  H.onclick=function(){if(rec.h>=hints.length)return;rec.h++;save();H.textContent=' Manual '+rec.h+'/'+hints.length;hintOut();try{HB.lastChild.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}if(inst.onHint)inst.onHint(rec.h)};
   x.querySelector('.cfback').onclick=function(){if(R.i>0){R.i--;show()}else hub(c)};
   function cont(){M.textContent=R.i===d.cards.length-1?'File today\'s log ▸':'Next step ▸';M.disabled=false;M.onclick=next}
   function solved(fb){var first=!rec.ok;rec.ok=1;if(rec.r==null||first)rec.r=card.k==='draw'||card.k==='T'?1:Math.max(0.25,1-0.2*rec.h-0.1*Math.min(rec.w,3));save();
@@ -563,7 +566,7 @@ var CF=(function(){
 
  /* ---------- the bench around a step: today's procedure, the objective and the live notebook ---------- */
  var KN={T:['EVIDENCE','▤'],think:['PLAN','◇'],calc:['ANALYSIS','∑'],choice:['DECISION','⇄'],derive:['PROOF','∴'],fit:['DATA FIT','⌇'],plot:['SIMULATION','∿'],draw:['SKETCH','✎'],explain:['REPORT','¶'],shoot:['SOLVER','◎']};
- function kindOf(cd){return KN[cd.k]||(cd.mode==='lab'?['LAB','◉']:['EXPERIMENT','⚡'])}
+ function kindOf(cd){return KN[cd.k]||(cd.mode==='lab'?['LAB','◉']:['EXPERIMENT',''])}
  function plain(h){var d=document.createElement('div');d.innerHTML=plainR(String(h||'').replace(/<\/?(p|h2|h3|li|div|table|tr)[^>]*>/g,' '));return d.textContent.replace(/\s+/g,' ').trim()}
  function stepTitle(cd){if(cd.k==='T'){var m=String(cd.h).match(/<h[23][^>]*>([\s\S]*?)<\/h[23]>/);if(m)return plain(m[1])}if(cd.title)return cd.title;var t=plain(cd.p||cd.h||'');return t.length>70?t.slice(0,68).replace(/\s+\S*$/,'')+'…':t}
  function frontier(c,di){var o=st(c),d=c.days[di],j=0;while(j<d.cards.length&&o.s[cardKey(c,di,j)]&&o.s[cardKey(c,di,j)].ok)j++;return Math.min(j,d.cards.length-1)}
@@ -575,10 +578,10 @@ var CF=(function(){
   var nb=Object.keys(o.V);
   if(!S.querySelector('.cfsidei')){S.innerHTML='<div class="cfsidei"></div><div class="cfjw"><div class="cfpt">FIELD JOURNAL · DAY '+(R.di+1)+'</div><textarea class="cfjr" rows="6" aria-label="Field journal for Day '+(R.di+1)+'" placeholder="Rough notes for yourself: ideas, doubts, things to check later. Saved as you type."></textarea><p class="cfsmall cfjs"></p></div>';
    var J=S.querySelector('.cfjr'),dj=R.di;J.value=o.j[dj]||'';J.oninput=function(){o.j[dj]=J.value;clearTimeout(J._t);J._t=setTimeout(function(){save();var q=S.querySelector('.cfjs');if(q)q.textContent='Saved at '+new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})},700)}}
-  S.querySelector('.cfsidei').innerHTML='<div class="cfpt">OBJECTIVE</div><p class="cfobj"><b>'+esc(d.t)+'</b>'+esc(d.sub)+'</p><button type="button" class="cfbtn cfrb">✉ Re-read the briefing</button><div class="cfpt">LAB NOTEBOOK · '+nb.length+' RESULT'+(nb.length===1?'':'S')+'</div>'+(nb.length?'<dl>'+nb.map(function(k){var v=o.V[k];return '<dt>'+v.l+'</dt><dd>'+fmtH(v.v)+(v.u?' <small>'+esc(v.u)+'</small>':'')+'</dd>'}).join('')+'</dl>':'<p class="cfsmall">Nothing logged yet. Results you work out are saved here, and later steps use them.</p>')+
-   '<div class="cfpt">TODAY\'S LOG</div><div class="cfprog"><i style="width:'+(n/d.cards.length*100)+'%"></i></div><p class="cfsmall">'+n+' of '+d.cards.length+' steps logged'+(timeOn(c,R.di)>=60?' · ⏱ '+fmtT(timeOn(c,R.di)):'')+'</p>';
+  S.querySelector('.cfsidei').innerHTML='<div class="cfpt">OBJECTIVE</div><p class="cfobj"><b>'+esc(d.t)+'</b>'+esc(d.sub)+'</p><button type="button" class="cfbtn cfrb"> Re-read the briefing</button><div class="cfpt">LAB NOTEBOOK · '+nb.length+' RESULT'+(nb.length===1?'':'S')+'</div>'+(nb.length?'<dl>'+nb.map(function(k){var v=o.V[k];return '<dt>'+v.l+'</dt><dd>'+fmtH(v.v)+(v.u?' <small>'+esc(v.u)+'</small>':'')+'</dd>'}).join('')+'</dl>':'<p class="cfsmall">Nothing logged yet. Results you work out are saved here, and later steps use them.</p>')+
+   '<div class="cfpt">TODAY\'S LOG</div><div class="cfprog"><i style="width:'+(n/d.cards.length*100)+'%"></i></div><p class="cfsmall">'+n+' of '+d.cards.length+' steps logged'+(timeOn(c,R.di)>=60?' ·  '+fmtT(timeOn(c,R.di)):'')+'</p>';
   var rbb=S.querySelector('.cfrb');if(rbb)rbb.onclick=function(){brief(c,R.di,R.i)};
-  if(T)T.innerHTML='<span>▤ PROCEDURE · STEP '+(R.i+1)+'/'+d.cards.length+'</span><span>📓 '+nb.length+' result'+(nb.length===1?'':'s')+' ▾</span>'}
+  if(T)T.innerHTML='<span>▤ PROCEDURE · STEP '+(R.i+1)+'/'+d.cards.length+'</span><span> '+nb.length+' result'+(nb.length===1?'':'s')+' ▾</span>'}
 
  /* ---------- card types ---------- */
  var K={};
@@ -694,7 +697,7 @@ var CF=(function(){
  function sliders(box,par,P,cb){par.forEach(function(p){var r=el('div','cfsl','<label><span>'+p[1]+'</span><b></b></label><input type="range" min="'+p[2]+'" max="'+p[3]+'" step="'+p[4]+'" value="'+P[p[0]]+'">',box),inp=r.querySelector('input'),b=r.querySelector('b');function upd(){P[p[0]]=+inp.value;b.textContent=(+inp.value).toFixed(p[6]==null?2:p[6])+(p[7]?' '+p[7]:'');cb()}inp.oninput=upd;upd()})}
  K.fit=function(card,B,rec,c){var o=st(c);el('div','cfprompt',card.p,B);var P={};card.par.forEach(function(p){P[p[0]]=rec.P&&rec.P[p[0]]!=null?rec.P[p[0]]:p[5]});var g=el('div','cfgraph',null,B),q=el('div','cffitq','',B),sb=el('div','cfsls',null,B),ex=el('div','cfexp',null,B);
   function rms(){var t=0;card.data.forEach(function(d){var m=card.f(d[0],P),dv=card.logy?Math.log10(Math.max(m,1e-30))-Math.log10(d[1]):(m-d[1])/((card.y1-card.y0)||1);t+=dv*dv});return Math.sqrt(t/card.data.length)}
-  function draw(){g.innerHTML=plot({x0:card.x0,x1:card.x1,y0:card.y0,y1:card.y1,logx:card.logx,logy:card.logy,xl:card.xl,yl:card.yl,data:card.data,f:function(x){return card.f(x,P)}});var e=rms(),qq=Math.max(0,Math.min(1,1-e/(card.tol*4)));q.innerHTML='<span>FIT QUALITY</span><i><b style="width:'+(qq*100)+'%;background:'+(e<=card.tol?'#4ade80':qq>0.5?'#ffb547':'#ff5f7a')+'"></b></i><em>'+(e<=card.tol?'Locked on':qq>0.6?'Close':'Keep adjusting')+'</em>';rec.P=P}
+  function draw(){g.innerHTML=plot({x0:card.x0,x1:card.x1,y0:card.y0,y1:card.y1,logx:card.logx,logy:card.logy,xl:card.xl,yl:card.yl,data:card.data,f:function(x){return card.f(x,P)}});var e=rms(),qq=Math.max(0,Math.min(1,1-e/(card.tol*4)));q.innerHTML='<span>FIT QUALITY</span><i><b style="width:'+(qq*100)+'%;background:'+(e<=card.tol?CFK().ok:qq>0.5?CFK().acc:CFK().err)+'"></b></i><em>'+(e<=card.tol?'Locked on':qq>0.6?'Close':'Keep adjusting')+'</em>';rec.P=P}
   sliders(sb,card.par,P,draw);if(rec.ok&&card.e)ex.innerHTML=card.e;
   return {label:'Lock in my fit',check:function(){if(rms()<=card.tol){if(card.save)card.save.forEach(function(sv){o.V[sv[0]]={v:sv[3]?sv[3](P):P[sv[0]],l:sv[1],u:sv[2]}});ex.innerHTML=card.e||'';save();return {ok:1,msg:'<b>Locked on.</b> Your model goes through the data'+(card.save?', and the values are in your notebook.':'.')}}return {msg:'<b>Close, but not through the data yet.</b> Look at where the gap between the curve and the dots is biggest, and think about which slider moves that part.'}}}};
  K.plot=function(card,B){el('div','cfprompt',card.p,B);var P={};card.par.forEach(function(p){P[p[0]]=p[5]});var g=el('div','cfgraph',null,B),rd=el('div','cfread',null,B),sb=el('div','cfsls',null,B);
@@ -708,8 +711,8 @@ var CF=(function(){
    var mi=ys.indexOf(Math.max.apply(null,ys));if(mi>p.length*0.15&&mi<p.length*0.85&&Math.max.apply(null,ys)-Math.min(ys[0],ys[ys.length-1])>0.08)f.dip++});return f}
  K.draw=function(card,B,rec,c){var key=c.id+':'+cardKey(c,R.di,R.i);el('div','cfprompt',card.p,B);
   var tools=el('div','cftools','<span class="cfpens"></span><button type="button" data-t="erase">Eraser</button><button type="button" data-t="undo">↶ Undo</button><button type="button" data-t="clear">Clear</button>',B),wrap=el('div','cfpad',null,B),cv=document.createElement('canvas');wrap.appendChild(cv);
-  var out=el('div','cfexp',null,B),strokes=(rec.strokes||[]).slice(),col='#e8f4ff',erase=false,cur=null,ctx=cv.getContext('2d'),W=0,Hh=0;
-  ['#e8f4ff','#5fd4ff','#ffb547','#ff5fa2','#4ade80'].forEach(function(cl,i){var b=document.createElement('button');b.type='button';b.className='cfpen'+(i===0?' on':'');b.style.background=cl;b.setAttribute('aria-label','Pen colour');b.onclick=function(){col=cl;erase=false;[].forEach.call(tools.querySelectorAll('.cfpen,[data-t=erase]'),function(x){x.classList.remove('on')});b.classList.add('on')};tools.querySelector('.cfpens').appendChild(b)});
+  var out=el('div','cfexp',null,B),strokes=(rec.strokes||[]).slice(),col=CFK().t1,erase=false,cur=null,ctx=cv.getContext('2d'),W=0,Hh=0;
+  [CFK().t1,CFK().acc,CFK().acc,'#ff5fa2',CFK().ok].forEach(function(cl,i){var b=document.createElement('button');b.type='button';b.className='cfpen'+(i===0?' on':'');b.style.background=cl;b.setAttribute('aria-label','Pen colour');b.onclick=function(){col=cl;erase=false;[].forEach.call(tools.querySelectorAll('.cfpen,[data-t=erase]'),function(x){x.classList.remove('on')});b.classList.add('on')};tools.querySelector('.cfpens').appendChild(b)});
   tools.querySelector('[data-t=erase]').onclick=function(){erase=true;[].forEach.call(tools.querySelectorAll('.cfpen'),function(x){x.classList.remove('on')});this.classList.add('on')};
   tools.querySelector('[data-t=undo]').onclick=function(){if(rec.ok)return;strokes.pop();redraw()};tools.querySelector('[data-t=clear]').onclick=function(){if(rec.ok)return;strokes=[];redraw()};
   function guide(){ctx.save();ctx.strokeStyle='rgba(95,212,255,.18)';ctx.lineWidth=1;var g=card.guide||'grid';
@@ -717,7 +720,7 @@ var CF=(function(){
    if(g==='axes'){ctx.strokeStyle='rgba(95,212,255,.55)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(40,12);ctx.lineTo(40,Hh-30);ctx.lineTo(W-12,Hh-30);ctx.stroke();ctx.fillStyle='rgba(180,220,255,.7)';ctx.font='12px ui-monospace,monospace';if(card.ax){ctx.fillText(card.ax[0],W-12-ctx.measureText(card.ax[0]).width,Hh-12);ctx.save();ctx.translate(16,Hh/2);ctx.rotate(-Math.PI/2);ctx.fillText(card.ax[1],-ctx.measureText(card.ax[1]).width/2,0);ctx.restore()}}
    if(g==='circle'){ctx.setLineDash([6,6]);ctx.strokeStyle='rgba(95,212,255,.4)';ctx.beginPath();ctx.arc(W/2,Hh/2,Math.min(W,Hh)*0.3,0,7);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='rgba(255,181,71,.9)';ctx.beginPath();ctx.arc(W/2,Hh/2,5,0,7);ctx.fill()}
    ctx.restore()}
-  function redraw(){ctx.clearRect(0,0,W,Hh);guide();strokes.forEach(function(s){if(!s.p.length)return;ctx.strokeStyle=s.e?'#0b1730':s.c;ctx.lineWidth=s.e?18:3;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();s.p.forEach(function(q,i){var x=q[0]*W,y=q[1]*Hh;if(i)ctx.lineTo(x,y);else ctx.moveTo(x,y)});if(s.p.length===1)ctx.lineTo(s.p[0][0]*W+0.1,s.p[0][1]*Hh);ctx.stroke()})}
+  function redraw(){ctx.clearRect(0,0,W,Hh);guide();strokes.forEach(function(s){if(!s.p.length)return;ctx.strokeStyle=s.e?CFK().s1:s.c;ctx.lineWidth=s.e?18:3;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();s.p.forEach(function(q,i){var x=q[0]*W,y=q[1]*Hh;if(i)ctx.lineTo(x,y);else ctx.moveTo(x,y)});if(s.p.length===1)ctx.lineTo(s.p[0][0]*W+0.1,s.p[0][1]*Hh);ctx.stroke()})}
   function size(){var r=wrap.getBoundingClientRect(),dpr=window.devicePixelRatio||1;W=Math.max(280,r.width);Hh=card.h||320;cv.width=W*dpr;cv.height=Hh*dpr;cv.style.height=Hh+'px';ctx.setTransform(dpr,0,0,dpr,0,0);redraw()}
   function pt(e){var r=cv.getBoundingClientRect();return [Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),Math.max(0,Math.min(1,(e.clientY-r.top)/r.height))]}
   cv.addEventListener('pointerdown',function(e){if(rec.ok)return;e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}cur={c:col,e:erase,p:[pt(e)]};strokes.push(cur);redraw()});
@@ -732,7 +735,7 @@ var CF=(function(){
     '<div class="cfmodel"><div class="cfpt">HOW AN EXPERT WOULD SKETCH IT</div><div class="cfmsvg">'+card.model+'</div>'+(card.tips?'<ul class="cftips">'+card.tips.map(function(t){return '<li>'+t+'</li>'}).join('')+'</ul>':'')+'</div>'}
   if(rec.ok)out.innerHTML=verdict();
   return {label:'Log my sketch',check:function(){var f=feats(strokes.filter(function(s){return !s.e}));if(f.strokes<2&&f.ink<0.4)return {soft:1,msg:'Have a go first: sketch what you think. There\'s no wrong answer at this stage.'};
-   rec.strokes=strokes.filter(function(s){return !s.e});try{var t=document.createElement('canvas');t.width=360;t.height=Math.round(360*Hh/W);var tc=t.getContext('2d');tc.fillStyle='#0b1730';tc.fillRect(0,0,t.width,t.height);tc.drawImage(cv,0,0,t.width,t.height);drawPut(key,t.toDataURL('image/jpeg',0.7))}catch(e){}
+   rec.strokes=strokes.filter(function(s){return !s.e});try{var t=document.createElement('canvas');t.width=360;t.height=Math.round(360*Hh/W);var tc=t.getContext('2d');tc.fillStyle=CFK().s1;tc.fillRect(0,0,t.width,t.height);tc.drawImage(cv,0,0,t.width,t.height);drawPut(key,t.toDataURL('image/jpeg',0.7))}catch(e){}
    out.innerHTML=verdict();return {ok:1,msg:'<b>Sketch marked.</b> Have a look at the expert version below.'}}}};
 
  /* ---------- the 3D atom ---------- */
@@ -750,8 +753,8 @@ var CF=(function(){
    for(var k=1;k<=NMAX;k++){ctx.beginPath();for(var i=0;i<=72;i++){var q=rot(orb(k,i/72*Math.PI*2));if(i)ctx.lineTo(q[0],q[1]);else ctx.moveTo(q[0],q[1])}ctx.strokeStyle=k===n&&!free?'rgba(95,212,255,.95)':'rgba(95,212,255,'+(0.18+0.04*(NMAX-k))+')';ctx.lineWidth=k===n?2:1;ctx.stroke();
     if(labels){var lp=rot(orb(k,-0.6+k*1.05));ctx.fillStyle='rgba(190,225,255,.75)';ctx.font='11px ui-monospace,monospace';ctx.fillText('n='+k+'  '+EV(k).toFixed(2)+' eV',lp[0]+6,lp[1])}}
    var c0=rot([0,0,0]),ng=ctx.createRadialGradient(c0[0]-3,c0[1]-3,1,c0[0],c0[1],12*c0[3]);ng.addColorStop(0,'#ffe2a8');ng.addColorStop(1,'#d9772b');ctx.fillStyle=ng;ctx.beginPath();ctx.arc(c0[0],c0[1],10*c0[3],0,7);ctx.fill();
-   if(free){trail=[];free.d+=dt*(40+60*Math.sqrt(free.ke));var fp=rot([free.d*free.dir[0],free.d*free.dir[1],free.d*free.dir[2]]);glow(fp[0],fp[1],'#7ef9ff',6);ctx.fillStyle='#7ef9ff';ctx.font='12px ui-monospace,monospace';ctx.fillText('free electron · KE '+free.ke.toFixed(2)+' eV',fp[0]+10,fp[1]-8)}
-   else{var ep=rot(orb(rad,phase));trail.push([ep[0],ep[1]]);if(trail.length>18)trail.shift();for(var j=1;j<trail.length;j++){ctx.strokeStyle='rgba(126,249,255,'+(j/trail.length*0.6)+')';ctx.lineWidth=2*j/trail.length+0.5;ctx.beginPath();ctx.moveTo(trail[j-1][0],trail[j-1][1]);ctx.lineTo(trail[j][0],trail[j][1]);ctx.stroke()}glow(ep[0],ep[1],'#7ef9ff',5)}
+   if(free){trail=[];free.d+=dt*(40+60*Math.sqrt(free.ke));var fp=rot([free.d*free.dir[0],free.d*free.dir[1],free.d*free.dir[2]]);glow(fp[0],fp[1],CFK().acc,6);ctx.fillStyle=CFK().acc;ctx.font='12px ui-monospace,monospace';ctx.fillText('free electron · KE '+free.ke.toFixed(2)+' eV',fp[0]+10,fp[1]-8)}
+   else{var ep=rot(orb(rad,phase));trail.push([ep[0],ep[1]]);if(trail.length>18)trail.shift();for(var j=1;j<trail.length;j++){ctx.strokeStyle='rgba(126,249,255,'+(j/trail.length*0.6)+')';ctx.lineWidth=2*j/trail.length+0.5;ctx.beginPath();ctx.moveTo(trail[j-1][0],trail[j-1][1]);ctx.lineTo(trail[j][0],trail[j][1]);ctx.stroke()}glow(ep[0],ep[1],CFK().acc,5)}
    var t=ts/1000;ev=ev.filter(function(e){var u=(t-e.t0)/e.dur;if(u>1){if(e.done&&!e.fired){e.fired=1;e.done()}return false}
     if(e.k==='jump'){rad=e.from+(e.to-e.from)*ease(u)}
     if(e.k==='photon'){var a=e.a,b=e.b,px=a[0]+(b[0]-a[0])*u,py=a[1]+(b[1]-a[1])*u,pz=a[2]+(b[2]-a[2])*u;wave(a,[px,py,pz],e.col,u);if(e.label){var lp=rot([px,py,pz]);ctx.fillStyle=e.col;ctx.font='bold 12px ui-monospace,monospace';ctx.fillText(e.label,lp[0]+8,lp[1]-10)}}
@@ -769,13 +772,13 @@ var CF=(function(){
    var m=Math.floor(Math.random()*(n-1))+1,dE=EV(n)-EV(m),nm=1240/dE,dir=[Math.cos(Math.random()*6.3),Math.sin(Math.random()*6.3)*0.6,Math.sin(Math.random()*6.3)],L=Math.hypot(dir[0],dir[1],dir[2]);dir=dir.map(function(v){return v/L});
    var from=n;setTimeout(function(){if(anim.stop)return;n=m;push({k:'jump',from:from,to:m,dur:0.5});var st=orb(from,phase);push({k:'photon',a:st,b:[dir[0]*420,dir[1]*420,dir[2]*420],col:wlCol(nm),dur:1.6,label:nm.toFixed(1)+' nm'+(nm<380?' (UV)':nm>750?' (infrared)':'')});addLine(nm);say('<b>Drop n = '+from+' → '+m+'</b>: ΔE = '+dE.toFixed(2)+' eV, λ = 1240 ÷ '+dE.toFixed(2)+' = <b>'+nm.toFixed(1)+' nm</b>');setTimeout(function(){cascade(done)},1500)},900)}
   function fire(E,kind,done){if(free){free=null;n=1;rad=1}emitted.length=0;sps.innerHTML='';var a=[-460,-40,60],b=[0,0,0];
-   push({k:'photon',a:a,b:b,col:kind==='electron'?'#7ef9ff':(E>3.26?'#b48cff':wlCol(1240/E)),dur:1.2,label:(kind==='electron'?'electron ':'photon ')+E.toFixed(2)+' eV',done:function(){
+   push({k:'photon',a:a,b:b,col:kind==='electron'?CFK().acc:(E>3.26?'#b48cff':wlCol(1240/E)),dur:1.2,label:(kind==='electron'?'electron ':'photon ')+E.toFixed(2)+' eV',done:function(){
     var ion=-EV(n),hit=0;for(var k=NMAX;k>n;k--){var d=EV(k)-EV(n);if(kind==='photon'?Math.abs(d-E)<=0.03:d<=E+1e-9){hit=k;break}}
     if(E>=ion){var ke=E-ion;free={d:R0(n),ke:ke,dir:[0.8,-0.3,0.5]};push({k:'flash',dur:0.8});say('<b>Ionised!</b> '+E.toFixed(2)+' eV ≥ '+ion.toFixed(2)+' eV needed to free the electron. It leaves with KE = '+E.toFixed(2)+' − '+ion.toFixed(2)+' = <b>'+ke.toFixed(2)+' eV</b>.');setTimeout(function(){if(done)done({ion:1,ke:ke})},2200);return}
     if(hit){var left=E-(EV(hit)-EV(n)),from=n;n=hit;push({k:'jump',from:from,to:hit,dur:0.6});push({k:'flash',dur:0.6});
-     if(kind==='electron')push({k:'photon',a:[0,0,0],b:[460,40,-60],col:'#7ef9ff',dur:1.4,label:'electron leaves · '+left.toFixed(2)+' eV'});
+     if(kind==='electron')push({k:'photon',a:[0,0,0],b:[460,40,-60],col:CFK().acc,dur:1.4,label:'electron leaves · '+left.toFixed(2)+' eV'});
      say('<b>Absorbed: n = '+from+' → '+hit+'</b> (needs '+(EV(hit)-EV(from)).toFixed(2)+' eV)'+(kind==='electron'?'. The electron keeps the rest: '+E.toFixed(2)+' − '+(EV(hit)-EV(from)).toFixed(2)+' = <b>'+left.toFixed(2)+' eV</b>':'')+'.');setTimeout(function(){cascade(function(){if(done)done({to:hit,left:left})})},1200);return}
-    push({k:'photon',a:[0,0,0],b:[460,40,-60],col:kind==='electron'?'#7ef9ff':wlCol(1240/E),dur:1.4,label:kind==='electron'?'bounces off':'passes straight through'});say('<b>Nothing happens to the atom.</b> '+E.toFixed(2)+' eV doesn\'t match any gap from n = '+n+(kind==='electron'?', and isn\'t enough to reach n = '+(n+1):'')+'.');setTimeout(function(){if(done)done({none:1})},1600)}})}
+    push({k:'photon',a:[0,0,0],b:[460,40,-60],col:kind==='electron'?CFK().acc:wlCol(1240/E),dur:1.4,label:kind==='electron'?'bounces off':'passes straight through'});say('<b>Nothing happens to the atom.</b> '+E.toFixed(2)+' eV doesn\'t match any gap from n = '+n+(kind==='electron'?', and isn\'t enough to reach n = '+(n+1):'')+'.');setTimeout(function(){if(done)done({none:1})},1600)}})}
   cv.addEventListener('pointerdown',function(e){drag=[e.clientX,e.clientY,yaw,pitch];try{cv.setPointerCapture(e.pointerId)}catch(_){}});
   cv.addEventListener('pointermove',function(e){if(!drag)return;yaw=drag[2]+(e.clientX-drag[0])*0.01;pitch=Math.max(-1.3,Math.min(1.3,drag[3]+(e.clientY-drag[1])*0.01))});
   cv.addEventListener('pointerup',function(){drag=null});cv.style.touchAction='none';
@@ -787,11 +790,11 @@ var CF=(function(){
    var rg=ctl.querySelector('input'),bb=ctl.querySelector('b');function up(){bb.textContent=(+rg.value).toFixed(2)+' eV'}rg.oninput=up;up();
    [].forEach.call(ctl.querySelectorAll('[data-p]'),function(b){b.onclick=function(){if(b.dataset.p==='reset')return A.reset();if(A.busy())return;A.fire(+rg.value,b.dataset.p)}});return {}}
   /* predict, then fire */
-  var s=card.shot,box=el('div','cfopts',null,ctl),sel=-1,fired=!!rec.ok,fb=el('div','cfexp',null,ctl),fb2=el('div','cf3dbtns','<button type="button" class="cfbtn pri cffire" disabled>🔒 Commit your prediction first</button>',ctl),fbtn=fb2.querySelector('button');
-  el('div','cfpt','YOUR PREDICTION',box);s.o.forEach(function(t,i){var b=el('button','cfopt',t,box);b.type='button';b.onclick=function(){if(fired)return;sel=i;[].forEach.call(box.querySelectorAll('.cfopt'),function(x){x.classList.toggle('sel',x===b)});fbtn.disabled=false;fbtn.textContent='⚡ Fire the '+s.kind+' ('+s.E+' eV)'}});
-  if(fired){fbtn.disabled=false;fbtn.textContent='⚡ Fire it again';box.querySelectorAll('.cfopt')[s.a].classList.add('good');fb.innerHTML=s.why}
+  var s=card.shot,box=el('div','cfopts',null,ctl),sel=-1,fired=!!rec.ok,fb=el('div','cfexp',null,ctl),fb2=el('div','cf3dbtns','<button type="button" class="cfbtn pri cffire" disabled>'+CFLK()+' Commit your prediction first</button>',ctl),fbtn=fb2.querySelector('button');
+  el('div','cfpt','YOUR PREDICTION',box);s.o.forEach(function(t,i){var b=el('button','cfopt',t,box);b.type='button';b.onclick=function(){if(fired)return;sel=i;[].forEach.call(box.querySelectorAll('.cfopt'),function(x){x.classList.toggle('sel',x===b)});fbtn.disabled=false;fbtn.textContent=' Fire the '+s.kind+' ('+s.E+' eV)'}});
+  if(fired){fbtn.disabled=false;fbtn.textContent=' Fire it again';box.querySelectorAll('.cfopt')[s.a].classList.add('good');fb.innerHTML=s.why}
   var inst={scored:true,manual:function(go){inst._go=go}};
-  fbtn.onclick=function(){if(A.busy())return;if(sel<0&&!fired)return;fbtn.disabled=true;A.fire(s.E,s.kind,function(){fbtn.disabled=false;fbtn.textContent='⚡ Fire it again';if(fired)return;fired=true;var ok=sel===s.a;if(!ok){rec.w=(rec.w||0)+1;save()}[].forEach.call(box.querySelectorAll('.cfopt'),function(x,i){if(i===s.a)x.classList.add('good');else if(i===sel)x.classList.add('meh')});
+  fbtn.onclick=function(){if(A.busy())return;if(sel<0&&!fired)return;fbtn.disabled=true;A.fire(s.E,s.kind,function(){fbtn.disabled=false;fbtn.textContent=' Fire it again';if(fired)return;fired=true;var ok=sel===s.a;if(!ok){rec.w=(rec.w||0)+1;save()}[].forEach.call(box.querySelectorAll('.cfopt'),function(x,i){if(i===s.a)x.classList.add('good');else if(i===sel)x.classList.add('meh')});
     fb.innerHTML=(ok?'<b>Your prediction was spot on.</b> ':'<b>Not what you predicted, and that\'s exactly why physicists run experiments.</b> ')+s.why;if(inst._go)inst._go(ok?'<b>Prediction confirmed.</b>':'<b>Experiment done.</b> Now you know.')})};
   return inst};
 
@@ -811,7 +814,7 @@ var CF=(function(){
   if(rec.ok&&card.e)ex.innerHTML=card.e;
   return {label:'Lock in this energy',check:function(){var hit=null;card.targets.forEach(function(t){if(Math.abs(P.E-t)<=card.tol&&found.every(function(f){return Math.abs(f-t)>card.tol}))hit=t});
    if(hit!=null){found.push(hit);rec.found=found;save();draw();if(found.length>=card.need){if(card.save)card.save.forEach(function(sv){o.V[sv[0]]={v:sv[3](found),l:sv[1],u:sv[2]}});ex.innerHTML=card.e||'';return {ok:1,msg:'<b>All '+card.need+' found.</b> Only these energies give a wavefunction that behaves at both edges.'}}
-    return {soft:1,msg:'<b>🎯 Allowed energy found: E = '+(+hit.toFixed(3))+'.</b> '+(card.need-found.length)+' more to find. Try somewhere else on the slider.'}}
+    return {soft:1,msg:'<b> Allowed energy found: E = '+(+hit.toFixed(3))+'.</b> '+(card.need-found.length)+' more to find. Try somewhere else on the slider.'}}
    if(found.some(function(f){return Math.abs(f-P.E)<=card.tol}))return {soft:1,msg:'You\'ve already found that one. Look for another energy where the tail settles.'};
    var tl=tail();return {soft:1,msg:'<b>Not an allowed energy.</b> The tail '+(tl>0?'shoots up':'dives down')+' at the right edge, so this ψ can\'t be normalised. Watch which way the tail flips as you move E: an allowed energy sits exactly where it changes direction.'}}}};
 
@@ -847,7 +850,7 @@ var CF=(function(){
    var a0=rot([OVEN-20,0,0]),a1=rot([SCREEN,0,0]);ctx.strokeStyle='rgba(95,212,255,.18)';ctx.setLineDash([4,6]);ctx.beginPath();ctx.moveTo(a0[0],a0[1]);ctx.lineTo(a1[0],a1[1]);ctx.stroke();ctx.setLineDash([]);
    /* oven */
    poly([[OVEN-40,-18,-18],[OVEN,-18,-18],[OVEN,18,-18],[OVEN-40,18,-18]],'rgba(255,140,60,.25)','rgba(255,170,90,.8)');poly([[OVEN-40,-18,18],[OVEN,-18,18],[OVEN,18,18],[OVEN-40,18,18]],'rgba(255,140,60,.18)','rgba(255,170,90,.6)');
-   var ov=rot([OVEN,0,0]);glow(ov[0],ov[1],'#ffb547',4);label([OVEN-48,34,0],'silver oven','rgba(255,200,140,.85)');
+   var ov=rot([OVEN,0,0]);glow(ov[0],ov[1],CFK().acc,4);label([OVEN-48,34,0],'silver oven','rgba(255,200,140,.85)');
    /* screen */
    poly([[SCREEN,-62,-62],[SCREEN,62,-62],[SCREEN,62,62],[SCREEN,-62,62]],'rgba(95,212,255,.06)','rgba(95,212,255,.5)');label([SCREEN,78,-50],'detector screen','rgba(190,225,255,.8)');
    hits.forEach(function(h){var q=rot([SCREEN,h[0],h[1]]);ctx.fillStyle=h[2]?'rgba(126,249,255,.85)':'rgba(255,95,162,.85)';ctx.fillRect(q[0]-1.2,q[1]-1.2,2.4,2.4)});
@@ -855,10 +858,10 @@ var CF=(function(){
    mags.forEach(function(m,i){var s=m.x-35,e=m.x+35,last=i===mags.length-1,H=30,D=20;
     var top=[[s,H,-D],[e,H,-D],[e,H,D],[s,H,D]].map(function(p){return tp(p[0],m.a,p[1],p[2])}),bot=[[s,-H,-D],[e,-H,-D],[e,-H,D],[s,-H,D]].map(function(p){return tp(p[0],m.a,p[1],p[2])});
     poly(bot,'rgba(80,120,255,.22)','rgba(140,170,255,.7)');poly([bot[0],bot[1],top[1],top[0]],'rgba(60,100,200,.10)','rgba(140,170,255,.45)');poly([bot[3],bot[2],top[2],top[3]],'rgba(60,100,200,.10)','rgba(140,170,255,.45)');poly(top,'rgba(255,90,120,.22)','rgba(255,140,160,.75)');
-    var c0=rot(tp(m.x,m.a,0,0)),c1=rot(tp(m.x,m.a,52,0));ctx.strokeStyle='#7ef9ff';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(c0[0],c0[1]);ctx.lineTo(c1[0],c1[1]);ctx.stroke();glow(c1[0],c1[1],'#7ef9ff',3.5);
-    label(tp(m.x-30,m.a,64,0),'M'+(i+1)+' · '+m.a+'°','#e8f4ff','bold 12px ui-monospace,monospace');label(tp(m.x-30,m.a,-52,0),last?'both → screen':'keeps '+(m.keep==='up'?'↑':'↓'),last?'rgba(190,225,255,.8)':'#ffb547');
-    if(!last){var sgn=m.keep==='up'?-1:1,sp=tp(e+35,m.a,sgn*34,0);poly([[sp[0],sp[1]-8,sp[2]-8],[sp[0],sp[1]+8,sp[2]-8],[sp[0],sp[1]+8,sp[2]+8],[sp[0],sp[1]-8,sp[2]+8]],'rgba(255,70,90,.55)','#ff5f7a')}});
-   atoms.forEach(function(at){var q=rot(where(at,at.x)),k=at.x<(mags.length?mags[0].x-35:SCREEN)?null:null;var lastO=null;for(var i=0;i<mags.length;i++)if(at.x>=mags[i].x-35)lastO=at.o[i];glow(q[0],q[1],lastO==null?'#ffd9a8':lastO?'#7ef9ff':'#ff5fa2',2.6)});
+    var c0=rot(tp(m.x,m.a,0,0)),c1=rot(tp(m.x,m.a,52,0));ctx.strokeStyle=CFK().acc;ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(c0[0],c0[1]);ctx.lineTo(c1[0],c1[1]);ctx.stroke();glow(c1[0],c1[1],CFK().acc,3.5);
+    label(tp(m.x-30,m.a,64,0),'M'+(i+1)+' · '+m.a+'°',CFK().t1,'bold 12px ui-monospace,monospace');label(tp(m.x-30,m.a,-52,0),last?'both → screen':'keeps '+(m.keep==='up'?'↑':'↓'),last?'rgba(190,225,255,.8)':CFK().acc);
+    if(!last){var sgn=m.keep==='up'?-1:1,sp=tp(e+35,m.a,sgn*34,0);poly([[sp[0],sp[1]-8,sp[2]-8],[sp[0],sp[1]+8,sp[2]-8],[sp[0],sp[1]+8,sp[2]+8],[sp[0],sp[1]-8,sp[2]+8]],'rgba(255,70,90,.55)',CFK().err)}});
+   atoms.forEach(function(at){var q=rot(where(at,at.x)),k=at.x<(mags.length?mags[0].x-35:SCREEN)?null:null;var lastO=null;for(var i=0;i<mags.length;i++)if(at.x>=mags[i].x-35)lastO=at.o[i];glow(q[0],q[1],lastO==null?'#ffd9a8':lastO?CFK().acc:'#ff5fa2',2.6)});
    requestAnimationFrame(frame)}
   cv.addEventListener('pointerdown',function(e){drag=[e.clientX,e.clientY,yaw,pitch];try{cv.setPointerCapture(e.pointerId)}catch(_){}});
   cv.addEventListener('pointermove',function(e){if(!drag)return;yaw=drag[2]+(e.clientX-drag[0])*0.008;pitch=Math.max(-1.2,Math.min(1.2,drag[3]+(e.clientY-drag[1])*0.008))});
@@ -868,23 +871,23 @@ var CF=(function(){
   return {set:function(list){if(run)return;layout(list);hits=[];atoms=[];cnt._r=null;cnt.innerHTML=''},fire:function(N,done){if(run)return;hits=[];atoms=[];run={N:N||400,made:0,el:0,spawnT:2.2,last:performance.now(),U:0,D:0,blocked:0,b0:0,done:done};cnt._r=null;step()},busy:function(){return !!run},say:function(h){info.innerHTML=h}}}
  K.sg=function(card,B,rec){el('div','cfprompt',card.p,B);var S=sg(B),ctl=el('div','cf3dctl',null,B);
   if(card.mode==='lab'){var L=[{a:0,keep:'up'},{a:90,keep:'up'},{a:0,keep:'up'}],k=2;
-   function ui(){ctl.innerHTML='<label class="cfsl"><span>Number of magnets</span><select class="cfsgn"><option>1</option><option>2</option><option>3</option></select></label><div class="cfsgm"></div><div class="cf3dbtns"><button type="button" class="cfbtn pri cfsgf">⚡ Fire 400 atoms</button></div>';
+   function ui(){ctl.innerHTML='<label class="cfsl"><span>Number of magnets</span><select class="cfsgn"><option>1</option><option>2</option><option>3</option></select></label><div class="cfsgm"></div><div class="cf3dbtns"><button type="button" class="cfbtn pri cfsgf"> Fire 400 atoms</button></div>';
     var sel=ctl.querySelector('.cfsgn');sel.value=k;sel.onchange=function(){k=+sel.value;ui()};var box=ctl.querySelector('.cfsgm');
     L.slice(0,k).forEach(function(m,i){var r=el('div','cfsgrow','<label class="cfsl"><span>Magnet '+(i+1)+' angle</span><b></b><input type="range" min="0" max="180" step="15" value="'+m.a+'"></label>'+(i<k-1?'<select><option value="up">keep ↑</option><option value="down">keep ↓</option></select>':'<em>both go to the screen</em>'),box),inp=r.querySelector('input'),b=r.querySelector('b'),ks=r.querySelector('select');
      function up(){m.a=+inp.value;b.textContent=m.a+'°';S.set(L.slice(0,k))}inp.oninput=up;if(ks){ks.value=m.keep;ks.onchange=function(){m.keep=ks.value;S.set(L.slice(0,k))}}up()});
     ctl.querySelector('.cfsgf').onclick=function(){if(S.busy())return;S.set(L.slice(0,k));S.fire(400,function(r){S.say('<b>Done.</b> '+r.U+' up and '+r.D+' down on the screen'+(L.slice(0,k).length>1?', out of '+r.n1+' atoms that got through magnet 1':'')+'.')})}}
    ui();return {}}
-  var s=card.shot,box=el('div','cfopts',null,ctl),sel=-1,fired=!!rec.ok,fb=el('div','cfexp',null,ctl),fb2=el('div','cf3dbtns','<button type="button" class="cfbtn pri cffire" disabled>🔒 Commit your prediction first</button>',ctl),fbtn=fb2.querySelector('button');S.set(s.mags);
-  el('div','cfpt','YOUR PREDICTION',box);s.o.forEach(function(t,i){var b=el('button','cfopt',t,box);b.type='button';b.onclick=function(){if(fired)return;sel=i;[].forEach.call(box.querySelectorAll('.cfopt'),function(x){x.classList.toggle('sel',x===b)});fbtn.disabled=false;fbtn.textContent='⚡ Fire 400 atoms'}});
-  if(fired){fbtn.disabled=false;fbtn.textContent='⚡ Fire again';box.querySelectorAll('.cfopt')[s.a].classList.add('good');fb.innerHTML=s.why}
+  var s=card.shot,box=el('div','cfopts',null,ctl),sel=-1,fired=!!rec.ok,fb=el('div','cfexp',null,ctl),fb2=el('div','cf3dbtns','<button type="button" class="cfbtn pri cffire" disabled>'+CFLK()+' Commit your prediction first</button>',ctl),fbtn=fb2.querySelector('button');S.set(s.mags);
+  el('div','cfpt','YOUR PREDICTION',box);s.o.forEach(function(t,i){var b=el('button','cfopt',t,box);b.type='button';b.onclick=function(){if(fired)return;sel=i;[].forEach.call(box.querySelectorAll('.cfopt'),function(x){x.classList.toggle('sel',x===b)});fbtn.disabled=false;fbtn.textContent=' Fire 400 atoms'}});
+  if(fired){fbtn.disabled=false;fbtn.textContent=' Fire again';box.querySelectorAll('.cfopt')[s.a].classList.add('good');fb.innerHTML=s.why}
   var inst={manual:function(go){inst._go=go}};
-  fbtn.onclick=function(){if(S.busy()||(sel<0&&!fired))return;fbtn.disabled=true;S.set(s.mags);S.fire(400,function(){fbtn.disabled=false;fbtn.textContent='⚡ Fire again';if(fired)return;fired=true;var ok=sel===s.a;if(!ok){rec.w=(rec.w||0)+1;save()}
+  fbtn.onclick=function(){if(S.busy()||(sel<0&&!fired))return;fbtn.disabled=true;S.set(s.mags);S.fire(400,function(){fbtn.disabled=false;fbtn.textContent=' Fire again';if(fired)return;fired=true;var ok=sel===s.a;if(!ok){rec.w=(rec.w||0)+1;save()}
     [].forEach.call(box.querySelectorAll('.cfopt'),function(x,i){if(i===s.a)x.classList.add('good');else if(i===sel)x.classList.add('meh')});
     fb.innerHTML=(ok?'<b>Your prediction was spot on.</b> ':'<b>Not what you predicted, and that\'s exactly why physicists run experiments.</b> ')+s.why+'<p class="cfsmall">With 400 atoms the counts wobble by a few percent each run, just like a real experiment.</p>';if(inst._go)inst._go(ok?'<b>Prediction confirmed.</b>':'<b>Experiment done.</b> Now you know.')})};
   return inst};
 
  /* ---------- the report ---------- */
- function report(c){var x=open(),o=st(c),dr=drawGet();stopAnims();park();head(c,'📄 Case report');var B=x.querySelector('.cfbody'),ex=[],dl=[],steps=0,tot=0;
+ function report(c){var x=open(),o=st(c),dr=drawGet();stopAnims();park();head(c,' Case report');var B=x.querySelector('.cfbody'),ex=[],dl=[],steps=0,tot=0;
   c.days.forEach(function(d,di){d.cards.forEach(function(cd,i){var r=o.s[cardKey(c,di,i)]||{};tot++;if(r.ok)steps++;if(cd.k==='explain'&&r.txt)ex.push([d.t,cd.title||'Explanation',r.txt,di]);if(cd.k==='draw'){var im=dr[c.id+':'+cardKey(c,di,i)];if(im)dl.push([d.t,im,stepTitle(cd),di])}})});
   var dates=Object.keys(o.d).map(function(k){return o.d[k]}).filter(Boolean).sort(),t0=o.t0||dates[0],t1=dates[dates.length-1],rg=rigour(c),G=grade(rg),tm=timeOn(c),nV=Object.keys(o.V).length,sec=0,fig=0,fin=done(c);
   function H(t){sec++;return '<h2><span>'+sec+'.</span> '+t+'</h2>'}
@@ -905,7 +908,7 @@ var CF=(function(){
    '<section>'+H('Conclusion')+'<p>'+concl+'</p></section></article>';
   B.innerHTML='<div class="cfwrap cfrepw"><div class="cfhero"><div class="cfstamp ok">'+(fin?'SOLVED':'OPEN')+'<br><small>'+esc(c.code)+'</small></div><div class="cfkick">CASE REPORT · '+esc(modeName(c.track))+' LEVEL '+c.level+'</div><h1>'+esc(c.title)+'</h1>'+(typeof GOAL!=='undefined'?GOAL.badge(c,'cfbrep'):'')+
    '<div class="cfrstats"><div><b>'+rg+'%</b><span>rigour ('+G+')</span></div><div><b>'+nV+'</b><span>results derived</span></div><div><b>'+dl.length+'</b><span>figures</span></div><div><b>'+(tm>=60?fmtT(tm):ex.length)+'</b><span>'+(tm>=60?'time logged':'written sections')+'</span></div></div></div>'+paper+
-   '<div class="cfbtnrow"><button type="button" class="cfbtn" onclick="window.print()">🖨 Print or save as PDF</button>'+(typeof GOAL!=='undefined'?'<button type="button" class="cfbtn cfreplay">▶ Replay the ending</button>':'')+'<button type="button" class="cfbtn pri cfhubb">Back to the case file</button></div></div>';
+   '<div class="cfbtnrow"><button type="button" class="cfbtn" onclick="window.print()"> Print or save as PDF</button>'+(typeof GOAL!=='undefined'?'<button type="button" class="cfbtn cfreplay">▶ Replay the ending</button>':'')+'<button type="button" class="cfbtn pri cfhubb">Back to the case file</button></div></div>';
   B.scrollTop=0;B.querySelector('.cfhubb').onclick=function(){hub(c)};var rp=B.querySelector('.cfreplay');if(rp)rp.onclick=function(){GOAL.finale(c,true)}}
 
  /* ---------- the Learn page: lessons → test → video → project ---------- */
@@ -913,130 +916,120 @@ var CF=(function(){
  try{KEEP_FIELDS.push('cf')}catch(_){}
  /* ---------- the look: a dark, blueprint-grid lab that ignores the app theme ---------- */
  var css=document.createElement('style');css.textContent=`
-.cfx{position:fixed;inset:0;z-index:9000;display:none;flex-direction:column;background:radial-gradient(1200px 700px at 70% -10%,#12305a 0%,#071226 55%,#040a18 100%);color:#e8f4ff;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-.cfx.open{display:flex}body.noscroll{overflow:hidden}
-.cfgrid{position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(rgba(95,212,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(95,212,255,.06) 1px,transparent 1px);background-size:28px 28px;mask-image:linear-gradient(#000,rgba(0,0,0,.35))}
-.cfh{position:relative;display:flex;align-items:center;gap:12px;padding:10px 16px;padding-top:max(10px,env(safe-area-inset-top));border-bottom:1px solid rgba(95,212,255,.22);background:rgba(4,10,24,.7);backdrop-filter:blur(8px)}
-.cfclose{background:none;border:1px solid rgba(95,212,255,.35);color:#bfe3ff;width:36px;height:36px;border-radius:10px;font-size:16px;cursor:pointer;flex:none}
+.cfx{position:fixed;inset:0;z-index:9000;display:none;flex-direction:column;background:var(--s0,#0b0c0e);color:var(--t1,#ecebe8);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.cfpadlk{vertical-align:-1px;margin-right:3px}.cfx.open{display:flex}body.noscroll{overflow:hidden}
+.cfgrid{position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(rgba(240,166,58,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(240,166,58,.06) 1px,transparent 1px);background-size:28px 28px;mask-image:linear-gradient(#000,rgba(0,0,0,.35))}
+.cfh{position:relative;display:flex;align-items:center;gap:12px;padding:10px 16px;padding-top:max(10px,env(safe-area-inset-top));border-bottom:1px solid rgba(240,166,58,.22);background:rgba(4,10,24,.7);backdrop-filter:blur(8px)}
+.cfclose{background:none;border:1px solid rgba(240,166,58,.35);color:var(--t1,#ecebe8);width:36px;height:36px;border-radius:var(--r2,6px);font-size:16px;cursor:pointer;flex:none}
 .cfht{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;font-size:15px}.cfht b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cfcode,.cfkick,.cfpt,.cfdn,.cfrig{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.12em;text-transform:uppercase}
-.cfcode{font-size:11px;color:#5fd4ff}.cfsub{font-size:13px;color:#9fc3e6}
-.cfrig{font-size:11px;color:#9fc3e6;border:1px solid rgba(95,212,255,.3);border-radius:999px;padding:4px 10px;white-space:nowrap}.cfrig b{color:#7ef9ff;font-size:13px}.cfrig i{font-style:normal;color:#ffb547;font-weight:800;margin-left:4px}
+.cfcode{font-size:11px;color:var(--acc,#f0a63a)}.cfsub{font-size:13px;color:var(--t2,#a7a9ad)}
+.cfrig{font-size:11px;color:var(--t2,#a7a9ad);border:1px solid rgba(240,166,58,.3);border-radius:var(--r3,10px);padding:4px 10px;white-space:nowrap}.cfrig b{color:var(--acc,#f0a63a);font-size:13px}.cfrig i{font-style:normal;color:var(--acc,#f0a63a);font-weight:800;margin-left:4px}
 .cfbody{position:relative;flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .cfwrap{max-width:1040px;margin:0 auto;padding:22px 18px 60px}
-.cfkick{font-size:11px;color:#5fd4ff;margin-bottom:6px}
-.cfwrap h1{font-size:clamp(26px,4.6vw,42px);line-height:1.08;margin:4px 0 10px;letter-spacing:-.02em;background:linear-gradient(90deg,#fff,#7ef9ff);-webkit-background-clip:text;background-clip:text;color:transparent}
-.cflede{font-size:17px;color:#cfe6ff;max-width:720px}.cfsmall{font-size:13px;color:#8fb3d9}.cfsmall a{color:#7ef9ff}
-.cfhero{position:relative;border:1px solid rgba(95,212,255,.25);border-radius:18px;padding:22px;background:linear-gradient(135deg,rgba(18,48,90,.55),rgba(7,18,38,.4));overflow:hidden;margin-bottom:18px}
-.cfhero p{color:#cfe6ff}
-.cfstamp{position:absolute;right:18px;top:16px;transform:rotate(8deg);border:3px solid #ff5f7a;color:#ff5f7a;font:800 18px/1.05 ui-monospace,monospace;letter-spacing:.18em;padding:6px 12px;border-radius:6px;opacity:.75;text-align:center}.cfstamp small{font-size:10px;letter-spacing:.1em}.cfstamp.ok{border-color:#4ade80;color:#4ade80}
-.cfpanel{border:1px solid rgba(95,212,255,.2);border-radius:14px;padding:16px;background:rgba(7,18,38,.6);margin:16px 0}
-.cfpt{font-size:11px;color:#5fd4ff;margin:0 0 10px}
-.cfwatch{margin:0;padding-left:20px;color:#d7ecff}.cfwatch li{margin:6px 0}
-.cfq{display:block;margin:10px 0}.cfq span{display:block;margin-bottom:6px;color:#d7ecff}
-.cfx textarea{width:100%;box-sizing:border-box;background:#06101f;color:#e8f4ff;border:1px solid rgba(95,212,255,.3);border-radius:10px;padding:10px;font:inherit;font-size:15px;line-height:1.5;resize:vertical}
-.cfx textarea:focus,.cfx input:focus,.cfx select:focus{outline:2px solid #5fd4ff;outline-offset:1px}
-.cfframe{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;border:1px solid rgba(95,212,255,.35);box-shadow:0 0 40px rgba(95,212,255,.15);background:#000;margin:14px 0 6px}.cfframe iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-.cfbtn{appearance:none;border:1px solid rgba(95,212,255,.4);background:rgba(95,212,255,.08);color:#e8f4ff;border-radius:12px;padding:10px 16px;font:600 15px system-ui,sans-serif;cursor:pointer;min-height:44px}
-.cfbtn:hover:not(:disabled){background:rgba(95,212,255,.16)}.cfbtn:disabled{opacity:.45;cursor:default}
+.cfkick{font-size:11px;color:var(--acc,#f0a63a);margin-bottom:6px}
+.cfwrap h1{font-size:clamp(26px,4.6vw,42px);line-height:1.08;margin:4px 0 10px;letter-spacing:-.02em;background:linear-gradient(90deg,#fff,var(--acc,#f0a63a));-webkit-background-clip:text;background-clip:text;color:transparent}
+.cflede{font-size:17px;color:var(--t1,#ecebe8);max-width:720px}.cfsmall{font-size:13px;color:var(--t2,#a7a9ad)}.cfsmall a{color:var(--acc,#f0a63a)}
+.cfhero{position:relative;border:1px solid rgba(240,166,58,.25);border-radius:var(--r3,10px);padding:22px;background:linear-gradient(135deg,rgba(18,48,90,.55),rgba(7,18,38,.4));overflow:hidden;margin-bottom:18px}
+.cfhero p{color:var(--t1,#ecebe8)}
+.cfstamp{position:absolute;right:18px;top:16px;transform:rotate(8deg);border:3px solid var(--err,#ef6a5b);color:var(--err,#ef6a5b);font:800 18px/1.05 ui-monospace,monospace;letter-spacing:.18em;padding:6px 12px;border-radius:var(--r2,6px);opacity:.75;text-align:center}.cfstamp small{font-size:10px;letter-spacing:.1em}.cfstamp.ok{border-color:var(--ok,#5fc48a);color:var(--ok,#5fc48a)}
+.cfpanel{border:1px solid rgba(240,166,58,.2);border-radius:var(--r3,10px);padding:16px;background:rgba(7,18,38,.6);margin:16px 0}
+.cfpt{font-size:11px;color:var(--acc,#f0a63a);margin:0 0 10px}
+.cfwatch{margin:0;padding-left:20px;color:var(--t1,#ecebe8)}.cfwatch li{margin:6px 0}
+.cfq{display:block;margin:10px 0}.cfq span{display:block;margin-bottom:6px;color:var(--t1,#ecebe8)}
+.cfx textarea{width:100%;box-sizing:border-box;background:var(--s0,#0b0c0e);color:var(--t1,#ecebe8);border:1px solid rgba(240,166,58,.3);border-radius:var(--r2,6px);padding:10px;font:inherit;font-size:15px;line-height:1.5;resize:vertical}
+.cfx textarea:focus,.cfx input:focus,.cfx select:focus{outline:2px solid var(--acc,#f0a63a);outline-offset:1px}
+.cfframe{position:relative;aspect-ratio:16/9;border-radius:var(--r3,10px);overflow:hidden;border:1px solid rgba(240,166,58,.35);box-shadow:0 0 40px rgba(240,166,58,.15);background:#000;margin:14px 0 6px}.cfframe iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.cfbtn{appearance:none;border:1px solid rgba(240,166,58,.4);background:rgba(240,166,58,.08);color:var(--t1,#ecebe8);border-radius:var(--r2,6px);padding:10px 16px;font:600 15px system-ui,sans-serif;cursor:pointer;min-height:44px}
+.cfbtn:hover:not(:disabled){background:rgba(240,166,58,.16)}.cfbtn:disabled{opacity:.45;cursor:default}
 .cfbtn.pri{background:linear-gradient(135deg,#1fb6ff,#7c5cff);border-color:transparent;color:#fff;box-shadow:0 4px 20px rgba(60,140,255,.35)}
 .cfcols{display:grid;grid-template-columns:1fr 290px;gap:18px;align-items:start}
 .cfdays{display:flex;flex-direction:column;gap:10px}
-.cfday{display:grid;grid-template-columns:64px 1fr;gap:4px 12px;text-align:left;border:1px solid rgba(95,212,255,.2);background:rgba(7,18,38,.65);color:#e8f4ff;border-radius:14px;padding:14px;cursor:pointer;position:relative;overflow:hidden;font:inherit}
-.cfday.op{border-color:#5fd4ff;box-shadow:0 0 0 1px rgba(95,212,255,.25),0 0 24px rgba(95,212,255,.15)}.cfday.dn{border-color:rgba(74,222,128,.45)}.cfday.lk{opacity:.6}
-.cfdn{font-size:11px;color:#5fd4ff;padding-top:3px}.cfday.dn .cfdn{color:#4ade80}
-.cfdb{display:flex;flex-direction:column;gap:2px}.cfdb b{font-size:16px}.cfdb span{font-size:13px;color:#9fc3e6}.cfdb .cfdm{color:#7ef9ff;font-size:12px;margin-top:3px}.cfday.lk .cfdm{color:#8fb3d9}
-.cfdbar{grid-column:1/-1;height:3px;background:rgba(95,212,255,.12);border-radius:3px;overflow:hidden}.cfdbar i{display:block;height:100%;background:linear-gradient(90deg,#5fd4ff,#4ade80)}
-.cfnb{border:1px solid rgba(95,212,255,.2);border-radius:14px;padding:16px;background:rgba(4,10,24,.7);position:sticky;top:12px}
-.cfnb dl,.cfrdl{margin:0 0 14px;display:grid;grid-template-columns:1fr auto;gap:6px 10px;font-size:13px}.cfnb dt,.cfrdl dt{color:#9fc3e6}.cfnb dd,.cfrdl dd{margin:0;font-family:ui-monospace,monospace;color:#7ef9ff;text-align:right}.cfnb dd small{color:#8fb3d9}
+.cfday{display:grid;grid-template-columns:64px 1fr;gap:4px 12px;text-align:left;border:1px solid rgba(240,166,58,.2);background:rgba(7,18,38,.65);color:var(--t1,#ecebe8);border-radius:var(--r3,10px);padding:14px;cursor:pointer;position:relative;overflow:hidden;font:inherit}
+.cfday.op{border-color:var(--acc,#f0a63a);box-shadow:0 0 0 1px rgba(240,166,58,.25),0 0 24px rgba(240,166,58,.15)}.cfday.dn{border-color:rgba(95,196,138,.45)}.cfday.lk{opacity:.6}
+.cfdn{font-size:11px;color:var(--acc,#f0a63a);padding-top:3px}.cfday.dn .cfdn{color:var(--ok,#5fc48a)}
+.cfdb{display:flex;flex-direction:column;gap:2px}.cfdb b{font-size:16px}.cfdb span{font-size:13px;color:var(--t2,#a7a9ad)}.cfdb .cfdm{color:var(--acc,#f0a63a);font-size:12px;margin-top:3px}.cfday.lk .cfdm{color:var(--t2,#a7a9ad)}
+.cfdbar{grid-column:1/-1;height:3px;background:rgba(240,166,58,.12);border-radius:var(--r1,3px);overflow:hidden}.cfdbar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc,#f0a63a),var(--ok,#5fc48a))}
+.cfnb{border:1px solid rgba(240,166,58,.2);border-radius:var(--r3,10px);padding:16px;background:rgba(4,10,24,.7);position:sticky;top:12px}
+.cfnb dl,.cfrdl{margin:0 0 14px;display:grid;grid-template-columns:1fr auto;gap:6px 10px;font-size:13px}.cfnb dt,.cfrdl dt{color:var(--t2,#a7a9ad)}.cfnb dd,.cfrdl dd{margin:0;font-family:ui-monospace,monospace;color:var(--acc,#f0a63a);text-align:right}.cfnb dd small{color:var(--t2,#a7a9ad)}
 .cfplay{max-width:820px;margin:0 auto;padding:14px 18px 150px}
 .cfws{display:grid;grid-template-columns:minmax(0,1fr);max-width:820px;margin:0 auto}.cfws>.cfplay{order:3;width:100%;box-sizing:border-box}.cfws .cfbar{display:none}
-.cfpstrip{order:0;display:flex;justify-content:space-between;gap:10px;margin:12px 18px 0;padding:9px 12px;border:1px solid rgba(95,212,255,.32);border-radius:10px;background:rgba(4,10,24,.82);color:#bfe3ff;font:600 11px ui-monospace,monospace;letter-spacing:.1em;cursor:pointer;text-align:left}
-.cfproc,.cfside{display:none;margin:10px 18px 0;border:1px solid rgba(95,212,255,.2);border-radius:14px;padding:12px;background:rgba(4,10,24,.78)}.cfproc{order:1}.cfside{order:2}
+.cfpstrip{order:0;display:flex;justify-content:space-between;gap:10px;margin:12px 18px 0;padding:9px 12px;border:1px solid rgba(240,166,58,.32);border-radius:var(--r2,6px);background:rgba(4,10,24,.82);color:var(--t1,#ecebe8);font:600 11px ui-monospace,monospace;letter-spacing:.1em;cursor:pointer;text-align:left}
+.cfproc,.cfside{display:none;margin:10px 18px 0;border:1px solid rgba(240,166,58,.2);border-radius:var(--r3,10px);padding:12px;background:rgba(4,10,24,.78)}.cfproc{order:1}.cfside{order:2}
 .cfws.open .cfproc,.cfws.open .cfside{display:block}
 .cfproc ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px}
-.cfps{width:100%;display:grid;grid-template-columns:22px 1fr 14px;gap:8px;align-items:center;text-align:left;background:none;border:1px solid transparent;border-radius:8px;padding:6px 8px;color:#cfe6ff;font:inherit;cursor:pointer}
-.cfps i{font:normal 15px ui-monospace,monospace;color:#5fd4ff;text-align:center}.cfps b{display:block;font:600 10px ui-monospace,monospace;letter-spacing:.12em;color:#7fa6cc}
-.cfps em{font-style:normal;font-size:13px;line-height:1.3;color:#d7ecff;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-.cfps s{text-decoration:none;color:#4ade80;font-weight:700}.cfps.cur{border-color:#5fd4ff;background:rgba(95,212,255,.1)}.cfps.cur s{color:#7ef9ff}.cfps.dn i{color:#4ade80}.cfps.lk{opacity:.38;cursor:default}.cfps:hover:not(:disabled):not(.cur){background:rgba(95,212,255,.06)}
-.cfobj{margin:0 0 14px;font-size:13px;color:#cfe6ff;line-height:1.45}.cfobj b{display:block;font-size:15px;color:#fff;margin-bottom:4px}
-.cfside dl{display:grid;grid-template-columns:1fr auto;gap:6px 10px;font-size:12px;margin:0 0 14px}.cfside dt{color:#9fc3e6}.cfside dd{margin:0;font-family:ui-monospace,monospace;color:#7ef9ff;text-align:right}.cfside dd small{color:#8fb3d9}
-.cfprog{height:6px;border-radius:6px;background:rgba(95,212,255,.12);overflow:hidden;margin-bottom:6px}.cfprog i{display:block;height:100%;background:linear-gradient(90deg,#5fd4ff,#4ade80)}
+.cfps{width:100%;display:grid;grid-template-columns:22px 1fr 14px;gap:8px;align-items:center;text-align:left;background:none;border:1px solid transparent;border-radius:var(--r2,6px);padding:6px 8px;color:var(--t1,#ecebe8);font:inherit;cursor:pointer}
+.cfps i{font:normal 15px ui-monospace,monospace;color:var(--acc,#f0a63a);text-align:center}.cfps b{display:block;font:600 10px ui-monospace,monospace;letter-spacing:.12em;color:var(--t2,#a7a9ad)}
+.cfps em{font-style:normal;font-size:13px;line-height:1.3;color:var(--t1,#ecebe8);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.cfps s{text-decoration:none;color:var(--ok,#5fc48a);font-weight:700}.cfps.cur{border-color:var(--acc,#f0a63a);background:rgba(240,166,58,.1)}.cfps.cur s{color:var(--acc,#f0a63a)}.cfps.dn i{color:var(--ok,#5fc48a)}.cfps.lk{opacity:.38;cursor:default}.cfps:hover:not(:disabled):not(.cur){background:rgba(240,166,58,.06)}
+.cfobj{margin:0 0 14px;font-size:13px;color:var(--t1,#ecebe8);line-height:1.45}.cfobj b{display:block;font-size:15px;color:#fff;margin-bottom:4px}
+.cfside dl{display:grid;grid-template-columns:1fr auto;gap:6px 10px;font-size:12px;margin:0 0 14px}.cfside dt{color:var(--t2,#a7a9ad)}.cfside dd{margin:0;font-family:ui-monospace,monospace;color:var(--acc,#f0a63a);text-align:right}.cfside dd small{color:var(--t2,#a7a9ad)}
+.cfprog{height:6px;border-radius:var(--r2,6px);background:rgba(240,166,58,.12);overflow:hidden;margin-bottom:6px}.cfprog i{display:block;height:100%;background:linear-gradient(90deg,var(--acc,#f0a63a),var(--ok,#5fc48a))}
 @media (min-width:1180px){.cfws{grid-template-columns:250px minmax(0,820px) 250px;max-width:1420px;gap:22px;padding:0 16px}.cfws>.cfplay{order:2;padding:14px 0 150px}.cfpstrip,.cfws .cfbar{display:none}
  .cfproc,.cfside{display:block;position:sticky;top:14px;align-self:start;margin:14px 0 0;max-height:calc(100vh - 220px);overflow:auto}.cfproc{order:1}.cfside{order:3}}
 .cfdoc{position:relative;margin-top:30px;border:1px solid rgba(255,214,150,.3);border-radius:0 14px 14px 14px;padding:22px 20px 14px;background:linear-gradient(180deg,rgba(48,38,20,.38),rgba(10,16,30,.62)),repeating-linear-gradient(0deg,rgba(255,230,180,.04) 0 1px,transparent 1px 28px)}
-.cfdtab{position:absolute;left:-1px;top:-23px;height:22px;padding:0 12px;border:1px solid rgba(255,214,150,.3);border-bottom:none;border-radius:8px 8px 0 0;background:rgba(48,38,20,.7);font:600 10px/22px ui-monospace,monospace;letter-spacing:.14em;color:#ffd79a;white-space:nowrap}
-.cfdstamp{position:absolute;right:14px;top:12px;transform:rotate(-6deg);border:2px solid rgba(255,140,120,.55);color:rgba(255,160,140,.85);font:800 10px ui-monospace,monospace;letter-spacing:.2em;padding:2px 8px;border-radius:4px;pointer-events:none}
+.cfdtab{position:absolute;left:-1px;top:-23px;height:22px;padding:0 12px;border:1px solid rgba(255,214,150,.3);border-bottom:none;border-radius:var(--r2,6px) 8px 0 0;background:rgba(48,38,20,.7);font:600 10px/22px ui-monospace,monospace;letter-spacing:.14em;color:#ffd79a;white-space:nowrap}
+.cfdstamp{position:absolute;right:14px;top:12px;transform:rotate(-6deg);border:2px solid rgba(255,140,120,.55);color:rgba(255,160,140,.85);font:800 10px ui-monospace,monospace;letter-spacing:.2em;padding:2px 8px;border-radius:var(--r1,3px);pointer-events:none}
 .cfdoc .cfprose h2,.cfdoc .cfprose h3{color:#ffe7c2;margin-top:2px;padding-right:80px}.cfdoc .cftab th{background:rgba(255,214,150,.06)}
-.cfbar{height:4px;background:rgba(95,212,255,.12);border-radius:4px;overflow:hidden;margin-bottom:16px}.cfbar i{display:block;height:100%;background:linear-gradient(90deg,#1fb6ff,#7c5cff);transition:width .3s}
+.cfbar{height:4px;background:rgba(240,166,58,.12);border-radius:var(--r1,3px);overflow:hidden;margin-bottom:16px}.cfbar i{display:block;height:100%;background:linear-gradient(90deg,#1fb6ff,#7c5cff);transition:width .3s}
 .cfcard{font-size:16px;line-height:1.6}.cfcard h2{font-size:24px;margin:6px 0 10px}
-.cfprose p,.cfprose li{color:#d7ecff}
-.cftab{border-collapse:collapse;margin:12px 0;font-size:14px;display:block;overflow-x:auto}.cftab th,.cftab td{border:1px solid rgba(95,212,255,.25);padding:6px 10px;text-align:center;white-space:nowrap}.cftab th{text-align:left;color:#9fc3e6;font-weight:600;background:rgba(95,212,255,.06)}.cftab td{font-family:ui-monospace,monospace;color:#7ef9ff}
-.cflines{position:relative;height:46px;border-radius:8px;background:#000;margin:12px 0;border:1px solid rgba(95,212,255,.25)}.cflines i{position:absolute;top:0;bottom:0;left:var(--x);width:4px;box-shadow:0 0 12px currentColor}
+.cfprose p,.cfprose li{color:var(--t1,#ecebe8)}
+.cftab{border-collapse:collapse;margin:12px 0;font-size:14px;display:block;overflow-x:auto}.cftab th,.cftab td{border:1px solid rgba(240,166,58,.25);padding:6px 10px;text-align:center;white-space:nowrap}.cftab th{text-align:left;color:var(--t2,#a7a9ad);font-weight:600;background:rgba(240,166,58,.06)}.cftab td{font-family:ui-monospace,monospace;color:var(--acc,#f0a63a)}
+.cflines{position:relative;height:46px;border-radius:var(--r2,6px);background:#000;margin:12px 0;border:1px solid rgba(240,166,58,.25)}.cflines i{position:absolute;top:0;bottom:0;left:var(--x);width:4px;box-shadow:0 0 12px currentColor}
 .cfprompt{font-size:17px;margin:4px 0 14px}
-.cfthinkh{font-size:14px;color:#ffb547;margin-bottom:6px}.cfbrain{font-size:18px}
+.cfthinkh{font-size:14px;color:var(--acc,#f0a63a);margin-bottom:6px}.cfbrain{font-size:18px}
 .cfopts{display:flex;flex-direction:column;gap:8px;margin:10px 0}
-.cfopt{text-align:left;border:1px solid rgba(95,212,255,.25);background:rgba(7,18,38,.7);color:#e8f4ff;border-radius:12px;padding:12px 14px;font:inherit;font-size:15px;cursor:pointer;line-height:1.45}
-.cfopt:hover:not(:disabled){border-color:#5fd4ff}.cfopt.sel{border-color:#7c5cff;background:rgba(124,92,255,.16)}.cfopt.good{border-color:#4ade80;background:rgba(74,222,128,.12)}.cfopt.meh{border-color:rgba(255,181,71,.5);opacity:.65}
-.cfthinkfb,.cfexp{margin-top:10px;color:#d7ecff}.cfexp:empty{display:none}.cfexp>b:first-child{color:#7ef9ff}
-.cfnum{display:flex;align-items:center;gap:10px;margin:6px 0}.cfnum input{flex:1;max-width:280px;background:#06101f;color:#fff;border:1px solid rgba(95,212,255,.4);border-radius:10px;padding:10px 12px;font:600 18px ui-monospace,monospace}.cfnum span{color:#9fc3e6}
+.cfopt{text-align:left;border:1px solid rgba(240,166,58,.25);background:rgba(7,18,38,.7);color:var(--t1,#ecebe8);border-radius:var(--r2,6px);padding:12px 14px;font:inherit;font-size:15px;cursor:pointer;line-height:1.45}
+.cfopt:hover:not(:disabled){border-color:var(--acc,#f0a63a)}.cfopt.sel{border-color:#7c5cff;background:rgba(124,92,255,.16)}.cfopt.good{border-color:var(--ok,#5fc48a);background:rgba(95,196,138,.12)}.cfopt.meh{border-color:rgba(240,166,58,.5);opacity:.65}
+.cfthinkfb,.cfexp{margin-top:10px;color:var(--t1,#ecebe8)}.cfexp:empty{display:none}.cfexp>b:first-child{color:var(--acc,#f0a63a)}
+.cfnum{display:flex;align-items:center;gap:10px;margin:6px 0}.cfnum input{flex:1;max-width:280px;background:var(--s0,#0b0c0e);color:#fff;border:1px solid rgba(240,166,58,.4);border-radius:var(--r2,6px);padding:10px 12px;font:600 18px ui-monospace,monospace}.cfnum span{color:var(--t2,#a7a9ad)}
 .cfreveal{margin-top:8px}
 .cfder{list-style:none;counter-reset:d;padding:0;margin:8px 0;display:flex;flex-direction:column;gap:8px}
-.cfder li{counter-increment:d;display:grid;grid-template-columns:28px 1fr auto;grid-template-areas:"n l m" "n j j";gap:6px 10px;align-items:center;border:1px solid rgba(95,212,255,.22);border-radius:12px;padding:10px;background:rgba(7,18,38,.7)}
-.cfder li:before{content:counter(d);grid-area:n;font:700 12px ui-monospace,monospace;color:#5fd4ff;align-self:start;padding-top:4px}
-.cfder li.okl{border-color:#4ade80}.cfder li.badj{border-color:#ffb547}.cfder li.fixed{background:rgba(95,212,255,.06)}
-.cfdl{grid-area:l;font:600 16px "Cambria Math",Cambria,Georgia,serif;color:#fff}.cfjust{grid-area:j;font-size:13px}.cfjust.fixed{color:#8fb3d9;font-style:italic}
-select.cfjust{width:100%;background:#06101f;color:#e8f4ff;border:1px solid rgba(95,212,255,.3);border-radius:8px;padding:7px}
-.cfmv{grid-area:m;display:flex;gap:4px}.cfmv button{width:36px;height:36px;border-radius:8px;border:1px solid rgba(95,212,255,.35);background:rgba(95,212,255,.08);color:#bfe3ff;cursor:pointer}
-.cfcon{list-style:none;padding:0;margin:8px 0}.cfcon li{margin:4px 0}.cfcon li.y{color:#4ade80}.cfcon li.n{color:#8fb3d9}
-.cfmodel{border:1px dashed rgba(126,249,255,.4);border-radius:12px;padding:14px;margin-top:12px;background:rgba(95,212,255,.05)}.cfmodel p{margin:6px 0;color:#d7ecff}
-.cfgraph{border:1px solid rgba(95,212,255,.25);border-radius:12px;background:#06101f;padding:4px}.cfplot{width:100%;height:auto;display:block}
-.cfpbg{fill:rgba(95,212,255,.03)}.cfpg{stroke:rgba(95,212,255,.13);stroke-width:1}.cfpt2{fill:#8fb3d9;font:11px ui-monospace,monospace}.cfpl{fill:#bfe3ff;font:12px system-ui,sans-serif}
-.cfpc{fill:none;stroke:#ffb547;stroke-width:2.5}.cfpc2{fill:none;stroke:#5fd4ff;stroke-width:1.5;stroke-dasharray:5 4;opacity:.8}.cfphl{stroke:#ff5fa2;stroke-width:1.2;stroke-dasharray:3 3}.cfpsh{fill:rgba(126,249,255,.28);stroke:none}.cfpd{fill:#7ef9ff;stroke:#06101f;stroke-width:1.5}.cfpm{fill:#ff5fa2}.cfpmt{fill:#ff5fa2;font:700 12px ui-monospace,monospace}
-.cffitq{display:flex;align-items:center;gap:10px;margin:10px 0;font:11px ui-monospace,monospace;letter-spacing:.1em;color:#9fc3e6}.cffitq i{flex:1;height:8px;border-radius:8px;background:rgba(95,212,255,.12);overflow:hidden}.cffitq b{display:block;height:100%;transition:width .2s}.cffitq em{font-style:normal;min-width:110px;text-align:right}
-.cfsls{display:flex;flex-direction:column;gap:10px;margin:10px 0}.cfsl label{display:flex;justify-content:space-between;font-size:14px;color:#cfe6ff}.cfsl b{font-family:ui-monospace,monospace;color:#7ef9ff}.cfsl input{width:100%;accent-color:#5fd4ff}
-.cfreadg{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.cfreadg span{border:1px solid rgba(95,212,255,.25);border-radius:10px;padding:6px 10px;font-size:13px;color:#9fc3e6}.cfreadg b{color:#7ef9ff;font-family:ui-monospace,monospace}
+.cfder li{counter-increment:d;display:grid;grid-template-columns:28px 1fr auto;grid-template-areas:"n l m" "n j j";gap:6px 10px;align-items:center;border:1px solid rgba(240,166,58,.22);border-radius:var(--r2,6px);padding:10px;background:rgba(7,18,38,.7)}
+.cfder li:before{content:counter(d);grid-area:n;font:700 12px ui-monospace,monospace;color:var(--acc,#f0a63a);align-self:start;padding-top:4px}
+.cfder li.okl{border-color:var(--ok,#5fc48a)}.cfder li.badj{border-color:var(--acc,#f0a63a)}.cfder li.fixed{background:rgba(240,166,58,.06)}
+.cfdl{grid-area:l;font:600 16px "Cambria Math",Cambria,var(--sans);color:#fff}.cfjust{grid-area:j;font-size:13px}.cfjust.fixed{color:var(--t2,#a7a9ad);font-style:italic}
+select.cfjust{width:100%;background:var(--s0,#0b0c0e);color:var(--t1,#ecebe8);border:1px solid rgba(240,166,58,.3);border-radius:var(--r2,6px);padding:7px}
+.cfmv{grid-area:m;display:flex;gap:4px}.cfmv button{width:36px;height:36px;border-radius:var(--r2,6px);border:1px solid rgba(240,166,58,.35);background:rgba(240,166,58,.08);color:var(--t1,#ecebe8);cursor:pointer}
+.cfcon{list-style:none;padding:0;margin:8px 0}.cfcon li{margin:4px 0}.cfcon li.y{color:var(--ok,#5fc48a)}.cfcon li.n{color:var(--t2,#a7a9ad)}
+.cfmodel{border:1px dashed rgba(240,166,58,.4);border-radius:var(--r2,6px);padding:14px;margin-top:12px;background:rgba(240,166,58,.05)}.cfmodel p{margin:6px 0;color:var(--t1,#ecebe8)}
+.cfgraph{border:1px solid rgba(240,166,58,.25);border-radius:var(--r2,6px);background:var(--s0,#0b0c0e);padding:4px}.cfplot{width:100%;height:auto;display:block}
+.cfpbg{fill:rgba(240,166,58,.03)}.cfpg{stroke:rgba(240,166,58,.13);stroke-width:1}.cfpt2{fill:var(--t2,#a7a9ad);font:11px ui-monospace,monospace}.cfpl{fill:var(--t1,#ecebe8);font:12px system-ui,sans-serif}
+.cfpc{fill:none;stroke:var(--acc,#f0a63a);stroke-width:2.5}.cfpc2{fill:none;stroke:var(--acc,#f0a63a);stroke-width:1.5;stroke-dasharray:5 4;opacity:.8}.cfphl{stroke:#ff5fa2;stroke-width:1.2;stroke-dasharray:3 3}.cfpsh{fill:rgba(240,166,58,.28);stroke:none}.cfpd{fill:var(--acc,#f0a63a);stroke:var(--s0,#0b0c0e);stroke-width:1.5}.cfpm{fill:#ff5fa2}.cfpmt{fill:#ff5fa2;font:700 12px ui-monospace,monospace}
+.cffitq{display:flex;align-items:center;gap:10px;margin:10px 0;font:11px ui-monospace,monospace;letter-spacing:.1em;color:var(--t2,#a7a9ad)}.cffitq i{flex:1;height:8px;border-radius:var(--r2,6px);background:rgba(240,166,58,.12);overflow:hidden}.cffitq b{display:block;height:100%;transition:width .2s}.cffitq em{font-style:normal;min-width:110px;text-align:right}
+.cfsls{display:flex;flex-direction:column;gap:10px;margin:10px 0}.cfsl label{display:flex;justify-content:space-between;font-size:14px;color:var(--t1,#ecebe8)}.cfsl b{font-family:ui-monospace,monospace;color:var(--acc,#f0a63a)}.cfsl input{width:100%;accent-color:var(--acc,#f0a63a)}
+.cfreadg{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.cfreadg span{border:1px solid rgba(240,166,58,.25);border-radius:var(--r2,6px);padding:6px 10px;font-size:13px;color:var(--t2,#a7a9ad)}.cfreadg b{color:var(--acc,#f0a63a);font-family:ui-monospace,monospace}
 .cftools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}.cfpens{display:flex;gap:6px}.cfpen{width:30px;height:30px;border-radius:50%;border:2px solid transparent;cursor:pointer}.cfpen.on{border-color:#fff;box-shadow:0 0 0 2px #1fb6ff}
-.cftools [data-t]{border:1px solid rgba(95,212,255,.35);background:rgba(95,212,255,.08);color:#bfe3ff;border-radius:8px;padding:6px 10px;cursor:pointer;font:inherit;font-size:13px}.cftools [data-t].on{background:#5fd4ff;color:#04101f}
-.cfpad{border:1px solid rgba(95,212,255,.35);border-radius:12px;overflow:hidden;background:#0b1730}.cfpad canvas{display:block;width:100%;cursor:crosshair}
-.cfdv{margin-top:12px;border:1px solid rgba(74,222,128,.4);border-radius:12px;padding:14px;background:rgba(74,222,128,.07)}.cfdv>b{display:block;font-size:17px;margin:4px 0;color:#eafff0}
-.cfnext{margin:10px 0 0;color:#cfe6ff;font-size:14px}.cfstars{font-size:22px;color:#ffd166;letter-spacing:2px}.cfstars s{color:rgba(255,209,102,.25);text-decoration:none}.cfstars span{font:11px ui-monospace,monospace;letter-spacing:.12em;color:#9fc3e6;text-transform:uppercase;margin-left:6px}
-.cfmsvg svg{width:100%;max-width:520px;height:auto;display:block;background:#06101f;border-radius:10px}.cftips{margin:10px 0 0;padding-left:20px;color:#d7ecff}.cftips li{margin:4px 0}
-.cf3d{border:1px solid rgba(95,212,255,.35);border-radius:14px;overflow:hidden;background:radial-gradient(circle at 50% 50%,#0d2244,#030814);box-shadow:inset 0 0 60px rgba(0,0,0,.6),0 0 30px rgba(95,212,255,.12)}.cf3d canvas{display:block;width:100%;cursor:grab}.cf3d canvas:active{cursor:grabbing}
-.cf3dinfo{min-height:48px;margin:10px 0;padding:10px 12px;border-left:3px solid #5fd4ff;background:rgba(95,212,255,.06);border-radius:0 10px 10px 0;font-size:15px;color:#d7ecff}
-.cfspec{margin:8px 0}.cfspl{font:10px ui-monospace,monospace;letter-spacing:.12em;color:#8fb3d9;margin-bottom:4px}
-.cfnudge{display:flex;gap:6px;flex-wrap:wrap;margin:-2px 0 8px}.cfnudge .cfbtn{min-height:36px;padding:6px 12px;font:600 13px ui-monospace,monospace}.cfgood{color:#4ade80}.cfchips{display:flex;flex-wrap:wrap;gap:6px}.cfchips i{font:normal 600 13px ui-monospace,monospace;color:#04101f;background:#4ade80;border-radius:999px;padding:3px 10px}
-.cfsgc{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:8px 0}.cfsgc:empty{display:none}.cfsgc div{border:1px solid rgba(95,212,255,.25);border-radius:10px;padding:8px 10px}.cfsgc span{display:block;font-size:11px;color:#8fb3d9}.cfsgc b{font:700 16px ui-monospace,monospace;color:#e8f4ff}.cfsgc .u b{color:#7ef9ff}.cfsgc .d b{color:#ff5fa2}
-.cfsgrow{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end;margin:8px 0}.cfsgrow select,.cfsgn{background:#06101f;color:#e8f4ff;border:1px solid rgba(95,212,255,.35);border-radius:8px;padding:7px}.cfsgrow em{font-size:12px;color:#8fb3d9;font-style:normal}
-.cfsps{position:relative;height:40px;border-radius:8px;background:linear-gradient(90deg,#1a0a2e 0%,#1a0a2e 47%,#2a0a4a 47%,#1f2a8a 55%,#0a6a6a 65%,#2a6a10 75%,#6a5a00 82%,#6a2000 91%,#3a0000 100%);border:1px solid rgba(95,212,255,.25)}
-.cfsps i{position:absolute;top:0;bottom:0;width:3px;margin-left:-1px;box-shadow:0 0 10px currentColor}.cfsps i b{position:absolute;top:100%;left:50%;transform:translateX(-50%);font:10px ui-monospace,monospace;color:#bfe3ff;margin-top:2px}
+.cftools [data-t]{border:1px solid rgba(240,166,58,.35);background:rgba(240,166,58,.08);color:var(--t1,#ecebe8);border-radius:var(--r2,6px);padding:6px 10px;cursor:pointer;font:inherit;font-size:13px}.cftools [data-t].on{background:var(--acc,#f0a63a);color:var(--s0,#0b0c0e)}
+.cfpad{border:1px solid rgba(240,166,58,.35);border-radius:var(--r2,6px);overflow:hidden;background:var(--s1,#111316)}.cfpad canvas{display:block;width:100%;cursor:crosshair}
+.cfdv{margin-top:12px;border:1px solid rgba(95,196,138,.4);border-radius:var(--r2,6px);padding:14px;background:rgba(95,196,138,.07)}.cfdv>b{display:block;font-size:17px;margin:4px 0;color:#eafff0}
+.cfnext{margin:10px 0 0;color:var(--t1,#ecebe8);font-size:14px}.cfstars{font-size:22px;color:var(--acc,#f0a63a);letter-spacing:2px}.cfstars s{color:rgba(255,209,102,.25);text-decoration:none}.cfstars span{font:11px ui-monospace,monospace;letter-spacing:.12em;color:var(--t2,#a7a9ad);text-transform:uppercase;margin-left:6px}
+.cfmsvg svg{width:100%;max-width:520px;height:auto;display:block;background:var(--s0,#0b0c0e);border-radius:var(--r2,6px)}.cftips{margin:10px 0 0;padding-left:20px;color:var(--t1,#ecebe8)}.cftips li{margin:4px 0}
+.cf3d{border:1px solid rgba(240,166,58,.35);border-radius:var(--r3,10px);overflow:hidden;background:radial-gradient(circle at 50% 50%,#0d2244,#030814);box-shadow:inset 0 0 60px rgba(0,0,0,.6),0 0 30px rgba(240,166,58,.12)}.cf3d canvas{display:block;width:100%;cursor:grab}.cf3d canvas:active{cursor:grabbing}
+.cf3dinfo{min-height:48px;margin:10px 0;padding:10px 12px;border-left:3px solid var(--acc,#f0a63a);background:rgba(240,166,58,.06);border-radius:0 10px 10px 0;font-size:15px;color:var(--t1,#ecebe8)}
+.cfspec{margin:8px 0}.cfspl{font:10px ui-monospace,monospace;letter-spacing:.12em;color:var(--t2,#a7a9ad);margin-bottom:4px}
+.cfnudge{display:flex;gap:6px;flex-wrap:wrap;margin:-2px 0 8px}.cfnudge .cfbtn{min-height:36px;padding:6px 12px;font:600 13px ui-monospace,monospace}.cfgood{color:var(--ok,#5fc48a)}.cfchips{display:flex;flex-wrap:wrap;gap:6px}.cfchips i{font:normal 600 13px ui-monospace,monospace;color:var(--s0,#0b0c0e);background:var(--ok,#5fc48a);border-radius:var(--r3,10px);padding:3px 10px}
+.cfsgc{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:8px 0}.cfsgc:empty{display:none}.cfsgc div{border:1px solid rgba(240,166,58,.25);border-radius:var(--r2,6px);padding:8px 10px}.cfsgc span{display:block;font-size:11px;color:var(--t2,#a7a9ad)}.cfsgc b{font:700 16px ui-monospace,monospace;color:var(--t1,#ecebe8)}.cfsgc .u b{color:var(--acc,#f0a63a)}.cfsgc .d b{color:#ff5fa2}
+.cfsgrow{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end;margin:8px 0}.cfsgrow select,.cfsgn{background:var(--s0,#0b0c0e);color:var(--t1,#ecebe8);border:1px solid rgba(240,166,58,.35);border-radius:var(--r2,6px);padding:7px}.cfsgrow em{font-size:12px;color:var(--t2,#a7a9ad);font-style:normal}
+.cfsps{position:relative;height:40px;border-radius:var(--r2,6px);background:linear-gradient(90deg,#1a0a2e 0%,#1a0a2e 47%,#2a0a4a 47%,#1f2a8a 55%,#0a6a6a 65%,#2a6a10 75%,#6a5a00 82%,#6a2000 91%,#3a0000 100%);border:1px solid rgba(240,166,58,.25)}
+.cfsps i{position:absolute;top:0;bottom:0;width:3px;margin-left:-1px;box-shadow:0 0 10px currentColor}.cfsps i b{position:absolute;top:100%;left:50%;transform:translateX(-50%);font:10px ui-monospace,monospace;color:var(--t1,#ecebe8);margin-top:2px}
 .cf3dctl{margin-top:22px}.cf3dbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.cffoot{position:fixed;z-index:2;left:0;right:0;bottom:0;padding:10px 16px;padding-bottom:max(10px,env(safe-area-inset-bottom));background:rgba(4,10,24,.92);border-top:1px solid rgba(95,212,255,.22);backdrop-filter:blur(8px);display:flex;flex-direction:column;gap:8px}
-.cffb{max-width:820px;margin:0 auto;width:100%;font-size:15px;color:#d7ecff}.cffb:empty{display:none}.cffb.ok b:first-child{color:#4ade80}.cffb.no b:first-child{color:#ffb547}
-.cfxp{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:rgba(255,209,102,.15);color:#ffd166;font:700 12px ui-monospace,monospace}
+.cffoot{position:fixed;z-index:2;left:0;right:0;bottom:0;padding:10px 16px;padding-bottom:max(10px,env(safe-area-inset-bottom));background:rgba(4,10,24,.92);border-top:1px solid rgba(240,166,58,.22);backdrop-filter:blur(8px);display:flex;flex-direction:column;gap:8px}
+.cffb{max-width:820px;margin:0 auto;width:100%;font-size:15px;color:var(--t1,#ecebe8)}.cffb:empty{display:none}.cffb.ok b:first-child{color:var(--ok,#5fc48a)}.cffb.no b:first-child{color:var(--acc,#f0a63a)}
+.cfxp{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:var(--r3,10px);background:rgba(255,209,102,.15);color:var(--acc,#f0a63a);font:700 12px ui-monospace,monospace}
 .cfbtns{max-width:820px;margin:0 auto;width:100%;display:flex;gap:8px}.cfbtns .cfmain{flex:1}
-.cfhint:empty{display:none}.cfhint{margin-top:14px;display:flex;flex-direction:column;gap:8px}.cfhn{border:1px solid rgba(255,181,71,.35);background:rgba(255,181,71,.07);border-radius:10px;padding:10px 12px;font-size:15px;color:#ffe8c2}.cfhn b{color:#ffb547;margin-right:6px}
-.cfrstats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}.cfrstats div{border:1px solid rgba(95,212,255,.25);border-radius:12px;padding:12px;text-align:center}.cfrstats b{display:block;font-size:26px;color:#7ef9ff}.cfrstats span{font-size:12px;color:#9fc3e6}
-.cfgal{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}.cfgal figure{margin:0}.cfgal img{width:100%;border-radius:10px;border:1px solid rgba(95,212,255,.25)}.cfgal figcaption{font-size:12px;color:#8fb3d9;margin-top:4px}
-.cfrtxt{white-space:normal;color:#d7ecff;line-height:1.6}.cfbtnrow{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
-.card.cflearn{border:1px solid #5fd4ff !important;background:linear-gradient(135deg,#0b1f3d,#071226) !important;color:#e8f4ff !important;position:relative;overflow:hidden}
-.card.cflearn:after{content:"";position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(rgba(95,212,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(95,212,255,.07) 1px,transparent 1px);background-size:22px 22px}
-.cflearn>*{position:relative;z-index:1}.cflearn .note{color:#cfe6ff !important}.cflearn h2{margin:2px 0;color:#fff !important}.cflearn .gkick{color:#5fd4ff !important;font:11px ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase}
+.cfhint:empty{display:none}.cfhint{margin-top:14px;display:flex;flex-direction:column;gap:8px}.cfhn{border:1px solid rgba(240,166,58,.35);background:rgba(240,166,58,.07);border-radius:var(--r2,6px);padding:10px 12px;font-size:15px;color:#ffe8c2}.cfhn b{color:var(--acc,#f0a63a);margin-right:6px}
+.cfrstats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}.cfrstats div{border:1px solid rgba(240,166,58,.25);border-radius:var(--r2,6px);padding:12px;text-align:center}.cfrstats b{display:block;font-size:26px;color:var(--acc,#f0a63a)}.cfrstats span{font-size:12px;color:var(--t2,#a7a9ad)}
+.cfgal{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}.cfgal figure{margin:0}.cfgal img{width:100%;border-radius:var(--r2,6px);border:1px solid rgba(240,166,58,.25)}.cfgal figcaption{font-size:12px;color:var(--t2,#a7a9ad);margin-top:4px}
+.cfrtxt{white-space:normal;color:var(--t1,#ecebe8);line-height:1.6}.cfbtnrow{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.card.cflearn{border:1px solid var(--acc,#f0a63a) !important;background:linear-gradient(135deg,var(--s2,#171a1e),#071226) !important;color:var(--t1,#ecebe8) !important;position:relative;overflow:hidden}
+.card.cflearn:after{content:"";position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(rgba(240,166,58,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(240,166,58,.07) 1px,transparent 1px);background-size:22px 22px}
+.cflearn>*{position:relative;z-index:1}.cflearn .note{color:var(--t1,#ecebe8) !important}.cflearn h2{margin:2px 0;color:#fff !important}.cflearn .gkick{color:var(--acc,#f0a63a) !important;font:11px ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase}
 .cflh{display:flex;gap:12px;align-items:center}.cfli{font-size:30px}
-.cfsteps{list-style:none;padding:0;margin:12px 0;display:flex;flex-direction:column;gap:6px}.cfsteps li{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border:1px solid rgba(95,212,255,.2);border-radius:10px;padding:8px 12px;opacity:.55}.cfsteps li.n{opacity:1;border-color:#5fd4ff}.cfsteps li.d{opacity:1;border-color:rgba(74,222,128,.5)}.cfsteps span{font-size:13px;color:#9fc3e6}.cfsteps li.d span{color:#4ade80}
-.cfpips{display:flex;gap:6px;margin:4px 0 12px}.cfpips i{flex:1;height:6px;border-radius:6px;background:rgba(95,212,255,.15)}.cfpips i.o{background:#5fd4ff}.cfpips i.d{background:#4ade80}
+.cfsteps{list-style:none;padding:0;margin:12px 0;display:flex;flex-direction:column;gap:6px}.cfsteps li{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border:1px solid rgba(240,166,58,.2);border-radius:var(--r2,6px);padding:8px 12px;opacity:.55}.cfsteps li.n{opacity:1;border-color:var(--acc,#f0a63a)}.cfsteps li.d{opacity:1;border-color:rgba(95,196,138,.5)}.cfsteps span{font-size:13px;color:var(--t2,#a7a9ad)}.cfsteps li.d span{color:var(--ok,#5fc48a)}
+.cfpips{display:flex;gap:6px;margin:4px 0 12px}.cfpips i{flex:1;height:6px;border-radius:var(--r2,6px);background:rgba(240,166,58,.15)}.cfpips i.o{background:var(--acc,#f0a63a)}.cfpips i.d{background:var(--ok,#5fc48a)}
 .cflearn .cfgo{width:100%}
-.cfmemo{border:1px solid rgba(95,212,255,.35);border-radius:12px;background:rgba(4,10,24,.65);margin:16px 0;overflow:hidden;position:relative;z-index:1}.cfmh{padding:12px 16px;border-bottom:1px dashed rgba(95,212,255,.3);background:rgba(31,182,255,.07)}.cfmt{font:700 10px ui-monospace,monospace;letter-spacing:.18em;color:#ffb547}.cfmh dl{display:grid;grid-template-columns:76px 1fr;gap:3px 10px;margin:8px 0 0;font-size:14px}.cfmh dt{font:10px ui-monospace,monospace;letter-spacing:.12em;color:#8fb3d9;text-transform:uppercase;padding-top:3px}.cfmh dd{margin:0;color:#e6f1ff}.cfmb{padding:14px 16px;font-size:16px;line-height:1.6;color:#dbe8ff}
+.cfmemo{border:1px solid rgba(240,166,58,.35);border-radius:var(--r2,6px);background:rgba(4,10,24,.65);margin:16px 0;overflow:hidden;position:relative;z-index:1}.cfmh{padding:12px 16px;border-bottom:1px dashed rgba(240,166,58,.3);background:rgba(31,182,255,.07)}.cfmt{font:700 10px ui-monospace,monospace;letter-spacing:.18em;color:var(--acc,#f0a63a)}.cfmh dl{display:grid;grid-template-columns:76px 1fr;gap:3px 10px;margin:8px 0 0;font-size:14px}.cfmh dt{font:10px ui-monospace,monospace;letter-spacing:.12em;color:var(--t2,#a7a9ad);text-transform:uppercase;padding-top:3px}.cfmh dd{margin:0;color:var(--t1,#ecebe8)}.cfmb{padding:14px 16px;font-size:16px;line-height:1.6;color:#dbe8ff}
 .cfbcols{display:grid;grid-template-columns:1fr 1fr;gap:14px;position:relative;z-index:1}.cfbcols>.cfpanel{margin:0}.cfnext{margin-top:14px}
-.cfkinds{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 14px}.cfkinds span{font:12px ui-monospace,monospace;color:#cfe6ff;letter-spacing:.04em;border:1px solid rgba(95,212,255,.3);border-radius:999px;padding:4px 10px;background:rgba(31,182,255,.06)}.cfkinds i{color:#7ef9ff;font-style:normal;margin-right:6px}.cfhypl{display:block}.cfhypl span{font-size:14px;color:#cfe6ff}.cfhypl em{color:#8fb3d9;font-size:12px}.cftoday{position:relative;z-index:1}.cfintro{margin-top:4px}.cfintro summary{cursor:pointer;font:600 11px ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:#8fb3d9;display:inline-block;padding:4px 0}.cfintro summary:hover{color:#7ef9ff}.cfintro[open] summary{margin-bottom:6px}.cfprose ul.cfdata{list-style:none;padding:0;margin:10px 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:6px}.cfprose .cfdata li{margin:0;border:1px solid rgba(95,212,255,.28);border-radius:8px;padding:6px 10px;background:rgba(2,8,20,.45);font:600 15px ui-monospace,SFMono-Regular,Menlo,monospace;color:#e6f1ff}.cfprose .cfdata li:before{display:none}.cfprose .cfdata li>b:first-child{display:block;font:600 11px ui-monospace,monospace;letter-spacing:.06em;color:#8fb3d9;margin-bottom:2px}
-.cfhyp,.cfjr,.cfhn2{display:block;width:100%;box-sizing:border-box;background:rgba(2,8,20,.75);color:#e6f1ff;border:1px solid rgba(95,212,255,.35);border-radius:8px;padding:10px;font:15px/1.45 system-ui,sans-serif;margin-top:6px}.cfhyp:focus,.cfjr:focus,.cfhn2:focus{outline:2px solid #5fd4ff;outline-offset:1px}
-.cfjr{font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;resize:vertical;min-height:120px;background:repeating-linear-gradient(180deg,rgba(2,8,20,.8) 0 19px,rgba(95,212,255,.12) 19px 20px);line-height:20px}.cfjw{margin-top:6px}.cfjs{min-height:1em}
-.cfrb{display:block;width:100%;margin:0 0 14px;font-size:13px;padding:7px 10px}
-.cfhq{margin:8px 0 10px;padding:8px 14px;border-left:3px solid #ffb547;color:#f3e2c4;font-style:italic;background:rgba(255,181,71,.06)}
-.cfhv{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 14px}.cfhv .cfbtn{font-size:13px;padding:7px 12px}.cfhv .on.y{background:#14532d;border-color:#4ade80;color:#dcfce7}.cfhv .on.p{background:#5b3a07;border-color:#ffb547;color:#fff1d6}.cfhv .on.n{background:#5c1324;border-color:#ff5f7a;color:#ffe1e7}
-.cfdst{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}.cfdst div{border:1px solid rgba(95,212,255,.25);border-radius:12px;padding:12px;text-align:center}.cfdst b{display:block;font:700 24px ui-monospace,monospace;color:#7ef9ff}.cfdst span{font-size:12px;color:#9fc3e6}
-.cftime{margin:4px 0 12px;color:#cfe6ff}.cftime b{font:700 18px ui-monospace,monospace;color:#7ef9ff}
-.cflock{list-style:none;padding:0;margin:6px 0 14px;display:grid;gap:6px}.cflk{display:block;width:100%;text-align:left;background:rgba(255,181,71,.06);border:1px solid rgba(255,181,71,.3);border-radius:8px;color:#f3e2c4;padding:7px 10px;font-size:13px;line-height:1.35;cursor:pointer}.cflk:hover{background:rgba(255,181,71,.14)}.cflk span{display:block;font:9px ui-monospace,monospace;letter-spacing:.14em;color:#ffb547;margin-bottom:2px}
-.cfreader{position:fixed;inset:0;z-index:60;background:rgba(1,4,12,.82);display:flex;align-items:flex-start;justify-content:center;padding:70px 16px 40px;overflow:auto}.cfrdbox{max-width:780px;width:100%}.cfreader .cfdoc{background:#0a1730;box-shadow:0 24px 70px rgba(0,0,0,.6)}.cfdeb .cfq span{font-size:13px;color:#9fc3e6}.cfrdx{margin-bottom:10px}
-.cfpaper{position:relative;z-index:1;max-width:820px;margin:20px auto 0;background:#f6f3ea;color:#1d2130;border-radius:4px;padding:44px 54px;box-shadow:0 20px 60px rgba(0,0,0,.55);font:16px/1.65 Georgia,'Times New Roman',serif;text-align:left}
-.cfpaper header{text-align:center;border-bottom:1p
+.cfkinds{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 14px}.cfkinds span{font:12px ui-monospace,monospace;color:var(--t1,#ecebe8);letter-spacing:.04em;border:1px solid rgba(240,166,58,.3);border-radius:var(--r3,10px);padding:4px 10px;background:rgba(31,182,255,.06)}.cfkinds i{color:var(--acc,#f0a63a);font-style:normal;margin-right:6px}.cfhypl{display:block}.cfhypl span{font-size:14px;color:var(--t1,#ecebe8)}.cfhypl em{color:var(--t2,#a7a9ad);font-size:12px}.cftoday{position:relative;z-index:1}.cfintro{margin-top:4px}.cfintro summary{cursor:pointer;font:600 11px ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--t2,#a7a9ad);display:inline-block;padding:4px 0}.cfintro summary:hover{color:var(--acc,#f0a63a)}.cfintro[open] summary{margin-bottom:6px}.cfprose ul.cfdata{list-style:none;padding:0;margin:10px 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:6px}.cfprose .cfdata li{margin:0;border:1px solid rgba(240,166,58,.28);border-radius:var(--r2,6px);padding:6px 10px;background:rgba(2,8,20,.45);font:600 15px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--t1,#ecebe8)}.cfprose .cfdata li:before{display:none}.cfprose .cfdata li>b:first-child{display:block;font:600 11px ui-monospace,monospace;letter-spacing:.06em;color:var(--t2,#a7a9ad);margin-bottom:2px}
+.cfhyp,.cfjr,.cfhn2{display:block;width:
