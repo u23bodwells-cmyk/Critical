@@ -782,6 +782,7 @@ var finish_fm=finish;finish=function(){var was=typeof P!=='undefined'&&P&&P.mode
  X+'.askpill::before{margin-right:12px;content:"?";font:500 11px/14px var(--mono);width:16px;height:16px;flex:none;border:1.5px solid currentColor;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:inherit;box-sizing:border-box;font-size:10px}',
  D+X+'.hdr :is(.askpill,.calcpill,.stpill,.plpill,#whatIf,#motPill,#scrPill,#syncPill)::after{content:attr(data-rl);flex:1;order:1;font:400 14px/20px var(--sans);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
  D+X+'#whatIf>span{display:none}',
+ '@media (min-width:900px) and (max-width:1199px){'+X+'#appsBtn .pl{display:inline!important;font-size:12px!important;white-space:nowrap}'+X+'.hdr :is(#appsBtn,.askpill,.calcpill,.stpill,.plpill,#whatIf,#motPill,#scrPill,#syncPill){padding:0 12px;gap:10px}'+X+'.hdr :is(.askpill,.calcpill,.stpill,.plpill,#whatIf,#motPill,#scrPill,#syncPill)::after{font-size:12px!important}}',
  D+X+'#appsBtn .pl{font:400 14px/20px var(--sans)}',
  D+X+'.stpill .stt,'+X+'.plpill .plc{order:2;font:400 12px/16px var(--mono);color:var(--muted)}',
  D+X+'.stpill .stt:empty,'+X+'.plpill .plc:empty{display:none}',
@@ -2014,8 +2015,4 @@ var ORBIT=(function(){
  function applyFilter(){if(!V.handle)return;var any=V.filter!=='all'||V.q,ids=any?shown().map(function(s){return s.lid}):null;try{V.handle.filter({subject:V.subject,ids:ids})}catch(e){}}
  function refresh(keepSel){paintSide();if(effView()==='list')paintStage();else applyFilter()}
  function select(lid,fromUI){V.sel=lid||null;paintSide();if(effView()==='list'){[].forEach.call(document.querySelectorAll('#obStage tbody tr[data-lid]'),function(tr){tr.classList.toggle('sel',tr.dataset.lid===V.sel)})}
-  else if(V.handle&&fromUI!==2){try{V.handle.select(V.sel)}catch(e){}}
-  if(V.sel&&innerWidth>760){var d=$o('obDt');if(d&&d.scrollIntoView&&!calm())try{d.scrollIntoView({block:'nearest'})}catch(e){}}}
- function openLesson(lid){var L=lessonById(lid);if(L)startLesson(L.ui,L.li)}
- function reviewNow(lid){var L=lessonById(lid);if(!L)return;var l=L.l,cs=[];
-  (l.cards||[]).forEach(
+ 

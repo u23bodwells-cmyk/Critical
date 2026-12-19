@@ -34,6 +34,8 @@ function glyphMap(){return {
  cno:'<path d="M3 8l4 4 5-7 5 7 4-4-2 11H5z"/>',
  /* encouragement, toasts, small marks */
  goal:'perfect1', combo:'combo5', streak:'combo5', pace:'fu1', gift:'chest1', award:'streak30', lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+ q_check:'<circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16 9.5"/>',
+ q_dial:'<path d="M4 15a8 8 0 0 1 16 0M4 19h16M12 15l3-4"/>',
  x:'<path d="M6 6l12 12M18 6 6 18"/>', check:'<path d="m5 12 5 5 9-10"/>', done:'<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',
  ghost:'<path d="M5 21V11a7 7 0 0 1 14 0v10l-3-2-2 2-2-2-2 2-2-2z"/><path d="M9.5 11h.01M14.5 11h.01"/>',
  moon:'<path d="M20 14a8 8 0 1 1-10-10 6 6 0 0 0 10 10z"/>', eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
@@ -46,6 +48,10 @@ function glyphMap(){return {
 function glyph(key,label){var M=glyph.M||(glyph.M=glyphMap()),d=M[key],n=0;while(d&&d.charAt(0)!=='<'&&n++<4)d=M[d];if(!d)return '';
  return '<svg class="gl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"'+(label?' role="img" aria-label="'+label+'"':' aria-hidden="true"')+'>'+d+'</svg>'}
 window.glyph=glyph;
+/* daily quest icons: line glyphs instead of the coloured SVGs from 0080 */
+try{var _qg={xp:'combo10',book:'ten',fire:'combo5',star:'perfect10',loop:'review5',check:'q_check',dial:'q_dial',tool:'fix10'};
+ for(var _qk in _qg)if(glyph(_qg[_qk]))QICON[_qk]=glyph(_qg[_qk]);
+ if(glyph('chest1'))CHEST=glyph('chest1')}catch(e){}
 (function(){
  if(document.getElementById('ctlGlyphs'))return;
  var X='html.ctl.ctl ',P=X+'#page-review ',MONO='var(--mono,"IBM Plex Mono",monospace)',ACC='var(--acc,#f0a63a)';
@@ -76,6 +82,7 @@ window.glyph=glyph;
  X+'.ghbig svg,'+X+'.bedmoon svg,'+X+'.gdbig svg,'+X+'.lxbig svg{width:44px;height:44px;color:'+ACC+'}',
  X+'.lmed svg{width:20px;height:20px}',
  X+'.lmed.m1{color:var(--t3,#6e7177)}'+X+'.lmed.m2{color:var(--t2,#a7a9ad)}'+X+'.lmed.m3{color:'+ACC+'}',
+ X+'.quest .qi{color:var(--t2,#a7a9ad)}',X+'.quest.done .qi{color:'+ACC+'}',X+'.quest .qi svg{width:16px;height:16px;fill:none!important}',
  X+'.qckick svg,'+X+'.gdwhy svg,'+X+'.ghtop svg,'+X+'.bedtop svg{width:14px;height:14px;margin-right:4px}'
  ];
  var st=document.createElement('style');st.id='ctlGlyphs';st.textContent=css.join('\n');document.head.appendChild(st);

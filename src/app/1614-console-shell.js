@@ -36,6 +36,7 @@
  X+'.askpill::before{margin-right:12px;content:"?";font:500 11px/14px var(--mono);width:16px;height:16px;flex:none;border:1.5px solid currentColor;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:inherit;box-sizing:border-box;font-size:10px}',
  D+X+'.hdr :is(.askpill,.calcpill,.stpill,.plpill,#whatIf,#motPill,#scrPill,#syncPill)::after{content:attr(data-rl);flex:1;order:1;font:400 14px/20px var(--sans);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
  D+X+'#whatIf>span{display:none}',
+ '@media (min-width:900px) and (max-width:1199px){'+X+'#appsBtn .pl{display:inline!important;font-size:12px!important;white-space:nowrap}'+X+'.hdr :is(#appsBtn,.askpill,.calcpill,.stpill,.plpill,#whatIf,#motPill,#scrPill,#syncPill){padding:0 12px;gap:10px}'+X+'.hdr :is(.askpill,.calcpill,.stpill,.plpill,#whatIf,#motPill,#scrPill,#syncPill)::after{font-size:12px!important}}',
  D+X+'#appsBtn .pl{font:400 14px/20px var(--sans)}',
  D+X+'.stpill .stt,'+X+'.plpill .plc{order:2;font:400 12px/16px var(--mono);color:var(--muted)}',
  D+X+'.stpill .stt:empty,'+X+'.plpill .plc:empty{display:none}',
