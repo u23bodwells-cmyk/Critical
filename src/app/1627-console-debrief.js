@@ -33,7 +33,7 @@
  X+'.ft-empty span{flex:1;min-width:0}',
  X+'.ft-b{font:500 12px/16px var(--sans);min-height:32px;padding:0 12px;border-radius:var(--r2,6px);border:1px solid var(--acc,#f0a63a);background:var(--acc,#f0a63a);color:#1a1206;cursor:pointer;text-transform:none;letter-spacing:0}',
  X+'.ft-b:focus-visible{outline:0;box-shadow:0 0 0 2px var(--s0,#0b0c0e),0 0 0 4px var(--acc-line,rgba(240,166,58,.45))}',
- '@media (max-width:900px){'+X+'.ft-b{min-height:44px}'+X+'.ft-empty .ft-b{width:100%}}'
+ '@media (max-width:899px){'+X+'.ft-b{min-height:44px}'+X+'.ft-empty .ft-b{width:100%}}'
  ].join('\n');
  var st=document.createElement('style');st.id='dbStyle';st.textContent=css;document.head.appendChild(st);
 
@@ -47,6 +47,7 @@
  try{var _gw=gotWrong;gotWrong=function(){var o=_gw.apply(this,arguments);rec(false);return o}}catch(e){}
 
  function debrief(){
+  if(!document.documentElement.classList.contains('ctl'))return;
   var b=document.getElementById('pBody'),ds=b&&b.querySelector('.done-screen');
   if(!ds||ds.getAttribute('data-db')||!ds.querySelector('#dsXP'))return;
   ds.setAttribute('data-db','1');
@@ -73,6 +74,7 @@
 
  /* first run: Learn shows a 3-step checklist */
  function checklist(){
+  if(!document.documentElement.classList.contains('ctl'))return;
   var pg=document.getElementById('page-learn'),ro=pg&&pg.querySelector(':scope>.cl-ro'),old=document.getElementById('ftCard');
   if(old)old.remove();
   if(!ro||!firstRun())return;
@@ -85,11 +87,12 @@
  /* empty Progress */
  try{var _rr=renderReview;renderReview=function(){var o=_rr.apply(this,arguments);try{
   var pg=document.getElementById('page-review'),old=document.getElementById('ftProg');if(old)old.remove();
-  if(pg&&firstRun()){var e=el('div','ft-empty','<span>No activity yet. Progress fills in after your first lesson.</span><button type="button" class="ft-b">Go to Learn</button>');e.id='ftProg';
+  if(pg&&firstRun()&&document.documentElement.classList.contains('ctl')){var e=el('div','ft-empty','<span>No activity yet. Progress fills in after your first lesson.</span><button type="button" class="ft-b">Go to Learn</button>');e.id='ftProg';
    e.querySelector('button').onclick=function(){safe(function(){showPage('learn')})};pg.insertBefore(e,pg.firstChild)}}catch(e){if(window.console)console.error(e)}return o}}catch(e){}
 
  /* empty Exams: no papers logged */
  function examEmpty(){
+  if(!document.documentElement.classList.contains('ctl')){var o=document.getElementById('ftExam');if(o)o.remove();return}
   var pg=document.getElementById('page-exam');if(!pg)return;
   var has=pg.querySelector('.exhist'),ser=pg.querySelector('.exser'),old=document.getElementById('ftExam');
   if(!ser||has){if(old)old.remove();return}

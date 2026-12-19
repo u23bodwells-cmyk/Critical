@@ -211,7 +211,8 @@ var st=document.createElement('style');
 st.textContent='.pkov{position:fixed;inset:0;z-index:5000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(20,18,40,.5)}'+
 '.pkbox{background:var(--card,#fff);color:var(--ink,#222);border:1px solid var(--line,rgba(128,128,128,.35));border-radius:12px;padding:16px 18px;max-width:340px;width:100%}'+
 '.pkbox h3{margin:0 0 10px;font-size:16px}.pkrow{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-top:1px solid var(--line,rgba(128,128,128,.25));font-size:14px}'+
-'.pkrow:first-of-type{border-top:0}.pkbox kbd{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;padding:1px 6px;border:1px solid var(--line,rgba(128,128,128,.4));border-radius:5px;background:var(--bg,transparent)}';
+'.pkrow:first-of-type{border-top:0}.pkbox kbd{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;padding:1px 6px;border:1px solid var(--line,rgba(128,128,128,.4));border-radius:5px;background:var(--bg,transparent)}'+
+'html.ctl.ctl .pkov{background:rgba(0,0,0,.6)}html.ctl.ctl .pkbox{background:var(--s2,#171a1e);color:var(--t1,#ecebe8);border:1px solid var(--hl2,rgba(255,255,255,.12));border-radius:var(--r3,10px)}html.ctl.ctl .pkrow{border-top-color:var(--hl,rgba(255,255,255,.07))}html.ctl.ctl .pkbox kbd{border-color:var(--hl2,rgba(255,255,255,.12));background:var(--s1,#111316);color:var(--t1,#ecebe8);border-radius:var(--r1,4px)}';
 document.head.appendChild(st);
 function helpOpen(){return document.getElementById('pkHelp')}
 function helpClose(){var h=helpOpen();if(h)h.remove()}
@@ -350,7 +351,7 @@ else if(e.key==='?'){e.preventDefault();helpShow()}
  X+'#rqCard .rq-b.p{background:var(--acc,#f0a63a);border-color:var(--acc,#f0a63a);color:#1a1206}',
  X+'#rqCard .rq-b:focus-visible{outline:0;box-shadow:0 0 0 2px var(--s0,#0b0c0e),0 0 0 4px var(--acc-line,rgba(240,166,58,.45))}',
  X+'#ctlStatus .si.rqs b.am{color:var(--acc,#f0a63a)}',
- '@media (max-width:900px){'+X+'#rqCard{padding:12px}'+X+'#rqCard .rq-h .rq-b{width:100%}}'
+ '@media (max-width:899px){'+X+'#rqCard{padding:12px}'+X+'#rqCard .rq-h .rq-b{width:100%}}'
  ].join('\n');
  var st=document.createElement('style');st.id='rqStyle';st.textContent=css;document.head.appendChild(st);
 
@@ -401,7 +402,7 @@ else if(e.key==='?'){e.preventDefault();helpShow()}
   if(!sp){sp=document.createElement('span');sp.className='si rqs';sp.innerHTML='<span class="k">Due</span><b data-k="due">0</b>';bar.insertBefore(sp,bar.querySelector('.grow'))}
   if(document.hidden||getComputedStyle(bar).display==='none')return;
   var n=total(queues()),b=sp.querySelector('b'),s=String(n);if(b.textContent!==s)b.textContent=s;b.className=n?'am':''}
- window.CTL_RQ={n:function(){return total(queues())},go:function(){var Q=queues(),f=null;Q.forEach(function(q){if(!f&&q.n)f=q});if(f)f.go()}};
+ window.CTL_RQ={n:function(){return total(queues())},next:function(){var f=null;queues().forEach(function(q){if(!f&&q.n)f=q});return f},go:function(){var Q=queues(),f=null;Q.forEach(function(q){if(!f&&q.n)f=q});if(f)f.go()}};
  try{sbar()}catch(e){}
  setInterval(function(){try{sbar()}catch(e){}},5000);
 
@@ -700,7 +701,7 @@ else if(e.key==='?'){e.preventDefault();helpShow()}
  X+'.ft-empty span{flex:1;min-width:0}',
  X+'.ft-b{font:500 12px/16px var(--sans);min-height:32px;padding:0 12px;border-radius:var(--r2,6px);border:1px solid var(--acc,#f0a63a);background:var(--acc,#f0a63a);color:#1a1206;cursor:pointer;text-transform:none;letter-spacing:0}',
  X+'.ft-b:focus-visible{outline:0;box-shadow:0 0 0 2px var(--s0,#0b0c0e),0 0 0 4px var(--acc-line,rgba(240,166,58,.45))}',
- '@media (max-width:900px){'+X+'.ft-b{min-height:44px}'+X+'.ft-empty .ft-b{width:100%}}'
+ '@media (max-width:899px){'+X+'.ft-b{min-height:44px}'+X+'.ft-empty .ft-b{width:100%}}'
  ].join('\n');
  var st=document.createElement('style');st.id='dbStyle';st.textContent=css;document.head.appendChild(st);
 
@@ -714,6 +715,7 @@ else if(e.key==='?'){e.preventDefault();helpShow()}
  try{var _gw=gotWrong;gotWrong=function(){var o=_gw.apply(this,arguments);rec(false);return o}}catch(e){}
 
  function debrief(){
+  if(!document.documentElement.classList.contains('ctl'))return;
   var b=document.getElementById('pBody'),ds=b&&b.querySelector('.done-screen');
   if(!ds||ds.getAttribute('data-db')||!ds.querySelector('#dsXP'))return;
   ds.setAttribute('data-db','1');
@@ -740,6 +742,7 @@ else if(e.key==='?'){e.preventDefault();helpShow()}
 
  /* first run: Learn shows a 3-step checklist */
  function checklist(){
+  if(!document.documentElement.classList.contains('ctl'))return;
   var pg=document.getElementById('page-learn'),ro=pg&&pg.querySelector(':scope>.cl-ro'),old=document.getElementById('ftCard');
   if(old)old.remove();
   if(!ro||!firstRun())return;
@@ -752,11 +755,12 @@ else if(e.key==='?'){e.preventDefault();helpShow()}
  /* empty Progress */
  try{var _rr=renderReview;renderReview=function(){var o=_rr.apply(this,arguments);try{
   var pg=document.getElementById('page-review'),old=document.getElementById('ftProg');if(old)old.remove();
-  if(pg&&firstRun()){var e=el('div','ft-empty','<span>No activity yet. Progress fills in after your first lesson.</span><button type="button" class="ft-b">Go to Learn</button>');e.id='ftProg';
+  if(pg&&firstRun()&&document.documentElement.classList.contains('ctl')){var e=el('div','ft-empty','<span>No activity yet. Progress fills in after your first lesson.</span><button type="button" class="ft-b">Go to Learn</button>');e.id='ftProg';
    e.querySelector('button').onclick=function(){safe(function(){showPage('learn')})};pg.insertBefore(e,pg.firstChild)}}catch(e){if(window.console)console.error(e)}return o}}catch(e){}
 
  /* empty Exams: no papers logged */
  function examEmpty(){
+  if(!document.documentElement.classList.contains('ctl')){var o=document.getElementById('ftExam');if(o)o.remove();return}
   var pg=document.getElementById('page-exam');if(!pg)return;
   var has=pg.querySelector('.exhist'),ser=pg.querySelector('.exser'),old=document.getElementById('ftExam');
   if(!ser||has){if(old)old.remove();return}
@@ -848,6 +852,50 @@ window.glyph=glyph;
  X+'.qckick svg,'+X+'.gdwhy svg,'+X+'.ghtop svg,'+X+'.bedtop svg{width:14px;height:14px;margin-right:4px}'
  ];
  var st=document.createElement('style');st.id='ctlGlyphs';st.textContent=css.join('\n');document.head.appendChild(st);
+})();
+/* ===== Study loop: next queue after a review, focus return, done-screen focus ===== */
+(function(){
+ if(window.__studyLoop)return;window.__studyLoop=1;
+ var REV={sess:1,symrev:1,eqrev:1,idearev:1,weak:1};
+ function safe(f,d){try{return f()}catch(e){return d}}
+ function isCtl(){return document.documentElement.classList.contains('ctl')}
+ var st=document.createElement('style');st.id='slStyle';
+ st.textContent='html #pBody .done-screen h2:focus,html #pBody .done-screen h2:focus-visible{outline:0!important;box-shadow:none!important}';
+ document.head.appendChild(st);
+
+ /* focus: remember the opener, give focus back when the player closes */
+ var lastFocus=null;
+ try{var _op=openPlayer;openPlayer=function(){
+  var pl=document.getElementById('player'),a=document.activeElement;
+  if(!(pl&&pl.classList.contains('open'))&&a&&a!==document.body&&!(pl&&pl.contains(a)))lastFocus=a;
+  return _op.apply(this,arguments)}}catch(e){}
+ try{var _cl=closePlayer;closePlayer=function(){
+  var r=_cl.apply(this,arguments),f=lastFocus;lastFocus=null;
+  try{if(f&&document.body.contains(f)&&f.focus)f.focus()}catch(e){}
+  return r}}catch(e){}
+
+ function debrief(){
+  if(!isCtl()||!P||!REV[P.mode])return;
+  var b=document.getElementById('pBody'),ds=b&&b.querySelector('.done-screen');
+  if(!ds||ds.querySelector('#dsXP')||ds.getAttribute('data-sl'))return;
+  ds.setAttribute('data-sl','1');
+  var eb=document.createElement('div');eb.className='db-eb';eb.textContent='Debrief \u00b7 Review';
+  ds.insertBefore(eb,ds.firstChild);
+  var rq=window.CTL_RQ,nx=rq&&safe(rq.next,null),btn=document.createElement('button');
+  btn.type='button';btn.className='db-next';btn.id='dbNextQ';
+  if(nx){btn.innerHTML='Next '+nx.l.toLowerCase()+' <span>'+nx.n+' due</span>';
+   btn.onclick=function(){closePlayer();setTimeout(function(){safe(nx.go)},50)}}
+  else{btn.innerHTML='Nothing due <span>Back to Learn</span>';
+   btn.onclick=function(){closePlayer();safe(function(){showPage('learn')})}}
+  var h=ds.querySelector('h2'),after=h;
+  if(h&&h.nextElementSibling&&h.nextElementSibling.tagName==='P')after=h.nextElementSibling;
+  if(after)after.parentNode.insertBefore(btn,after.nextSibling);else ds.appendChild(btn)}
+
+ try{var _fin=finish;finish=function(){
+  var o=_fin.apply(this,arguments);
+  try{debrief()}catch(e){if(window.console)console.error(e)}
+  try{var h=document.querySelector('#pBody .done-screen h2');if(h){h.setAttribute('tabindex','-1');h.focus({preventScroll:true})}}catch(e){}
+  return o}}catch(e){}
 })();
 UNITS.forEach(function(u){u.lessons.forEach(function(l){l.cards.forEach(function(c){if(c.t==='W'&&c.w==='calcDrill'&&c.par&&!c.par.rule&&c.e)c.par.rule=c.e})})});
 /* XP earned in other Critical apps (Chain) waits in critical_xp_inbox as {days:{'YYYY-MM-DD':xp}} until Critical is open, then lands here as normal XP on the day it was earned, so it counts for the streak, daily goal and season pass */
