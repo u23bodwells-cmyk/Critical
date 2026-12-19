@@ -7,7 +7,7 @@
  /* ---- tokens ---- */
  K+','+K+'[data-theme]{--s0:#0b0c0e;--s1:#111316;--s2:#171a1e;--s3:#1e2227;'+
   '--hl:rgba(255,255,255,.07);--hl2:rgba(255,255,255,.12);--hl-strong:rgba(255,255,255,.2);'+
-  '--t1:#ecebe8;--t2:#a7a9ad;--t3:#6e7177;'+
+  '--t1:#ecebe8;--t2:#a7a9ad;--t3:#80838a;'+
   '--acc:#f0a63a;--acc-dim:rgba(240,166,58,.14);--acc-line:rgba(240,166,58,.45);--ok:#5fc48a;--err:#ef6a5b;'+
   '--r1:3px;--r2:6px;--r3:10px;'+
   '--fs-xs:11px;--fs-sm:13px;--fs-md:15px;--fs-lg:19px;--fs-xl:26px;--fs-2xl:40px;'+

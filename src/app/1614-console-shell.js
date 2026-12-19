@@ -17,6 +17,7 @@
  X+'#ctlStatus .si{cursor:default}',
  /* ---------- desktop ---------- */
  D+':root{--rail:200px;--sbar:32px;--tbar:56px}',
+ '@media (min-width:900px) and (max-width:1199px){:root{--rail:168px}}',
  D+X+'.hdr{position:fixed;left:0;top:0;bottom:var(--sbar);width:var(--rail);z-index:30;background:var(--bg);border:0;border-right:1px solid var(--line);transform:none!important;transition:none;-webkit-backdrop-filter:none;backdrop-filter:none;overflow:visible}',
  D+X+'.hdr-in{max-width:none;margin:0;padding:0;gap:0;height:100%;min-height:0;flex-direction:column;flex-wrap:nowrap;align-items:stretch;overflow-y:auto;overflow-x:hidden;scrollbar-width:none}',
  D+X+'.hdr-in::-webkit-scrollbar{display:none}',
