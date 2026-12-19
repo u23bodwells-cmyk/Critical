@@ -22660,7 +22660,7 @@ function rE(c,b){var an=fxAn(c.eqh,c.rows||[],{words:c.words,text:c.text||'',mat
  function hlLeaf(key){return {leaf:function(x){var on=x.kd&&x.kd.key===key;return '<span class="fxa'+(on?' fxhl':'')+'">'+x.h+'</span>'}}}
  if(c.stage!=='learn'){fxScratch(an,d,c);return}
  var steps=[],k=0,V=fxVals(an),w=an.f?fxWorked(an,V):null,ls=an.lhs?an.S[an.lhs]:null;
- steps.push(function(){return '<div class="fxk">🧮 Let\'s learn this equation</div>'+eqWith()+'<p class="fxlead">'+(ls&&ls.m?'It works out <b>'+ls.m+'</b>'+(ls.u?' (in '+ls.u+')':'')+'. ':'')+'We\'ll go through it one piece at a time, then you\'ll write it from memory.</p>'});
+ steps.push(function(){return '<div class="fxk">Let\'s learn this equation</div>'+eqWith()+'<p class="fxlead">'+(ls&&ls.m?'It works out <b>'+ls.m+'</b>'+(ls.u?' (in '+ls.u+')':'')+'. ':'')+'We\'ll go through it one piece at a time, then you\'ll write it from memory.</p>'});
  vk.forEach(function(key){var s=an.S[key];steps.push(function(){var eff=key===an.lhs?'This is the answer: the thing the equation works out.':fxEffect(an,key);
   return '<div class="fxk">What each part means · '+(vk.indexOf(key)+1)+' of '+(vk.length+(an.extras||[]).length)+'</div>'+eqWith(hlLeaf(key))+'<div class="fxpart"><div class="fxsym">'+s.h+'</div><div><b>'+(s.m||(s.word?fxStrip(s.h):'This symbol'))+'</b>'+(s.u?'<span class="fxu">measured in '+s.u+'</span>':s.lo!=null?'<span class="fxu">between '+s.lo+' and '+s.hi+'</span>':'')+(s.fixed!=null?'<span class="fxu">value: '+fxN(s.fixed)+'</span>':'')+(eff?'<p class="fxdo"><b>What it does:</b> '+eff+'</p>':'')+'</div></div>'})});
  (an.extras||[]).forEach(function(xx,xi){steps.push(function(){return '<div class="fxk">What each part means · '+(vk.length+xi+1)+' of '+(vk.length+an.extras.length)+'</div>'+eqWith({leaf:function(x){var on=fxNorm(fxBase(x.h))===xx.key;return '<span class="fxa'+(on?' fxhl':'')+'">'+x.h+'</span>'}})+'<div class="fxpart"><div class="fxsym">'+xx.h+'</div><div><b>'+xx.m+'</b><p class="fxdo"><b>What it does:</b> '+xx.does+'</p></div></div>'})});
@@ -22679,7 +22679,7 @@ function rE(c,b){var an=fxAn(c.eqh,c.rows||[],{words:c.words,text:c.text||'',mat
   an.vars.forEach(function(k2){addX(an.S[k2].h)});(c.rows||[]).slice(0,12).forEach(function(r){addX(r.h)});['x','y','t','k','n'].forEach(addX);
   var tiles=order.map(function(x){return x.h}).concat(extra.slice(0,Math.max(1,3-Math.floor(order.length/3))));for(var i=tiles.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=tiles[i];tiles[i]=tiles[j];tiles[j]=t}
   var memo=!full&&c.stage==='learn';
-  d.innerHTML='<div class="fxk">'+(c.stage==='learn'?'Learn it by heart':'🧠 From memory')+'</div>'+(memo?'<p class="fxlead">Look at it for a few seconds, then press <b>Hide it</b> and fill in the gaps.</p>':'<p class="fxlead">'+(c.title?'From “'+qcEsc(c.title)+'”. ':'')+'Tap the pieces into the gaps, in order.</p>')+
+  d.innerHTML='<div class="fxk">'+(c.stage==='learn'?'Learn it by heart':'From memory')+'</div>'+(memo?'<p class="fxlead">Look at it for a few seconds, then press <b>Hide it</b> and fill in the gaps.</p>':'<p class="fxlead">'+(c.title?'From “'+qcEsc(c.title)+'”. ':'')+'Tap the pieces into the gaps, in order.</p>')+
    '<div class="eq fxbig" data-fx="1" id="fxEq"></div><div class="fxtiles" id="fxTiles"></div><p class="fxfb" id="fxFb"></p>';
   var E=d.querySelector('#fxEq'),T=d.querySelector('#fxTiles'),FB=d.querySelector('#fxFb'),filled={};
   function paint(){E.innerHTML=fxR(an.tree,{leaf:function(x){if(!blank[x.ti])return '<span class="fxa">'+x.h+'</span>';if(filled[x.ti])return '<span class="fxa fxok'+(filled[x.ti]===2?' fxhelp':'')+'">'+x.h+'</span>';return '<span class="fxslot'+(order[pos]&&order[pos].ti===x.ti?' now':'')+'">?</span>'}})}
@@ -22690,8 +22690,8 @@ function rE(c,b){var an=fxAn(c.eqh,c.rows||[],{words:c.words,text:c.text||'',mat
   function done(){var ok=helped===0&&miss<=1;if(c.stage==='learn'){FB.innerHTML=ok?'<b>Nice.</b> Now write the whole thing yourself, from scratch.':'<b>Nearly.</b> Have one more look, then write the whole thing yourself.';FB.className='fxfb '+(ok?'good':'meh');T.innerHTML='';mainBtn('Write it from scratch →',function(){fxScratch(an,d,c)});skipBtn(null);return}fxLearnt(c,ok);if(ok){P.xp+=5;try{addXP(5)}catch(e){}}
    FB.innerHTML=ok?'<b>'+(miss?'Got it, with one slip.':'Perfect, from memory!')+'</b> '+(c.stage==='learn'?'You\'ll rebuild it again at the end of the lesson.':'It\'ll come back in a few days so it stays in your head.'):'<b>Nearly.</b> Look at the whole thing once more and say it out loud. It\'ll come back again soon.';
    FB.className='fxfb '+(ok?'good':'meh');T.innerHTML='';mainBtn('Continue',nextCard);skipBtn(ok||c.stage!=='learn'?null:function(){build(false)},'Try again')}
-  if(memo){E.innerHTML=fxR(an.tree);T.innerHTML='';mainBtn('Hide it →',function(){paint();tilesUI();mainBtn('Fill in the gaps',function(){},true);skipBtn(function(){var o=E.innerHTML;E.innerHTML=fxR(an.tree);helped++;setTimeout(function(){paint()},2500)},'👀 Peek')});skipBtn(null);return}
-  paint();tilesUI();mainBtn('Fill in the gaps',function(){},true);skipBtn(function(){E.innerHTML=fxR(an.tree);helped++;setTimeout(function(){paint()},2500)},'👀 Peek')}}
+  if(memo){E.innerHTML=fxR(an.tree);T.innerHTML='';mainBtn('Hide it →',function(){paint();tilesUI();mainBtn('Fill in the gaps',function(){},true);skipBtn(function(){var o=E.innerHTML;E.innerHTML=fxR(an.tree);helped++;setTimeout(function(){paint()},2500)},'Peek')});skipBtn(null);return}
+  paint();tilesUI();mainBtn('Fill in the gaps',function(){},true);skipBtn(function(){E.innerHTML=fxR(an.tree);helped++;setTimeout(function(){paint()},2500)},'Peek')}}
 /* ----- write it from scratch: draw it by hand, or build it with boxes like a calculator. ----- */
 var FX_UNI={'⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9','⁻':'-','⁺':'+','ⁿ':'n','ˣ':'x'};
 function fxBase(h){var b=String(h).replace(/<sup>[\s\S]*?<\/sup>/g,'');var m=b.match(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺ⁿˣ]+$/);if(m&&m[0].length<b.length)b=b.slice(0,-m[0].length);return b}
@@ -22719,8 +22719,8 @@ function fxJudgeT(an,tr){if(!tr||!tr.length)return {ok:false,msg:'Write somethin
   if(good>=4&&!bad&&diff>0)return {ok:true};return {ok:false,msg:'Not quite. '+hint}}
  if(fxCanonT(tr)===fxCanonT(an.tree))return {ok:true};return {ok:false,msg:'Not quite. '+hint}}
 function fxScratch(an,d,c,after){var mode='draw';try{mode=localStorage.getItem('critical_eqmode')||'draw'}catch(e){}var tries=0,helped=0,done=false;
- d.innerHTML='<div class="fxk">✍️ Write it from scratch</div><p class="fxlead">'+(c.title&&c.stage!=='learn'?'From “'+qcEsc(c.title)+'”. ':'')+'Write the whole equation from memory'+(an.lhs?', starting with '+an.S[an.lhs].h+' =':'')+'.</p>'+
-  '<div class="fxmode" role="tablist"><button type="button" data-m="draw">✏️ Draw it</button><button type="button" data-m="build">🧩 Build it</button></div><div id="fxArea"></div><p class="fxfb" id="fxFb2"></p>';
+ d.innerHTML='<div class="fxk">Write it from scratch</div><p class="fxlead">'+(c.title&&c.stage!=='learn'?'From “'+qcEsc(c.title)+'”. ':'')+'Write the whole equation from memory'+(an.lhs?', starting with '+an.S[an.lhs].h+' =':'')+'.</p>'+
+  '<div class="fxmode" role="tablist"><button type="button" data-m="draw">Draw it</button><button type="button" data-m="build">Build it</button></div><div id="fxArea"></div><p class="fxfb" id="fxFb2"></p>';
  var A=d.querySelector('#fxArea'),FB=d.querySelector('#fxFb2'),cleanup=null;
  function setMode(m){if(done)return;mode=m;try{localStorage.setItem('critical_eqmode',m)}catch(e){}if(cleanup){cleanup();cleanup=null}[].forEach.call(d.querySelectorAll('.fxmode button'),function(b){b.classList.toggle('on',b.dataset.m===m);b.setAttribute('aria-selected',b.dataset.m===m)});FB.textContent='';FB.className='fxfb';
   cleanup=(m==='draw'?fxDrawPad:fxBoxPad)(A,an,c,{fb:FB,result:function(ok,hard){tries++;if(ok)finish(true);else if(hard)finish(false)},peek:function(){helped++},tries:function(){return tries}})}
@@ -22730,7 +22730,7 @@ function fxScratch(an,d,c,after){var mode='draw';try{mode=localStorage.getItem('
   FB.className='fxfb '+(good?'good':'meh');FB.innerHTML=good?'<b>'+(tries>1?'Got it on the second go.':'Perfect: written from memory!')+'</b> '+(c.stage==='learn'?'You\'ll write it again at the end of the lesson.':'It\'ll come back in a few days.'):ok?'<b>Got there.</b> It\'ll come back soon so it sticks.':'<b>Here it is.</b> Say it out loud, then write it once more. It\'ll come back soon.';
   mainBtn('Continue',after||nextCard);skipBtn(good?null:function(){fxScratch(an,d,c,after)},'Try again')}
  setMode(mode)}
-/* ✏️ draw it: a writing pad, then compare with the real one and mark yourself */
+/* draw it: a writing pad, then compare with the real one and mark yourself */
 function fxDrawPad(A,an,c,o){A.innerHTML='<div class="fxpad"><canvas></canvas><div class="fxpadh">Write it here with your finger, pen or mouse</div><div class="fxpadt"><button type="button" data-a="undo">↶ Undo</button><button type="button" data-a="clear">Clear</button></div></div><div id="fxCmp"></div>';
  var wrap=A.querySelector('.fxpad'),cv=A.querySelector('canvas'),hint=A.querySelector('.fxpadh'),g=cv.getContext('2d'),strokes=[],cur=null,dpr=Math.max(1,window.devicePixelRatio||1),W=0,H=0,ink='#222';
  function size(){var r=wrap.getBoundingClientRect();W=Math.max(200,Math.round(r.width));H=Math.round(Math.min(300,Math.max(190,W*0.55)));cv.width=W*dpr;cv.height=H*dpr;cv.style.height=H+'px';g.setTransform(dpr,0,0,dpr,0,0);try{ink=getComputedStyle(document.body).color||ink}catch(e){}redraw()}
@@ -22747,9 +22747,9 @@ function fxDrawPad(A,an,c,o){A.innerHTML='<div class="fxpad"><canvas></canvas><d
   C.innerHTML='<div class="fxcmp"><div class="fxk">Here\'s the real one. Compare carefully.</div><div class="eq fxbig" data-fx="1">'+fxR(an.tree)+'</div><p class="fxlead">Check the = sign, every symbol, what\'s on the top and the bottom, and any powers or brackets.</p><div class="fxself"><button type="button" class="fxyes">✓ Mine matches</button><button type="button" class="fxno">✗ Not quite</button></div></div>';
   wrap.classList.add('lock');mainBtn('Mark yourself above',function(){},true);skipBtn(null);try{C.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}
   C.querySelector('.fxyes').onclick=function(){o.result(true)};C.querySelector('.fxno').onclick=function(){o.result(false,true)}}
- mainBtn('Check my writing',check);skipBtn(function(){o.peek();var e=document.createElement('div');e.className='eq fxbig fxpeekv';e.dataset.fx='1';e.innerHTML=fxR(an.tree);wrap.appendChild(e);setTimeout(function(){e.remove()},2500)},'👀 Peek');
+ mainBtn('Check my writing',check);skipBtn(function(){o.peek();var e=document.createElement('div');e.className='eq fxbig fxpeekv';e.dataset.fx='1';e.innerHTML=fxR(an.tree);wrap.appendChild(e);setTimeout(function(){e.remove()},2500)},'Peek');
  return function(){if(ro)try{ro.disconnect()}catch(e){}}}
-/* 🧩 build it: boxes like a calculator. A fraction gives you a box on top and a box underneath. */
+/* build it: boxes like a calculator. A fraction gives you a box on top and a box underneath. */
 function fxBoxPad(A,an,c,o){var root=[],cur={s:root,i:0},reg=[],keyH=null;
  var syms=[],seen={};an.idx.list.forEach(function(x){var b=fxBase(x.h),n=fxNorm(b);if(n.charAt(0)==='√'){b=b.slice(1);n=fxNorm(b)}if(!n||/^[0-9.]+$/.test(n)||seen[n])return;seen[n]=1;syms.push(b)});
  var extra=[];function addX(h){var n=fxNorm(h);if(seen[n]||!/^[A-Za-zα-ωΑ-ΩϕΔ](<sub>[^<]{1,10}<\/sub>)?$/.test(n))return;seen[n]=1;extra.push(h)}(c.rows||[]).slice(0,14).forEach(function(r){addX(r.h)});['x','y','n','t','k'].forEach(addX);
@@ -22799,7 +22799,7 @@ function fxBoxPad(A,an,c,o){var root=[],cur={s:root,i:0},reg=[],keyH=null;
   var res=fxJudgeT(an,conv(root));if(res.ok){o.result(true);return}o.result(false,false);var t=o.tries();
   o.fb.className='fxfb meh';o.fb.innerHTML=res.msg+(t>=2?' <button type="button" class="fxshow">Show me</button>':'');var sb=o.fb.querySelector('.fxshow');if(sb)sb.onclick=function(){o.peek();o.result(false,true)};
   Wb.classList.remove('shake');void Wb.offsetWidth;Wb.classList.add('shake')}
- mainBtn('Check',check);skipBtn(function(){o.peek();var keep=Wb.innerHTML;Wb.innerHTML=fxR(an.tree);Wb.classList.add('peek');setTimeout(function(){Wb.classList.remove('peek');render()},2500)},'👀 Peek');
+ mainBtn('Check',check);skipBtn(function(){o.peek();var keep=Wb.innerHTML;Wb.innerHTML=fxR(an.tree);Wb.classList.add('peek');setTimeout(function(){Wb.classList.remove('peek');render()},2500)},'Peek');
  keyH=function(e){if(!Wb.isConnected){document.removeEventListener('keydown',keyH,true);return}if(e.ctrlKey||e.metaKey||e.altKey)return;var k=e.key,hit=true;
   if(/^[0-9.]$/.test(k))ins({t:'n',v:k});else if(k==='+')ins({t:'op',c:'+'});else if(k==='-')ins({t:'op',c:'−'});else if(k==='*')ins({t:'op',c:'×'});else if(k==='=')ins({t:'op',c:'='});
   else if(k==='/')ins({t:'f',n:[],d:[]});else if(k==='('||k==='[')ins({t:'g',ch:[]});else if(k===')'||k===']'||k==='ArrowRight'||k==='Tab')next();else if(k==='ArrowLeft')prev();else if(k==='^'&&hasPow)ins({t:'p',ch:[]});else if(k==='Backspace')back();
@@ -22832,14 +22832,14 @@ var playCards_fx=playCards;playCards=function(l){var out=playCards_fx(l);if(out.
   if(!hasSkill&&evl.length){var z=out.length-1;while(z>0&&out[z].t!=='Z')z--;if(z>0)out.splice(z,0,{t:'W',w:'calcDrill',par:{bank:function(){return fxBank(evl.map(function(q){return fxAn(q.h,q.rows,{words:q.words,text:q.text,maths:q.maths})}),10)},need:4,title:l.title,label:'Equation practice'},p:'<b>Equation practice.</b> Use the formula from this lesson. Get 4 right to master it.',_auto:1,_key:null})}
  }catch(e){if(window.console)console.error(e)}return out};
 /* ----- equations to remember (Review page) ----- */
-function fxReview(){var due=fxDue();if(!due.length){toast('🧮','No equations due','They come back a few days after you learn them');return}var x=fxMem();
+function fxReview(){var due=fxDue();if(!due.length){toast('Σ','No equations due','They come back a few days after you learn them');return}var x=fxMem();
  var cs=due.slice(0,8).map(function(k){var e=x.eqs[k];return {t:'E',eqh:e.h,rows:e.rows||[],lid:e.lid,title:e.t,key:k,stage:'review',words:!!e.words,maths:!!e.maths,_auto:1,_key:null}});
  if(document.querySelector('#player.open'))closePlayer();P={mode:'eqrev',cards:cs,i:0,xp:0,right:0,asked:0,title:'Equations to remember',color:'#534AB7',unit:'Equations to remember',combo:0,best:0,cbonus:0,mistakes:0,fixed:0,newBadges:[],levelUp:null};openPlayer()}
 var finish_fx=finish;finish=function(){if(typeof P!=='undefined'&&P&&P.mode==='eqrev'){P.finished=true;P.quiet=true;$('pBar').style.width='100%';var left=fxDue().length;
-  $('pBody').innerHTML='<div class="done-screen"><div class="dicon" style="font-size:64px">🧮</div><h2>Equations done</h2><p class="note" style="font-size:16px">'+(left?left+' still due: they\'ll come back soon.':'All your equations are fresh. They\'ll come back in a few days.')+'</p></div>';foot('','','');skipBtn(null);mainBtn('Done',function(){closePlayer()});$('pXP').textContent=P.xp?'+'+P.xp+' XP':'';try{sfx('done')}catch(e){}return}
+  $('pBody').innerHTML='<div class="done-screen"><div class="dicon" style="font-size:64px">Σ</div><h2>Equations done</h2><p class="note" style="font-size:16px">'+(left?left+' still due: they\'ll come back soon.':'All your equations are fresh. They\'ll come back in a few days.')+'</p></div>';foot('','','');skipBtn(null);mainBtn('Done',function(){closePlayer()});$('pXP').textContent=P.xp?'+'+P.xp+' XP':'';try{sfx('done')}catch(e){}return}
  return finish_fx.apply(this,arguments)};
 var decorReview_fx=decorReview;decorReview=function(){decorReview_fx.apply(this,arguments);var pg=$('page-review');if(!pg||pg.querySelector('#fxRev'))return;var x=fxMem(),n=Object.keys(x.eqs).length;if(!n)return;var due=fxDue().length;
- var c=document.createElement('section');c.id='fxRev';c.className='card fxrev';c.innerHTML='<div class="fxrh"><span class="fxri">🧮</span><div><b>Equations to remember</b><p class="small">'+n+' learnt · '+(due?'<b>'+due+' due today</b>':'none due today')+'</p></div></div><button type="button" class="wbtn"'+(due?'':' disabled')+'>'+(due?'Write them from memory':'Come back later')+'</button>';
+ var c=document.createElement('section');c.id='fxRev';c.className='card fxrev';c.innerHTML='<div class="fxrh"><span class="fxri">Σ</span><div><b>Equations to remember</b><p class="small">'+n+' learnt · '+(due?'<b>'+due+' due today</b>':'none due today')+'</p></div></div><button type="button" class="wbtn"'+(due?'':' disabled')+'>'+(due?'Write them from memory':'Come back later')+'</button>';
  c.querySelector('button').onclick=fxReview;var lx=pg.querySelector('#lxRev');if(lx)lx.parentNode.insertBefore(c,lx.nextSibling);else pg.appendChild(c)};
 (function(){var st=document.createElement('style');st.textContent=
  '.fxf{display:inline-flex;flex-direction:column;align-items:stretch;vertical-align:middle;margin:0 .18em;line-height:1.2;text-align:center}.fxn{border-bottom:.07em solid currentColor;padding:0 .3em .1em}.fxd{padding:.12em .3em 0}.fxf .fxf{font-size:.9em}'+

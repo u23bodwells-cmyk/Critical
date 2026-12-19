@@ -1,4 +1,4 @@
-² × 4.0 × 10³ = 2.51 × 10⁻⁸ eV. Now divide by ħ in eV s.'],e:'Γ = 2.51 × 10⁻⁸ ÷ 6.58 × 10⁻¹⁶ = 3.82 × 10⁷ s⁻¹. Each excited atom has about a 3.8% chance of decaying in every nanosecond.'},
+⁻⁸ eV. Now divide by ħ in eV s.'],e:'Γ = 2.51 × 10⁻⁸ ÷ 6.58 × 10⁻¹⁶ = 3.82 × 10⁷ s⁻¹. Each excited atom has about a 3.8% chance of decaying in every nanosecond.'},
   {k:'calc',p:'What lifetime τ = 1/Γ does the golden rule predict? Give it in nanoseconds.',a:function(V){return 100/gV(V)},tol:0.02,u:'ns',save:['tauGR','Lifetime from the golden rule','ns'],hints:['τ = 1 ÷ (3.82 × 10⁷) seconds.'],e:'τ = 1 ÷ 3.82 × 10⁷ = 2.62 × 10⁻⁸ s = 26.2 ns. That\'s the number in the thesis.'},
   {k:'fit',tag:'DATA',p:'Now the measurement. Fit N = N₀e<sup>−t/τ</sup> to the lab\'s counts. Find the starting count N₀ and the lifetime τ.',
    par:[['N0','starting count N₀',500,1500,10,800,0],['tau','lifetime τ',5,60,0.1,15,1,'ns']],
@@ -1164,4 +1164,5 @@ function numClean(s){var t=String(s==null?'':s).trim().replace(/[−–]/g,'-').
  var rest=m[4].trim();if(rest&&/^[-+*\/^.\d]/.test(rest))return null;var ex=m[2]!=null?m[2]:m[3]!=null?m[3]:null;return {m:m[1],ex:ex,v:Number(m[1])*(ex!=null?Math.pow(10,+ex):1)}}
 function numLoose(s){var c=numClean(s);if(!c)return NaN;return c.frac!=null?c.frac:c.v}
 var parseNum_fm=parseNum;parseNum=function(s){var r=parseNum_fm(s);if(!isNaN(r))return r;return numLoose(s)};
-/* how precise the question asks for: "(3 s.f.)", "2 decimal places", "neares
+/* how precise the question asks for: "(3 s.f.)", "2 decimal places", "nearest penny" ... */
+function 

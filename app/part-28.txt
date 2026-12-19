@@ -1,5 +1,4 @@
-t penny" ... */
-function numPrec(p){var t=String(p||'').replace(/<[^>]+>/g,' '),m=t.match(/(\d+)\s*(?:s\.\s?f\.?|sf\b|sig\.?\s*figs?|significant\s+fig)/i);if(m)return {sf:+m[1],stated:1};
+numPrec(p){var t=String(p||'').replace(/<[^>]+>/g,' '),m=t.match(/(\d+)\s*(?:s\.\s?f\.?|sf\b|sig\.?\s*figs?|significant\s+fig)/i);if(m)return {sf:+m[1],stated:1};
  m=t.match(/(\d+)\s*(?:d\.\s?p\.?|dp\b|decimal\s+places?)/i);if(m)return {dp:+m[1],stated:1};if(/nearest (penny|cent|pence)/i.test(t))return {dp:2,stated:1};if(/nearest (whole number|integer)/i.test(t))return {dp:0,stated:1};return null}
 function numSig(x){if(!x||!isFinite(x))return 0;var s=Math.abs(x).toPrecision(12).replace(/e.*$/,'').replace('.','').replace(/^0+/,'').replace(/0+$/,'');return s.length}
 function numTyped(raw){var c=numClean(raw);if(!c||c.frac!=null)return null;var m=c.m.replace(/^[-+]/,''),parts=m.split('.'),ip=parts[0]||'',fp=parts[1]||'',all=(ip+fp).replace(/^0+/,'');if(!fp)all=all.replace(/0+$/,'');return {sf:all.length||1,dp:fp.length}}
@@ -2107,4 +2106,4 @@ else if(e.key==='?'){e.preventDefault();helpShow()}
  H+'.plgr{gap:0;margin:0;border-top:1px solid '+HL+'}',
  H+'.plgr span{font:400 var(--fs-xs,11px)/16px var(--mono);color:'+T3+';padding:4px 0}',
  H+'.plgr .gl{font:400 var(--fs-sm,13px)/18px var(--sans);color:'+T1+'}',
- H+'.plgc{aspect-ratio:auto;height:22px;border-radius:0;border:0;border-left:1px solid '+HL+';background:transpar
+ H+'.plgc{aspect-ratio:auto;height:22px;border-radius:0;border:0;border-left:1px solid '+HL+';background:transparent;position:relative}',
