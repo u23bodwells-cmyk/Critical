@@ -32,12 +32,12 @@ var BOSS=(function(){
  function urec(ui){return (S.boss||{})[ukey(ui)]||null}
  function ucount(ui){var k=ukey(ui);if(CNT[k]==null)CNT[k]=unitPick(ui,UNIT_N).length;return CNT[k]}
  function ucan(ui){return !unitDone(ui)&&lvOpen(trk(ui),lvOf(ui))&&ucount(ui)>=5}
- function startUnit(ui){var cs=shuffle(unitPick(ui,UNIT_N));if(cs.length<5){toast('⚔️','No boss for this unit','It doesn\'t have enough questions for one yet.');return}
-  P={mode:'test',boss:{m:trk(ui),lv:lvOf(ui),ui:ui,mins:Math.max(5,Math.round(cs.length*1.2))},ui:ui,cards:cs,i:0,xp:0,right:0,asked:0,title:uLabel(ui)+' boss',color:COL,unit:'⚔️ '+uLabel(ui)+' boss · '+UNITS[ui].title,answers:[],t0:Date.now(),combo:0,best:0,cbonus:0,mistakes:0,fixed:0,newBadges:[],levelUp:null};openPlayer();startTimer()}
+ function startUnit(ui){var cs=shuffle(unitPick(ui,UNIT_N));if(cs.length<5){toast((window.glyph?glyph('testall'):''),'No boss for this unit','It doesn\'t have enough questions for one yet.');return}
+  P={mode:'test',boss:{m:trk(ui),lv:lvOf(ui),ui:ui,mins:Math.max(5,Math.round(cs.length*1.2))},ui:ui,cards:cs,i:0,xp:0,right:0,asked:0,title:uLabel(ui)+' boss',color:COL,unit:''+uLabel(ui)+' boss · '+UNITS[ui].title,answers:[],t0:Date.now(),combo:0,best:0,cbonus:0,mistakes:0,fixed:0,newBadges:[],levelUp:null};openPlayer();startTimer()}
  function mins(n){return Math.max(10,Math.round(n/5)*5)}
  function lessonsLeft(m,lv){var n=0;goalUnits(m,lv).forEach(function(ui){UNITS[ui].lessons.forEach(function(l){if(!S.done[l.id])n++})});return n}
  function can(m,lv){return goalUnits(m,lv).length>0&&!passed(m,lv)&&lessonsLeft(m,lv)>0&&lvOpen(m,lv)&&count(m,lv)>=5}
- function start(m,lv){var cs=cards(m,lv);if(cs.length<5){toast('⚔️','No boss test here','This level doesn\'t have enough questions for one yet.');return}
+ function start(m,lv){var cs=cards(m,lv);if(cs.length<5){toast((window.glyph?glyph('testall'):''),'No boss test here','This level doesn\'t have enough questions for one yet.');return}
   P={mode:'test',boss:{m:m,lv:lv,mins:mins(cs.length)},ui:goalUnits(m,lv)[0],cards:cs,i:0,xp:0,right:0,asked:0,title:'Level '+lv+' boss test',color:COL,unit:'⚔️ Level '+lv+' boss · '+modeName(m),answers:[],t0:Date.now(),combo:0,best:0,cbonus:0,mistakes:0,fixed:0,newBadges:[],levelUp:null};openPlayer();startTimer()}
  /* tick off every lesson in a unit you've proved you know, and count its unit test as passed */
  function tick(ui,pct){var u=UNITS[ui],n=0;S.tout=S.tout||{};
@@ -106,13 +106,13 @@ var BOSS=(function(){
    /* a boss button on every unit you haven't finished, even halfway through */
    [].forEach.call(pg.querySelectorAll('.unit'),function(un){var f=un.querySelector('.lnode[data-u]');if(!f||un.querySelector('.ubossb'))return;var ui=+f.dataset.u;if(!UNITS[ui]||!ucan(ui))return;
     var row=un.querySelector('.umix');if(!row){row=document.createElement('div');row.className='umix';var up=un.querySelector('.uprog');(up||un.querySelector('.uhead')).insertAdjacentElement('afterend',row)}
-    var r0=urec(ui),b=document.createElement('button');b.type='button';b.className='wbtn ubossb';b.textContent='⚔️ Unit boss'+(r0?' · best '+r0.best+'%':'');b.title='Already know the rest of this unit? Get '+PASS+'% on '+ucount(ui)+' hard questions to skip it';b.onclick=function(){startUnit(ui)};row.insertBefore(b,row.firstChild)});
+    var r0=urec(ui),b=document.createElement('button');b.type='button';b.className='wbtn ubossb';b.textContent='Unit boss'+(r0?' · best '+r0.best+'%':'');b.title='Already know the rest of this unit? Get '+PASS+'% on '+ucount(ui)+' hard questions to skip it';b.onclick=function(){startUnit(ui)};row.insertBefore(b,row.firstChild)});
    if(!can(m,lv))return out;
    var n=count(m,lv),r=rec(m,lv),top=lv>=maxLv(m),left=lessonsLeft(m,lv),c=document.createElement('div');c.className='card bosscard';
-   c.innerHTML='<div class="bossh"><span class="bossi">⚔️</span><div><div class="gkick">Boss test · '+modeName(m)+'</div><h2>Already know Level '+lv+'? Beat the boss</h2></div></div>'+
-    '<p class="note">'+n+' of the hardest questions from every unit in this level, about '+mins(n)+' minutes. Score '+PASS+'% and you skip the '+left+' lesson'+(left===1?'':'s')+' you haven\'t done: they\'re ticked off, the level test counts as passed'+(top?'':' and Level '+(lv+1)+' opens')+'. Ace a whole unit but miss the mark? That unit still gets ticked off. Partway through a unit? Each one has its own <b>⚔️ Unit boss</b> button too.</p>'+
+   c.innerHTML='<div class="bossh"><span class="bossi">'+(window.glyph?glyph('testall'):'')+'</span><div><div class="gkick">Boss test · '+modeName(m)+'</div><h2>Already know Level '+lv+'? Beat the boss</h2></div></div>'+
+    '<p class="note">'+n+' of the hardest questions from every unit in this level, about '+mins(n)+' minutes. Score '+PASS+'% and you skip the '+left+' lesson'+(left===1?'':'s')+' you haven\'t done: they\'re ticked off, the level test counts as passed'+(top?'':' and Level '+(lv+1)+' opens')+'. Ace a whole unit but miss the mark? That unit still gets ticked off. Partway through a unit? Each one has its own <b>Unit boss</b> button too.</p>'+
     (r?'<p class="note">Best so far: <b>'+r.best+'%</b> · '+r.n+' tr'+(r.n===1?'y':'ies')+'</p>':'')+
-    '<button class="wbtn pri bossgo" type="button">'+(r?'⚔️ Fight again':'⚔️ Fight the boss')+'</button>';
+    '<button class="wbtn pri bossgo" type="button">'+(r?'Fight again':'Fight the boss')+'</button>';
    ug.parentNode.insertBefore(c,ug);c.querySelector('.bossgo').onclick=function(){start(m,lv)}}catch(e){if(window.console)console.error(e)}return out};
  var css=document.createElement('style');css.textContent='.card.bosscard{margin-top:18px;border:2px solid '+COL+' !important}.bossh{display:flex;gap:12px;align-items:center}.bossi{font-size:32px}.bosscard h2{margin:2px 0 0}.wbtn.bossgo{margin-top:6px;background:'+COL+' !important;border-color:'+COL+' !important;color:#fff !important}.lnode.tout .lm{color:var(--muted)}.wbtn.ubossb{border-color:'+COL+' !important;font-weight:700}';document.head.appendChild(css);
  try{KEEP_FIELDS.push('boss','tout')}catch(_){}

@@ -60,7 +60,7 @@
   device:sv('<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>'),
   help:sv('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17v.5"/>')
  };
- var MAP=[[/🏆|🎖|👑|🏁|🥇/,'award'],[/🎁|🎉|🎆|🎊/,'gift'],[/🔒|🔓|🛡/,'lock'],[/⚠|❗|☢|👻/,'warn'],[/⚡|🚀/,'bolt'],[/📝|🗂|🖍|🔤|🧮|🔢|⚖/,'note'],[/✨|💡|🧠|🎨|🎬|🎮|⚔/,'star'],[/🎯|🔀/,'target'],[/⏱|⏰/,'clock'],[/📊/,'chart'],[/🔊|🔇/,'sound'],[/🔥/,'flame'],[/📱|🖥/,'device'],[/❓/,'help']];
+ var MAP=[[/🏆|🎖|👑|🏁|🥇/,'award'],[/🎁|🎉|🎆|🎊/,'gift'],[/🔒|🔓|🛡/,'lock'],[/🛟|✦/,'award'],[/⚠|❗|☢|👻/,'warn'],[/⚡|🚀/,'bolt'],[/📝|🗂|🖍|🔤|🧮|🔢|⚖/,'note'],[/✨|💡|🧠|🎨|🎬|🎮|⚔/,'star'],[/🎯|🔀/,'target'],[/⏱|⏰/,'clock'],[/📊/,'chart'],[/🔊|🔇/,'sound'],[/🔥/,'flame'],[/📱|🖥/,'device'],[/❓/,'help']];
  function svg(i){if(typeof i!=='string')return '<i></i>';if(/^\s*</.test(i))return i;for(var k=0;k<MAP.length;k++)if(MAP[k][0].test(i))return IC[MAP[k][1]];return '<i></i>'}
  try{var _t=toast;toast=function(icon,title,sub,snd){return _t.call(this,svg(icon),title,sub,snd)}}catch(e){if(window.console)console.error(e)}
 })();

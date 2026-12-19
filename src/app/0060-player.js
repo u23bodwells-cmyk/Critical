@@ -171,7 +171,7 @@ function finish(){if(P.rev&&P.mode==='review')return REV.endPractice();if(P.mode
  else if(fid&&FOLLOW[fid])h+='<div class="dblock fuopt"><div><div class="dbt">Want more practice?</div><p class="note">5 extra questions on this lesson. It\'s optional.</p></div><button class="ghost sm" id="fuGo">Extra practice</button></div>';
  if(P.mode==='lesson')h+=EASE.endBlock(ui,acc,P.right,P.asked,'lesson',!!fneed);
  h+='<div class="dblock"><div class="dbt">Daily quests</div>'+questsHTML(true)+(P.chestNow?'<div class="quest chest done"><span class="qi">'+CHEST+'</span><div class="qb"><div class="qt">Daily chest opened: +30 XP'+(P.chestNow===2?' and a streak freeze':'')+'</div></div></div>':'')+'</div>';
- if(P.newBadges.length)h+='<div class="dblock"><div class="dbt">Badges earned</div><div class="newbs">'+P.newBadges.map(function(bd){return '<span class="nbchip"><span class="tb" style="background:'+bd.col+'">'+bd.ic+'</span>'+bd.name+'</span>'}).join('')+'</div></div>';
+ if(P.newBadges.length)h+='<div class="dblock"><div class="dbt">Badges earned</div><div class="newbs">'+P.newBadges.map(function(bd){return '<span class="nbchip"><span class="tb" style="background:var(--s2)">'+(window.glyph&&(glyph(bd.id)||glyph('award'))||bd.ic)+'</span>'+bd.name+'</span>'}).join('')+'</div></div>';
  b.innerHTML=h+'</div>';$('pScroll').scrollTop=0;$('pXP').textContent='+'+P.xp+' XP';if($('fuGo'))$('fuGo').onclick=function(){closePlayer();startFollow(fid)};
  countUp($('dsXP'),0,P.xp,'+');if($('dsHomes'))countUp($('dsHomes'),h0,homesNow(),'');
  foot('','','');skipBtn(null);

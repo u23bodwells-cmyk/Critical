@@ -42,7 +42,7 @@ function startLevelTest(m,lv){if(!lvtOpen(m,lv)){toast(LOCK,'Level test locked',
    var done=0,tot=0;us.forEach(function(ui){UNITS[ui].lessons.forEach(function(l){tot++;if(S.done[l.id])done++})});
    var open=lvtOpen(m,lv),rec=lvtRec(m,lv),g=GOALS[goalKey(m,lv)],n=us.length*(us.length>=8?3:5);
    var c=document.createElement('div');c.className='card lvtcard'+(open?'':' locked')+(rec&&rec.passed?' passed':'');
-   c.innerHTML='<div class="lvth"><span class="lvti">'+(rec&&rec.passed?'🏅':open?'📝':'🔒')+'</span><div><div class="gkick">End of level · '+modeName(m)+'</div><h2>Level '+lv+' test</h2></div></div>'+
+   c.innerHTML='<div class="lvth"><span class="lvti">'+(rec&&rec.passed?(window.glyph?glyph('award'):''):open?(window.glyph?glyph('note'):''):(window.glyph?glyph('lock'):''))+'</span><div><div class="gkick">End of level · '+modeName(m)+'</div><h2>Level '+lv+' test</h2></div></div>'+
     '<p class="note">'+n+' questions covering every unit in Level '+lv+', about '+lvtMins(n)+' minutes. Pass with '+LVT_PASS+'%'+(g?' to complete your goal: <b>'+g.final+'</b>':'')+'.</p>'+
     '<details class="lvtsum"'+(open&&!(rec&&rec.passed)?' open':'')+'><summary>What you should know by now</summary><ul>'+us.map(function(ui){var u=UNITS[ui];return '<li><b>'+u.title+'</b>: '+u.desc+'</li>'}).join('')+'</ul></details>'+
     (rec?'<p class="note">Best score: <b>'+rec.best+'%</b>'+(rec.passed?' · passed ✓':'')+'</p>':'')+
