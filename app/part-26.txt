@@ -1,4 +1,7 @@
-/run.ME*run.N));while(run.made<want){var u=Math.random(),k=0,acc=run.p[0];while(u>acc&&k<3){k++;acc+=run.p[k]}run.made++;dots.push({k:k,u:0,j:[(Math.random()-0.5)*40,(Math.random()-0.5)*30]})}
+order-color:'+COL[i]+'66"><span>|'+l+'⟩ · q₀ = '+l[0]+', q₁ = '+l[1]+'</span><b style="color:'+COL[i]+'">'+res.c[i]+' · '+pc(res.n?res.c[i]/res.n:0)+'</b></div>'}).join('')}
+  function step(){if(!run||anim.stop)return;var t=performance.now(),dt=Math.min(0.5,(t-run.last)/1000);run.last=t;run.el+=dt;
+   if(run.ph==='ev'){if(run.k>=cfg.g.length){run.ph='me';run.el=0}else if(run.el>=run.d+0.25){run.k++;run.el=0;run.d=cfg.g[run.k]==='W'?1.8:0.85;if(run.k>=cfg.g.length){run.ph='me';run.el=0}}}
+   else{var want=Math.min(run.N,Math.floor(run.el/run.ME*run.N));while(run.made<want){var u=Math.random(),k=0,acc=run.p[0];while(u>acc&&k<3){k++;acc+=run.p[k]}run.made++;dots.push({k:k,u:0,j:[(Math.random()-0.5)*40,(Math.random()-0.5)*30]})}
     dots.forEach(function(o){if(o.u<1){o.u+=dt/0.55;if(o.u>=1){o.u=1;res.c[o.k]++;res.n++}}});dots=dots.filter(function(o){return o.u<1});tally();
     if(run.made>=run.N&&!dots.length){var r=run;run=null;if(r.done)r.done(res);return}}
    setTimeout(step,30)}
@@ -942,8 +945,4 @@ CASE({id:'qm6',track:'qm',level:6,code:'QM-06',title:'The Missing Pages',
    /* the source */
    var c0=P([0,0,0]),pu=0.5+0.5*Math.sin(ts/260),col=cfg.src==='h'?'#ffb547':'#b48cff',sg=ctx.createRadialGradient(c0[0]-3,c0[1]-3,1,c0[0],c0[1],16*c0[3]);sg.addColorStop(0,'#ffffff');sg.addColorStop(0.35,col);sg.addColorStop(1,'rgba(20,10,40,0)');
    ctx.fillStyle=sg;ctx.beginPath();ctx.arc(c0[0],c0[1],(14+3*pu)*c0[3],0,7);ctx.fill();label([0,0,-0.17],cfg.src==='h'?'hidden instructions':cfg.vis<1?'noisy pairs · V = '+cfg.vis:'entangled pairs',cfg.src==='h'?'#ffb547':'#d8c4ff','11px ui-monospace,monospace');
-   ctx.fillStyle='rgba(2,8,20,.65)';ctx.fillRect(10,10,212,26);ctx.fillStyle='#e8f4ff';ctx.font='bold 12px ui-monospace,monospace';ctx.fillText('θ = |a − b| = '+Math.round(th(da,db))+'°',18,28);
-   ctx.fillStyle='rgba(143,179,217,.75)';ctx.font='10px ui-monospace,monospace';ctx.textAlign='right';ctx.fillText('not to scale: the labs are 1.3 km apart',W-10,Hh-10);ctx.textAlign='left';
-   requestAnimationFrame(frame)}
-  function tally(){if(!res){cnt.innerHTML='';return}var n=res.pp+res.pm+res.mp+res.mm,sm=res.pp+res.mm,pc=function(v){return n?Math.round(v/n*100)+'%':'–'};
-   cnt.innerHTML='<div><span
+   ctx.fillStyle='rgba(2,8,20,.65)';ctx.fillRect(10,10,212,26)

@@ -22,14 +22,14 @@ function qlCN(V,dx,dt){var N=V.length,e=-0.5/(dx*dx),h=dt/2,ar=0,ai=h*e,cr=new F
   pr[N-1]=yr[N-1];pi[N-1]=yi[N-1];for(i=N-2;i>=0;i--){pr[i]=yr[i]-(cr[i]*pr[i+1]-ci[i]*pi[i+1]);pi[i]=yi[i]-(cr[i]*pi[i+1]+ci[i]*pr[i+1])}}}
 function qlabOpen(){tlOpen('Quantum lab',function(B){var N=QL_N,dx=1/(N+1),V=qlPreset('ho',N),mode='levels',drawOn=false,eig=null,sel=0,pr=new Float64Array(N),pi=new Float64Array(N),step=null,playing=false,t=0,raf=0;
   B.innerHTML='<p class="tlnote">Pick a shape or draw your own potential, then see the energy levels it allows, or fire a wave packet at it. Units: ħ = m = 1, box width 1.</p>';
-  var tabs=el('div','qltabs',null,B);var tL=btn(tabs,'📊 Energy levels',function(){setMode('levels')}),tW=btn(tabs,'🌊 Wave packet',function(){setMode('wave')});
+  var tabs=el('div','qltabs',null,B);var tL=btn(tabs,'Energy levels',function(){setMode('levels')}),tW=btn(tabs,'Wave packet',function(){setMode('wave')});
   var pre=el('div','qlpre',null,B);[['ho','Oscillator'],['box','Box'],['finite','Finite well'],['double','Double well'],['barrier','Barrier'],['step','Step'],['lattice','Crystal'],['linear','Slope']].forEach(function(p){btn(pre,p[1],function(){V=qlPreset(p[0],N);changed()})});
-  var dB=btn(pre,'✏️ Draw',function(){drawOn=!drawOn;dB.classList.toggle('pri',drawOn);hint.textContent=drawOn?'Drag across the picture to draw the potential. Higher means more energy needed to be there.':HINTS[mode]});
+  var dB=btn(pre,'Draw',function(){drawOn=!drawOn;dB.classList.toggle('pri',drawOn);hint.textContent=drawOn?'Drag across the picture to draw the potential. Higher means more energy needed to be there.':HINTS[mode]});
   var cv=canvas(B,330);cv.style.width='100%';cv.style.touchAction='none';cv.className='qlcv';
   var hint=el('p','tlnote qlhint','',B),info=el('div','qlinfo','',B),ctl=el('div','qlctl',null,B);
   var HINTS={levels:'Tap a level to see its wavefunction. Try Double well: the levels come in close pairs. Try Crystal: they bunch into bands, which is why metals conduct and insulators don\'t.',wave:'Press Play. Try Barrier with a packet that has more energy than the barrier: some still bounces back. Turn the energy down and some still gets through: tunnelling.'};
   var sx=slider(ctl,'Start',0.1,0.5,0.01,0.25,function(v){return v.toFixed(2)},function(){reset()}),sk=slider(ctl,'Energy',200,3000,10,1200,function(v){return v.toFixed(0)},function(){reset()}),sw=slider(ctl,'Width',0.02,0.08,0.005,0.04,function(v){return v.toFixed(3)},function(){reset()});
-  var pc=el('div','wrow',null,ctl),pb=btn(pc,'▶ Play',function(){playing=!playing;pb.textContent=playing?'⏸ Pause':'▶ Play';if(playing)loop()});btn(pc,'↺ Reset',function(){reset()});
+  var pc=el('div','wrow',null,ctl),pb=btn(pc,'▶ Play',function(){playing=!playing;pb.textContent=playing?'Pause':'▶ Play';if(playing)loop()});btn(pc,'↺ Reset',function(){reset()});
   function Ytop(){if(mode==='wave')return 3000;var m=eig&&eig.length?eig[Math.min(9,eig.length-1)].E*1.15:500;return Math.max(150,Math.min(3000,m))}
   function changed(){eig=null;step=null;if(mode==='levels'){eig=qlEig(V,dx,10);sel=Math.min(sel,9)}else reset();draw()}
   function setMode(m){mode=m;playing=false;pb.textContent='▶ Play';tL.classList.toggle('pri',m==='levels');tW.classList.toggle('pri',m==='wave');ctl.style.display=m==='wave'?'':'none';hint.textContent=HINTS[m];changed()}
@@ -52,6 +52,6 @@ function qlabOpen(){tlOpen('Quantum lab',function(B){var N=QL_N,dx=1/(N+1),V=qlP
   cv.addEventListener('pointerdown',function(e){if(drawOn){cv.setPointerCapture(e.pointerId);last=-1;paintV(e);return}if(mode==='levels'&&eig){var p=at(e),y=p[1]*cv.clientHeight,top=Ytop(),best=0,bd=1e9;eig.forEach(function(s,n){var yy=cv.clientHeight-6-(cv.clientHeight-14)*Math.min(1,s.E/top),dd=Math.abs(yy-y);if(dd<bd){bd=dd;best=n}});sel=best;draw()}});
   cv.addEventListener('pointermove',function(e){if(drawOn&&e.buttons)paintV(e)});cv.addEventListener('pointerup',function(){if(drawOn){last=-1;changed()}});
   onDraw(draw);setMode('levels')})}
-TL_EXTRA.push(function(m){return m==='qm'?['🧪','Quantum lab',qlabOpen]:null});
+TL_EXTRA.push(function(m){return m==='qm'?[gly('lab'),'Quantum lab',qlabOpen]:null});
 (function(){var st=document.createElement('style');st.textContent='.qltabs,.qlpre{display:flex;gap:6px;flex-wrap:wrap}.qlpre .wbtn{font-size:12.5px;padding:6px 10px}.qlcv{border-radius:12px;background:var(--panel);border:1px solid var(--line)}.qlinfo{font-size:14px;line-height:1.5}.qlrat{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px;font-size:12px;color:var(--muted)}.qlrat span{border:1px solid var(--line);border-radius:7px;padding:1px 6px}.qlrat span.on{border-color:var(--accent);color:var(--accent);font-weight:800}.qlctl{display:flex;flex-direction:column;gap:4px}';document.head.appendChild(st)})();
 

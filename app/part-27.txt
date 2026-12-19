@@ -1,4 +1,8 @@
->Pairs measured</span><b>'+n+'</b></div><div class="u"><span>Same (++ or −−)</span><b>'+sm+' · '+pc(sm)+'</b></div><div class="d"><span>Opposite (+− or −+)</span><b>'+(n-sm)+' · '+pc(n-sm)+'</b></div><div><span>Correlation E</span><b>'+(n?sgn((2*sm-n)/n):'–')+'</b></div>'}
+;ctx.fillStyle='#e8f4ff';ctx.font='bold 12px ui-monospace,monospace';ctx.fillText('θ = |a − b| = '+Math.round(th(da,db))+'°',18,28);
+   ctx.fillStyle='rgba(143,179,217,.75)';ctx.font='10px ui-monospace,monospace';ctx.textAlign='right';ctx.fillText('not to scale: the labs are 1.3 km apart',W-10,Hh-10);ctx.textAlign='left';
+   requestAnimationFrame(frame)}
+  function tally(){if(!res){cnt.innerHTML='';return}var n=res.pp+res.pm+res.mp+res.mm,sm=res.pp+res.mm,pc=function(v){return n?Math.round(v/n*100)+'%':'–'};
+   cnt.innerHTML='<div><span>Pairs measured</span><b>'+n+'</b></div><div class="u"><span>Same (++ or −−)</span><b>'+sm+' · '+pc(sm)+'</b></div><div class="d"><span>Opposite (+− or −+)</span><b>'+(n-sm)+' · '+pc(n-sm)+'</b></div><div><span>Correlation E</span><b>'+(n?sgn((2*sm-n)/n):'–')+'</b></div>'}
   function table(){if(!seq){tab.innerHTML='';return}var s=seq.s,L=[['a, b',s[0],s[2]],['a, b′',s[0],s[3]],['a′, b',s[1],s[2]],['a′, b′',s[1],s[3]]],S=seq.E.length===4?seq.E[0]-seq.E[1]+seq.E[2]+seq.E[3]:null,aS=S==null?0:Math.abs(S);
    tab.innerHTML='<table class="cftab cfcht"><tr><th>Settings</th>'+L.map(function(l){return '<td>'+l[0]+'</td>'}).join('')+'</tr><tr><th>Angles</th>'+L.map(function(l){return '<td>'+l[1]+'°, '+l[2]+'°</td>'}).join('')+'</tr><tr><th>E measured</th>'+L.map(function(l,i){return '<td'+(seq.k===i?' class="cur"':'')+'>'+(seq.E[i]!=null?sgn(seq.E[i]):seq.k===i?'…':'')+'</td>'}).join('')+'</tr></table>'+
     '<div class="cfchs"><span>S = E(a,b) − E(a,b′) + E(a′,b) + E(a′,b′)</span><b>'+(S==null?'…':'|S| = '+aS.toFixed(2))+'</b><i><em style="width:'+Math.min(100,aS/3*100)+'%;background:'+(aS>2?'#4ade80':'#ffb547')+'"></em><u style="left:'+(2/3*100)+'%"><small>2 · local limit</small></u><u class="t" style="left:'+(2*Math.SQRT2/3*100)+'%"><small>2√2</small></u></i></div>'}
@@ -1119,7 +1123,4 @@ var CASEV=(function(){
 .cfvref{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:10px;margin:0 0 14px;font-size:12.5px;color:var(--t2,#a7a9ad)}.cfvref>div{padding:8px 10px;border:1px solid rgba(240,166,58,.18);border-radius:var(--r2,6px);background:rgba(7,18,38,.6)}
 .cfvref .cfpt{margin:0 0 4px;font-size:10px}.cfvref p{margin:0;color:var(--acc,#f0a63a)}.cfvref ol,.cfvref ul{list-style:none;margin:0;padding:0}.cfvref li{margin:2px 0;line-height:1.3}.cfvref ol li{color:#b8f5cf}.cfvref ul li{color:var(--err,#ef6a5b)}.cfvref li.op{color:var(--t3,#6e7177);opacity:.7}
 .cfvl{display:block;font-weight:700;color:var(--t1,#ecebe8);margin:0 0 6px}
-.cfvta{display:block;width:100%;box-sizing:border-box;background:rgba(2,8,20,.75);color:var(--t1,#ecebe8);border:1px solid rgba(240,166,58,.5);border-radius:var(--r2,6px);padding:12px;font:16px/1.5 system-ui,sans-serif;resize:vertical}.cfvta:focus{outline:none;border-color:var(--acc,#f0a63a);box-shadow:0 0 0 2px rgba(240,166,58,.2)}
-.cfvmsg{color:var(--acc,#f0a63a);font-size:14px;min-height:1px}
-.cfvcase{position:relative;margin:0 0 14px;padding:16px 16px 14px;border-radius:var(--r3,10px);border:2px solid;background:rgba(7,18,38,.75)}
-.cfvcase.r{border-color:var(--ok,#5fc48a);box-shadow:0 0 24px rgba(95,196,138,.18)}.cfvcase.p{border-color:var(--acc,#f0a63a);box-shadow:0 0 24px rgba(240,166,58,.18)}.cfvcase.w{border-color:var(--err,#ef6a5b);box-shad
+.cfvta{display:block;width:100%;box-sizing:border-box;background:rgba(2,8,20,.75);color:var(--t1,#ecebe8);border:1px solid rgba(240,166,58,.5);border-radius:var(--r2,6px);padding:12px;font:16px/1.5 system-ui,sans-seri

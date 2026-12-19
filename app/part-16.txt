@@ -146,18 +146,18 @@ var finish_log=finish;finish=function(){var id=null,was=false,tr=null;try{if(typ
  if(typeof P!=='undefined'&&P&&P.mode==='idearev'){ideaFinish();return}
  var r=finish_log.apply(this,arguments);try{if(id&&!was&&S.done[id]){plogAdd(tr);if(tr==='qm')ideaAdd(id);save()}}catch(e){if(window.console)console.error(e)}return r};
 function ideaReview(){var due=ideasDue();if(!due.length){toast('💡','No ideas due','They come back a day or more after each quantum lesson');return}var cs=[];
- due.slice(0,5).forEach(function(lid){var L=lessonById(lid),l=UNITS[L.ui].lessons[L.li],qs=[];l.cards.forEach(function(c,ci){if(c.t==='Q'&&c.o&&typeof c.a==='number')qs.push(Object.assign({},c,{_key:lid+'#'+ci,_lid:lid,_src:'💡 '+l.title}))});
+ due.slice(0,5).forEach(function(lid){var L=lessonById(lid),l=UNITS[L.ui].lessons[L.li],qs=[];l.cards.forEach(function(c,ci){if(c.t==='Q'&&c.o&&typeof c.a==='number')qs.push(Object.assign({},c,{_key:lid+'#'+ci,_lid:lid,_src:l.title}))});
   for(var i=qs.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=qs[i];qs[i]=qs[j];qs[j]=t}cs=cs.concat(qs.slice(0,2));
-  var kp=null;for(var k=l.cards.length-1;k>=0;k--){var c=l.cards[k];if(c.t==='T'&&/<h3[^>]*>\s*key points/i.test(c.h||'')){kp=c;break}}if(kp)cs.push({t:'T',h:'<div class="pcagain">💡 The big ideas: '+l.title+'</div>'+kp.h.replace(/<h3[^>]*>[\s\S]*?<\/h3>/,''),_auto:1,_key:null,_lid:lid})});
+  var kp=null;for(var k=l.cards.length-1;k>=0;k--){var c=l.cards[k];if(c.t==='T'&&/<h3[^>]*>\s*key points/i.test(c.h||'')){kp=c;break}}if(kp)cs.push({t:'T',h:'<div class="pcagain">The big ideas: '+l.title+'</div>'+kp.h.replace(/<h3[^>]*>[\s\S]*?<\/h3>/,''),_auto:1,_key:null,_lid:lid})});
  if(!cs.length){toast('💡','Nothing to review yet','');return}if(document.querySelector('#player.open'))closePlayer();
  P={mode:'idearev',cards:cs,i:0,xp:0,right:0,asked:0,title:'Ideas to remember',color:'#7F77DD',unit:'Ideas to remember',combo:0,best:0,cbonus:0,mistakes:0,fixed:0,newBadges:[],levelUp:null,_miss:{},_lids:due.slice(0,5)};openPlayer()}
 var gotWrong_idea=gotWrong;gotWrong=function(c){try{if(typeof P!=='undefined'&&P&&P.mode==='idearev'&&c&&c._lid)P._miss[c._lid]=1}catch(e){}return gotWrong_idea.apply(this,arguments)};
 function ideaFinish(){P.finished=true;P.quiet=true;$('pBar').style.width='100%';var x=ideaMem(),t=today(),ok=0;
  (P._lids||[]).forEach(function(lid){var e=x.ideas[lid];if(!e)return;if(P._miss[lid])e.b=0;else{e.b=Math.min(IDEA_INT.length-1,e.b+1);ok++}e.due=lxAddD(t,IDEA_INT[e.b]);e.at=Date.now()});lxSet(x);
- var n=(P._lids||[]).length;$('pBody').innerHTML='<div class="done-screen"><div class="dicon" style="font-size:64px">💡</div><h2>Ideas reviewed</h2><p class="note" style="font-size:16px">'+ok+' of '+n+' lesson'+(n===1?'':'s')+' remembered well: they\'ll come back after a longer gap. '+(n-ok?'The others come back tomorrow.':'')+'</p></div>';
+ var n=(P._lids||[]).length;$('pBody').innerHTML='<div class="done-screen"><h2>Ideas reviewed</h2><p class="note" style="font-size:16px">'+ok+' of '+n+' lesson'+(n===1?'':'s')+' remembered well: they\'ll come back after a longer gap. '+(n-ok?'The others come back tomorrow.':'')+'</p></div>';
  foot('','','');skipBtn(null);mainBtn('Done',function(){closePlayer()});$('pXP').textContent=P.xp?'+'+P.xp+' XP':'';try{sfx('done')}catch(e){}}
 var decorReview_idea=decorReview;decorReview=function(){decorReview_idea.apply(this,arguments);var pg=$('page-review');if(!pg||pg.querySelector('#ideaRev'))return;var x=ideaMem(),n=Object.keys(x.ideas).length;if(!n)return;var due=ideasDue().length;
- var c=document.createElement('section');c.id='ideaRev';c.className='card fxrev';c.innerHTML='<div class="fxrh"><span class="fxri">💡</span><div><b>Ideas to remember</b><p class="small">'+n+' quantum lesson'+(n===1?'':'s')+' · '+(due?'<b>'+due+' due today</b>':'none due today')+'</p></div></div><button type="button" class="wbtn"'+(due?'':' disabled')+'>'+(due?'Test yourself on them':'Come back later')+'</button>';
+ var c=document.createElement('section');c.id='ideaRev';c.className='card fxrev';c.innerHTML='<div class="fxrh"><span class="fxri">'+gly('label')+'</span><div><b>Ideas to remember</b><p class="small">'+n+' quantum lesson'+(n===1?'':'s')+' · '+(due?'<b>'+due+' due today</b>':'none due today')+'</p></div></div><button type="button" class="wbtn"'+(due?'':' disabled')+'>'+(due?'Test yourself on them':'Come back later')+'</button>';
  c.querySelector('button').onclick=ideaReview;var a=pg.querySelector('#fxRev')||pg.querySelector('#lxRev');if(a)a.parentNode.insertBefore(c,a.nextSibling);else pg.appendChild(c)};
 
 /* ===== Glossary and formula sheet (built from the lessons you've done) ===== */
@@ -229,14 +229,14 @@ function qlCN(V,dx,dt){var N=V.length,e=-0.5/(dx*dx),h=dt/2,ar=0,ai=h*e,cr=new F
   pr[N-1]=yr[N-1];pi[N-1]=yi[N-1];for(i=N-2;i>=0;i--){pr[i]=yr[i]-(cr[i]*pr[i+1]-ci[i]*pi[i+1]);pi[i]=yi[i]-(cr[i]*pi[i+1]+ci[i]*pr[i+1])}}}
 function qlabOpen(){tlOpen('Quantum lab',function(B){var N=QL_N,dx=1/(N+1),V=qlPreset('ho',N),mode='levels',drawOn=false,eig=null,sel=0,pr=new Float64Array(N),pi=new Float64Array(N),step=null,playing=false,t=0,raf=0;
   B.innerHTML='<p class="tlnote">Pick a shape or draw your own potential, then see the energy levels it allows, or fire a wave packet at it. Units: ħ = m = 1, box width 1.</p>';
-  var tabs=el('div','qltabs',null,B);var tL=btn(tabs,'📊 Energy levels',function(){setMode('levels')}),tW=btn(tabs,'🌊 Wave packet',function(){setMode('wave')});
+  var tabs=el('div','qltabs',null,B);var tL=btn(tabs,'Energy levels',function(){setMode('levels')}),tW=btn(tabs,'Wave packet',function(){setMode('wave')});
   var pre=el('div','qlpre',null,B);[['ho','Oscillator'],['box','Box'],['finite','Finite well'],['double','Double well'],['barrier','Barrier'],['step','Step'],['lattice','Crystal'],['linear','Slope']].forEach(function(p){btn(pre,p[1],function(){V=qlPreset(p[0],N);changed()})});
-  var dB=btn(pre,'✏️ Draw',function(){drawOn=!drawOn;dB.classList.toggle('pri',drawOn);hint.textContent=drawOn?'Drag across the picture to draw the potential. Higher means more energy needed to be there.':HINTS[mode]});
+  var dB=btn(pre,'Draw',function(){drawOn=!drawOn;dB.classList.toggle('pri',drawOn);hint.textContent=drawOn?'Drag across the picture to draw the potential. Higher means more energy needed to be there.':HINTS[mode]});
   var cv=canvas(B,330);cv.style.width='100%';cv.style.touchAction='none';cv.className='qlcv';
   var hint=el('p','tlnote qlhint','',B),info=el('div','qlinfo','',B),ctl=el('div','qlctl',null,B);
   var HINTS={levels:'Tap a level to see its wavefunction. Try Double well: the levels come in close pairs. Try Crystal: they bunch into bands, which is why metals conduct and insulators don\'t.',wave:'Press Play. Try Barrier with a packet that has more energy than the barrier: some still bounces back. Turn the energy down and some still gets through: tunnelling.'};
   var sx=slider(ctl,'Start',0.1,0.5,0.01,0.25,function(v){return v.toFixed(2)},function(){reset()}),sk=slider(ctl,'Energy',200,3000,10,1200,function(v){return v.toFixed(0)},function(){reset()}),sw=slider(ctl,'Width',0.02,0.08,0.005,0.04,function(v){return v.toFixed(3)},function(){reset()});
-  var pc=el('div','wrow',null,ctl),pb=btn(pc,'▶ Play',function(){playing=!playing;pb.textContent=playing?'⏸ Pause':'▶ Play';if(playing)loop()});btn(pc,'↺ Reset',function(){reset()});
+  var pc=el('div','wrow',null,ctl),pb=btn(pc,'▶ Play',function(){playing=!playing;pb.textContent=playing?'Pause':'▶ Play';if(playing)loop()});btn(pc,'↺ Reset',function(){reset()});
   function Ytop(){if(mode==='wave')return 3000;var m=eig&&eig.length?eig[Math.min(9,eig.length-1)].E*1.15:500;return Math.max(150,Math.min(3000,m))}
   function changed(){eig=null;step=null;if(mode==='levels'){eig=qlEig(V,dx,10);sel=Math.min(sel,9)}else reset();draw()}
   function setMode(m){mode=m;playing=false;pb.textContent='▶ Play';tL.classList.toggle('pri',m==='levels');tW.classList.toggle('pri',m==='wave');ctl.style.display=m==='wave'?'':'none';hint.textContent=HINTS[m];changed()}
@@ -259,7 +259,7 @@ function qlabOpen(){tlOpen('Quantum lab',function(B){var N=QL_N,dx=1/(N+1),V=qlP
   cv.addEventListener('pointerdown',function(e){if(drawOn){cv.setPointerCapture(e.pointerId);last=-1;paintV(e);return}if(mode==='levels'&&eig){var p=at(e),y=p[1]*cv.clientHeight,top=Ytop(),best=0,bd=1e9;eig.forEach(function(s,n){var yy=cv.clientHeight-6-(cv.clientHeight-14)*Math.min(1,s.E/top),dd=Math.abs(yy-y);if(dd<bd){bd=dd;best=n}});sel=best;draw()}});
   cv.addEventListener('pointermove',function(e){if(drawOn&&e.buttons)paintV(e)});cv.addEventListener('pointerup',function(){if(drawOn){last=-1;changed()}});
   onDraw(draw);setMode('levels')})}
-TL_EXTRA.push(function(m){return m==='qm'?['🧪','Quantum lab',qlabOpen]:null});
+TL_EXTRA.push(function(m){return m==='qm'?[gly('lab'),'Quantum lab',qlabOpen]:null});
 (function(){var st=document.createElement('style');st.textContent='.qltabs,.qlpre{display:flex;gap:6px;flex-wrap:wrap}.qlpre .wbtn{font-size:12.5px;padding:6px 10px}.qlcv{border-radius:12px;background:var(--panel);border:1px solid var(--line)}.qlinfo{font-size:14px;line-height:1.5}.qlrat{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px;font-size:12px;color:var(--muted)}.qlrat span{border:1px solid var(--line);border-radius:7px;padding:1px 6px}.qlrat span.on{border-color:var(--accent);color:var(--accent);font-weight:800}.qlctl{display:flex;flex-direction:column;gap:4px}';document.head.appendChild(st)})();
 
 /* ===== Spot the wrong step: proof practice for Calculus 15–21 and Quantum ===== */
@@ -825,4 +825,4 @@ T(`<h3>Integrals: add up strips</h3><p>The <b>trapezium rule</b> splits the area
 W('calcDrill',{skill:['cn_cdiff','cn_trap'],need:3,title:'Derivatives and integrals on a grid'},`Practice. Get 3 right to master it.`),
 T(`<h3>Key points</h3><ul><li><b>Central difference</b>: [f(x + h) − f(x − h)]/2h, error ∝ h².</li><li>Too small an h brings <b>rounding error</b>; there\'s a sweet spot.</li><li><b>Trapezium rule</b>: error ∝ h². Simpson: h⁴.</li></ul>`)]),
 LH('mq22-1-2','Finding roots',11,'Where does a function equal zero? For most real equations, a computer has to hunt for the answer. Two classic hunters: one slow and sure, one fast and risky.',[
-T(`<h3>Bisection: slow but sure</h3><p>If f(a) and f(b) have opposite signs, a root lies between them. Check the middle, keep the half where the sign changes, repeat. Each step halves the gap, so 10 steps shrinks it by a
+T(`<h3>Bisection: slow but sure</h3><p>If f(a) and f(b) have opposite signs, a root lies between them. Check the middle, keep the half where the sign changes, repeat. Each step halves the gap, so 10 steps shrinks it by about 1000. It can\'t fail, but it\'s slow.<

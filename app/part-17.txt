@@ -1,4 +1,4 @@
-bout 1000. It can\'t fail, but it\'s slow.</p>`),
+/p>`),
 Q(`Bisection starts with a gap of 1. How wide is it after 20 steps?`,[`About 10⁻⁶ (1/2²⁰)`,`0.05`,`1/20`,`Zero`],0,`2²⁰ ≈ 10⁶.`),
 T(`<h3>Newton–Raphson: fast</h3><p>Slide down the tangent line to where it hits zero, and use that as the next guess:</p><div class="eq">x<sub>n+1</sub> = x<sub>n</sub> − f(x<sub>n</sub>) ÷ f′(x<sub>n</sub>)</div>${KY([['xₙ','the current guess',''],['f(xₙ)','the function at the guess',''],['f′(xₙ)','its gradient there','']])}<p>Near a root, the number of correct digits roughly <b>doubles</b> every step. But start in a bad place (near where f′ = 0) and it can fly off.</p>`),
 N(`Use one Newton–Raphson step on f(x) = x² − 2 from x₀ = 1.5. What is x₁? (4 s.f.)`,1.417,0.001,'',`x₁ = 1.5 − (2.25 − 2)/3 = 1.5 − 0.0833 = 1.4167. √2 = 1.4142.`,`f(1.5) = 0.25 and f′(1.5) = 3.`),
@@ -1006,4 +1006,4 @@ function NSIM(w,h,rnd){
    if(mode==='burst'&&n>5e3)init(1e-4);if((mode==='period'||mode==='jump')&&n>5){init(1e-6);rho=0;if(rs)rs.set(0)}if(mode==='ni'&&n>1.5){init(1e-9);rho=0}});
   if(!par.goal)return {};return {check:function(){if(par.goal==='sur')return ok?{ok:true,head:'Steady startup rate!'}:{ok:false,msg:'Add about +'+((par.target||1)>=1?160:105)+' pcm and give it a minute to settle. Then fine-tune to hold the startup rate near '+(par.target||1)+' DPM until the bar fills.'};if(par.goal==='trip')return tripped?{ok:true}:{ok:false,msg:'Press "Trip the reactor" and watch the prompt drop.'};if(par.goal==='prompt')return rho>650?{ok:true,head:'Prompt critical!',msg:'Above 1 dollar the prompt neutrons alone keep it growing, so power shoots up in milliseconds. Only fuel heating (Doppler) stops it.'}:{ok:false,msg:'Push reactivity above 650 pcm (1 dollar) and watch the time scale.'};if(par.goal==='shut')return shut>=0?{ok:true}:{ok:false,msg:'Shut the reactor down and watch the xenon.'};return moved?{ok:true}:{ok:false,msg:'Try a control first.'}}}};
  /* ===== thermo lab: saturation, the pressuriser, a fuel pin, a boiling channel, heating water, fuel heat-up ===== */
- var SATT=[[0,.0061],[20,
+ var SATT=[[0,.0061],[20,.0234],[50,.1235],[80,.4739],[100,1.0142],[
