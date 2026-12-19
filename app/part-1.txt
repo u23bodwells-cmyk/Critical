@@ -1,4 +1,6 @@
-ata.length-1));P.vline(m,cssv('--coral'));st.mn.textContent=mean.toFixed(1);st.sd.textContent=sd.toFixed(1);st.rt.textContent=Math.sqrt(m).toFixed(1);st.rel.textContent=(100*sd/mean).toFixed(0)+'%'}
+ function draw(){var lo=Math.max(0,m-4*Math.sqrt(m)),hi=m+4*Math.sqrt(m)+1,P=plot(cv,{x:[lo,hi],y:[0,1],yticks:[],xl:'counts in 1 second',pad:{l:14,r:14,t:10,b:34}});if(!data.length){P.text('Press Count',(lo+hi)/2,0.5,cssv('--muted'),'center','15px system-ui');['mn','sd','rt','rel'].forEach(function(k){st[k].textContent='–'});return}
+  var nb=20,bw=(hi-lo)/nb,b=new Array(nb).fill(0);data.forEach(function(v){var k=Math.floor((v-lo)/bw);if(k>=0&&k<nb)b[k]++});var mx=Math.max.apply(null,b);P.c.fillStyle=cssv('--accent');b.forEach(function(v,k){var x0=P.X(lo+k*bw),x1=P.X(lo+(k+1)*bw);P.c.fillRect(x0+1,P.Y(v/mx*0.9),x1-x0-2,P.Y(0)-P.Y(v/mx*0.9))});
+  var mean=data.reduce(function(a,b){return a+b},0)/data.length,sd=Math.sqrt(data.reduce(function(a,b){return a+(b-mean)*(b-mean)},0)/(data.length-1));P.vline(m,cssv('--coral'));st.mn.textContent=mean.toFixed(1);st.sd.textContent=sd.toFixed(1);st.rt.textContent=Math.sqrt(m).toFixed(1);st.rel.textContent=(100*sd/mean).toFixed(0)+'%'}
  onDraw(draw);draw();return {}};
 
 WIDGETS.efficiency=function(box){var st,th=slider(box,'Thermal power',1000,5000,10,3000,function(v){return v+' MWth'},function(){upd()}),ef=slider(box,'Efficiency',25,45,0.5,30,function(v){return v.toFixed(1)+'%'},function(){upd()});st=stats(box,[['e','Electrical output'],['w','Heat to cooling water']]);
@@ -1248,7 +1250,4 @@ var CALC=(function(){
  '.ce{display:inline-block;min-width:.62em;height:.95em;border:1.5px dashed var(--muted);border-radius:3px;vertical-align:middle;margin:0 .06em;box-sizing:border-box;position:relative}.ce .cc{position:absolute;left:1px;top:0;height:100%}'+
  '.cc{display:inline-block;width:2px;height:1.1em;background:var(--accent);vertical-align:middle;margin:0 -1px;animation:ccblink 1s steps(1) infinite}@keyframes ccblink{50%{opacity:0}}'+
  '.calcuse{display:flex;gap:6px;margin-bottom:8px}.calcuse button{flex:1;font:inherit;font-size:14px;font-weight:700;border-radius:var(--r2,6px);min-height:40px;padding:6px 8px;cursor:pointer;border:0;background:var(--accent);color:var(--on-accent,#fff)}.calcuse button:disabled{opacity:.4}'+
- '.calcgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.calcgrid.cfn{grid-template-columns:repeat(6,1fr);gap:5px;margin-bottom:8px}'+
- '.calcgrid button{position:relative;font:inherit;font-size:18px;font-weight:600;min-height:44px;border-radius:var(--r2,6px);border:1px solid var(--line);background:var(--bg);color:var(--text);cursor:pointer;padding:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent;line-height:1}.calcgrid button:active{transform:scale(.95)}'+
- '.calcgrid.cfn button{min-height:44px;font-size:15px}.calcgrid .fn{background:var(--soft);color:var(--text)}.calcgrid .nav{background:var(--soft);color:var(--muted);font-size:14px}.calcgrid .op{background:var(--accent-bg,var(--soft));color:var(--accent);font-size:22px}'+
- '.calcgrid .eq{background:var(--accent);color:var(--on-accent,#fff);font-size:24px;grid-column:span 2}.calcgrid .clr{color:var(--bad
+ '.calcgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.calcgrid.cfn{grid-template-columns:repeat(

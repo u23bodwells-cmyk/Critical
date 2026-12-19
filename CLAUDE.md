@@ -55,6 +55,19 @@ FULL=1 node tests/run.js     # the lesson sweep opens every lesson (slow)
 `tests/make_copy.py` builds test copies of the app in `tests/.out/` with a `window.__T` hook that the
 tests in `tests/e2e/` use. Run the suite before merging anything that touches `src/`.
 
+## Reactor model
+
+The physics in `plant.js` is the only source. `core/plant-model.js` is a generated copy for tests: never edit it.
+After changing the model:
+
+```bash
+node tools/extract_model.js                  # refresh the copy
+node --test tests/physics/physics.test.js    # textbook checks
+node tests/physics/golden.js                 # what moved? add --update only once the owner agrees
+```
+
+Constants, sources and known faults: `docs/SCIENTIFIC_MODEL_SPECIFICATIONS.md`. Decisions: `docs/TECHNICAL_DECISIONS.md`.
+
 ## Saved data
 
 Everything is in `localStorage` under keys starting `critical_` (the main menu, sync and Chain read

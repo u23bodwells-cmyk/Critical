@@ -1,0 +1,23 @@
+{ "schemaVersion": 1, "id": "trip-watch", "title": "The heat that won't stop",
+  "concepts": ["heat.decay"],
+  "intro": "Full power, steady. After one minute the reactor trips and all the rods drop in. Then time runs on for an hour.",
+  "start": { "powerMW": 1150 }, "seed": 1, "dt": 0.1, "duration": 3660,
+  "record": { "every": 10, "signals": ["core.power", "core.decayheat", "core.decayheat.mw", "rcs.tavg"] },
+  "chart": [{"signals":["core.decayheat"]},{"signals":["core.power"],"log":true}],
+  "events": [{ "at": 60, "do": "trip" }],
+  "predict": { "question": "The rods drop. One hour later, how much heat is the fuel still making, compared with full power?",
+    "options": ["0%", "0.15%", "1.5%", "15%"], "answer": 2,
+    "why": "The chain reaction stops within minutes, but the fission products built up at power are still radioactive. An hour later they still make about 1.6%, around 55 MW from a 3,411 MW core." },
+  "success": [
+    { "id": "tripped", "label": "The reactor tripped", "signal": "trip.state", "stat": "final", "min": 1 },
+    { "id": "fission-gone", "label": "Fission power has fallen away", "signal": "core.power", "stat": "final", "max": 0.01 },
+    { "id": "dh-1h", "label": "Decay heat one hour after the trip is 1.4% to 1.9%", "signal": "core.decayheat", "stat": "final", "min": 1.4, "max": 1.9 }
+  ],
+  "measured": [{ "id": "dh-mw", "label": "Decay heat after one hour", "signal": "core.decayheat.mw", "stat": "final", "value": 56 }],
+  "debrief": { "question": "The chain reaction has stopped. Where is the heat coming from, and what does that mean for the plant?",
+    "rubric": [
+      { "points": 0, "answer": "Says the heat is left-over warmth, or gives no reason." },
+      { "points": 1, "answer": "Says radioactive decay, but nothing about how it changes." },
+      { "points": 2, "answer": "Fission products keep decaying; there are many kinds, so the heat falls quickly at first, then slowly." },
+      { "points": 3, "answer": "As 2, and says the fuel must be cooled for days, because a few per cent of 3,411 MW is still tens of megawatts." } ] },
+  "lessons": [{ "unit": "thermo" }, { "unit": "m5-5" }] }

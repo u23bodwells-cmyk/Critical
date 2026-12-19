@@ -1,4 +1,10 @@
-r-radius:12px;text-align:center';
+><text x="32" y="'+(tag()?36:38)+'" text-anchor="middle" style="font:700 '+(tag().length>3?13:16)+'px ui-monospace,Consolas,monospace;fill:var(--text)">'+(tag()||'?')+'</text></svg><div><b style="font-family:var(--mono);font-size:20px">'+(tag()||'–')+'</b><br><span class="small">'+meaning()+'</span></div>'}
+ function chk(){if(gi>=goals.length)return;if(!first){m.set('Build a tag first.',false);return}if(goals[gi][1].indexOf(tag())>=0){m.set('Correct: <b>'+tag()+'</b> means '+meaning().toLowerCase()+'.',true);gi++;first='';rest=[];upd()}else m.set('Not quite. <b>'+tag()+'</b> would mean '+meaning().toLowerCase()+'. Try again.',false)}
+ upd();return {check:function(){return gi>=goals.length?{ok:true}:{ok:false,msg:'Build all '+goals.length+' tags first. '+(goals.length-gi)+' to go.'}}}};
+
+/* ---- a 4 to 20 mA signal ---- */
+WIDGETS.signal420=function(box,par){var lo=par.lo||0,hi=par.hi||200,u=par.u||'bar',target=par.target||150,ma=12,fault=false,hit=false;
+ var tasks=el('div','mission',null,box),big=el('div','',null,box);big.style.cssText='margin:10px 0;padding:14px;border-radius:12px;text-align:center';
  var r=el('div','wrow',null,box);r.innerHTML='<label for="s420">Signal from the transmitter</label><input type="range" id="s420" min="0" max="22" step="0.5" value="12"><output></output>';var inp=r.querySelector('input'),out=r.querySelector('output');
  inp.oninput=function(){ma=+inp.value;upd()};
  function upd(){out.textContent=ma.toFixed(1)+' mA';var bad=ma<3.8||ma>20.5,val=lo+(ma-4)/16*(hi-lo);if(ma<3.8)fault=true;if(!bad&&Math.abs(val-target)<0.01)hit=true;
@@ -652,7 +658,4 @@ F('m3-3-3',[T(`<h3>Quick recap</h3><p>P₁/P₀ = β/(β − ρ).</p>`),N(`ρ = 
 TT('m3-3',[x('m3-3-1',N(`ρ = 0.0005, β = 0.0065, λ = 0.08. τ?`,150,0.02,'s',`0.006/0.00004.`)),x('m3-3-2',N(`τ = 26.06 s. SUR?`,1,0.01,'DPM',`1 DPM.`)),x('m3-3-2',Q(`Startup rate is measured in…`,[`decades per minute`,`seconds`,`pcm`,`%/s`],0,`DPM.`)),x('m3-3-3',N(`ρ = −0.0065, β = 0.0065. P₁/P₀?`,0.5,0.01,'',`0.0065/0.013.`)),x('m3-3-1',Q(`What sets λ<sub>eff</sub>?`,[`The decay of delayed neutron precursors`,`Control rods`,`Boron`,`Coolant flow`],0,`About 0.08 s⁻¹.`)),x('m3-3-3',Q(`What happens to power immediately after a sudden positive reactivity step?`,[`A small instant jump, then a rise on the period`,`Nothing for a minute`,`It falls`,`It doubles instantly`],0,`Prompt jump.`))]);
 
 U({id:'m3-4',track:'maths',level:3,title:'Approach to criticality',icon:'1/M',color:'#1D9E75',desc:'Subcritical multiplication, the 1/M plot, and predicting the critical rod position safely.',lessons:[
-LH('m3-4-1','Subcritical multiplication',10,'Why the count rate rises even when the reactor is subcritical, and how it tells you how close to critical you are.',[
-RM(`<ul><li>Subcritical: k &lt; 1. Each generation is smaller than the last.</li><li>A shut-down core still has a few neutrons from <b>sources</b> (start-up sources and spontaneous fission).</li></ul>`),
-T(`<h3>A source plus a shrinking chain</h3><p>Suppose a source adds S neutrons each generation, and k = 0.9. Each neutron leads to a chain: 1 + 0.9 + 0.81 + 0.729 + … That adds up to 1 ÷ (1 − 0.9) = <b>10</b>.</p><p>So each source neutron becomes 10 neutrons in total. The <b>subcritical multiplication</b> is:</p><div class="eq">M = 1 ÷ (1 − k)</div><p>and the detector count rate is proportional to S × M:</p><div class="eq">CR = S ÷ (1 − k)</div>${KY([['M','subcritical multiplication',''],['CR','count rate seen by the detectors','counts per second'],['S','source strength (in counts per second terms)',''],['k','effective multiplication factor (below 1)','']])}`),
-W('fnPlot',{x:[0.8,0.995],y:[0,200],xl:'k',yl:'multipl
+LH('m

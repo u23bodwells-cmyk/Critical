@@ -1,0 +1,28 @@
+{ "schemaVersion": 1, "id": "big-break", "title": "The biggest pipe breaks",
+  "concepts": ["safe.depth"],
+  "intro": "Full power, steady. After 30 seconds one of the large pipes carrying cooling water into the reactor breaks clean through. Every safety system works. Watch the next ten minutes.",
+  "start": { "powerMW": 1150 }, "seed": 1, "dt": 0.1, "duration": 630,
+  "record": { "every": 1, "signals": ["core.cladtemp", "vessel.level", "rcs.pressure", "si.flow", "core.power"] },
+  "chart": [{"signals":["core.cladtemp"]},{"signals":["vessel.level"]},{"signals":["rcs.pressure"]}],
+  "events": [{ "at": 30, "do": "fault", "name": "lb", "on": true }],
+  "predict": { "question": "Most of the water leaves the reactor in about 20 seconds. With every safety system working, how hot does the fuel cladding get?",
+    "options": ["It stays at about 340 °C, as at full power", "It rises to around 700 °C, then the core is flooded again", "It passes the 1,204 °C safety limit", "It melts"],
+    "answer": 1,
+    "why": "The chain reaction stops, but the fuel is still hot inside and decay heat keeps coming. For a minute or two the core is mostly steam, so the cladding heats up. Accumulators (tanks of water held at pressure) push water in as soon as the pressure falls, then the pumps keep it there. The core is covered again before the cladding gets near the limit." },
+  "success": [
+    { "id": "heats", "label": "The cladding heats up while the core is dry", "signal": "core.cladtemp", "stat": "max", "min": 500 },
+    { "id": "limit", "label": "It stays below the 1,204 °C safety limit", "signal": "core.cladtemp", "stat": "max", "max": 1204 },
+    { "id": "cooled", "label": "The core is cooled again by the end", "signal": "core.cladtemp", "stat": "final", "max": 200 },
+    { "id": "covered", "label": "The core is covered with water again", "signal": "vessel.level", "stat": "final", "min": 62 },
+    { "id": "depressurised", "label": "The loops have fallen to near containment pressure", "signal": "rcs.pressure", "stat": "final", "max": 3 }
+  ],
+  "measured": [
+    { "id": "pct", "label": "Peak cladding temperature (°C)", "signal": "core.cladtemp", "stat": "max", "value": 670 },
+    { "id": "when", "label": "Time of the peak (s)", "signal": "core.cladtemp", "stat": "timeOfMax", "value": 37 } ],
+  "debrief": { "question": "Which safety systems saved the core here, and what did each one do?",
+    "rubric": [
+      { "points": 0, "answer": "No systems named, or 'the control rods'." },
+      { "points": 1, "answer": "Names safety injection or the pumps, without saying what they did." },
+      { "points": 2, "answer": "The accumulators refilled the vessel quickly once pressure fell; the pumps then kept the core covered." },
+      { "points": 3, "answer": "As 2, and says the rods stopped the chain reaction but cannot stop decay heat, so water has to reach the core within a minute or two; and that both are needed: without the pumps the core boils dry once the accumulators are empty." } ] },
+  "lessons": [{ "unit": "th8" }] }

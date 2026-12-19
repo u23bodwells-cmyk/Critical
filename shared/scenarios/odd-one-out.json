@@ -1,0 +1,26 @@
+{ "schemaVersion": 1, "id": "odd-one-out", "title": "Which meter is lying?",
+  "concepts": ["inst.noise", "safe.depth"],
+  "intro": "Full power, steady. Four power range meters, N41 to N44, each watch the core from a different side. After one minute, something changes.",
+  "start": { "powerMW": 1150 }, "seed": 1, "dt": 0.1, "duration": 300,
+  "record": { "every": 2, "signals": ["ni.n41", "ni.n42", "ni.n43", "ni.n44", "core.power", "turbine.output"] },
+  "chart": [{"signals":["ni.n41"]},{"signals":["ni.n42"]},{"signals":["ni.n43"]},{"signals":["ni.n44"]}],
+  "events": [{ "at": 60, "do": "instrument", "id": "pr", "on": true }],
+  "predict": { "question": "One meter jumps to 120%. The reactor does not trip. Why not?",
+    "options": ["The trip is switched off", "A trip needs two of the four meters to agree", "120% is below the trip setting", "The other meters are broken"], "answer": 1,
+    "why": "Protection uses two out of four. One faulty meter cannot trip the plant on its own, and one meter failing low cannot stop a real trip." },
+  "success": [
+    { "id": "n42-high", "label": "N42 reads high", "signal": "ni.n42", "stat": "final", "min": 110 },
+    { "id": "n41-ok", "label": "N41 agrees with real power", "signal": "ni.n41", "stat": "final", "min": 95, "max": 102 },
+    { "id": "n43-ok", "label": "N43 agrees with real power", "signal": "ni.n43", "stat": "final", "min": 95, "max": 102 },
+    { "id": "n44-ok", "label": "N44 agrees with real power", "signal": "ni.n44", "stat": "final", "min": 95, "max": 102 },
+    { "id": "power-same", "label": "Real power did not change", "signal": "core.power", "stat": "range", "from": 30, "max": 0.5 },
+    { "id": "no-trip", "label": "No trip", "signal": "trip.state", "stat": "max", "max": 0 }
+  ],
+  "measured": [],
+  "debrief": { "question": "How did you decide which meter to believe?",
+    "rubric": [
+      { "points": 0, "answer": "Picks a meter with no reason." },
+      { "points": 1, "answer": "N42, because it disagrees." },
+      { "points": 2, "answer": "N42: the other three agree, and nothing else changed, such as electrical output or temperatures." },
+      { "points": 3, "answer": "As 2, and says to bypass it and log it, and that two-out-of-four voting is why one bad meter neither trips nor blocks a trip." } ] },
+  "lessons": [{ "unit": "th12" }, { "unit": "th8" }] }

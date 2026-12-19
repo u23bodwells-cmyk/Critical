@@ -1,4 +1,8 @@
-at's <b>Δx Δp ≥ ħ/2</b>.</li><li>Energy–time: short lifetimes mean wide energies. <b>Γ ≈ ħ/τ</b>.</li></ul>`)])]});
+ginary part involves the commutator [Â, B̂]','Conclude ΔA ΔB ≥ ½|⟨[Â, B̂]⟩|','Substitute [x̂, p̂] = iħ to get Δx Δp ≥ ħ/2'],`The whole uncertainty principle follows from one vector inequality and one commutator.`),
+Q(`What inequality is at the heart of the proof?`,[`Cauchy–Schwarz`,`The triangle inequality`,`Bell's inequality`,`The variational principle`],0,`|⟨f|g⟩|² ≤ ⟨f|f⟩⟨g|g⟩.`),
+T(`<h3>Energy and time</h3><p>You'll often see ΔE Δt ≳ ħ/2. Time isn't an operator, so this one means something different: Δt is how long it takes the state to change noticeably. Short-lived states have spread-out energies. That's why unstable particles and excited atoms have a <b>natural line width</b>: Γ ≈ ħ/τ, where τ is the lifetime.</p>`),
+N(`An excited state lives τ = 1.0 × 10⁻⁸ s. What is its natural energy width Γ = ħ/τ, in units of 10⁻⁸ eV? (ħ = 6.58 × 10⁻¹⁶ eV s)`,6.58,0.02,'× 10⁻⁸ eV',`Γ = 6.58 × 10⁻¹⁶ / 10⁻⁸ = 6.58 × 10⁻⁸ eV.`),
+T(`<h3>Key points</h3><ul><li>Cauchy–Schwarz plus |z|<sup>2</sup> ≥ (Im z)<sup>2</sup> gives <b>ΔA ΔB ≥ ½|⟨[Â, B̂]⟩|</b>.</li><li>With [x̂, p̂] = iħ, that's <b>Δx Δp ≥ ħ/2</b>.</li><li>Energy–time: short lifetimes mean wide energies. <b>Γ ≈ ħ/τ</b>.</li></ul>`)])]});
 
 U({id:'qm6-4',track:'qm',level:6,title:'The oscillator and hydrogen, derived',icon:'∇²',color:'#D85A30',desc:'The two great exact solutions done properly: ladder-operator algebra, hydrogen\'s radial equation, and angular momentum from commutators alone.',lessons:[
 LH('qm6-4-1','Ladder operator algebra',13,'Find every energy level of the oscillator with nothing but one commutator.',[
@@ -821,8 +825,4 @@ T(`<h3>Integrals: add up strips</h3><p>The <b>trapezium rule</b> splits the area
 W('calcDrill',{skill:['cn_cdiff','cn_trap'],need:3,title:'Derivatives and integrals on a grid'},`Practice. Get 3 right to master it.`),
 T(`<h3>Key points</h3><ul><li><b>Central difference</b>: [f(x + h) − f(x − h)]/2h, error ∝ h².</li><li>Too small an h brings <b>rounding error</b>; there\'s a sweet spot.</li><li><b>Trapezium rule</b>: error ∝ h². Simpson: h⁴.</li></ul>`)]),
 LH('mq22-1-2','Finding roots',11,'Where does a function equal zero? For most real equations, a computer has to hunt for the answer. Two classic hunters: one slow and sure, one fast and risky.',[
-T(`<h3>Bisection: slow but sure</h3><p>If f(a) and f(b) have opposite signs, a root lies between them. Check the middle, keep the half where the sign changes, repeat. Each step halves the gap, so 10 steps shrinks it by about 1000. It can\'t fail, but it\'s slow.</p>`),
-Q(`Bisection starts with a gap of 1. How wide is it after 20 steps?`,[`About 10⁻⁶ (1/2²⁰)`,`0.05`,`1/20`,`Zero`],0,`2²⁰ ≈ 10⁶.`),
-T(`<h3>Newton–Raphson: fast</h3><p>Slide down the tangent line to where it hits zero, and use that as the next guess:</p><div class="eq">x<sub>n+1</sub> = x<sub>n</sub> − f(x<sub>n</sub>) ÷ f′(x<sub>n</sub>)</div>${KY([['xₙ','the current guess',''],['f(xₙ)','the function at the guess',''],['f′(xₙ)','its gradient there','']])}<p>Near a root, the number of correct digits roughly <b>doubles</b> every step. But start in a bad place (near where f′ = 0) and it can fly off.</p>`),
-N(`Use one Newton–Raphson step on f(x) = x² − 2 from x₀ = 1.5. What is x₁? (4 s.f.)`,1.417,0.001,'',`x₁ = 1.5 − (2.25 − 2)/3 = 1.5 − 0.0833 = 1.4167. √2 = 1.4142.`,`f(1.5) = 0.25 and f′(1.5) = 3.`),
-T(`<h3>Where this is used</h3><p>Finding the energy levels of a finite square well means solving an equation like tan z = √(z₀² − z²)/z, which has no algebraic answer. Root finders do it in microseconds. Reactor codes use the sa
+T(`<h3>Bisection: slow but sure</h3><p>If f(a) and f(b) have opposite signs, a root lies between them. Check the middle, keep the half where the sign changes, repeat. Each step halves the gap, so 10 steps shrinks it by a

@@ -1,4 +1,7 @@
-,#c33);font-size:15px}.calcgrid .sh{color:var(--accent);font-size:12px;font-weight:800;letter-spacing:.02em}.calcsheet.shon .sh{background:var(--accent);color:var(--on-accent,#fff)}'+
+6,1fr);gap:5px;margin-bottom:8px}'+
+ '.calcgrid button{position:relative;font:inherit;font-size:18px;font-weight:600;min-height:44px;border-radius:var(--r2,6px);border:1px solid var(--line);background:var(--bg);color:var(--text);cursor:pointer;padding:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent;line-height:1}.calcgrid button:active{transform:scale(.95)}'+
+ '.calcgrid.cfn button{min-height:44px;font-size:15px}.calcgrid .fn{background:var(--soft);color:var(--text)}.calcgrid .nav{background:var(--soft);color:var(--muted);font-size:14px}.calcgrid .op{background:var(--accent-bg,var(--soft));color:var(--accent);font-size:22px}'+
+ '.calcgrid .eq{background:var(--accent);color:var(--on-accent,#fff);font-size:24px;grid-column:span 2}.calcgrid .clr{color:var(--bad,#c33);font-size:15px}.calcgrid .sh{color:var(--accent);font-size:12px;font-weight:800;letter-spacing:.02em}.calcsheet.shon .sh{background:var(--accent);color:var(--on-accent,#fff)}'+
  '.calcgrid .hs .km{display:block;padding-top:9px}.calcgrid .ks{position:absolute;left:0;right:0;top:3px;font-size:9.5px;font-weight:700;color:var(--accent);white-space:nowrap}.calcsheet.shon .hs{border-color:var(--accent)}.calcsheet.shon .hs .km{opacity:.35;font-size:.8em}.calcsheet.shon .hs .ks{font-size:12px}'+
  '.calcgrid button sup{font-size:.6em}.kfr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:.9;font-size:.85em}.kfr>i{font-style:normal;line-height:0}.kfr>i:first-child{border-bottom:1.5px solid currentColor;padding-bottom:2px;margin-bottom:2px}.kbx{display:inline-block;width:.5em;height:.62em;border:1.5px solid currentColor;border-radius:2px;vertical-align:middle;box-sizing:border-box;opacity:.85}sup .kbx,.ks .kbx{border-width:1px}'+
  '.calchist{margin-top:8px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:thin}.calchist:empty{display:none}.chl{display:flex;flex:none;align-items:stretch;border:1px solid var(--line);border-radius:var(--r2,6px);overflow:hidden}.chl button{font-family:var(--mono);font-size:14px;border:0;background:none;color:var(--muted);min-height:40px;padding:2px 8px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;touch-action:manipulation}.chl .che{max-width:190px;text-align:left}.chl .cha{max-width:120px;color:var(--text);font-weight:700;background:var(--soft)}'+
@@ -70,7 +73,7 @@
  histEl.addEventListener('click',function(e){var b=e.target.closest('button[data-h]');if(!b)return;var h=hist[+b.dataset.h];if(!h)return;
   if(b.classList.contains('che')){justEq=false;E=clone(h.e);cur={r:E,i:E.length}}else{fresh(false);valItems(h.v).forEach(ins)}render()});
  modeB.onclick=function(){deg=!deg;modeB.textContent=deg?'DEG':'RAD';render()};
- function close(){if(!sh.classList.contains('open'))return;sh.classList.remove('open');var b=back;back=null;if(sh.contains(document.activeElement))try{document.activeElement.blur()}catch(_){}
+ function close(){if(!sh.classList.contains('open'))return;sh.classList.remove('open');document.body.classList.remove('calcon');var b=back;back=null;if(sh.contains(document.activeElement))try{document.activeElement.blur()}catch(_){}
   if(b&&document.body.contains(b)&&!b.disabled&&b.getClientRects().length)try{b.focus({preventScroll:true})}catch(_){}}
  sh.querySelector('.calcx').onclick=close;sh.addEventListener('click',function(e){if(e.target===sh)close()});
  function findTarget(){var i=document.querySelector('#player.open #pBody input.numin:not([disabled])')||document.querySelector('.arn .arnum input:not([disabled])');return i||null}
@@ -106,7 +109,7 @@
   else if(k.length===1||k==='Delete'||k===' ')e.preventDefault()},true);
  /* opening it takes you out of whatever box you were typing in; closing it puts you back there */
  var cbox=sh.querySelector('.calcbox'),back=null;cbox.setAttribute('tabindex','-1');cbox.style.outline='none';
- function open(){var a=document.activeElement;back=a&&a!==document.body&&!sh.contains(a)?a:null;if(back)try{back.blur()}catch(_){}sh.classList.add('open');render();try{cbox.focus({preventScroll:true})}catch(_){}}
+ function open(){var a=document.activeElement;back=a&&a!==document.body&&!sh.contains(a)?a:null;if(back)try{back.blur()}catch(_){}sh.classList.add('open');document.body.classList.add('calcon');render();try{cbox.focus({preventScroll:true})}catch(_){}}
  /* T opens (and closes) the calculator, but not while you're typing in a box (Shift+T works there), or over another window */
  function typing(n){if(!n||n===document.body||n===document.documentElement)return false;if(n.isContentEditable)return true;var tg=n.tagName;if(tg==='TEXTAREA'||tg==='SELECT')return true;if(tg!=='INPUT')return false;return !/^(button|checkbox|radio|range|submit|reset|color|file|image)$/i.test(n.type||'text')}
  function busy(){var ds=document.querySelectorAll('[role=dialog],.shmod,.wiov');for(var i=0;i<ds.length;i++){var d=ds[i];if(d.id==='player'||d.classList.contains('calcbox'))continue;if(d.getClientRects().length&&getComputedStyle(d).visibility!=='hidden')return true}return false}
@@ -173,7 +176,9 @@ var STUDY=(function(){
  '.stlab{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}.stlist{display:flex;flex-direction:column}.stlist div{display:flex;gap:8px;align-items:center;padding:7px 0;border-top:1px solid var(--line);font-size:14px}.stlist div span:first-child{font-family:var(--mono);font-size:12px;color:var(--muted);white-space:nowrap}.stlist div span:nth-child(2){flex:1;min-width:0}.stlist div b{font-family:var(--mono);font-size:13px;white-space:nowrap}.stlist button{font:inherit;font-size:12px;border:1px solid var(--line);background:none;color:var(--muted);border-radius:8px;padding:3px 8px;cursor:pointer}'+
  '.strem{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px;font-size:14px}.strem ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}.strem a{color:var(--accent);font-weight:800}.stok{color:var(--good,#1a7f37);font-weight:800}.stwarn{color:var(--bad,#c33);font-weight:800}.stnote{font-size:13px;color:var(--muted);min-height:1em}'+
  '@media(max-width:430px){.hdr .stpill .stt{display:none}}@media(max-width:374px){.hdr .stpill{padding:5px 7px}}@media(max-width:350px){.hdr .pills{gap:3px}.hdr .pill{padding:5px 6px;font-size:12px;gap:4px}}.stpill.live{background:var(--accent);color:var(--on-accent)}.stpill .stt{font-family:var(--mono);font-variant-numeric:tabular-nums}'+
- '.stbanner{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));z-index:3002;width:min(440px,calc(100% - 32px));background:var(--panel);color:var(--text);border:2px solid var(--accent);border-radius:16px;padding:12px 14px;box-shadow:0 8px 30px rgba(0,0,0,.25);display:flex;gap:10px;align-items:center}.stbanner p{flex:1;margin:0;font-size:14px}.stbanner{flex-wrap:wrap}.stbanner p{flex:1 1 100%;padding-right:30px}.stbanner .stx{position:absolute;top:8px;right:8px}';
+ '.stbanner{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));z-index:3002;width:min(440px,calc(100% - 32px));background:var(--panel);color:var(--text);border:2px solid var(--accent);border-radius:16px;padding:12px 14px;box-shadow:0 8px 30px rgba(0,0,0,.25);display:flex;gap:10px;align-items:center}.stbanner p{flex:1;margin:0;font-size:14px}.stbanner{flex-wrap:wrap}.stbanner p{flex:1 1 100%;padding-right:30px}.stbanner .stx{position:absolute;top:8px;right:8px}'+
+ /* the calculator sheet sits at the bottom: while it is open the reminder moves to the top so it never covers the keys */
+ 'html body.calcon .stbanner{top:calc(12px + env(safe-area-inset-top));bottom:auto!important}';
  document.head.appendChild(css);
  var sh=document.createElement('div');sh.className='stsheet';
  sh.innerHTML='<div class="stbox" role="dialog" aria-modal="true" aria-label="Study timer"><div class="sthd"><b>Study timer</b><button class="stx" type="button" aria-label="Close">'+glyph('x')+'</button></div>'+
@@ -1121,15 +1126,4 @@ var PLAN=(function(){
  function f12(x){var m=tmin(x),h=Math.floor(m/60),n=m%60;return (h%12||12)+':'+(n<10?'0':'')+n+(h>=12?'pm':'am')}
  function nowMin(){var d=new Date();return d.getHours()*60+d.getMinutes()}
  function m12(m){var h=Math.floor(m/60)%24,n=m%60;return (h%12||12)+':'+(n<10?'0':'')+n+(h>=12?'pm':'am')}
- /* when you got home today: set when the PC opens Critical after 3pm on a school day (#home), or with "I'm home now" */
- var HK='critical_home',HOME_FROM=15*60;
- function homeGet(){try{var o=JSON.parse(localStorage.getItem(HK)||'null');return o&&o.d===ymdN()?o:null}catch(_){return null}}
- function homeSet(at,off){try{localStorage.setItem(HK,JSON.stringify({d:ymdN(),at:at,off:off?1:0}))}catch(_){}}
- function homeAuto(){if(todayI()>4||homeGet())return;var m=nowMin(),T=rows(),last=tmin(T[T.length-1][0]);if(m>=HOME_FROM&&m<last)homeSet(m,0)}
- var FLEX={home:1,study:1,plan:1};
- /* today's rows as [startMin,label,kind]: the usual times, or moved to start when you got home. Dinner, screens off and sleep stay put. */
- function sched(){var T=rows().map(function(r){return {m:tmin(r[0]),l:r[1],k:r[2]||'free'}}).sort(function(a,b){return a.m-b.m});
-  T.forEach(function(r,i){r.d=T[i+1]?T[i+1].m-r.m:0});
-  var h=todayI()<5?homeGet():null,A=h&&!h.off?h.at:null,info={shift:0,skip:[],skipK:[],at:A};
-  if(A==null||Math.abs(A-T[0].m)<3){info.rows=T.map(function(r){return [r.m,r.l,r.k]});return info}
-  var X=T.filter(function(r){return !FLEX[r.k]&&r.k!=='free'}).map(function(r){return {m:r.m
+ /* when you got home today: set when the PC opens Critical after 3pm on a school day (#home), or with "I

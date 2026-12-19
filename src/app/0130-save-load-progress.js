@@ -27,7 +27,7 @@ function cleanState(s){
  var uids={};UNITS.forEach(function(u){uids[u.id]=1});o.tests={};if(s.tests&&typeof s.tests==='object')for(var tk in s.tests){var tv=s.tests[tk];if(uids[tk]&&tv&&typeof tv==='object')o.tests[tk]={best:num(tv.best,0,100)||0,passed:!!tv.passed,n:num(tv.n,0,1e5)||0,last:(typeof tv.last==='string'&&dre.test(tv.last))?tv.last:'',lastPct:num(tv.lastPct,0,100)||0}}
  return o}
 var KEEP_FIELDS=['mode','gsub','lvl','lvlOpen','lvtests','seenGcse','seenCalc','seenTheory','plView','exam','plan','habits','dayplan','lacc','hardOff','dayNudge','qsets','lday','pdays','rw','shift','mys'];
-var EXTRA_KEYS={plant:'critical_plant',pslots:'critical_plant_slots',study:'critical_study',shift:'shift-ready-v1',apt:'aptitude-v1',notes:'critical_notes',act:'critical_act',loot:'critical_loot',arena:'critical_arena',lx:'critical_lx',paper:'paperdesk.v1'};
+var EXTRA_KEYS={plant:'critical_plant',pslots:'critical_plant_slots',study:'critical_study',shift:'shift-ready-v1',apt:'aptitude-v1',notes:'critical_notes',act:'critical_act',loot:'critical_loot',arena:'critical_arena',lx:'critical_lx',paper:'paperdesk.v1',scn:'critical_scenarios'};
 function readExtras(){var o={};for(var k in EXTRA_KEYS){try{var v=JSON.parse(localStorage.getItem(EXTRA_KEYS[k])||'null');if(v&&typeof v==='object')o[k]=v}catch(e){}}if(o.study)o.study=Object.assign({},o.study,{run:null});return o}
 function writeExtras(x){if(!x)return;for(var k in EXTRA_KEYS)if(x[k]&&typeof x[k]==='object'){var v=x[k];
   /* the running study timer belongs to this device: keep it whatever comes in from sync */
@@ -85,11 +85,15 @@ function mergeExtras(A,B){A=A||{};B=B||{};var o={};
     (reactor state, log, checklist) now comes from whichever copy saved its shift most recently, and progress keeps the higher XP */
  if(A.plant||B.plant){var pa=A.plant||{},pb=B.plant||{},base=Object.assign({},((pa.at||0)>=(pb.at||0))?pa:pb),sh=((pa.pAt||(pa.p?1:0))>=(pb.pAt||(pb.p?1:0)))?pa:pb;
   ['v','p','pAt','ms','st','log','shiftUsed','cam'].forEach(function(k){if(sh[k]!==undefined)base[k]=sh[k];else delete base[k]});
-  if(pa.prog&&pb.prog)base.prog=((pa.prog.xp||0)>=(pb.prog.xp||0))?pa.prog:pb.prog;o.plant=base}
+  if(pa.prog&&pb.prog)base.prog=((pa.prog.xp||0)>=(pb.prog.xp||0))?pa.prog:pb.prog;
+  /* fault explanations: keep every one from both devices */
+  if(pa.explain||pb.explain){var ex={},el2=[];(pa.explain||[]).concat(pb.explain||[]).forEach(function(q){if(!q)return;var key=q.id+'|'+q.t+'|'+(q.text||'').length;if(!ex[key]){ex[key]=1;el2.push(q)}});el2.sort(function(a,b){return a.t<b.t?-1:a.t>b.t?1:0});base.explain=el2.slice(-60)}o.plant=base}
  if(A.pslots||B.pslots){var pa=Array.isArray(A.pslots)?A.pslots:[],pb=Array.isArray(B.pslots)?B.pslots:[];o.pslots=[0,1,2].map(function(i){var a=pa[i],b=pb[i];if(!a)return b||null;if(!b)return a;return ((a.d&&a.d.at)||0)>=((b.d&&b.d.at)||0)?a:b})}
  if(A.study||B.study){var sa=(A.study&&A.study.sessions)||[],sb=(B.study&&B.study.sessions)||[],seen={},ss=[];sa.concat(sb).forEach(function(x){if(!x)return;var k=x.c||JSON.stringify(x);if(seen[k]==null){seen[k]=ss.length;ss.push(x)}else if((+x.m||0)>(+ss[seen[k]].m||0))ss[seen[k]]=x});
   o.study=Object.assign({},B.study||{},A.study||{},{sessions:ss})}
  ['shift','apt'].forEach(function(k){if(A[k]||B[k])o[k]=gmerge(A[k],B[k])});
+ /* simulator experiments: keep every attempt from both devices */
+ if(A.scn||B.scn){var sn={},sl=[];((A.scn&&A.scn.attempts)||[]).concat((B.scn&&B.scn.attempts)||[]).forEach(function(q){if(!q||!q.id)return;var key=q.id+'|'+q.at;if(!sn[key]){sn[key]=1;sl.push(q)}});sl.sort(function(a,b){return a.at<b.at?-1:a.at>b.at?1:0});o.scn={v:1,attempts:sl.slice(-200),at:Math.max((A.scn&&A.scn.at)||0,(B.scn&&B.scn.at)||0)}}
  /* notes: keep the newest copy of each note, highlight and flashcard (deletes win if they're newer) */
  /* activity log: each device keeps its own counts, so take the bigger number for each device, day and subject */
  if(A.act||B.act){var ad={};[A.act,B.act].forEach(function(X){var d=(X&&X.d)||{};for(var dv in d)for(var dy in d[dv])for(var t in d[dv][dy]){var v=d[dv][dy][t]||[],o2=((ad[dv]=ad[dv]||{})[dy]=ad[dv][dy]||{}),w=o2[t]=o2[t]||[0,0,0];for(var i=0;i<Math.max(3,v.length);i++)w[i]=Math.max(w[i]||0,+v[i]||0)}});o.act={v:1,d:ad}}

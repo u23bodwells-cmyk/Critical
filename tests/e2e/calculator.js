@@ -11,7 +11,9 @@ const CASES=[ // [typed, mode, expected text]  (mode: frac default, dec, mixed; 
  ['3E2','frac','300'],['1.6E-19','frac','1.6e-19'],['6.63E-34','dec','6.63e-34'],['6.63E-34*2','num',1.326e-33],['1.5E-3','frac','3/2000'],['1.5E-3','dec','0.0015'],['6.02E23*2','num',1.204e24],['5!','frac','120'],['3!+2','frac','8'],['0!','frac','1'],
  ['ln(e)','frac','1'],['log(1000)','frac','3'],['exp(0)','frac','1'],['0.1+0.2','frac','3/10'],['0.1+0.2','dec','0.3'],['1/3','dec','0.3333333333'],['π','dec','3.141592654'],
  ['22/7-π','num',22/7-Math.PI],['12/8','mixed','1 1/2'],['2-5','frac','-3'],['1÷2÷2','frac','1/4']];
-(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:390,height:844}});const errs=[];p.on('pageerror',e=>errs.push(e.stack.slice(0,300)));
+(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:390,height:844}});
+// a Sunday morning: between 4:45 and 5:45 pm (and at 6 and 8) the study reminder banner covers the bottom keys and blocks the clicks
+await p.clock.install({time:new Date(2026,0,11,10,0)});const errs=[];p.on('pageerror',e=>errs.push(e.stack.slice(0,300)));
 await p.goto('file://'+SP+'/smart_copy.html');await p.waitForTimeout(2500);
 for(let k=0;k<4;k++){await p.evaluate(()=>{const m=document.querySelector('#modal.open');if(m){const bs=m.querySelectorAll('button');if(bs.length)bs[bs.length-1].click()}});await p.waitForTimeout(150)}
 const res=await p.evaluate((C)=>{CALC.deg(true);const out=[];for(const [s,m,x] of C){let got;try{got=m==='num'?CALC.parse(s):CALC.show(s,m)}catch(e){got='ERR '+(e.m||e)}

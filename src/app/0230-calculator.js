@@ -241,7 +241,7 @@ var CALC=(function(){
  histEl.addEventListener('click',function(e){var b=e.target.closest('button[data-h]');if(!b)return;var h=hist[+b.dataset.h];if(!h)return;
   if(b.classList.contains('che')){justEq=false;E=clone(h.e);cur={r:E,i:E.length}}else{fresh(false);valItems(h.v).forEach(ins)}render()});
  modeB.onclick=function(){deg=!deg;modeB.textContent=deg?'DEG':'RAD';render()};
- function close(){if(!sh.classList.contains('open'))return;sh.classList.remove('open');var b=back;back=null;if(sh.contains(document.activeElement))try{document.activeElement.blur()}catch(_){}
+ function close(){if(!sh.classList.contains('open'))return;sh.classList.remove('open');document.body.classList.remove('calcon');var b=back;back=null;if(sh.contains(document.activeElement))try{document.activeElement.blur()}catch(_){}
   if(b&&document.body.contains(b)&&!b.disabled&&b.getClientRects().length)try{b.focus({preventScroll:true})}catch(_){}}
  sh.querySelector('.calcx').onclick=close;sh.addEventListener('click',function(e){if(e.target===sh)close()});
  function findTarget(){var i=document.querySelector('#player.open #pBody input.numin:not([disabled])')||document.querySelector('.arn .arnum input:not([disabled])');return i||null}
@@ -277,7 +277,7 @@ var CALC=(function(){
   else if(k.length===1||k==='Delete'||k===' ')e.preventDefault()},true);
  /* opening it takes you out of whatever box you were typing in; closing it puts you back there */
  var cbox=sh.querySelector('.calcbox'),back=null;cbox.setAttribute('tabindex','-1');cbox.style.outline='none';
- function open(){var a=document.activeElement;back=a&&a!==document.body&&!sh.contains(a)?a:null;if(back)try{back.blur()}catch(_){}sh.classList.add('open');render();try{cbox.focus({preventScroll:true})}catch(_){}}
+ function open(){var a=document.activeElement;back=a&&a!==document.body&&!sh.contains(a)?a:null;if(back)try{back.blur()}catch(_){}sh.classList.add('open');document.body.classList.add('calcon');render();try{cbox.focus({preventScroll:true})}catch(_){}}
  /* T opens (and closes) the calculator, but not while you're typing in a box (Shift+T works there), or over another window */
  function typing(n){if(!n||n===document.body||n===document.documentElement)return false;if(n.isContentEditable)return true;var tg=n.tagName;if(tg==='TEXTAREA'||tg==='SELECT')return true;if(tg!=='INPUT')return false;return !/^(button|checkbox|radio|range|submit|reset|color|file|image)$/i.test(n.type||'text')}
  function busy(){var ds=document.querySelectorAll('[role=dialog],.shmod,.wiov');for(var i=0;i<ds.length;i++){var d=ds[i];if(d.id==='player'||d.classList.contains('calcbox'))continue;if(d.getClientRects().length&&getComputedStyle(d).visibility!=='hidden')return true}return false}
