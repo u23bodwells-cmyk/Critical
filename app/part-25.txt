@@ -1,4 +1,12 @@
-t be bigger than 0.5'],a:0,
+},
+  {k:'calc',p:'The <b>visibility</b> of fringes is (I<sub>max</sub> − I<sub>min</sub>) ÷ (I<sub>max</sub> + I<sub>min</sub>) = 2ab ÷ (a² + b²). Using your fitted amplitudes, what is it?',a:function(V){var q=amp(V);return 2*q[0]*q[1]/(q[0]*q[0]+q[1]*q[1])},tol:0.03,u:'',save:['vis','Fringe visibility',''],
+   hints:['2 × 0.6 × 0.4 = 0.48.','a² + b² = 0.52.'],e:'0.48 ÷ 0.52 = 0.92. Perfect fringes (visibility 1) need equal amplitudes, so the dark points reach exactly zero.'},
+  {k:'plot',tag:'EXPLORE',p:'Change a, b and the phase. The orange curve is quantum (amplitudes add). The dashed line is what you\'d get if readings simply added. Where is quantum brighter? Darker? Can you make the dark point reach exactly zero?',
+   par:[['a','amplitude a',0,1,0.01,0.6,2],['b','amplitude b',0,1,0.01,0.4,2],['ph','phase φ',0,360,1,120,0,'°']],
+   f:function(x,P){return 1000*(P.a*P.a+P.b*P.b+2*P.a*P.b*Math.cos(x*Math.PI/180))},f2:function(x,P){return 1000*(P.a*P.a+P.b*P.b)},markX:function(P){return P.ph},markl:'φ',
+   read:function(P){var it=2000*P.a*P.b*Math.cos(P.ph*Math.PI/180);return '<div class="cfreadg"><span>No interference <b>'+Math.round(1000*(P.a*P.a+P.b*P.b))+'</b></span><span>Interference term <b>'+(it>=0?'+':'')+Math.round(it)+'</b></span><span>Quantum reading <b>'+Math.round(1000*(P.a*P.a+P.b*P.b)+it)+'</b></span></div>'},x0:0,x1:360,y0:0,y1:1100,xl:'phase shift φ (°)',yl:'reading'},
+  {k:'calc',p:'At what phase between 0° and 180° does the quantum reading equal the "no interference" reading exactly? Give it in degrees.',a:90,tol:0.01,u:'°',hints:['The interference term is 2ab cos φ.'],e:'When cos φ = 0, at φ = 90°. The arrows are at right angles, so the squares simply add, like Pythagoras.'},
+  {k:'choice',p:'The engineer wants the signal to vanish <i>completely</i> at 180°. What must be true?',o:['The two amplitudes must be equal in size','Route B must be switched off','The phase must be 0°','Both amplitudes must be bigger than 0.5'],a:0,
    why:{1:'Then there\'s nothing to interfere with: the reading would be a flat 360.',2:'At 0° the arrows add: that\'s the brightest point.',3:'Size alone doesn\'t matter: a = 0.9 and b = 0.6 still leave (0.3)² behind.'},
    e:'At 180° the reading is 1000(a − b)². It\'s zero only when a = b: equal arrows pointing opposite ways cancel exactly.'},
   {k:'calc',p:'The engineer halves the amplitude of the weaker route. What is the new reading at 180°?',a:function(V){var q=amp(V);return 1000*Math.pow(q[0]-q[1]/2,2)},tol:0.03,u:'',
@@ -923,13 +931,4 @@ CASE({id:'qm5',track:'qm',level:5,code:'QM-05',title:'The Frontier Proposal',
    model:'<p>A <b>superposition</b> like |+⟩ and a 50/50 <b>mixture</b> of |0⟩ and |1⟩ give the same results <b>along z</b>: the diagonal of the <b>density matrix</b> is ½ and ½ in both. The difference is off the diagonal: only the superposition has <b>coherences</b>, and they show up <b>along x</b>, where |+⟩ gives + every time and the mixture gives 50/50.</p><p>The source gave + 902 times out of 1000, so x = 0.804, and the phase sweep confirmed an arrow of <b>length r = 0.80</b>, pointing along x but <b>shorter</b> than a pure state\'s. That puts it inside the Bloch ball, with <b>purity</b> ½(1 + r²) = <b>0.82</b>. It behaves like a perfect |+⟩ 80% of the time and a random qubit 20% of the time. <b>Verdict: Claim A fails.</b> The source makes a mixed state.</p>'}
  ]},
  /* ---------------- DAY 2 ---------------- */
- {t:'The qubits that forget',sub:'Decoherence: measure T₁ and T₂, test the proposal\'s memory claim, and face the measurement problem',mins:50,cards:[
-  {k:'T',h:`<h2>Exhibit B: the processor's memory</h2><p><i>"Claim B: our qubits hold their superpositions for 100 µs, long enough for 5000 gates."</i></p><p>The panel ran the two standard tests on one of the processor's qubits. Today: measure T₁ and T₂, and put Claim B to the test.</p><ul class="cfdata"><li><b>Energy loss (T₁)</b> X gate to |1⟩, wait, see how often it's still |1⟩: <b>P(1) = e<sup>−t/T₁</sup></b></li><li><b>Loss of coherence (T₂)</b> H gate to |+⟩, wait, measure the sideways part of the Bloch arrow (its coherence): it fades as <b>e<sup>−t/T₂</sup></b></li></ul>`},
-  {k:'think',p:'Nothing touches the qubit while it waits. So why does its superposition fade?',o:[
-   ['Stray photons, vibrations and atoms keep interacting with it. Each leaves a record of the qubit\'s state in the environment, entangling the two, so the qubit\'s own coherences fade.',1,'That\'s decoherence: the environment is constantly "measuring" the qubit. Looked at on its own, its superposition turns into a mixture.'],
-   ['The qubit runs out of energy, like a battery.',0,'Losing energy is T₁. A superposition can lose its coherence (T₂) without any energy changing at all.'],
-   ['Superpositions have a fixed lifetime set by Planck\'s constant.',0,'There is no built-in lifetime: colder, better isolated qubits keep their coherence longer.'],
-   ['Someone in the lab is secretly measuring it.',0,'Nobody needs to: the environment does it automatically.']]},
-  {k:'calc',p:'Energy test: after a 40 µs wait, the qubit was still |1⟩ in 449 runs out of 1000. Use P(1) = e<sup>−t/T₁</sup> to find T₁, in µs.',a:-40/Math.log(0.449),tol:0.02,u:'µs',save:['T1','Energy relaxation time T₁','µs'],
-   hints:['Take logs: ln P(1) = −t/T₁.','T₁ = −40 ÷ ln(0.449).'],e:'ln 0.449 = −0.801, so T₁ = 40 ÷ 0.801 = 50 µs.'},
-  {k:'fit',tag:'DATA',p:'Coherence test: the 
+ {t:'The qubits that forget',sub:'Decoherence: measur
