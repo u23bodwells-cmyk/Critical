@@ -1,4 +1,5 @@
-e it crosses the x-axis. That's a better guess. Repeat:</p><div class="eq">x<sub>n+1</sub> = x<sub>n</sub> − f(x<sub>n</sub>) ÷ f′(x<sub>n</sub>)</div>`),
+. Get 3 right to master it.`,`n + h/(2n).`),
+T(`<h3>Newton's method</h3><p>To solve f(x) = 0, start at a guess x₀. Follow the tangent down to where it crosses the x-axis. That's a better guess. Repeat:</p><div class="eq">x<sub>n+1</sub> = x<sub>n</sub> − f(x<sub>n</sub>) ÷ f′(x<sub>n</sub>)</div>`),
 W('stepCalc',{steps:[`Solve x² − 2 = 0 (so x = √2). f′(x) = 2x. Start x₀ = 1.`,`x₁ = 1 − (1 − 2)/2 = 1.5`,`x₂ = 1.5 − (2.25 − 2)/3 = 1.41667`,`x₃ = 1.41667 − (0.00694)/2.83333 = 1.414216`,`√2 = 1.414214…: correct to 5 decimal places after 3 steps.`]},`Newton's method finds √2.`,`The number of correct digits roughly doubles each step.`),
 Q(`Newton's method uses which line at each step?`,[`The tangent at the current guess`,`The chord between two guesses`,`The x-axis`,`A horizontal line`],0,`Tangent down to the axis.`),
 T(`<h3>Key points</h3><ul><li><b>f(a + h) ≈ f(a) + f′(a)h</b> for small h.</li><li><b>Newton</b>: x<sub>n+1</sub> = x<sub>n</sub> − f(x<sub>n</sub>)/f′(x<sub>n</sub>).</li><li>You've now covered all of university Calculus 1.</li></ul>`)])
@@ -961,5 +962,4 @@ function gCfg(z){var s=[],c=[2,8,8,2];for(var i=0;i<4&&z>0;i++){var k=Math.min(z
 CGEN.g_config=function(){var e=cP(GEL.slice(2)),c=gCfg(e[1]),parts=c.split(',').map(Number),wrong=[];
  wrong.push(gCfg(e[1]+1));wrong.push(gCfg(Math.max(1,e[1]-1)));var alt=parts.slice();if(alt.length>1){alt[0]=alt[0]+1;alt[alt.length-1]=alt[alt.length-1]-1;if(alt[alt.length-1]===0)alt.pop()}wrong.push(alt.join(','));
  if(parts.length>1){var a2=parts.slice();a2[1]=a2[1]+(a2.length>2?1:0);if(a2.length>2){a2[2]=a2[2]-1;if(!a2[2])a2.pop()}wrong.push(a2.join(','))}wrong.push(parts.slice().reverse().join(','));
- var o=[c];wrong.forEach(function(w){if(w&&o.indexOf(w)<0&&o.length<4)o.push(w)});while(o.length<4)o.push(gCfg(e[1]+o.length));
- return {p:'What is the electronic structure of '+e[0]+' (atomic number '+e[1]+')?',o:o,e:'Fill the shells in order:
+ var o=[c];wrong.forEach(function(w){if(w&&o.indexOf(w)<0&&o.length<4)o.push(w)});while(o.length<4

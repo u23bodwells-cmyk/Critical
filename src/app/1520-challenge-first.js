@@ -29,24 +29,24 @@ var CHAL=(function(){
   var dk=el('button','linkbtn chdk','I don\'t know this yet',A);dk.type='button';dk.onclick=function(){if(done)return;[].forEach.call(A.querySelectorAll('button,input'),function(x){x.disabled=true});end(false,true)};
   function end(ok,idk){done=true;if(dk.parentNode)dk.remove();R.innerHTML='';
    if(ok){P.chalWon=1;try{sfx('combo')}catch(e){}award(XP);
-    R.innerHTML='<p class="chwin">🔥 You cracked it! +'+XP+' XP</p><p>You clearly know this. Skip the reading and just answer the rest of the lesson\'s questions? If one trips you up, its explanation shows up right there.</p><button type="button" class="wbtn pri chskip">⏩ Skip the explanations</button><p class="small">Or press Continue to go through the lesson anyway.</p>';
+    R.innerHTML='<p class="chwin">You cracked it! +'+XP+' XP</p><p>You clearly know this. Skip the reading and just answer the rest of the lesson\'s questions? If one trips you up, its explanation shows up right there.</p><button type="button" class="wbtn pri chskip">Skip the explanations</button><p class="small">Or press Continue to go through the lesson anyway.</p>';
     R.querySelector('.chskip').onclick=skip}
    else{P.chalMiss=1;if(!idk)try{sfx('wrong')}catch(e){}var t=topics();
-    R.innerHTML='<p class="chlose">'+(idk?'Fair enough.':'Not yet, and that\'s fine.')+' This question is where the lesson is heading.'+(t.length?' On the way you\'ll pick up:':'')+'</p>'+(t.length?'<ul class="chlist">'+t.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>':'')+'<p class="small">🎯 You\'ll get another shot at this exact question later on, with a +'+XP+' XP bonus if you crack it. Press Continue to start.</p>'}}
+    R.innerHTML='<p class="chlose">'+(idk?'Fair enough.':'Not yet, and that\'s fine.')+' This question is where the lesson is heading.'+(t.length?' On the way you\'ll pick up:':'')+'</p>'+(t.length?'<ul class="chlist">'+t.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>':'')+'<p class="small">You\'ll get another shot at this exact question later on, with a +'+XP+' XP bonus if you crack it. Press Continue to start.</p>'}}
   return {}};
  /* put the challenge at the front of every lesson you haven't done yet */
  var _pc=playCards;playCards=function(l){var out=_pc.apply(this,arguments);if(out._ch)return out;out._ch=1;
   try{if(S.done[l.id]||out.length<8)return out;var ci=pick(out);if(ci<0)return out;
    out[ci]=Object.assign({},out[ci],{_chalOrig:1});
-   var card=Object.assign(W('chalFirst',{c:out[ci]},'🧗 Challenge first',''),{_auto:1,_key:null}),i,ti=-1,front=0;
+   var card=Object.assign(W('chalFirst',{c:out[ci]},'Challenge first',''),{_auto:1,_key:null}),i,ti=-1,front=0;
    for(i=0;i<out.length;i++)if(out[i].t==='W'&&out[i].w==='testOut'){ti=i;break}
    if(ti>=0)out[ti]=card;else{for(i=0;i<out.length;i++)if(out[i].t==='S'){front=i+1;break}out.splice(front,0,card)}
    /* the challenge already asks you to try before you're taught, so the "predict first" guess isn't needed as well */
    for(i=out.length-1;i>=0;i--)if(out[i]._pre)out.splice(i,1)}catch(e){if(window.console)console.error(e)}return out};
  /* when the question comes back, remind you it's the challenge */
- var _sc=showCard;showCard=function(){var r=_sc.apply(this,arguments);try{var c=P&&P.cards[P.i];if(c&&c._chalOrig&&P.chalMiss&&P.mode==='lesson'){var k=document.querySelector('#pBody .pkick'),d=document.createElement('div');d.className='chback';d.innerHTML='🎯 <b>The challenge from the start.</b> You\'ve got the tools now. Go for it.';if(k)k.insertAdjacentElement('afterend',d);else $('pBody').insertBefore(d,$('pBody').firstChild)}}catch(e){if(window.console)console.error(e)}return r};
+ var _sc=showCard;showCard=function(){var r=_sc.apply(this,arguments);try{var c=P&&P.cards[P.i];if(c&&c._chalOrig&&P.chalMiss&&P.mode==='lesson'){var k=document.querySelector('#pBody .pkick'),d=document.createElement('div');d.className='chback';d.innerHTML=glyph('target')+' <b>The challenge from the start.</b> You\'ve got the tools now. Go for it.';if(k)k.insertAdjacentElement('afterend',d);else $('pBody').insertBefore(d,$('pBody').firstChild)}}catch(e){if(window.console)console.error(e)}return r};
  var _gr=gotRight;gotRight=function(c){var won=c&&c._chalOrig&&P&&P.chalMiss&&!P.chalBack&&!P.st.tries;var r=_gr.apply(this,arguments);
-  if(won){P.chalBack=1;award(XP);try{toast('🎯','Challenge cracked! +'+XP+' XP','You couldn\'t do it at the start of the lesson. Now you can.','quest')}catch(e){}}return r};
+  if(won){P.chalBack=1;award(XP);try{toast(glyph('target'),'Challenge cracked! +'+XP+' XP','You couldn\'t do it at the start of the lesson. Now you can.','quest')}catch(e){}}return r};
  var css=document.createElement('style');css.textContent='.chint{margin:0 0 10px}.chwin{font-weight:800;font-size:18px;color:var(--good-line);margin:12px 0 4px}.chlose{font-weight:700;margin:12px 0 4px}.chlist{margin:6px 0;padding-left:22px}.chlist li{margin:3px 0}.chdk{display:block;margin-top:10px}.chgo{margin-top:8px}.chskip{margin-top:4px}.chback{background:var(--soft);border-left:4px solid var(--accent);padding:8px 12px;border-radius:8px;margin:4px 0 12px;font-size:15px}';document.head.appendChild(css);
  return {pick:pick,fits:fits,skip:skip,XP:XP}})();
 try{window.CHAL=CHAL}catch(_){}

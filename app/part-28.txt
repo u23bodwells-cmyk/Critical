@@ -1,4 +1,9 @@
-);if(fr)return {frac:+fr[2]?(+fr[1])/(+fr[2]):NaN,m:''};
+⁺':'+'};
+/* the number part of what was typed, tidied: no "n =", no unit, plain e-notation */
+function numClean(s){var t=String(s==null?'':s).trim().replace(/[−–]/g,'-').replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺]+/g,function(m){return '^'+m.split('').map(function(c){return NUM_SUP[c]}).join('')});
+ if(/=/.test(t))t=t.replace(/^[^=]{0,15}=\s*/,'');t=t.replace(/^(about|around|roughly|approx\.?|≈|~)\s*/i,'');
+ if(/^[-+]?\d{1,3}(,\d{3})+(\.\d+)?/.test(t))t=t.replace(/,(?=\d{3})/g,'');else if(/^[-+]?\d+,\d+$/.test(t))t=t.replace(',','.');
+ var fr=t.match(/^([-+]?\d*\.?\d+)\s*\/\s*(\d*\.?\d+)\s*$/);if(fr)return {frac:+fr[2]?(+fr[1])/(+fr[2]):NaN,m:''};
  var m=t.match(/^([-+]?(?:\d+\.?\d*|\.\d+))(?:\s*(?:[x×*·]\s*10\s*(?:\^|\*\*)?\s*\(?([-+]?\d+)\)?|[eE]([-+]?\d+)))?(.*)$/);if(!m)return null;
  var rest=m[4].trim();if(rest&&/^[-+*\/^.\d]/.test(rest))return null;var ex=m[2]!=null?m[2]:m[3]!=null?m[3]:null;return {m:m[1],ex:ex,v:Number(m[1])*(ex!=null?Math.pow(10,+ex):1)}}
 function numLoose(s){var c=numClean(s);if(!c)return NaN;return c.frac!=null?c.frac:c.v}
@@ -2098,11 +2103,4 @@ else if(e.key==='?'){e.preventDefault();helpShow()}
  /* day strip as a hairline table */
  H+'.pldays{gap:0;border:1px solid '+HL2+';border-radius:'+R2+';overflow:hidden}',
  H+'.pldays button{border:0;border-radius:0;border-left:1px solid '+HL+';background:var(--s1,#111316);color:'+T2+';font:500 var(--fs-xs,11px)/16px var(--mono);text-transform:uppercase;letter-spacing:.08em;padding:10px 0 12px;font-variant-numeric:tabular-nums}',
- H+'.pldays button:first-child{border-left:0}',
- H+'.pldays button:hover{background:'+S3+'}',
- H+'.pldays button.on{background:'+DIM+';color:'+ACC+';box-shadow:inset 0 -2px 0 '+ACC+'}',
- H+'.pldays button.td::after{height:2px;width:10px;margin-left:-5px;bottom:4px;border-radius:0}',
- H+'.pldays button.on.td::after{display:none}',
- H+'.pldays button.full::before,'+H+'.pldays button.quick::before{content:"";top:5px;right:5px;width:6px;height:6px;border-radius:50%;background:'+OK+'}',
- H+'.pldays button.quick::before{background:'+ACC+'}',
- H+'.pldh b{font:600 var(--fs-lg,19px)
+ 

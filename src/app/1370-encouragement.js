@@ -4,8 +4,8 @@ function encGet(){var x=lxGet();x.enc=x.enc&&typeof x.enc==='object'?x.enc:{m:0,
 function encTier(f){return f%10===0?'E':f%4===0?'R':'C'}
 /* every 250 XP fills the meter and drops a chest: every 4th is Rare, every 10th is Epic */
 function encGain(g){var x=encGet(),e=x.enc,won=[];e.m=(e.m||0)+g;while(e.m>=ENC_STEP){e.m-=ENC_STEP;e.f=(e.f||0)+1;var t=encTier(e.f);won.push(t);try{MOT.earn(t,'meter')}catch(_){}}lxSet(x);
- if(won.length){if(typeof P!=='undefined'&&P&&!P.finished){P.encWon=(P.encWon||[]).concat(won);var b=won.indexOf('E')>=0?'Epic':won.indexOf('R')>=0?'Rare':'Common';try{toast('🎁','Chest meter full!','+'+won.length+' '+b+' chest'+(won.length>1?'s':'')+' waiting at the end','badge')}catch(_){}}
-  else{try{toast('🎁','Chest meter full!','A chest is waiting in Rewards','badge')}catch(_){}}}
+ if(won.length){if(typeof P!=='undefined'&&P&&!P.finished){P.encWon=(P.encWon||[]).concat(won);var b=won.indexOf('E')>=0?'Epic':won.indexOf('R')>=0?'Rare':'Common';try{toast(glyph('gift'),'Chest meter full!','+'+won.length+' '+b+' chest'+(won.length>1?'s':'')+' waiting at the end','badge')}catch(_){}}
+  else{try{toast(glyph('gift'),'Chest meter full!','A chest is waiting in Rewards','badge')}catch(_){}}}
  try{encMeterDraw()}catch(_){}}
 var axENC=addXP;addXP=function(n,el){var x0=S.xp,out=axENC.apply(this,arguments),g=S.xp-x0;if(g>0)try{encGain(g)}catch(e){}return out};
 /* remember where you started, so the end screen can show the change */
@@ -18,25 +18,25 @@ function encChestHTML(){var c=[];try{c=MOT._C().pending||[]}catch(e){}if(!c.leng
 function encChestDraw(){var o=document.getElementById('encChest'),h=encChestHTML(),host=document.getElementById('encWrap');if(o){if(h)o.outerHTML=h;else o.remove()}else if(h&&host)host.insertAdjacentHTML('afterbegin',h);var b=document.getElementById('encOpen');if(b)b.onclick=function(){try{MOT.open(function(){encChestDraw();encMeterDraw()})}catch(e){}};var ba=document.getElementById('encOpenAll');if(ba)ba.onclick=function(){try{MOT.openAll(function(){encChestDraw();encMeterDraw()})}catch(e){}}}
 /* what was good about this session, in plain words */
 function encHighlights(acc){var o=[],t=today(),y=dstr(new Date(Date.now()-864e5)),xt=(S.hist&&S.hist[t])||0,xy=(S.hist&&S.hist[y])||0,g=S.goal||50,d0=P.encD0||0;
- if(d0<g&&xt>=g)o.push(['🎯','Daily goal reached!','You hit '+g+' XP today.']);
- if(P.best>=5&&P.best>(P.encB||0))o.push(['🔥','New best combo!',P.best+' right in a row.']);
- if(xy>0&&xt>xy&&d0<=xy)o.push(['📈','Better than yesterday','Already '+fmtInt(xt)+' XP today, beating yesterday\'s '+fmtInt(xy)+'.']);
- if(P.asked>=3&&acc>=90)o.push(['⭐',acc+'% right first time','That\'s mastery-level accuracy.']);
- else if(P.asked>=3&&acc>=70)o.push(['👍',acc+'% right first time','Solid. The mistakes are now in Fix my mistakes, ready to clear.']);
- var lt=encGet().enc;if(lt.d===t&&lt.n>=2)o.push(['📚',lt.n===2?'Second lesson today':lt.n+' lessons today','Every one adds up.']);
- if((S.streak||0)>=2)o.push(['🔥',S.streak+'-day streak','Come back tomorrow to make it '+(S.streak+1)+'.']);
- if(!o.length)o.push(['💪','Another one done','Every lesson moves you up the ranks.']);return o.slice(0,3)}
+ if(d0<g&&xt>=g)o.push(['GOAL','Daily goal reached!','You hit '+g+' XP today.']);
+ if(P.best>=5&&P.best>(P.encB||0))o.push(['COMBO','New best combo!',P.best+' right in a row.']);
+ if(xy>0&&xt>xy&&d0<=xy)o.push(['PACE','Better than yesterday','Already '+fmtInt(xt)+' XP today, beating yesterday\'s '+fmtInt(xy)+'.']);
+ if(P.asked>=3&&acc>=90)o.push(['ACCURACY',acc+'% right first time','That\'s mastery-level accuracy.']);
+ else if(P.asked>=3&&acc>=70)o.push(['ACCURACY',acc+'% right first time','Solid. The mistakes are now in Fix my mistakes, ready to clear.']);
+ var lt=encGet().enc;if(lt.d===t&&lt.n>=2)o.push(['LESSONS',lt.n===2?'Second lesson today':lt.n+' lessons today','Every one adds up.']);
+ if((S.streak||0)>=2)o.push(['STREAK',S.streak+'-day streak','Come back tomorrow to make it '+(S.streak+1)+'.']);
+ if(!o.length)o.push(['DONE','Another one done','Every lesson moves you up the ranks.']);return o.slice(0,3)}
 var finENC=finish;finish=function(){var lessonish=P&&!P.finished&&(P.mode==='lesson'||(P.mode==='review'&&!P.rev));var out=finENC.apply(this,arguments);
  if(!lessonish||!P||!P.finished)return out;
  try{var ds=document.querySelector('#pBody .done-screen');if(!ds)return out;var t=today(),x=encGet(),e=x.enc,bonus=[];
   /* first lesson of the day, and coming back after a break */
-  if(e.d!==t){if(e.ld&&dayDiff(e.ld,t)>=3)bonus.push(['👋 Welcome back',30]);bonus.push(['☀️ First lesson today',25]);e.d=t;e.n=0}
+  if(e.d!==t){if(e.ld&&dayDiff(e.ld,t)>=3)bonus.push(['Welcome back',30]);bonus.push(['First lesson today',25]);e.d=t;e.n=0}
   e.n=(e.n||0)+1;e.ld=t;lxSet(x);
   bonus.forEach(function(b){P.xp+=b[1];addXP(b[1])});
   if(bonus.length){var xb=ds.querySelector('.xpbreak');if(xb)xb.insertAdjacentHTML('beforeend',bonus.map(function(b){return '<div class="encb"><span>'+b[0]+'</span><b>+'+b[1]+'</b></div>'}).join(''));var dx=$('dsXP'),xpv=P.xp;if(dx)setTimeout(function(){dx.textContent='+'+fmtInt(xpv)},950);$('pXP').textContent='+'+P.xp+' XP'}
   var acc=P.asked?Math.round(P.right/P.asked*100):100,lv=level(),r0=P.encR0==null?lv.i:P.encR0,x0=P.encX0==null?S.xp-P.xp:P.encX0,lo=LEVELS[lv.i][0],hi=lv.i<LEVELS.length-1?LEVELS[lv.i+1][0]:lo+2000,f0=lv.i>r0?0:Math.max(0,Math.min(1,(x0-lo)/(hi-lo))),f1=lv.frac,gain=S.xp-x0,lessons=gain>0?Math.ceil(lv.toNext/gain):0;
   var h='<div id="encWrap"><div class="encrank"><div class="encrt"><span class="encrk">Rank '+(lv.i+1)+'</span><b>'+lv.name+'</b>'+(lv.i>r0?'<em class="encnew">New rank!</em>':'')+'</div><div class="encbar big"><i id="encRankBar" style="width:'+(f0*100).toFixed(1)+'%"></i><s style="left:'+(f0*100).toFixed(1)+'%;width:'+Math.max(0,(f1-f0)*100).toFixed(1)+'%"></s></div><div class="encrs"><span><b>+'+fmtInt(gain)+' XP</b> this session</span><span>'+(lv.next?fmtInt(lv.toNext)+' XP to <b>'+lv.next+'</b>'+(lessons&&lessons<40?' · about '+lessons+' more session'+(lessons>1?'s':'')+' like this':''):'Top rank!')+'</span></div></div>'+
-   encMeterHTML()+'<div class="enchl">'+encHighlights(acc).map(function(z){return '<div class="enchi"><span>'+z[0]+'</span><div><b>'+z[1]+'</b><em>'+z[2]+'</em></div></div>'}).join('')+'</div></div>';
+   encMeterHTML()+'<div class="enchl">'+encHighlights(acc).map(function(z){return '<div class="enchi"><span class="enctag">'+z[0]+'</span><div><b>'+z[1]+'</b><em>'+z[2]+'</em></div></div>'}).join('')+'</div></div>';
   var st=ds.querySelector('.done-stats');if(st)st.insertAdjacentHTML('afterend',h);else ds.insertAdjacentHTML('beforeend',h);
   setTimeout(function(){[].forEach.call(ds.querySelectorAll('.neorank'),function(n){n.remove()})},0);
   setTimeout(function(){var bar=document.getElementById('encRankBar');if(bar)bar.style.width=(f1*100).toFixed(1)+'%'},350);

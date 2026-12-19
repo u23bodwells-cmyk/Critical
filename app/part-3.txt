@@ -1,4 +1,5 @@
-='sleep'}).reduce(function(a,x){return Math.min(a,x.m)},24*60),F=T.filter(function(r){return FLEX[r.k]});
+,e:r.k==='sleep'?r.m+600:r.m+r.d,l:r.l,k:r.k}}).filter(function(x){return x.e>A}),
+   lim=X.filter(function(x){return x.k==='read'||x.k==='sleep'}).reduce(function(a,x){return Math.min(a,x.m)},24*60),F=T.filter(function(r){return FLEX[r.k]});
   function place(brk){var cur=A,out=[],skip=[],full=false;
    F.forEach(function(f){var d=f.k==='home'?Math.min(f.d,brk):f.d,st=cur,mv=true,g=0;
     if(f.k==='home'){var hit=X.filter(function(x){return st<x.e&&st+d>x.m})[0];if(hit&&hit.m-st>=10)d=hit.m-st}
@@ -397,7 +398,7 @@ var REW=(function(){
   else if(k==='fx')ic='<span class="rwdots">'+FXC[v][1].map(function(c){return '<i style="background:'+c+'"></i>'}).join('')+'</span>';
   else ic='<svg class="rwico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+ICO[v]+'</svg>';
   var sub=!ok?need(u):k==='ex'?(eq?'On: tap to hide':'Tap to show'):(eq?'Using this':'Tap to use');
-  return '<button type="button" class="rwit'+(ok?(eq?' on':''):' lock')+'"'+(ok?' data-k="'+k+'" data-v="'+v+'"':' aria-disabled="true"')+'>'+ic+'<span class="rwt"><b>'+(ok?'':'🔒 ')+nm+'</b><span>'+sub+'</span></span></button>'}
+  return '<button type="button" class="rwit'+(ok?(eq?' on':''):' lock')+'"'+(ok?' data-k="'+k+'" data-v="'+v+'"':' aria-disabled="true"')+'>'+ic+'<span class="rwt"><b>'+(ok?'':glyph('lock'))+nm+'</b><span>'+sub+'</span></span></button>'}
  function card(){var r=R();check();var st=streak(),m=mult(st),k=ymdL(),f=PLAN.fullInfo(),wm=PLAN.wkMins(),ms=MS(),cw=r.wk.k===PLAN.wkKey(),nx=ms.filter(function(x){return wm<x[0]})[0],lk=r.look;
   var h='<div class="card rwcard" id="rwCard"><h2>Rewards</h2><p class="note" style="font-size:15px">The more Critical you do, the more you get: bonus XP for doing your whole plan, and colours and power station extras to unlock.</p>'+
    '<div class="stats"><div class="stat"><p>Plan streak</p><b>'+st+' day'+(st===1?'':'s')+'</b><span class="small">'+(m>1?'×'+m+' XP on lessons':'3 in a row for ×1.1 XP')+'</span></div>'+
@@ -2147,6 +2148,4 @@ T(`<h3>The exact answer</h3><p>With calculus (A-level maths), you can solve dN/d
 Q(`Which equation gives exponential growth?`,['dP/dt = 5','dP/dt = P/τ','dP/dt = −t','dP/dt = 0'],1,`Growth proportional to P itself always gives an exponential. dP/dt = 5 gives a straight line.`),
 N(`dN/dt = −0.05N, and right now N = 400. What is dN/dt?`,-20,0.01,'per second',`−0.05 × 400 = −20. Negative, so N is falling.`),
 T(`<h3>Where this leads</h3><p>Reactor kinetics uses equations like this one:</p><div class="eq">dn/dt = ((ρ − β)/Λ) n + λC</div><div class="key"><div class="kt">What each part means</div><div class="krow"><span class="ks">n</span><span class="km">number of neutrons in the core</span><span class="ku">a count (or neutrons per cm³)</span></div><div class="krow"><span class="ks">ρ</span><span class="km">reactivity</span><span class="ku">no unit</span></div><div class="krow"><span class="ks">β</span><span class="km">“beta”, the fraction of neutrons that are <b>delayed</b> (about 0.0065)</span><span class="ku">no unit</span></div><div class="krow"><span class="ks">Λ</span><span class="km">“capital lambda”, time from one neutron generation to the next</span><span class="ku">seconds (s)</span></div><div class="krow"><span class="ks">λ</span><span class="km">decay constant of the atoms that give off delayed neutrons</span><span class="ku">per second (s<sup>−1</sup>)</span></div><div class="krow"><span class="ks">C</span><span class="km">number of those atoms waiting to decay</span><span class="ku">a count</span></div><div class="kn">You don’t need to solve this one: just see that it says “change in neutrons depends on reactivity and on delayed neutrons”.</div></div><p>It looks scary, but it's the same idea: the rate of change of neutrons depends on how many there are. You'll use it in unit 5 and in the control room.</p>`),
-Q(`If dN/dt = kN and k is positive, what happens to N?`,['It falls to zero','It grows exponentially','It stays constant','It grows in a straight line'],1,`A positive rate proportional to N means growth that keeps speeding up: exponential growth.`)]),
-L('m6','Counting statistics',8,[
-T(`<h3>Randomness in the readings</h3><p>Radioactive decay is random, and so is neut
+Q(`If dN/dt = kN and k is positive, what happens to N?`,['It falls to zero','It grows exponentially','It stays constant','It grows in a straight line'],1,`A positive rate proportional to N means growth that keeps speeding 

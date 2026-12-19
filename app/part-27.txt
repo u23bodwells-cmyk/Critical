@@ -1,4 +1,7 @@
-ates count (the delta function). The constant rate comes from P growing linearly with t.'],
+ decay rate?',o:[
+   ['A rate is the probability per second, d(probability)/dt, and a straight line has a constant slope. So each excited atom has the same chance of decaying in every nanosecond.',1,'Exactly the step at the end of the golden rule derivation: P ∝ t means a fixed number of transitions per second.'],
+   ['Because the push from the light is small.',0,'A small push is why first order works. It doesn\'t by itself make the rate constant.'],
+   ['Because energy is conserved.',0,'Energy conservation picks out which final states count (the delta function). The constant rate comes from P growing linearly with t.'],
    ['Because all the atoms are identical.',0,'Identical atoms share the same rate, but that rate is constant because each atom\'s probability grows linearly.']]},
   {k:'calc',p:'For the atom\'s decay, the matrix element is |V<sub>fi</sub>| = 1.0 × 10<sup>−6</sup> eV and the density of final photon states is ρ = 4.0 × 10<sup>3</sup> per eV. What is the decay rate Γ? Give it × 10<sup>7</sup> s<sup>−1</sup>.',a:3.82,tol:0.02,u:'× 10⁷ s⁻¹',save:['G','Decay rate from the golden rule','× 10⁷ s⁻¹'],
    hints:['|V<sub>fi</sub>|² = 1.0 × 10⁻¹² eV².','2π × 1.0 × 10⁻¹² × 4.0 × 10³ = 2.51 × 10⁻⁸ eV. Now divide by ħ in eV s.'],e:'Γ = 2.51 × 10⁻⁸ ÷ 6.58 × 10⁻¹⁶ = 3.82 × 10⁷ s⁻¹. Each excited atom has about a 3.8% chance of decaying in every nanosecond.'},
@@ -1128,9 +1131,9 @@ function gdPlan(q){if(q.gd&&q.gd.length)return q.gd;
 /* run guided mode inside host. o.onDone() is called once the last step is right. */
 function gdRun(host,q,o){o=o||{};var plan=gdPlan(q),i=0,tries=0,total=plan.length;host.innerHTML='';
  var box=el('div','gd',null,host),hd=el('div','gdhd',null,box),dn=el('ol','gddone',null,box),stp=el('div','gdstep',null,box);
- function head(){hd.innerHTML='🪜 Step by step <span class="gdn">'+Math.min(i+1,total)+' of '+total+'</span><span class="gddots">'+plan.map(function(_,k){return '<i class="'+(k<i?'on':k===i?'now':'')+'"></i>'}).join('')+'</span>'}
+ function head(){hd.innerHTML=glyph('steps')+' Step by step <span class="gdn">'+Math.min(i+1,total)+' of '+total+'</span><span class="gddots">'+plan.map(function(_,k){return '<i class="'+(k<i?'on':k===i?'now':'')+'"></i>'}).join('')+'</span>'}
  function T(f){try{f()}catch(e){}}
- function why(s){return s.why?'<div class="gdwhy"><b>💡 Why:</b> '+s.why+'</div>':''}
+ function why(s){return s.why?'<div class="gdwhy"><b>'+glyph('bulb')+' Why:</b> '+s.why+'</div>':''}
  function ok(s,shown){T(function(){sfx('right')});dn.insertAdjacentHTML('beforeend','<li>✓ '+(shown||'')+'</li>');i++;tries=0;if(i>=total)win();else setTimeout(step,450)}
  function step(){var s=plan[i];head();stp.innerHTML='';stp.className='gdstep';void stp.offsetWidth;
   T(function(){stp.scrollIntoView({block:'nearest',behavior:'smooth'})});
@@ -1140,16 +1143,16 @@ function gdRun(host,q,o){o=o||{};var plan=gdPlan(q),i=0,tries=0,total=plan.lengt
     if(k===s.a){b.classList.add('right');bs.forEach(function(x){x.disabled=true});fb.className='gdfb ok';fb.innerHTML='Yes, that\'s the one.';ok(s,'Picked the right one')}
     else{tries++;b.disabled=true;b.classList.add('wrong');fb.className='gdfb meh';fb.innerHTML='Not that one. That\'s fine: now you know which it is.';wb.innerHTML=why(s);var left=bs.filter(function(x){return !x.disabled});if(left.length===1)left[0].classList.add('gdpick')}}});return}
   var ln=el('div','gdline',null,stp);stp.insertBefore(ln,fb);if(s.pre)el('span','',s.pre,ln);var inp=el('input','numin',null,ln);inp.type='text';inp.setAttribute('inputmode','decimal');inp.setAttribute('autocomplete','off');inp.setAttribute('aria-label','Step '+(i+1)+' answer');if(s.post)el('span','',s.post,ln);
-  var bb2=el('div','gdbtns',null,stp);stp.insertBefore(bb2,fb);var cb=btn(bb2,'Check',chk,'pri'),hb=btn(bb2,'💡 Hint',function(){wb.innerHTML=why(s);hb.style.display='none'});if(!s.why)hb.style.display='none';
+  var bb2=el('div','gdbtns',null,stp);stp.insertBefore(bb2,fb);var cb=btn(bb2,'Check',chk,'pri'),hb=btn(bb2,'Hint',function(){wb.innerHTML=why(s);hb.style.display='none'});if(!s.why)hb.style.display='none';
   inp.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();e.stopPropagation();chk()}};T(function(){inp.focus({preventScroll:true})});
   function chk(){var r=gdOK(inp.value,s.a,s.tol);if(r.nan){fb.className='gdfb meh';fb.innerHTML='Type a number here, like 25 or 0.5.';return}
    if(r.ok){inp.disabled=true;inp.className='numin ok';cb.disabled=true;hb.style.display='none';fb.className='gdfb ok';fb.innerHTML='✓ '+(r.tip||'Yes!');ok(s,(s.pre||'')+'<b>'+(typeof fxN==='function'?fxN(s.a):s.a)+'</b>'+(s.post||''));return}
    tries++;inp.className='numin meh';var sl='';T(function(){sl=r.near||numSlip(r.v,s.a)});
    if(tries>=3){fb.className='gdfb meh';fb.innerHTML='Here it is: <b>'+(typeof fxN==='function'?fxN(s.a):s.a)+'</b>. Type it in and carry on. Seeing it worked out is how this sticks.';wb.innerHTML=why(s);hb.style.display='none'}
    else if(tries===2){fb.className='gdfb meh';fb.innerHTML=(sl?sl+' ':'Not yet. ')+'Here\'s the reason for this step: have another go with it.';wb.innerHTML=why(s);hb.style.display='none'}
-   else{fb.className='gdfb meh';fb.innerHTML=sl||'Not quite yet. Tap <b>💡 Hint</b> for the reason behind this step.'}
+   else{fb.className='gdfb meh';fb.innerHTML=sl||'Not quite yet. Tap <b>Hint</b> for the reason behind this step.'}
    T(function(){inp.select()})}}
- function win(){head();stp.innerHTML='<div class="gdwin"><div class="gdbig">🎉</div><b>You did it!</b><span>'+(o.winMsg||'Every step, done by you. That\'s exactly how it works.')+'</span></div>';T(function(){sfx('done')});T(function(){stp.scrollIntoView({block:'center',behavior:'smooth'})});
+ function win(){head();stp.innerHTML='<div class="gdwin"><div class="gdbig">'+glyph('done')+'</div><b>You did it!</b><span>'+(o.winMsg||'Every step, done by you. That\'s exactly how it works.')+'</span></div>';T(function(){sfx('done')});T(function(){stp.scrollIntoView({block:'center',behavior:'smooth'})});
   T(function(){var r=box.getBoundingClientRect();if(window.NEO&&NEO.burst)NEO.burst(r.left+r.width/2,r.top+30,{n:24})});if(o.onDone)T(o.onDone)}
  step();return {plan:plan}}
 /* ---------- forgiving marking and flow ----------
@@ -1157,9 +1160,4 @@ function gdRun(host,q,o){o=o||{};var plan=gdPlan(q),i=0,tries=0,total=plan.lengt
    never wrong (with a tip on rounding). A sign slip, a power of ten, or a rounding slip gets "Nearly!" and doesn't
    count on the first go. Also: tap anywhere to continue after a right answer, long explanations folded behind
    "Why?" once you've got it right, and "3 quick cards" at the end of a lesson. */
-var NUM_SUP={'⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9','⁻':'-','⁺':'+'};
-/* the number part of what was typed, tidied: no "n =", no unit, plain e-notation */
-function numClean(s){var t=String(s==null?'':s).trim().replace(/[−–]/g,'-').replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺]+/g,function(m){return '^'+m.split('').map(function(c){return NUM_SUP[c]}).join('')});
- if(/=/.test(t))t=t.replace(/^[^=]{0,15}=\s*/,'');t=t.replace(/^(about|around|roughly|approx\.?|≈|~)\s*/i,'');
- if(/^[-+]?\d{1,3}(,\d{3})+(\.\d+)?/.test(t))t=t.replace(/,(?=\d{3})/g,'');else if(/^[-+]?\d+,\d+$/.test(t))t=t.replace(',','.');
- var fr=t.match(/^([-+]?\d*\.?\d+)\s*\/\s*(\d*\.?\d+)\s*$/
+var NUM_SUP={'⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9','⁻':'-','

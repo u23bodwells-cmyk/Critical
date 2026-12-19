@@ -1,4 +1,5 @@
-range" id="s420" min="0" max="22" step="0.5" value="12"><output></output>';var inp=r.querySelector('input'),out=r.querySelector('output');
+r-radius:12px;text-align:center';
+ var r=el('div','wrow',null,box);r.innerHTML='<label for="s420">Signal from the transmitter</label><input type="range" id="s420" min="0" max="22" step="0.5" value="12"><output></output>';var inp=r.querySelector('input'),out=r.querySelector('output');
  inp.oninput=function(){ma=+inp.value;upd()};
  function upd(){out.textContent=ma.toFixed(1)+' mA';var bad=ma<3.8||ma>20.5,val=lo+(ma-4)/16*(hi-lo);if(ma<3.8)fault=true;if(!bad&&Math.abs(val-target)<0.01)hit=true;
   big.style.background=bad?cssv('--bad-bg'):cssv('--soft');big.style.color=bad?cssv('--bad'):cssv('--text');
@@ -654,4 +655,4 @@ U({id:'m3-4',track:'maths',level:3,title:'Approach to criticality',icon:'1/M',co
 LH('m3-4-1','Subcritical multiplication',10,'Why the count rate rises even when the reactor is subcritical, and how it tells you how close to critical you are.',[
 RM(`<ul><li>Subcritical: k &lt; 1. Each generation is smaller than the last.</li><li>A shut-down core still has a few neutrons from <b>sources</b> (start-up sources and spontaneous fission).</li></ul>`),
 T(`<h3>A source plus a shrinking chain</h3><p>Suppose a source adds S neutrons each generation, and k = 0.9. Each neutron leads to a chain: 1 + 0.9 + 0.81 + 0.729 + … That adds up to 1 ÷ (1 − 0.9) = <b>10</b>.</p><p>So each source neutron becomes 10 neutrons in total. The <b>subcritical multiplication</b> is:</p><div class="eq">M = 1 ÷ (1 − k)</div><p>and the detector count rate is proportional to S × M:</p><div class="eq">CR = S ÷ (1 − k)</div>${KY([['M','subcritical multiplication',''],['CR','count rate seen by the detectors','counts per second'],['S','source strength (in counts per second terms)',''],['k','effective multiplication factor (below 1)','']])}`),
-W('fnPlot',{x:[0.8,0.995],y:[0,200],xl:'k',yl:'multiplication M',sl:[['k','k',0.8,0.99,0.01,0.9,function(v){return v.toFixed(2)}]],curves:function(p){return [[function(k){return 1/(1-k)},'--accent',3]
+W('fnPlot',{x:[0.8,0.995],y:[0,200],xl:'k',yl:'multipl
