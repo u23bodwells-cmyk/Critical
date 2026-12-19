@@ -102,7 +102,7 @@ var XTRA=(function(){
    if(!was){if(!S.ldays)S.ldays={};var t=today();S.ldays[t]=(S.ldays[t]||0)+1;var lk=Object.keys(S.ldays).sort();if(lk.length>70)lk.slice(0,lk.length-70).forEach(function(k){delete S.ldays[k]})}
    save();if(gh){var dt=Math.round((gh.ms-me.ms)/1000),ds=me.right-gh.right,msg;
     if(ds>0&&dt>=0)msg='You beat your ghost: '+ds+' more right and '+dt+' s faster.';else if(ds>0)msg='You beat your ghost with '+ds+' more right, even though it was '+(-dt)+' s quicker.';else if(ds===0&&dt>0)msg='You beat your ghost by '+dt+' s.';else if(ds===0&&dt===0)msg='Dead heat with your ghost.';else if(ds<0)msg='Your ghost won by '+(-ds)+' answer'+(ds===-1?'':'s')+'. Rematch?';else msg='Your ghost was '+(-dt)+' s faster. Rematch?';
-    var b=$('pBody');if(b){var r=document.createElement('div');r.className='xghres';r.innerHTML='<span class="gi">👻</span><span>'+msg+'</span>';b.insertBefore(r,b.firstChild)}}}catch(e){}};
+    var b=$('pBody');if(b){var r=document.createElement('div');r.className='xghres';r.innerHTML='<span class="gi">'+(window.glyph?glyph('ghost'):'')+'</span><span>'+msg+'</span>';b.insertBefore(r,b.firstChild)}}}catch(e){}};
 
  /* ---------- focus reactor ---------- */
  var FR=null;

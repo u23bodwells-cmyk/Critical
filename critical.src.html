@@ -1334,7 +1334,7 @@ function finish(){if(P.rev&&P.mode==='review')return REV.endPractice();if(P.mode
  else if(fid&&FOLLOW[fid])h+='<div class="dblock fuopt"><div><div class="dbt">Want more practice?</div><p class="note">5 extra questions on this lesson. It\'s optional.</p></div><button class="ghost sm" id="fuGo">Extra practice</button></div>';
  if(P.mode==='lesson')h+=EASE.endBlock(ui,acc,P.right,P.asked,'lesson',!!fneed);
  h+='<div class="dblock"><div class="dbt">Daily quests</div>'+questsHTML(true)+(P.chestNow?'<div class="quest chest done"><span class="qi">'+CHEST+'</span><div class="qb"><div class="qt">Daily chest opened: +30 XP'+(P.chestNow===2?' and a streak freeze':'')+'</div></div></div>':'')+'</div>';
- if(P.newBadges.length)h+='<div class="dblock"><div class="dbt">Badges earned</div><div class="newbs">'+P.newBadges.map(function(bd){return '<span class="nbchip"><span class="tb" style="background:'+bd.col+'">'+bd.ic+'</span>'+bd.name+'</span>'}).join('')+'</div></div>';
+ if(P.newBadges.length)h+='<div class="dblock"><div class="dbt">Badges earned</div><div class="newbs">'+P.newBadges.map(function(bd){return '<span class="nbchip"><span class="tb" style="background:var(--s2)">'+(window.glyph&&(glyph(bd.id)||glyph('award'))||bd.ic)+'</span>'+bd.name+'</span>'}).join('')+'</div></div>';
  b.innerHTML=h+'</div>';$('pScroll').scrollTop=0;$('pXP').textContent='+'+P.xp+' XP';if($('fuGo'))$('fuGo').onclick=function(){closePlayer();startFollow(fid)};
  countUp($('dsXP'),0,P.xp,'+');if($('dsHomes'))countUp($('dsHomes'),h0,homesNow(),'');
  foot('','','');skipBtn(null);
@@ -1754,7 +1754,7 @@ function finishFollow(){P.finished=true;lcount();P.quiet=true;$('pBar').style.wi
   '<h2>'+title+'</h2><p class="note" style="font-size:16px">Follow-up: '+P.title+'</p>'+
   '<div class="done-stats"><div class="dstat"><b id="dsXP">+0</b><span>XP earned</span></div><div class="dstat"><b>'+acc+'%</b><span>right first time</span></div><div class="dstat"><b>'+(rec.best)+'%</b><span>best score</span></div></div>'+
   '<div class="xpbreak">'+lines.map(function(l){return '<div><span>'+l[0]+'</span><b>+'+l[1]+'</b></div>'}).join('')+'</div>'+msg;
- if(P.newBadges.length)h+='<div class="dblock"><div class="dbt">Badges earned</div><div class="newbs">'+P.newBadges.map(function(bd){return '<span class="nbchip"><span class="tb" style="background:'+bd.col+'">'+bd.ic+'</span>'+bd.name+'</span>'}).join('')+'</div></div>';
+ if(P.newBadges.length)h+='<div class="dblock"><div class="dbt">Badges earned</div><div class="newbs">'+P.newBadges.map(function(bd){return '<span class="nbchip"><span class="tb" style="background:var(--s2)">'+(window.glyph&&(glyph(bd.id)||glyph('award'))||bd.ic)+'</span>'+bd.name+'</span>'}).join('')+'</div></div>';
  $('pBody').innerHTML=h+'</div>';$('pScroll').scrollTop=0;$('pXP').textContent='+'+P.xp+' XP';countUp($('dsXP'),0,P.xp,'+');foot('','','');
  if(!pass&&wasReq){var L=lessonById(id);mainBtn('Try again',function(){closePlayer();startFollow(id)});skipBtn(function(){closePlayer();startLesson(L.ui,L.li)},'Redo the lesson');$('pFb').innerHTML='<span class="note">Score more than 50% to unlock new lessons.</span>'}
  else{var a=nextAction();$('pFb').innerHTML=actionFoot(a);mainBtn(actionLabel(a),goAction(a));skipBtn(null)}
@@ -1804,7 +1804,7 @@ function finishTest(){if(P.rev)return REV.endMock();P.finished=true;lcount();P.q
  if(lines.length)h+='<div class="xpbreak">'+lines.map(function(l){return '<div><span>'+l[0]+'</span><b>+'+l[1]+'</b></div>'}).join('')+'<div><span>Total</span><b id="dsXP">+0</b></div></div>';
  if(order.length)h+='<div class="dblock"><div class="dbt">Topics to work on</div><p class="note">The questions you missed came from these lessons. Their follow-ups are a quick way to practise.</p>'+order.map(function(lid){var L=lessonById(lid);return L?'<div class="weak"><span><b>'+L.l.title+'</b><span class="note"> · '+weak[lid]+' missed</span></span><button class="ghost sm" data-wf="'+lid+'">Practise</button></div>':''}).join('')+'</div>';
  if(!pass)h+=EASE.endBlock(P.ui,pct,ok,n,'test');
- if(P.newBadges.length)h+='<div class="dblock"><div class="dbt">Badges earned</div><div class="newbs">'+P.newBadges.map(function(bd){return '<span class="nbchip"><span class="tb" style="background:'+bd.col+'">'+bd.ic+'</span>'+bd.name+'</span>'}).join('')+'</div></div>';
+ if(P.newBadges.length)h+='<div class="dblock"><div class="dbt">Badges earned</div><div class="newbs">'+P.newBadges.map(function(bd){return '<span class="nbchip"><span class="tb" style="background:var(--s2)">'+(window.glyph&&(glyph(bd.id)||glyph('award'))||bd.ic)+'</span>'+bd.name+'</span>'}).join('')+'</div></div>';
  h+='<div class="treview"><div class="dbt">Your answers</div>'+P.answers.map(function(a,i){return '<details class="tq '+(a.ok?'ok':'no')+'"'+(a.ok?'':' open')+'><summary><span class="tqn">'+(i+1)+'</span><span class="tqm">'+(a.ok?'✓':'✗')+'</span><span class="tqp">'+a.c.p+'</span></summary><div class="tqb">'+(a.ok?'<p><b>Your answer:</b> '+a.given+'</p>':'<p><b>Your answer:</b> '+a.given+'</p><p><b>Correct answer:</b> '+a.correct+'</p>')+(a.c.e?'<p class="note">'+a.c.e+'</p>':'')+'</div></details>'}).join('')+'</div>';
  $('pBody').innerHTML=h+'</div>';$('pScroll').scrollTop=0;$('pXP').innerHTML='<span class="ttime">'+fmtClock(secs)+'</span>';if($('dsXP'))countUp($('dsXP'),0,P.xp,'+');
  [].forEach.call(document.querySelectorAll('[data-wf]'),function(bt){bt.onclick=function(){var lid=bt.dataset.wf;closePlayer();startFollow(lid)}});
@@ -3093,7 +3093,7 @@ function startLevelTest(m,lv){if(!lvtOpen(m,lv)){toast(LOCK,'Level test locked',
    var done=0,tot=0;us.forEach(function(ui){UNITS[ui].lessons.forEach(function(l){tot++;if(S.done[l.id])done++})});
    var open=lvtOpen(m,lv),rec=lvtRec(m,lv),g=GOALS[goalKey(m,lv)],n=us.length*(us.length>=8?3:5);
    var c=document.createElement('div');c.className='card lvtcard'+(open?'':' locked')+(rec&&rec.passed?' passed':'');
-   c.innerHTML='<div class="lvth"><span class="lvti">'+(rec&&rec.passed?'🏅':open?'📝':'🔒')+'</span><div><div class="gkick">End of level · '+modeName(m)+'</div><h2>Level '+lv+' test</h2></div></div>'+
+   c.innerHTML='<div class="lvth"><span class="lvti">'+(rec&&rec.passed?(window.glyph?glyph('award'):''):open?(window.glyph?glyph('note'):''):(window.glyph?glyph('lock'):''))+'</span><div><div class="gkick">End of level · '+modeName(m)+'</div><h2>Level '+lv+' test</h2></div></div>'+
     '<p class="note">'+n+' questions covering every unit in Level '+lv+', about '+lvtMins(n)+' minutes. Pass with '+LVT_PASS+'%'+(g?' to complete your goal: <b>'+g.final+'</b>':'')+'.</p>'+
     '<details class="lvtsum"'+(open&&!(rec&&rec.passed)?' open':'')+'><summary>What you should know by now</summary><ul>'+us.map(function(ui){var u=UNITS[ui];return '<li><b>'+u.title+'</b>: '+u.desc+'</li>'}).join('')+'</ul></details>'+
     (rec?'<p class="note">Best score: <b>'+rec.best+'%</b>'+(rec.passed?' · passed ✓':'')+'</p>':'')+
@@ -18196,7 +18196,7 @@ var NEO=(function(){
   if(gain&&st){var a=lvAt(Math.max(0,S.xp-gain)),b=lvAt(S.xp),up=b.i>a.i,w=document.createElement('div');w.className='neorank'+(up?' up':'');w.style.setProperty('--ni',1.5);
    w.innerHTML='<div class="nrh"><span>'+(up?'Promoted to <b>'+escH(b.name)+'</b>!':'Rank '+(b.i+1)+': <b>'+escH(b.name)+'</b>')+'</span><span class="nrx">+'+fmtInt(gain)+' XP</span></div><div class="nrbar"><i style="width:'+(up?0:a.frac*100)+'%"></i><b style="width:'+(up?0:a.frac*100)+'%"></b></div><div class="nrf">'+(b.next?fmtInt(b.toNext)+' XP to '+escH(b.next):'Top rank reached')+'</div>';
    st.parentNode.insertBefore(w,st.nextSibling);var bar=w.querySelector('.nrbar b');setTimeout(function(){if(bar)bar.style.width=(b.frac*100)+'%'},calm()?0:650)}
-  if(P&&P._full){var fp=document.createElement('div');fp.className='neofp';fp.innerHTML='<span class="nfi">⚡</span><div><b>Full power!</b><span>You hit today\'s goal of '+fmtInt(S.goal||50)+' XP.</span></div>';(st||ds.firstChild).parentNode.insertBefore(fp,(st||ds.firstChild).nextSibling);P._full=0}
+  if(P&&P._full){var fp=document.createElement('div');fp.className='neofp';fp.innerHTML='<span class="nfi">'+(window.glyph?glyph('bolt'):'')+'</span><div><b>Full power!</b><span>You hit today\'s goal of '+fmtInt(S.goal||50)+' XP.</span></div>';(st||ds.firstChild).parentNode.insertBefore(fp,(st||ds.firstChild).nextSibling);P._full=0}
   var ic=ds.querySelector('.dicon');if(ic&&!calm())setTimeout(function(){var p=centre(ic);burst(p[0],p[1],{n:40,speed:7,cols:[COL.dark?'#ffffff':rgba(COL.accent||[83,74,183],1),rgba(COL.glow||[58,212,255],1),rgba(COL.accent||[120,110,240],1),'#ffb020'],life:900})},250)}
  function fullPower(){if(!on())return;if(P){P._full=1;return}if(document.querySelector('.neofull'))return;var o=document.createElement('div');o.className='neofull';o.setAttribute('role','status');o.innerHTML='<div class="nfin"><div class="nfcore"></div><p class="nfk">Daily goal reached</p><h2>Full power</h2><p>'+fmtInt(S.goal||50)+' XP today. The reactor is at 100%.</p></div>';document.body.appendChild(o);
   try{sfx('badge')}catch(_){}setTimeout(function(){burst(innerWidth/2,innerHeight/2-60,{n:60,speed:8,cols:['#ffffff','#7fe3ff','#3ad4ff'],life:1100})},200);var close=function(){if(!o.isConnected)return;o.classList.add('out');setTimeout(function(){o.remove()},300)};o.onclick=close;setTimeout(close,2800)}
@@ -19980,7 +19980,7 @@ var XTRA=(function(){
    if(!was){if(!S.ldays)S.ldays={};var t=today();S.ldays[t]=(S.ldays[t]||0)+1;var lk=Object.keys(S.ldays).sort();if(lk.length>70)lk.slice(0,lk.length-70).forEach(function(k){delete S.ldays[k]})}
    save();if(gh){var dt=Math.round((gh.ms-me.ms)/1000),ds=me.right-gh.right,msg;
     if(ds>0&&dt>=0)msg='You beat your ghost: '+ds+' more right and '+dt+' s faster.';else if(ds>0)msg='You beat your ghost with '+ds+' more right, even though it was '+(-dt)+' s quicker.';else if(ds===0&&dt>0)msg='You beat your ghost by '+dt+' s.';else if(ds===0&&dt===0)msg='Dead heat with your ghost.';else if(ds<0)msg='Your ghost won by '+(-ds)+' answer'+(ds===-1?'':'s')+'. Rematch?';else msg='Your ghost was '+(-dt)+' s faster. Rematch?';
-    var b=$('pBody');if(b){var r=document.createElement('div');r.className='xghres';r.innerHTML='<span class="gi">👻</span><span>'+msg+'</span>';b.insertBefore(r,b.firstChild)}}}catch(e){}};
+    var b=$('pBody');if(b){var r=document.createElement('div');r.className='xghres';r.innerHTML='<span class="gi">'+(window.glyph?glyph('ghost'):'')+'</span><span>'+msg+'</span>';b.insertBefore(r,b.firstChild)}}}catch(e){}};
 
  /* ---------- focus reactor ---------- */
  var FR=null;
@@ -23724,12 +23724,12 @@ var BOSS=(function(){
  function urec(ui){return (S.boss||{})[ukey(ui)]||null}
  function ucount(ui){var k=ukey(ui);if(CNT[k]==null)CNT[k]=unitPick(ui,UNIT_N).length;return CNT[k]}
  function ucan(ui){return !unitDone(ui)&&lvOpen(trk(ui),lvOf(ui))&&ucount(ui)>=5}
- function startUnit(ui){var cs=shuffle(unitPick(ui,UNIT_N));if(cs.length<5){toast('⚔️','No boss for this unit','It doesn\'t have enough questions for one yet.');return}
-  P={mode:'test',boss:{m:trk(ui),lv:lvOf(ui),ui:ui,mins:Math.max(5,Math.round(cs.length*1.2))},ui:ui,cards:cs,i:0,xp:0,right:0,asked:0,title:uLabel(ui)+' boss',color:COL,unit:'⚔️ '+uLabel(ui)+' boss · '+UNITS[ui].title,answers:[],t0:Date.now(),combo:0,best:0,cbonus:0,mistakes:0,fixed:0,newBadges:[],levelUp:null};openPlayer();startTimer()}
+ function startUnit(ui){var cs=shuffle(unitPick(ui,UNIT_N));if(cs.length<5){toast((window.glyph?glyph('testall'):''),'No boss for this unit','It doesn\'t have enough questions for one yet.');return}
+  P={mode:'test',boss:{m:trk(ui),lv:lvOf(ui),ui:ui,mins:Math.max(5,Math.round(cs.length*1.2))},ui:ui,cards:cs,i:0,xp:0,right:0,asked:0,title:uLabel(ui)+' boss',color:COL,unit:''+uLabel(ui)+' boss · '+UNITS[ui].title,answers:[],t0:Date.now(),combo:0,best:0,cbonus:0,mistakes:0,fixed:0,newBadges:[],levelUp:null};openPlayer();startTimer()}
  function mins(n){return Math.max(10,Math.round(n/5)*5)}
  function lessonsLeft(m,lv){var n=0;goalUnits(m,lv).forEach(function(ui){UNITS[ui].lessons.forEach(function(l){if(!S.done[l.id])n++})});return n}
  function can(m,lv){return goalUnits(m,lv).length>0&&!passed(m,lv)&&lessonsLeft(m,lv)>0&&lvOpen(m,lv)&&count(m,lv)>=5}
- function start(m,lv){var cs=cards(m,lv);if(cs.length<5){toast('⚔️','No boss test here','This level doesn\'t have enough questions for one yet.');return}
+ function start(m,lv){var cs=cards(m,lv);if(cs.length<5){toast((window.glyph?glyph('testall'):''),'No boss test here','This level doesn\'t have enough questions for one yet.');return}
   P={mode:'test',boss:{m:m,lv:lv,mins:mins(cs.length)},ui:goalUnits(m,lv)[0],cards:cs,i:0,xp:0,right:0,asked:0,title:'Level '+lv+' boss test',color:COL,unit:'⚔️ Level '+lv+' boss · '+modeName(m),answers:[],t0:Date.now(),combo:0,best:0,cbonus:0,mistakes:0,fixed:0,newBadges:[],levelUp:null};openPlayer();startTimer()}
  /* tick off every lesson in a unit you've proved you know, and count its unit test as passed */
  function tick(ui,pct){var u=UNITS[ui],n=0;S.tout=S.tout||{};
@@ -23798,13 +23798,13 @@ var BOSS=(function(){
    /* a boss button on every unit you haven't finished, even halfway through */
    [].forEach.call(pg.querySelectorAll('.unit'),function(un){var f=un.querySelector('.lnode[data-u]');if(!f||un.querySelector('.ubossb'))return;var ui=+f.dataset.u;if(!UNITS[ui]||!ucan(ui))return;
     var row=un.querySelector('.umix');if(!row){row=document.createElement('div');row.className='umix';var up=un.querySelector('.uprog');(up||un.querySelector('.uhead')).insertAdjacentElement('afterend',row)}
-    var r0=urec(ui),b=document.createElement('button');b.type='button';b.className='wbtn ubossb';b.textContent='⚔️ Unit boss'+(r0?' · best '+r0.best+'%':'');b.title='Already know the rest of this unit? Get '+PASS+'% on '+ucount(ui)+' hard questions to skip it';b.onclick=function(){startUnit(ui)};row.insertBefore(b,row.firstChild)});
+    var r0=urec(ui),b=document.createElement('button');b.type='button';b.className='wbtn ubossb';b.textContent='Unit boss'+(r0?' · best '+r0.best+'%':'');b.title='Already know the rest of this unit? Get '+PASS+'% on '+ucount(ui)+' hard questions to skip it';b.onclick=function(){startUnit(ui)};row.insertBefore(b,row.firstChild)});
    if(!can(m,lv))return out;
    var n=count(m,lv),r=rec(m,lv),top=lv>=maxLv(m),left=lessonsLeft(m,lv),c=document.createElement('div');c.className='card bosscard';
-   c.innerHTML='<div class="bossh"><span class="bossi">⚔️</span><div><div class="gkick">Boss test · '+modeName(m)+'</div><h2>Already know Level '+lv+'? Beat the boss</h2></div></div>'+
-    '<p class="note">'+n+' of the hardest questions from every unit in this level, about '+mins(n)+' minutes. Score '+PASS+'% and you skip the '+left+' lesson'+(left===1?'':'s')+' you haven\'t done: they\'re ticked off, the level test counts as passed'+(top?'':' and Level '+(lv+1)+' opens')+'. Ace a whole unit but miss the mark? That unit still gets ticked off. Partway through a unit? Each one has its own <b>⚔️ Unit boss</b> button too.</p>'+
+   c.innerHTML='<div class="bossh"><span class="bossi">'+(window.glyph?glyph('testall'):'')+'</span><div><div class="gkick">Boss test · '+modeName(m)+'</div><h2>Already know Level '+lv+'? Beat the boss</h2></div></div>'+
+    '<p class="note">'+n+' of the hardest questions from every unit in this level, about '+mins(n)+' minutes. Score '+PASS+'% and you skip the '+left+' lesson'+(left===1?'':'s')+' you haven\'t done: they\'re ticked off, the level test counts as passed'+(top?'':' and Level '+(lv+1)+' opens')+'. Ace a whole unit but miss the mark? That unit still gets ticked off. Partway through a unit? Each one has its own <b>Unit boss</b> button too.</p>'+
     (r?'<p class="note">Best so far: <b>'+r.best+'%</b> · '+r.n+' tr'+(r.n===1?'y':'ies')+'</p>':'')+
-    '<button class="wbtn pri bossgo" type="button">'+(r?'⚔️ Fight again':'⚔️ Fight the boss')+'</button>';
+    '<button class="wbtn pri bossgo" type="button">'+(r?'Fight again':'Fight the boss')+'</button>';
    ug.parentNode.insertBefore(c,ug);c.querySelector('.bossgo').onclick=function(){start(m,lv)}}catch(e){if(window.console)console.error(e)}return out};
  var css=document.createElement('style');css.textContent='.card.bosscard{margin-top:18px;border:2px solid '+COL+' !important}.bossh{display:flex;gap:12px;align-items:center}.bossi{font-size:32px}.bosscard h2{margin:2px 0 0}.wbtn.bossgo{margin-top:6px;background:'+COL+' !important;border-color:'+COL+' !important;color:#fff !important}.lnode.tout .lm{color:var(--muted)}.wbtn.ubossb{border-color:'+COL+' !important;font-weight:700}';document.head.appendChild(css);
  try{KEEP_FIELDS.push('boss','tout')}catch(_){}
@@ -28623,7 +28623,7 @@ function qk3Start(){var cs=qk3Cards();if(cs.length<3)return false;if(document.qu
  P={mode:'one',qk3:1,cards:cs,i:0,xp:0,right:0,asked:0,title:'3 quick cards',color:'#534AB7',unit:'3 quick cards',combo:0,best:0,cbonus:0,mistakes:0,fixed:0,newBadges:[],levelUp:null};openPlayer();return true}
 function qk3Offer(more){var b=$('pBody');if(!b||b.querySelector('.qk3')||qk3Cards().length<3)return;var d=el('div','qk3',(more?'<p>Nice run. Another 3? About a minute.</p>':'<p>On a roll? Keep going: 3 quick cards, about 1 min.</p>')+'<button type="button" class="wbtn pri" id="qk3Go">'+(more?'3 more →':'Keep going →')+'</button>',b);d.querySelector('button').onclick=function(){qk3Start()}}
 var finish_fm=finish;finish=function(){var was=typeof P!=='undefined'&&P&&P.mode==='lesson'&&!P.finished,r=finish_fm.apply(this,arguments);if(was)try{if(P&&P.finished&&P.mode==='lesson')qk3Offer(false)}catch(e){}return r};
-(function(){if(typeof ONE==='undefined'||!ONE.finish)return;var f=ONE.finish;ONE.finish=function(){var q=typeof P!=='undefined'&&P&&P.qk3,r=f.apply(this,arguments);if(q)try{var h=document.querySelector('#pBody .done-screen h2');if(h)h.textContent=P.right>=P.cards.length?'3 for 3! 🎉':'3 more done 🎉';var om=$('oneMore');if(om)om.closest('.dblock').remove();qk3Offer(true)}catch(e){}return r}})();
+(function(){if(typeof ONE==='undefined'||!ONE.finish)return;var f=ONE.finish;ONE.finish=function(){var q=typeof P!=='undefined'&&P&&P.qk3,r=f.apply(this,arguments);if(q)try{var h=document.querySelector('#pBody .done-screen h2');if(h)h.textContent=P.right>=P.cards.length?'3 for 3!':'3 more done';var om=$('oneMore');if(om)om.closest('.dblock').remove();qk3Offer(true)}catch(e){}return r}})();
 /* ===== Control-room look: tokens, header, learn page ===== */
 /* Dark-only, flat, one amber accent. Everything is scoped to html.ctl, so Report, Legacy and Classic are untouched. */
 (function(){
@@ -30977,7 +30977,7 @@ else if(e.key==='?'){e.preventDefault();helpShow()}
   device:sv('<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>'),
   help:sv('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17v.5"/>')
  };
- var MAP=[[/🏆|🎖|👑|🏁|🥇/,'award'],[/🎁|🎉|🎆|🎊/,'gift'],[/🔒|🔓|🛡/,'lock'],[/⚠|❗|☢|👻/,'warn'],[/⚡|🚀/,'bolt'],[/📝|🗂|🖍|🔤|🧮|🔢|⚖/,'note'],[/✨|💡|🧠|🎨|🎬|🎮|⚔/,'star'],[/🎯|🔀/,'target'],[/⏱|⏰/,'clock'],[/📊/,'chart'],[/🔊|🔇/,'sound'],[/🔥/,'flame'],[/📱|🖥/,'device'],[/❓/,'help']];
+ var MAP=[[/🏆|🎖|👑|🏁|🥇/,'award'],[/🎁|🎉|🎆|🎊/,'gift'],[/🔒|🔓|🛡/,'lock'],[/🛟|✦/,'award'],[/⚠|❗|☢|👻/,'warn'],[/⚡|🚀/,'bolt'],[/📝|🗂|🖍|🔤|🧮|🔢|⚖/,'note'],[/✨|💡|🧠|🎨|🎬|🎮|⚔/,'star'],[/🎯|🔀/,'target'],[/⏱|⏰/,'clock'],[/📊/,'chart'],[/🔊|🔇/,'sound'],[/🔥/,'flame'],[/📱|🖥/,'device'],[/❓/,'help']];
  function svg(i){if(typeof i!=='string')return '<i></i>';if(/^\s*</.test(i))return i;for(var k=0;k<MAP.length;k++)if(MAP[k][0].test(i))return IC[MAP[k][1]];return '<i></i>'}
  try{var _t=toast;toast=function(icon,title,sub,snd){return _t.call(this,svg(icon),title,sub,snd)}}catch(e){if(window.console)console.error(e)}
 })();

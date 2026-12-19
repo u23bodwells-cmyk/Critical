@@ -1,4 +1,6 @@
-;ctx.textAlign='center';ctx.fillText('|'+LAB[i]+'⟩',x+w/2,base+16);if(n){ctx.fillStyle=CFP.t1;ctx.font='11px ui-monospace,monospace';ctx.fillText(res.c[i],x+w/2,base-hmax*f-5)}ctx.textAlign='left'}ctx.restore();return [bx,bw,base,hmax]}
+i=0;i<4;i++){var x=bx+i*bw+bw*0.2,w=bw*0.6,f=n?res.c[i]/n:0;if(pred){ctx.strokeStyle=CFP.rgba('t1',.45);ctx.setLineDash([4,3]);ctx.strokeRect(x,base-hmax*pred[i],w,hmax*pred[i]);ctx.setLineDash([])}
+    if(f>0){ctx.fillStyle=COL[i];ctx.globalAlpha=0.8;ctx.fillRect(x,base-hmax*f,w,hmax*f);ctx.globalAlpha=1}
+    ctx.fillStyle=COL[i];ctx.font='bold 13px ui-monospace,monospace';ctx.textAlign='center';ctx.fillText('|'+LAB[i]+'⟩',x+w/2,base+16);if(n){ctx.fillStyle=CFP.t1;ctx.font='11px ui-monospace,monospace';ctx.fillText(res.c[i],x+w/2,base-hmax*f-5)}ctx.textAlign='left'}ctx.restore();return [bx,bw,base,hmax]}
   /* what to show now: each one-qubit gate turns that qubit's arrow; CNOT and waiting blend the pair's state */
   function now(){if(!S.length)S=states(cfg);if(run&&run.ph==='ev'&&run.k<cfg.g.length){var k=run.k,u=Math.min(1,run.el/run.d),e=u<0.5?2*u*u:1-Math.pow(-2*u+2,2)/2,tok=cfg.g[k],a=S[k],b=S[k+1];
     if(tok!=='CX'&&tok!=='W'){var q=+tok[1],v=[arrowOf(a,0),arrowOf(a,1)];v[q]=rotv(v[q],AXIS[tok[0]],Math.PI*e);return {v:v,e:ent(a),hi:k}}
@@ -948,6 +950,4 @@ window.CFP=window.CFP||(function(){var P=null,V={acc:['--acc','#f0a63a'],t1:['--
   function glow(x,y,c,r,b){ctx.save();ctx.shadowColor=c;ctx.shadowBlur=b||12;ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();ctx.restore()}
   function label(p,t,col,font,al){var q=P(p);ctx.fillStyle=col;ctx.font=font||'12px ui-monospace,monospace';ctx.textAlign=al||'center';ctx.fillText(t,q[0],q[1]);ctx.textAlign='left'}
   function line(a,b,col,w,dash){var p=P(a),q=P(b);ctx.save();ctx.strokeStyle=col;ctx.lineWidth=w||1;if(dash)ctx.setLineDash(dash);ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(q[0],q[1]);ctx.stroke();ctx.restore()}
-  function arrowHead(a,b,col,sz){var p=P(a),q=P(b),dx=q[0]-p[0],dy=q[1]-p[1],L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,h=(sz||9)*q[3];ctx.save();ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(q[0]+ux*h*0.4,q[1]+uy*h*0.4);ctx.lineTo(q[0]-ux*h-uy*h*0.55,q[1]-uy*h+ux*h*0.55);ctx.lineTo(q[0]-ux*h+uy*h*0.55,q[1]-uy*h-ux*h*0.55);ctx.closePath();ctx.fill();ctx.restore()}
-  /* one analyser: a ring across the beam, its setting arrow, and the + and − lamps behind it */
-  functi
+  function arrowHead(a,b,col,sz){var p=P(a),q=P(b),dx=q[0]-p[0],dy=q[1]-p[1],L=Math.hypot(d

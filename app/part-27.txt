@@ -1,4 +1,6 @@
-on analyser(side,ang,who,ltr){var x=side*XA,pts=[],i;for(i=0;i<=64;i++){var t=i/64*2*Math.PI;pts.push(P([x,RR*Math.sin(t),RR*Math.cos(t)]))}
+x,dy)||1,ux=dx/L,uy=dy/L,h=(sz||9)*q[3];ctx.save();ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(q[0]+ux*h*0.4,q[1]+uy*h*0.4);ctx.lineTo(q[0]-ux*h-uy*h*0.55,q[1]-uy*h+ux*h*0.55);ctx.lineTo(q[0]-ux*h+uy*h*0.55,q[1]-uy*h-ux*h*0.55);ctx.closePath();ctx.fill();ctx.restore()}
+  /* one analyser: a ring across the beam, its setting arrow, and the + and − lamps behind it */
+  function analyser(side,ang,who,ltr){var x=side*XA,pts=[],i;for(i=0;i<=64;i++){var t=i/64*2*Math.PI;pts.push(P([x,RR*Math.sin(t),RR*Math.cos(t)]))}
    ctx.save();ctx.beginPath();pts.forEach(function(q,j){if(j)ctx.lineTo(q[0],q[1]);else ctx.moveTo(q[0],q[1])});ctx.closePath();ctx.fillStyle=CFP.rgba('acc',.10);ctx.fill();ctx.strokeStyle=CFP.rgba('t2',.85);ctx.lineWidth=2.2;ctx.stroke();ctx.restore();
    for(i=0;i<8;i++){var t2=i*45*D2R;line([x,RR*Math.sin(t2),RR*Math.cos(t2)],[x,RR*1.12*Math.sin(t2),RR*1.12*Math.cos(t2)],CFP.rgba('t2',.6),1.2)}
    var d=dir(side,ang),tp=[x,RR*0.95*d[1],RR*0.95*d[2]],bt=[x,-RR*0.95*d[1],-RR*0.95*d[2]];line(bt,[x,0,0],CFP.err,3);line([x,0,0],tp,CFP.acc,3.2);arrowHead([x,0,0],tp,CFP.acc,10);
@@ -1119,9 +1121,4 @@ var CASEV=(function(){
    function cnt(){wc.textContent=words(ta.value)+' words (at least '+min+')'}cnt();
    ta.oninput=function(){cnt();o.vdraft=ta.value;clearTimeout(ta._t);ta._t=setTimeout(save,600)};
    B.querySelector('.cfvsub').onclick=function(){var t=ta.value.trim(),n=words(t);if(n<min){msg.innerHTML='Keep writing: '+n+' of '+min+' words. Say what the answer is and which findings show it.';return}
-    if(o.vd)return open(c);var j=judge(c,t);o.vd={t:t,res:j.res,found:j.found,k:j.f,at:today(),wait:1,xp:XP.wrong};delete o.vdraft;save();try{addXP(XP.wrong)}catch(e){}
-    try{toast('⚖','Verdict delivered: +'+XP.wrong+' XP','Locked in')}catch(e){}open(c,{send:1})}}
-  B.querySelector('.cfvback').onclick=function(){CF.hub(c)};B.scrollTop=0}
-
- var css=document.createElement('style');css.textContent=`
-.cfgut{display:block;margin:10px 0 12px;font-size:13.5px;color:
+    if(o.vd)return open(c);var j=judge(c,t);o.vd={t:t,res:j.res,found:j.found,k:j.f,at:to

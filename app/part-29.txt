@@ -1,4 +1,6 @@
-});cs=cs.slice(0,10).map(function(c){return c[2]});
+l.cards||[]).forEach(function(c,ci){if(!c||'QNO'.indexOf(c.t)<0)return;var k=l.id+'#'+ci,e=(S.mem||{})[k],x=Object.assign({},c);x._key=k;x._src=L.u.title+' \u00b7 '+l.title;x._mem=1;cs.push([e?e[0]:-1,ci,x])});
+  if(!cs.length){toast('\ud83e\udde0','No questions in this lesson','Open it to go over it again','');return}
+  cs.sort(function(a,b){return a[0]-b[0]||a[1]-b[1]});cs=cs.slice(0,10).map(function(c){return c[2]});
   var before={};orbitData().stars.forEach(function(s){before[s.lid]=s.strength});V.prevStr=before;V.revLid=lid;invalidate();
   sessGo({title:'Review: '+l.title,icon:'\ud83e\udde0',doneTitle:'Reviewed',color:L.u.color,cards:cs,onDone:function(){invalidate();return 'It will stay in orbit longer now.'}})}
  var _cp=closePlayer;closePlayer=function(){var r=_cp.apply(this,arguments);try{if(V.prevStr&&PAGE==='orbit'){var old=V.prevStr;V.prevStr=null;invalidate();setTimeout(function(){after(old)},60)}else if(V.prevStr){V.prevStr=null}}catch(e){}return r};
@@ -564,7 +566,7 @@ else if(e.key==='?'){e.preventDefault();helpShow()}
   device:sv('<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>'),
   help:sv('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17v.5"/>')
  };
- var MAP=[[/🏆|🎖|👑|🏁|🥇/,'award'],[/🎁|🎉|🎆|🎊/,'gift'],[/🔒|🔓|🛡/,'lock'],[/⚠|❗|☢|👻/,'warn'],[/⚡|🚀/,'bolt'],[/📝|🗂|🖍|🔤|🧮|🔢|⚖/,'note'],[/✨|💡|🧠|🎨|🎬|🎮|⚔/,'star'],[/🎯|🔀/,'target'],[/⏱|⏰/,'clock'],[/📊/,'chart'],[/🔊|🔇/,'sound'],[/🔥/,'flame'],[/📱|🖥/,'device'],[/❓/,'help']];
+ var MAP=[[/🏆|🎖|👑|🏁|🥇/,'award'],[/🎁|🎉|🎆|🎊/,'gift'],[/🔒|🔓|🛡/,'lock'],[/🛟|✦/,'award'],[/⚠|❗|☢|👻/,'warn'],[/⚡|🚀/,'bolt'],[/📝|🗂|🖍|🔤|🧮|🔢|⚖/,'note'],[/✨|💡|🧠|🎨|🎬|🎮|⚔/,'star'],[/🎯|🔀/,'target'],[/⏱|⏰/,'clock'],[/📊/,'chart'],[/🔊|🔇/,'sound'],[/🔥/,'flame'],[/📱|🖥/,'device'],[/❓/,'help']];
  function svg(i){if(typeof i!=='string')return '<i></i>';if(/^\s*</.test(i))return i;for(var k=0;k<MAP.length;k++)if(MAP[k][0].test(i))return IC[MAP[k][1]];return '<i></i>'}
  try{var _t=toast;toast=function(icon,title,sub,snd){return _t.call(this,svg(icon),title,sub,snd)}}catch(e){if(window.console)console.error(e)}
 })();
