@@ -32,6 +32,10 @@
   H+'.cfgtro:empty:before{content:"FINAL";'+EY+'color:'+T3+'}',
   H+'.cfgtro.d:before{color:'+ACC+'}',
   H+'.cfvbadge,'+H+'.cfstamp{border-radius:'+R1+'}',
+  /* case widgets: controls and readouts on the tokens */
+  H+'.cfsl select,'+H+'.cfsgrow select,'+H+'.cfchsrc select{background:var(--s0,#0b0c0e);color:'+T1+';border:1px solid '+HL2+';border-radius:'+R1+';font-family:var(--mono,ui-monospace,monospace)}',
+  H+'.cfsl input[type=range],'+H+'.cfchsl input[type=range]{accent-color:'+ACC+'}',
+  H+'.cfsl b,'+H+'.cfchs b{font-family:var(--mono,ui-monospace,monospace);font-variant-numeric:tabular-nums;color:'+T1+'}',
   '@media (prefers-reduced-motion:reduce){'+H+'*{animation:none!important;transition:none!important}}'
  ].join('\n');
  var st=document.createElement('style');st.id='cf-console-css';st.textContent=css;document.head.appendChild(st);
