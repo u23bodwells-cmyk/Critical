@@ -100,7 +100,7 @@ window.CFP=window.CFP||(function(){var P=null,V={acc:['--acc','#f0a63a'],t1:['--
   cv.addEventListener('pointermove',function(e){if(!drag)return;yaw=drag[2]-(e.clientX-drag[0])*0.01;pitch=Math.max(-1.2,Math.min(1.3,drag[3]+(e.clientY-drag[1])*0.01))});
   function up(){drag=null}cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);cv.style.touchAction='none';
   setTimeout(function(){size();requestAnimationFrame(frame)},0);try{new ResizeObserver(size).observe(wrap)}catch(e){}
-  info.innerHTML='<b>Drag to rotate.</b> Each ball is one qubit: its arrow points to |0⟩ at the top, |1⟩ at the bottom, |+⟩ sideways. A short arrow means that qubit has no pure state of its own. The pink link shows entanglement. The bars at the bottom count the measurements, q₀ first.';
+  info.innerHTML='<b>Drag to rotate.</b> Each ball is one qubit: its arrow points to |0⟩ at the top, |1⟩ at the bottom, |+⟩ sideways. A short arrow means that qubit has no pure state of its own. The red link shows entanglement. The bars at the bottom count the measurements, q₀ first.';
   return {set:function(c){if(run)return;cfg={g:(c.g||[]).slice(),t:+c.t||0,T1:c.T1,T2:c.T2};S=states(cfg);dots=[];res=null;tally()},ghost:function(v){ghost=v},
    fire:function(N,done){if(run)return;S=states(cfg);dots=[];res={c:[0,0,0,0],n:0};tally();run={N:N||200,made:0,el:0,ph:'ev',k:0,d:cfg.g[0]==='W'?1.8:0.85,ME:2.2,p:probs(cfg),last:performance.now(),done:done};step()},
    busy:function(){return !!run},say:function(h){info.innerHTML=h},state:function(){return cur}}}
