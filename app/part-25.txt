@@ -1,3 +1,6 @@
+a + b = 0.6 + 0.4i.','|z|² = (real part)² + (imaginary part)².'],e:'|0.6 + 0.4i|² = 0.36 + 0.16 = 0.52. At 90° the arrows are perpendicular, so the squares just add: no interference. That\'s why the reading at 90° (512) is close to 360 + 160 = 520.'},
+  {k:'fit',tag:'DATA',p:'The reading should follow I = 1000 × |a + b e<sup>iφ</sup>|² = 1000(a² + b² + 2ab cos φ). Find the two amplitude sizes a and b that fit the receiver\'s data.',
+   par:[['a','amplitude a (route A)',0,1,0.01,0.5,2],['b','amplitude b (route B)',0,1,0.01,0.2,2]],
    f:function(x,P){return 1000*(P.a*P.a+P.b*P.b+2*P.a*P.b*Math.cos(x*Math.PI/180))},data:D1,x0:0,x1:360,y0:0,y1:1100,xl:'phase shift φ (°)',yl:'reading',tol:0.025,
    save:[['a','Amplitude of route A',''],['b','Amplitude of route B','']],
    hints:['At φ = 0 the arrows line up: 1000(a + b)² ≈ 1000, so a + b ≈ 1.','At φ = 180° they oppose: 1000(a − b)² ≈ 40, so a − b ≈ 0.2.'],
@@ -934,4 +937,4 @@ CASE({id:'qm5',track:'qm',level:5,code:'QM-05',title:'The Frontier Proposal',
    model:svg(ballSvg(160,100,80)+'<text x="150" y="12" '+TX+'>|0⟩</text><text x="150" y="198" '+TX+'>|1⟩</text>'+dot(240,100,'#7ef9ff','|+⟩ (pure)',246,90)+dot(160,100,'#ff5fa2','50/50 mixture',96,122)+arr(160,100,224,100,'#ffb547')+dot(224,100,'#ffb547','',0,0)+'<text x="186" y="142" '+TX+' fill="#ffb547">source: r = 0.8</text>'),
    tips:['Pure states live on the surface; the perfect |+⟩ is on the equator, on the x axis.','The 50/50 mixture is the centre: no arrow at all.','The source is on the way between: an arrow 0.8 long, still pointing along x.']},
   {k:'explain',tag:'THEORY',title:'Superposition or mixture?',p:'Write the panel\'s verdict on Claim A. Explain the difference between a superposition and a mixture, how the counts and the phase sweep show which the source makes, and what its purity tells you.',min:80,
-   c:[['A superposition has off-diagonal coherences; a mixture has none',['coheren','off-diagonal'],{all:['superposition|pure|coherent','mixture|mixed|mix|ensemble|statistical|coin|random','coheren|off diagonal|phase|phases|interference|no']}],['Measuring along z can\'t tell them apart; measuring along x can',['along x','along z','+/−','x basis'],{all:['z|up down|one direction|same axis','x|other direction|different direction|sideways|another axis|other axis','tell|tells|distinguish|difference|apart|differ']}],['The density matrix describes pure a
+   c:[['A superp

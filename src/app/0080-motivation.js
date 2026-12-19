@@ -114,4 +114,4 @@ function BADGES(){var dc=doneCount('all'),st=S.st,a=[
  bdg('m4','⏱️','Beat the xenon','Pass control room mission 4',function(){return [S.missions.m4?1:0,1]},'#D85A30')]);return a}
 function checkBadges(quiet){var nw=[];BADGES().forEach(function(b){if(S.badges[b.id])return;var p=b.prog();if(p[0]>=p[1]){S.badges[b.id]=today();nw.push(b)}});
  if(nw.length){save();if(P&&P.newBadges)P.newBadges=P.newBadges.concat(nw);
-  if(!quiet){nw.forEach(function(b){toast('<span class="tb" style="background:'+b.col+'">'+b.ic+'</span>','Badge earned: '+b.name,b.desc,'badge')});try{confetti()}catch(e){}}}return nw}
+  if(!quiet){nw.forEach(function(b){toast('<span class="tb" style="background:'+b.col+'">'+(window.glyph&&(glyph(b.id)||glyph('award'))||b.ic)+'</span>','Badge earned: '+b.name,b.desc,'badge')});try{confetti()}catch(e){}}}return nw}

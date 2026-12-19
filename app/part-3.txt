@@ -1,4 +1,5 @@
-ent('div');e.className='pldr';e.innerHTML='<input type="time" step="300" aria-label="Start time"><input type="text" maxlength="40" aria-label="What you do"><button class="pldel" type="button" aria-label="Remove this row">✕</button>';
+ you save. If you get home late, the first part still moves later by itself.';
+   editing.forEach(function(r,i){var e=document.createElement('div');e.className='pldr';e.innerHTML='<input type="time" step="300" aria-label="Start time"><input type="text" maxlength="40" aria-label="What you do"><button class="pldel" type="button" aria-label="Remove this row">✕</button>';
     var ti=e.querySelector('[type=time]'),tx=e.querySelector('[type=text]');ti.value=r[0];tx.value=r[1];ti.oninput=function(){r[0]=ti.value};tx.oninput=function(){r[1]=tx.value};
     e.querySelector('.pldel').onclick=function(){editing.splice(i,1);paintDay()};L.appendChild(e)});
    var er=document.createElement('p');er.className='plderr';er.hidden=true;L.appendChild(er);
@@ -379,7 +380,7 @@ var REW=(function(){
   else if(k==='fx')ic='<span class="rwdots">'+FXC[v][1].map(function(c){return '<i style="background:'+c+'"></i>'}).join('')+'</span>';
   else ic='<svg class="rwico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+ICO[v]+'</svg>';
   var sub=!ok?need(u):k==='ex'?(eq?'On: tap to hide':'Tap to show'):(eq?'Using this':'Tap to use');
-  return '<button type="button" class="rwit'+(ok?(eq?' on':''):' lock')+'"'+(ok?' data-k="'+k+'" data-v="'+v+'"':' aria-disabled="true"')+'>'+ic+'<span class="rwt"><b>'+(ok?'':'🔒 ')+nm+'</b><span>'+sub+'</span></span></button>'}
+  return '<button type="button" class="rwit'+(ok?(eq?' on':''):' lock')+'"'+(ok?' data-k="'+k+'" data-v="'+v+'"':' aria-disabled="true"')+'>'+ic+'<span class="rwt"><b>'+(ok?'':glyph('lock'))+nm+'</b><span>'+sub+'</span></span></button>'}
  function card(){var r=R();check();var st=streak(),m=mult(st),k=ymdL(),f=PLAN.fullInfo(),wm=PLAN.wkMins(),ms=MS(),cw=r.wk.k===PLAN.wkKey(),nx=ms.filter(function(x){return wm<x[0]})[0],lk=r.look;
   var h='<div class="card rwcard" id="rwCard"><h2>Rewards</h2><p class="note" style="font-size:15px">The more Critical you do, the more you get: bonus XP for doing your whole plan, and colours and power station extras to unlock.</p>'+
    '<div class="stats"><div class="stat"><p>Plan streak</p><b>'+st+' day'+(st===1?'':'s')+'</b><span class="small">'+(m>1?'×'+m+' XP on lessons':'3 in a row for ×1.1 XP')+'</span></div>'+
@@ -2139,5 +2140,4 @@ Q(`At very low power, the source range reading flickers up and down. Is the reac
 Q(`Near criticality, why do operators wait and average count rates over longer periods?`,['To give the detector time to warm up, so its readings become steady and accurate enough to trust','Longer counts give more total counts, so random scatter is smaller relative to the reading','Because the reactor gets hotter near criticality, so the counts drift','The turbine needs time to speed up before the count rate can be read'],1,`A 100 s count gives 100 times more counts than a 1 s count, so the relative scatter is 10 times smaller.`)])
 ]});
 
-U({id:'energy',title:'Energy and matter',icon:'E',color:'#378ADD',desc:'Energy and power, collisions and momentum, and E = mc².',lessons:[
-L('e1','Energy, work and power',8,[
+U({id:'energy',title:'Energy 

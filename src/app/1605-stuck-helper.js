@@ -31,9 +31,9 @@ function gdPlan(q){if(q.gd&&q.gd.length)return q.gd;
 /* run guided mode inside host. o.onDone() is called once the last step is right. */
 function gdRun(host,q,o){o=o||{};var plan=gdPlan(q),i=0,tries=0,total=plan.length;host.innerHTML='';
  var box=el('div','gd',null,host),hd=el('div','gdhd',null,box),dn=el('ol','gddone',null,box),stp=el('div','gdstep',null,box);
- function head(){hd.innerHTML='🪜 Step by step <span class="gdn">'+Math.min(i+1,total)+' of '+total+'</span><span class="gddots">'+plan.map(function(_,k){return '<i class="'+(k<i?'on':k===i?'now':'')+'"></i>'}).join('')+'</span>'}
+ function head(){hd.innerHTML=glyph('steps')+' Step by step <span class="gdn">'+Math.min(i+1,total)+' of '+total+'</span><span class="gddots">'+plan.map(function(_,k){return '<i class="'+(k<i?'on':k===i?'now':'')+'"></i>'}).join('')+'</span>'}
  function T(f){try{f()}catch(e){}}
- function why(s){return s.why?'<div class="gdwhy"><b>💡 Why:</b> '+s.why+'</div>':''}
+ function why(s){return s.why?'<div class="gdwhy"><b>'+glyph('bulb')+' Why:</b> '+s.why+'</div>':''}
  function ok(s,shown){T(function(){sfx('right')});dn.insertAdjacentHTML('beforeend','<li>✓ '+(shown||'')+'</li>');i++;tries=0;if(i>=total)win();else setTimeout(step,450)}
  function step(){var s=plan[i];head();stp.innerHTML='';stp.className='gdstep';void stp.offsetWidth;
   T(function(){stp.scrollIntoView({block:'nearest',behavior:'smooth'})});
@@ -43,15 +43,15 @@ function gdRun(host,q,o){o=o||{};var plan=gdPlan(q),i=0,tries=0,total=plan.lengt
     if(k===s.a){b.classList.add('right');bs.forEach(function(x){x.disabled=true});fb.className='gdfb ok';fb.innerHTML='Yes, that\'s the one.';ok(s,'Picked the right one')}
     else{tries++;b.disabled=true;b.classList.add('wrong');fb.className='gdfb meh';fb.innerHTML='Not that one. That\'s fine: now you know which it is.';wb.innerHTML=why(s);var left=bs.filter(function(x){return !x.disabled});if(left.length===1)left[0].classList.add('gdpick')}}});return}
   var ln=el('div','gdline',null,stp);stp.insertBefore(ln,fb);if(s.pre)el('span','',s.pre,ln);var inp=el('input','numin',null,ln);inp.type='text';inp.setAttribute('inputmode','decimal');inp.setAttribute('autocomplete','off');inp.setAttribute('aria-label','Step '+(i+1)+' answer');if(s.post)el('span','',s.post,ln);
-  var bb2=el('div','gdbtns',null,stp);stp.insertBefore(bb2,fb);var cb=btn(bb2,'Check',chk,'pri'),hb=btn(bb2,'💡 Hint',function(){wb.innerHTML=why(s);hb.style.display='none'});if(!s.why)hb.style.display='none';
+  var bb2=el('div','gdbtns',null,stp);stp.insertBefore(bb2,fb);var cb=btn(bb2,'Check',chk,'pri'),hb=btn(bb2,'Hint',function(){wb.innerHTML=why(s);hb.style.display='none'});if(!s.why)hb.style.display='none';
   inp.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();e.stopPropagation();chk()}};T(function(){inp.focus({preventScroll:true})});
   function chk(){var r=gdOK(inp.value,s.a,s.tol);if(r.nan){fb.className='gdfb meh';fb.innerHTML='Type a number here, like 25 or 0.5.';return}
    if(r.ok){inp.disabled=true;inp.className='numin ok';cb.disabled=true;hb.style.display='none';fb.className='gdfb ok';fb.innerHTML='✓ '+(r.tip||'Yes!');ok(s,(s.pre||'')+'<b>'+(typeof fxN==='function'?fxN(s.a):s.a)+'</b>'+(s.post||''));return}
    tries++;inp.className='numin meh';var sl='';T(function(){sl=r.near||numSlip(r.v,s.a)});
    if(tries>=3){fb.className='gdfb meh';fb.innerHTML='Here it is: <b>'+(typeof fxN==='function'?fxN(s.a):s.a)+'</b>. Type it in and carry on. Seeing it worked out is how this sticks.';wb.innerHTML=why(s);hb.style.display='none'}
    else if(tries===2){fb.className='gdfb meh';fb.innerHTML=(sl?sl+' ':'Not yet. ')+'Here\'s the reason for this step: have another go with it.';wb.innerHTML=why(s);hb.style.display='none'}
-   else{fb.className='gdfb meh';fb.innerHTML=sl||'Not quite yet. Tap <b>💡 Hint</b> for the reason behind this step.'}
+   else{fb.className='gdfb meh';fb.innerHTML=sl||'Not quite yet. Tap <b>Hint</b> for the reason behind this step.'}
    T(function(){inp.select()})}}
- function win(){head();stp.innerHTML='<div class="gdwin"><div class="gdbig">🎉</div><b>You did it!</b><span>'+(o.winMsg||'Every step, done by you. That\'s exactly how it works.')+'</span></div>';T(function(){sfx('done')});T(function(){stp.scrollIntoView({block:'center',behavior:'smooth'})});
+ function win(){head();stp.innerHTML='<div class="gdwin"><div class="gdbig">'+glyph('done')+'</div><b>You did it!</b><span>'+(o.winMsg||'Every step, done by you. That\'s exactly how it works.')+'</span></div>';T(function(){sfx('done')});T(function(){stp.scrollIntoView({block:'center',behavior:'smooth'})});
   T(function(){var r=box.getBoundingClientRect();if(window.NEO&&NEO.burst)NEO.burst(r.left+r.width/2,r.top+30,{n:24})});if(o.onDone)T(o.onDone)}
  step();return {plan:plan}}

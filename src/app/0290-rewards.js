@@ -67,7 +67,7 @@ var REW=(function(){
   else if(k==='fx')ic='<span class="rwdots">'+FXC[v][1].map(function(c){return '<i style="background:'+c+'"></i>'}).join('')+'</span>';
   else ic='<svg class="rwico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+ICO[v]+'</svg>';
   var sub=!ok?need(u):k==='ex'?(eq?'On: tap to hide':'Tap to show'):(eq?'Using this':'Tap to use');
-  return '<button type="button" class="rwit'+(ok?(eq?' on':''):' lock')+'"'+(ok?' data-k="'+k+'" data-v="'+v+'"':' aria-disabled="true"')+'>'+ic+'<span class="rwt"><b>'+(ok?'':'🔒 ')+nm+'</b><span>'+sub+'</span></span></button>'}
+  return '<button type="button" class="rwit'+(ok?(eq?' on':''):' lock')+'"'+(ok?' data-k="'+k+'" data-v="'+v+'"':' aria-disabled="true"')+'>'+ic+'<span class="rwt"><b>'+(ok?'':glyph('lock'))+nm+'</b><span>'+sub+'</span></span></button>'}
  function card(){var r=R();check();var st=streak(),m=mult(st),k=ymdL(),f=PLAN.fullInfo(),wm=PLAN.wkMins(),ms=MS(),cw=r.wk.k===PLAN.wkKey(),nx=ms.filter(function(x){return wm<x[0]})[0],lk=r.look;
   var h='<div class="card rwcard" id="rwCard"><h2>Rewards</h2><p class="note" style="font-size:15px">The more Critical you do, the more you get: bonus XP for doing your whole plan, and colours and power station extras to unlock.</p>'+
    '<div class="stats"><div class="stat"><p>Plan streak</p><b>'+st+' day'+(st===1?'':'s')+'</b><span class="small">'+(m>1?'×'+m+' XP on lessons':'3 in a row for ×1.1 XP')+'</span></div>'+

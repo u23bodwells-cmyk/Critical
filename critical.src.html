@@ -1202,7 +1202,7 @@ function rQ(c,b){var ty=P.mode!=='test'&&!c._mcNow&&!c._auto?typeSpec(c):null;if
  order.forEach(function(k){var o=document.createElement('button');o.className='opt';o.innerHTML=c.o[k];box.appendChild(o);btns[k]=o;o.onclick=function(){if(lock||o.disabled)return;sel=k;for(var j in btns)btns[j].classList.toggle('sel',+j===k);mainBtn('Check',check,false)}});
  mainBtn('Check',check,true);
  P.hintCan=function(){return !lock&&c.o.filter(function(_,i){return i!==c.a&&!btns[i].disabled}).length>=2};P.hintFn=function(){if(!P.hintCan())return '';var w=shuffle(c.o.map(function(_,i){return i}).filter(function(i){return i!==c.a&&!btns[i].disabled})),x=w.slice(1);x.forEach(function(i){btns[i].disabled=true;btns[i].classList.remove('sel');btns[i].classList.add('xout');if(sel===i)sel=-1});mainBtn('Check',check,sel<0);return 'I\'ve crossed out '+(x.length===1?'a wrong answer':x.length+' wrong answers')+'. It\'s one of the two left.'};
- function check(){if(sel<0)return;if(sel===c.a){lock=true;btns[sel].classList.remove('sel','gdpick');btns[sel].classList.add('right');var was=P.st.tries;gotRight(c);if(was>=2&&P.mode!=='test'){P.combo=Math.max(P.combo||0,P.st.cb||0);showCombo(true);skipBtn(null);foot('ok','🎉 You got there!','<div>That\'s it. It\'ll come back in Review so it sticks.</div>'+(c.e?'<details class="gdx"><summary>Why?</summary>'+c.e+'</details>':''))}else foot('ok',praise(),c.e?'<div>'+c.e+'</div>':'');mainBtn('Continue',nextCard)}
+ function check(){if(sel<0)return;if(sel===c.a){lock=true;btns[sel].classList.remove('sel','gdpick');btns[sel].classList.add('right');var was=P.st.tries;gotRight(c);if(was>=2&&P.mode!=='test'){P.combo=Math.max(P.combo||0,P.st.cb||0);showCombo(true);skipBtn(null);foot('ok','You got there!','<div>That\'s it. It\'ll come back in Review so it sticks.</div>'+(c.e?'<details class="gdx"><summary>Why?</summary>'+c.e+'</details>':''))}else foot('ok',praise(),c.e?'<div>'+c.e+'</div>':'');mainBtn('Continue',nextCard)}
   else{P.st.tries++;if(P.st.tries===1){P.st.cb=P.combo||0;gotWrong(c)}btns[sel].classList.remove('sel');btns[sel].classList.add('wrong');btns[sel].disabled=true;sel=-1;
    if(P.st.tries>=2&&P.mode!=='test'){/* stuck: narrow it down instead of a wall of red. You still finish by picking the right one. */
     P.combo=Math.max(P.combo||0,P.st.cb||0);showCombo(false);var left=c.o.map(function(_,i){return i}).filter(function(i){return i!==c.a&&!btns[i].disabled});shuffle(left).slice(1).forEach(function(i){btns[i].disabled=true;btns[i].classList.add('gdout')});
@@ -1295,7 +1295,7 @@ function rN(c,b){P.asked++;var p=document.createElement('div');p.className='qpro
  function check(){var v=parseNum(inp.value);if(isNaN(v)){foot('no','That isn\'t a number','<div>Try something like 0.25, 420 or 3e-5.</div>');return}
   var tol=c.tol==null?0.02:c.tol,jj=numJudge(inp.value,c.a,tol,{prompt:c.p,nearUsed:P.st.near||P.st.tries}),ok=jj.ok;
   if(jj.near){P.st.near=1;inp.style.borderColor='var(--amber)';foot('no','Nearly!','<div>'+jj.near+' This one doesn\'t count against you.</div>');mainBtn('Check',check,false);return}
-  if(ok){inp.disabled=true;inp.style.borderColor='var(--good-line)';var was=P.st.tries;gotRight(c);if(was>=2&&P.mode!=='test'){P.combo=Math.max(P.combo||0,P.st.cb||0);showCombo(true);skipBtn(null);foot('ok','🎉 You got there!','<div>It\'ll come back in Review so it sticks.</div>'+(c.e?'<details class="gdx"><summary>Why?</summary>'+c.e+'</details>':''))}else foot('ok',praise(),c.e?'<div>'+c.e+'</div>':'');if(jj.tip)$('pFb').insertAdjacentHTML('beforeend','<div class="fmtip">✓ Right! '+jj.tip+'</div>');mainBtn('Continue',nextCard)}
+  if(ok){inp.disabled=true;inp.style.borderColor='var(--good-line)';var was=P.st.tries;gotRight(c);if(was>=2&&P.mode!=='test'){P.combo=Math.max(P.combo||0,P.st.cb||0);showCombo(true);skipBtn(null);foot('ok','You got there!','<div>It\'ll come back in Review so it sticks.</div>'+(c.e?'<details class="gdx"><summary>Why?</summary>'+c.e+'</details>':''))}else foot('ok',praise(),c.e?'<div>'+c.e+'</div>':'');if(jj.tip)$('pFb').insertAdjacentHTML('beforeend','<div class="fmtip">✓ Right! '+jj.tip+'</div>');mainBtn('Continue',nextCard)}
   else{P.st.tries++;if(P.st.tries===1){P.st.cb=P.combo||0;gotWrong(c)}inp.style.borderColor='var(--amber)';if(P.st.tries>=2){P.combo=Math.max(P.combo||0,P.st.cb||0);showCombo(false);inp.disabled=true;foot('no','The answer is '+fmtAns(c.a)+(c.u?' '+c.u:''),(c.e?'<div>'+c.e+'</div>':'')+EASE.revNote(c));mainBtn('Continue',nextCard);if(typeof rescueOffer==='function')rescueOffer(c)}else{var hint=numSlip(v,c.a)||(Math.abs(v)>0&&Math.abs(c.a)>0&&Math.abs(Math.log10(Math.abs(v/c.a))-Math.round(Math.log10(Math.abs(v/c.a))))<0.02&&Math.round(Math.log10(Math.abs(v/c.a)))!==0?'Check your powers of ten.':(c.hint||'Check your working and try again.'));foot('no',EASE.gentle(),'<div>'+hint+'</div>');mainBtn('Check',check,false)}}}}
 function rW(c,b){if(c.p){var p=document.createElement('div');p.className='qprompt';p.style.fontSize='18px';p.innerHTML=c.p;b.appendChild(p)}var box=document.createElement('div');box.className='w';b.appendChild(box);
  var inst=null;try{inst=WIDGETS[c.w](box,c.par,{color:P.color})||{}}catch(e){box.innerHTML='<p class="small">This interactive couldn\'t load ('+e.message+').</p>';inst={};if(window.console)console.error(e)}
@@ -1487,7 +1487,7 @@ function BADGES(){var dc=doneCount('all'),st=S.st,a=[
  bdg('m4','⏱️','Beat the xenon','Pass control room mission 4',function(){return [S.missions.m4?1:0,1]},'#D85A30')]);return a}
 function checkBadges(quiet){var nw=[];BADGES().forEach(function(b){if(S.badges[b.id])return;var p=b.prog();if(p[0]>=p[1]){S.badges[b.id]=today();nw.push(b)}});
  if(nw.length){save();if(P&&P.newBadges)P.newBadges=P.newBadges.concat(nw);
-  if(!quiet){nw.forEach(function(b){toast('<span class="tb" style="background:'+b.col+'">'+b.ic+'</span>','Badge earned: '+b.name,b.desc,'badge')});try{confetti()}catch(e){}}}return nw}
+  if(!quiet){nw.forEach(function(b){toast('<span class="tb" style="background:'+b.col+'">'+(window.glyph&&(glyph(b.id)||glyph('award'))||b.ic)+'</span>','Badge earned: '+b.name,b.desc,'badge')});try{confetti()}catch(e){}}}return nw}
 /* ===== Career ladders: seven routes through a nuclear station. Chief Nuclear Officer needs everything. ===== */
 var LAD=(function(){
  var SR_TOTAL=32;
@@ -1538,7 +1538,7 @@ var LAD=(function(){
  function reqHTML(q){var f=Math.min(1,q.v/q.n);return '<div class="ladreq"><div class="lrt"><span>'+q.t+'</span><b>'+fmtInt(Math.min(q.v,q.n))+'/'+fmtInt(q.n)+'</b></div><div class="lvlbar"><div style="width:'+(f*100)+'%"></div></div></div>'}
  function card(){var D=data(),s=sel(),L0=all().filter(function(l){return l.id===s})[0],a=at(L0,D),R=a.R,tp=topped(D);
   var h='<div class="card" id="ladCard"><h2>Career ladders <span class="note" style="font-weight:400">'+tp+' of '+LIST.length+' topped</span></h2><p class="note" style="font-size:15px">Seven routes through a nuclear station. Each one tracks a different part of your work. Top all six to go for Chief Nuclear Officer.</p><div class="ladtabs" role="tablist">';
-  all().forEach(function(l){var x=at(l,D);h+='<button type="button" role="tab" class="ladtab'+(l.id===s?' on':'')+(l.id==='cno'?' cno':'')+'" data-lad="'+l.id+'" aria-selected="'+(l.id===s)+'"><span class="li">'+l.ic+'</span><span class="ln">'+l.name+'</span><span class="lp">'+(x.i+1)+'/'+x.R.length+'</span></button>'});
+  all().forEach(function(l){var x=at(l,D);h+='<button type="button" role="tab" class="ladtab'+(l.id===s?' on':'')+(l.id==='cno'?' cno':'')+'" data-lad="'+l.id+'" aria-selected="'+(l.id===s)+'"><span class="li">'+(window.glyph&&glyph(l.id)||l.ic)+'</span><span class="ln">'+l.name+'</span><span class="lp">'+(x.i+1)+'/'+x.R.length+'</span></button>'});
   h+='</div><div class="ladbody" style="--lc:'+(L0.id==='cno'?'#c9a227':L0.col)+'"><p class="ladp">'+L0.p+'</p>';
   if(L0.id==='cno'){var E=everything(D);h+='<div class="ladall"><div class="lrt"><span>Everything done</span><b>'+E.pct+'%</b></div><div class="lvlbar gold"><div style="width:'+E.pct+'%"></div></div><details><summary>See everything that\'s left</summary><div class="ladlist">'+E.parts.map(function(q){var ok=q.v>=q.n;return '<div class="'+(ok?'ok':'')+'"><span>'+(ok?'✓':'○')+'</span><span>'+q.t+'</span><b>'+fmtInt(Math.min(q.v,q.n))+'/'+fmtInt(q.n)+'</b></div>'}).join('')+'</div></details></div>'}
   h+='<ol class="ladder">'+R.map(function(r,i){var cur=i===a.i,dn=i<a.i,nx=i===a.i+1;return '<li class="'+(cur?'cur':dn?'done':'')+'">'+(L0.id==='ops'?rankEmblem(i,44):emblem(L0,i,R.length,44))+'<div class="lb"><div><b>'+r.n+'</b>'+(r.req.length===1&&!cur?' <span class="note">'+fmtInt(r.req[0].n)+' '+(L0.id==='ops'?'XP':r.req[0].t)+'</span>':'')+(cur?' <span class="youare">You are here</span>':'')+'</div><p>'+r.i+'</p>'+(nx?'<div class="ladnext"><span class="note">To get here:</span>'+r.req.map(reqHTML).join('')+'</div>':'')+'</div></li>'}).join('')+'</ol></div></div>';
@@ -1553,7 +1553,7 @@ var LAD=(function(){
 (function(){var cb=checkBadges;checkBadges=function(q){var r=cb(q);try{LAD.check()}catch(e){}return r}})();
 setInterval(function(){try{LAD.check()}catch(e){}},30000);
 try{window.LAD=LAD}catch(e){}
-function badgeTile(b,earned){var p=b.prog(),f=Math.min(1,p[0]/p[1]);return '<div class="badge'+(earned?' got':'')+'"><div class="bic" style="'+(earned?'background:'+b.col:'')+'">'+b.ic+'</div><div class="bn">'+b.name+'</div><div class="bd">'+b.desc+'</div>'+(earned?'<div class="bdate">Earned '+niceDay(S.badges[b.id])+'</div>':'<div class="bbar"><div style="width:'+(f*100)+'%"></div></div><div class="bdate">'+Math.min(p[0],p[1])+'/'+p[1]+'</div>')+'</div>'}
+function badgeTile(b,earned){var p=b.prog(),f=Math.min(1,p[0]/p[1]);return '<div class="badge'+(earned?' got':'')+'"><div class="bic" style="'+(earned?'background:'+b.col:'')+'">'+(window.glyph&&(glyph(b.id)||glyph('award'))||b.ic)+'</div><div class="bn">'+b.name+'</div><div class="bd">'+b.desc+'</div>'+(earned?'<div class="bdate">Earned '+niceDay(S.badges[b.id])+'</div>':'<div class="bbar"><div style="width:'+(f*100)+'%"></div></div><div class="bdate">'+Math.min(p[0],p[1])+'/'+p[1]+'</div>')+'</div>'}
 function niceDay(s){var d=dayDiff(s,today());if(d<=0)return 'today';if(d===1)return 'yesterday';var p=String(s).split('-');return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString('en-GB',{day:'numeric',month:'short'})}
 
 /* ----- toasts and level-up ----- */
@@ -3490,7 +3490,7 @@ var STUDY=(function(){
  '.stbanner{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));z-index:3002;width:min(440px,calc(100% - 32px));background:var(--panel);color:var(--text);border:2px solid var(--accent);border-radius:16px;padding:12px 14px;box-shadow:0 8px 30px rgba(0,0,0,.25);display:flex;gap:10px;align-items:center}.stbanner p{flex:1;margin:0;font-size:14px}.stbanner{flex-wrap:wrap}.stbanner p{flex:1 1 100%;padding-right:30px}.stbanner .stx{position:absolute;top:8px;right:8px}';
  document.head.appendChild(css);
  var sh=document.createElement('div');sh.className='stsheet';
- sh.innerHTML='<div class="stbox" role="dialog" aria-modal="true" aria-label="Study timer"><div class="sthd"><b>Study timer</b><button class="stx" type="button" aria-label="Close">✕</button></div>'+
+ sh.innerHTML='<div class="stbox" role="dialog" aria-modal="true" aria-label="Study timer"><div class="sthd"><b>Study timer</b><button class="stx" type="button" aria-label="Close">'+glyph('x')+'</button></div>'+
   '<div class="stro"><div><span>Today</span><b data-k="today"></b></div><div><span>This week</span><b data-k="week"></b></div><div><span>Streak</span><b data-k="streak"></b></div></div>'+
   '<div class="stclock" aria-live="off">00:00:00</div>'+
   '<div class="strow"><input type="text" id="stTopic" maxlength="80" placeholder="What are you studying? e.g. Reactor kinetics"></div>'+
@@ -3572,7 +3572,7 @@ var STUDY=(function(){
  function banner(t){var old=document.querySelector('.stbanner');if(old)old.remove();var b=document.createElement('div');b.className='stbanner';b.setAttribute('role','status');b.innerHTML='<p>'+esc(t)+'</p>';
   var g=document.createElement('button');g.className='stbtn alt';g.type='button';var usePlan=typeof PLAN!=='undefined'&&PLAN.todayLeft&&PLAN.todayLeft()&&!PLAN.running();g.textContent=usePlan?'Start today\'s plan':'Start timer';g.onclick=function(){b.remove();if(usePlan){PLAN.start();return}open();if(!st.run)$('[data-a=go]').click()};
   var q1=document.createElement('button');q1.className='stbtn alt';q1.type='button';q1.textContent='Just one question';q1.onclick=function(){b.remove();if(typeof ONE!=='undefined')ONE.start()};
-  var x=document.createElement('button');x.className='stx';x.type='button';x.setAttribute('aria-label','Dismiss');x.textContent='✕';x.onclick=function(){b.remove()};b.appendChild(q1);b.appendChild(g);b.appendChild(x);document.body.appendChild(b)}
+  var x=document.createElement('button');x.className='stx';x.type='button';x.setAttribute('aria-label','Dismiss');x.innerHTML=glyph('x');x.onclick=function(){b.remove()};b.appendChild(q1);b.appendChild(g);b.appendChild(x);document.body.appendChild(b)}
  setInterval(check,60000);setTimeout(check,4000);
  writeFile(false);
  return {open:open,state:function(){return st},payload:payload,check:check,refresh:function(){try{adopt(localStorage.getItem(KEY))}catch(_){}},start:function(t){if(st.run)return false;var n0=Date.now();st.run={at:n0,t:t||'',c:new Date(n0).toISOString()};keep();startTick();return true},stop:function(){if(st.run)$('[data-a=go]').click()}};
@@ -4846,7 +4846,7 @@ var REW=(function(){
   else if(k==='fx')ic='<span class="rwdots">'+FXC[v][1].map(function(c){return '<i style="background:'+c+'"></i>'}).join('')+'</span>';
   else ic='<svg class="rwico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+ICO[v]+'</svg>';
   var sub=!ok?need(u):k==='ex'?(eq?'On: tap to hide':'Tap to show'):(eq?'Using this':'Tap to use');
-  return '<button type="button" class="rwit'+(ok?(eq?' on':''):' lock')+'"'+(ok?' data-k="'+k+'" data-v="'+v+'"':' aria-disabled="true"')+'>'+ic+'<span class="rwt"><b>'+(ok?'':'🔒 ')+nm+'</b><span>'+sub+'</span></span></button>'}
+  return '<button type="button" class="rwit'+(ok?(eq?' on':''):' lock')+'"'+(ok?' data-k="'+k+'" data-v="'+v+'"':' aria-disabled="true"')+'>'+ic+'<span class="rwt"><b>'+(ok?'':glyph('lock'))+nm+'</b><span>'+sub+'</span></span></button>'}
  function card(){var r=R();check();var st=streak(),m=mult(st),k=ymdL(),f=PLAN.fullInfo(),wm=PLAN.wkMins(),ms=MS(),cw=r.wk.k===PLAN.wkKey(),nx=ms.filter(function(x){return wm<x[0]})[0],lk=r.look;
   var h='<div class="card rwcard" id="rwCard"><h2>Rewards</h2><p class="note" style="font-size:15px">The more Critical you do, the more you get: bonus XP for doing your whole plan, and colours and power station extras to unlock.</p>'+
    '<div class="stats"><div class="stat"><p>Plan streak</p><b>'+st+' day'+(st===1?'':'s')+'</b><span class="small">'+(m>1?'×'+m+' XP on lessons':'3 in a row for ×1.1 XP')+'</span></div>'+
@@ -21221,14 +21221,14 @@ function rS(c,b){var u=UNITS[P.ui],l=u.lessons[P.li],hk=(typeof HOOKS!=='undefin
 /* ---- the end: did the lesson answer your question? ---- */
 function askAbout(q){var b=document.querySelector('#player.open .pask')||document.querySelector('.askpill');if(!b)return;b.click();setTimeout(function(){var t=document.querySelector('.asksheet textarea');if(t){t.value=q;try{t.focus()}catch(e){}}},150)}
 function rZ(c,b){var l=UNITS[P.ui].lessons[P.li],mq=lxGet().myq[l.id];if(!P.myq||!mq||mq.done){nextCard();return}
- var d=el('div','lsx',null,b);d.innerHTML='<div class="lsk">Your question</div><blockquote class="lsqq">'+qcEsc(mq.q)+'</blockquote><p class="lsz">Did this lesson answer it?</p>'+(document.querySelector('.pask')?'<div class="lsact"><button type="button" class="wbtn" id="lsAsk">💬 Ask about it now</button></div>':'')+'<p class="small">Not answered yet? It\'ll wait for you on the Review page, under Your questions.</p>';
+ var d=el('div','lsx',null,b);d.innerHTML='<div class="lsk">Your question</div><blockquote class="lsqq">'+qcEsc(mq.q)+'</blockquote><p class="lsz">Did this lesson answer it?</p>'+(document.querySelector('.pask')?'<div class="lsact"><button type="button" class="wbtn" id="lsAsk">Ask about it now</button></div>':'')+'<p class="small">Not answered yet? It\'ll wait for you on the Review page, under Your questions.</p>';
  var ab=d.querySelector('#lsAsk');if(ab)ab.onclick=function(){askAbout(mq.q)};
  mainBtn('Yes, it did ✓',function(){var y=lxGet();if(y.myq[l.id]){y.myq[l.id].done=true;y.myq[l.id].at=Date.now();lxSet(y)}nextCard()});
- skipBtn(function(){try{toast('❓','Saved for later','It\'s on the Review page under Your questions')}catch(e){}nextCard()},'Not yet')}
+ skipBtn(function(){try{toast(glyph('help'),'Saved for later','It\'s on the Review page under Your questions')}catch(e){}nextCard()},'Not yet')}
 /* ---- explain it back: put a teach card into your own words, then compare ---- */
 function xModel(h){var d=document.createElement('div');d.innerHTML=h;var ps=[].slice.call(d.querySelectorAll('p,li')),p=ps.filter(function(x){return x.querySelector('b,strong')})[0]||ps[0];if(!p)return qcEsc(d.textContent.trim().slice(0,260));return p.innerHTML}
 function rX(c,b){var hd=(c.h.match(/<h3[^>]*>([\s\S]*?)<\/h3>/i)||[])[1]||'',hdt=hd.replace(/<[^>]+>/g,'').trim(),terms=qcTerms(c.h).filter(function(t,i,a){return a.indexOf(t)===i}).slice(0,6);
- var d=el('div','lsx xb',null,b);d.innerHTML='<div class="qckick">💬 Explain it back</div><p class="xq">In your own words, what did that card say'+(hdt?' about <b>'+qcEsc(hdt)+'</b>':'')+'? One or two sentences is plenty.</p><textarea rows="3" maxlength="500" placeholder="Explain it as if you were telling a friend…"></textarea><div class="xres" hidden></div>';
+ var d=el('div','lsx xb',null,b);d.innerHTML='<div class="qckick">Explain it back</div><p class="xq">In your own words, what did that card say'+(hdt?' about <b>'+qcEsc(hdt)+'</b>':'')+'? One or two sentences is plenty.</p><textarea rows="3" maxlength="500" placeholder="Explain it as if you were telling a friend…"></textarea><div class="xres" hidden></div>';
  var ta=d.querySelector('textarea'),res=d.querySelector('.xres');
  function words(){return ta.value.trim().split(/\s+/).filter(Boolean).length}
  function upd(){mainBtn('Compare with the card',reveal,words()<3)}
@@ -21239,10 +21239,10 @@ function rX(c,b){var hd=(c.h.match(/<h3[^>]*>([\s\S]*?)<\/h3>/i)||[])[1]||'',hdt
    res.insertAdjacentHTML('beforeend','<p class="small">'+(rr===3?'Great. Explaining it yourself is one of the best ways to remember it.':rr===2?'Good start. Read the key idea once more before you go on.':'No problem. Open the card again above and have another read.')+'</p>');if(rr===1){var dt=res.querySelector('details');if(dt)dt.open=true}mainBtn('Continue',nextCard,false)}})}
  ta.oninput=upd;ta.onkeydown=function(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();e.stopPropagation();reveal()}};upd();skipBtn(nextCard,'Skip');setTimeout(function(){try{ta.focus({preventScroll:true})}catch(e){}},60)}
 /* ---- predict first: the lesson's first question as a no-penalty guess, before the teaching ---- */
-function rPre(c,b){var d=el('div','',null,b);d.innerHTML='<div class="qckick">🔮 Predict first</div><p class="small" style="margin:0 0 10px">Have a guess before you learn it. No score and no penalty: you\'ll find out during this lesson.</p><div class="qprompt">'+c.p+'</div>';var box=el('div','opts',null,b);
+function rPre(c,b){var d=el('div','',null,b);d.innerHTML='<div class="qckick">Predict first</div><p class="small" style="margin:0 0 10px">Have a guess before you learn it. No score and no penalty: you\'ll find out during this lesson.</p><div class="qprompt">'+c.p+'</div>';var box=el('div','opts',null,b);
  shuffle(c.o.map(function(_,i){return i})).forEach(function(k){var o=el('button','opt',c.o[k],box);o.onclick=function(){[].forEach.call(box.children,function(x){x.disabled=true;x.classList.toggle('sel',x===o)});P.pre={src:c._src0,txt:c.o[k]};foot('','Guess saved','<div>Keep it in mind. The answer is coming up in this lesson.</div>');skipBtn(null);mainBtn('Continue',nextCard,false)}});
  mainBtn('Continue',nextCard,true);skipBtn(nextCard,'Skip')}
-var rQ0=rQ;rQ=function(c,b){if(c._pre)return rPre(c,b);var out=rQ0.apply(this,arguments);try{if(P&&P.pre&&c._key&&P.pre.src===c._key){var n=document.createElement('div');n.className='prenote';n.innerHTML='🔮 Earlier you guessed <b>'+P.pre.txt+'</b>. Let\'s see if you were right.';var pr=b.querySelector('.qprompt');if(pr)pr.parentNode.insertBefore(n,pr.nextSibling);else b.appendChild(n)}}catch(e){}return out};
+var rQ0=rQ;rQ=function(c,b){if(c._pre)return rPre(c,b);var out=rQ0.apply(this,arguments);try{if(P&&P.pre&&c._key&&P.pre.src===c._key){var n=document.createElement('div');n.className='prenote';n.innerHTML='Earlier you guessed <b>'+P.pre.txt+'</b>. Let\'s see if you were right.';var pr=b.querySelector('.qprompt');if(pr)pr.parentNode.insertBefore(n,pr.nextSibling);else b.appendChild(n)}}catch(e){}return out};
 /* ---- new card types in the player ---- */
 var showCard0=showCard;showCard=function(){var c=P&&P.cards[P.i];if(c&&(c.t==='S'||c.t==='Z'||c.t==='X'||c.t==='E')){DRAWS=[];$('pBar').style.width=(P.i/P.cards.length*100)+'%';$('pXP').textContent=P.xp?'+'+P.xp+' XP':'';var b=$('pBody');b.innerHTML='';$('pScroll').scrollTop=0;foot('','','');skipBtn(null);P.st={tries:0};P.hintFn=P.hintCan=null;P.rtSrc=null;$('pFoot').style.display='';
   var k=document.createElement('div');k.className='pkick';k.style.color=P.color;k.textContent=P.unit;b.appendChild(k);({S:rS,Z:rZ,X:rX,E:rE})[c.t](c,b);return}return showCard0.apply(this,arguments)};
@@ -21256,30 +21256,30 @@ function isDrill(c){return c.t==='W'&&c.w==='calcDrill'}
 function unitSkills(ui,doneOnly){var sk={};UNITS[ui].lessons.forEach(function(l){if(doneOnly&&!S.done[l.id])return;l.cards.forEach(function(c){if(isDrill(c)&&c.par)[].concat(c.par.skill||[]).forEach(function(k){if(typeof CGEN[k]==='function')sk[k]=1})})});return Object.keys(sk)}
 function unitBank(ui,doneOnly){var out=[];UNITS[ui].lessons.forEach(function(l){if(doneOnly&&!S.done[l.id])return;l.cards.forEach(function(c){if(isDrill(c)&&c.par&&Array.isArray(c.par.bank))out=out.concat(c.par.bank)})});if(out.length<6)UNITS[ui].lessons.forEach(function(l){if(doneOnly&&!S.done[l.id])return;out=out.concat(conceptBank(l))});return out}
 function lxPlay(mode,ui,card,title){var u=ui!=null?UNITS[ui]:null;P={mode:mode,ui:ui,li:-1,cards:[card],i:0,xp:0,right:0,asked:0,title:title,color:u?u.color:'var(--accent)',unit:(u?u.title+' · ':'')+title,combo:0,best:0,cbonus:0,mistakes:0,fixed:0,newBadges:[],levelUp:null};openPlayer()}
-function startMix(ui){var sk=unitSkills(ui,true),bk=sk.length?null:unitBank(ui,true);if(!sk.length&&(!bk||bk.length<4)){toast('🔀','Not enough to mix yet','Finish more lessons in this unit first');return}
+function startMix(ui){var sk=unitSkills(ui,true),bk=sk.length?null:unitBank(ui,true);if(!sk.length&&(!bk||bk.length<4)){toast(glyph('mix'),'Not enough to mix yet','Finish more lessons in this unit first');return}
  lxPlay('mix',ui,W('calcDrill',{skill:sk.length?sk:undefined,bank:bk||undefined,need:Math.min(8,Math.max(5,sk.length+3)),title:UNITS[ui].title,mix:true,noEx:true},'<b>Mixed practice.</b> Every skill from this unit, shuffled, so you have to work out which method each question needs.'),'Mixed practice')}
-function startExam(ui){var sk=unitSkills(ui,true),bk=sk.length?null:unitBank(ui,true);if(!sk.length&&(!bk||bk.length<4)){toast('📝','Not enough for an exam set yet','Finish more lessons in this unit first');return}
+function startExam(ui){var sk=unitSkills(ui,true),bk=sk.length?null:unitBank(ui,true);if(!sk.length&&(!bk||bk.length<4)){toast(glyph('note'),'Not enough for an exam set yet','Finish more lessons in this unit first');return}
  lxPlay('exam',ui,W('examSet',{skill:sk.length?sk:undefined,bank:bk||undefined,n:5,title:UNITS[ui].title},'<b>Exam-style set.</b> Five parts worth 2 marks each. A method hint costs a mark. Mark scheme after every part.'),'Exam-style set')}
-function startWeak(){var due=lxDue().slice(0,6);if(!due.length){toast('🧠','Nothing due today','Weak skills come back after a day or more');return}var ui=null;
+function startWeak(){var due=lxDue().slice(0,6);if(!due.length){toast(glyph('bulb'),'Nothing due today','Weak skills come back after a day or more');return}var ui=null;
  UNITS.some(function(u,i){return u.lessons.some(function(l){return l.cards.some(function(c){if(isDrill(c)&&c.par&&[].concat(c.par.skill||[]).indexOf(due[0])>=0){ui=i;return true}return false})})});
  lxPlay('weak',ui,W('calcDrill',{skill:due,need:Math.min(8,3+due.length),title:due.length+' skill'+(due.length>1?'s':'')+' due',noEx:true},'<b>Weak skills.</b> Skills you slipped up on before. Each one you get right comes back after a longer gap.'),'Weak skills')}
 var finLX=finish;finish=function(){if(P&&(P.mode==='mix'||P.mode==='weak'||P.mode==='exam')){P.finished=true;$('pBar').style.width='100%';var b=$('pBody');
-  b.innerHTML='<div class="lsx" style="text-align:center"><div style="font-size:52px;line-height:1.2">'+(P.mode==='exam'?'📝':P.mode==='weak'?'🧠':'🔀')+'</div><h2 class="lst">'+(P.mode==='weak'?'Weak skills practised':P.mode==='exam'?'Exam-style set done':'Mixed practice done')+'</h2><p class="lsh">'+(P.mode==='weak'?'The ones you got right will come back after a longer gap.':'Nice work. Come back to it whenever you like.')+'</p></div>';
+  b.innerHTML='<div class="lsx" style="text-align:center"><div style="font-size:52px;line-height:1.2">'+(P.mode==='exam'?glyph('note'):P.mode==='weak'?glyph('bulb'):glyph('mix'))+'</div><h2 class="lst">'+(P.mode==='weak'?'Weak skills practised':P.mode==='exam'?'Exam-style set done':'Mixed practice done')+'</h2><p class="lsh">'+(P.mode==='weak'?'The ones you got right will come back after a longer gap.':'Nice work. Come back to it whenever you like.')+'</p></div>';
   foot('','','');skipBtn(null);mainBtn('Done',function(){closePlayer()});return}return finLX.apply(this,arguments)};
 /* ---- the lesson map: medals on lessons, mastery count and unit practice buttons ---- */
 function decorLearn(){var pg=$('page-learn');if(!pg)return;var md=lxGet().medal;
- [].forEach.call(pg.querySelectorAll('.lnode[data-u][data-l]'),function(b){var u=UNITS[+b.dataset.u],l=u&&u.lessons[+b.dataset.l];if(!l)return;var t=md[l.id];if(t&&!b.querySelector('.lmed')){var s=document.createElement('span');s.className='lmed';s.title=['','Bronze','Silver','Gold'][t]+' mastery';s.textContent=['','🥉','🥈','🥇'][t];b.appendChild(s)}});
+ [].forEach.call(pg.querySelectorAll('.lnode[data-u][data-l]'),function(b){var u=UNITS[+b.dataset.u],l=u&&u.lessons[+b.dataset.l];if(!l)return;var t=md[l.id];if(t&&!b.querySelector('.lmed')){var s=document.createElement('span');s.className='lmed';s.title=['','Bronze','Silver','Gold'][t]+' mastery';s.className+=' m'+t;s.innerHTML=glyph('medal');b.appendChild(s)}});
  [].forEach.call(pg.querySelectorAll('.unit'),function(un){if(un.querySelector('.umix'))return;var f=un.querySelector('.lnode[data-u]');if(!f)return;var ui=+f.dataset.u,u=UNITS[ui];if(!u)return;
   var hasD=u.lessons.some(function(l){return l.cards.some(isDrill)});if(!hasD&&!(typeof EXQ!=='undefined'&&EXQ[u.id]&&EXQ[u.id].length))return;var dn=u.lessons.some(function(l){return S.done[l.id]}),got=u.lessons.filter(function(l){return md[l.id]}).length,gold=u.lessons.filter(function(l){return md[l.id]===3}).length;
-  var row=document.createElement('div');row.className='umix';row.innerHTML='<span class="umm" title="Lessons you have mastered">🏅 '+got+'/'+u.lessons.length+' mastered'+(gold?' · '+gold+' 🥇':'')+'</span><button type="button" class="wbtn" data-a="mix"'+(dn?'':' disabled title="Finish a lesson in this unit first"')+'>🔀 Mixed practice</button><button type="button" class="wbtn" data-a="exam"'+(dn?'':' disabled title="Finish a lesson in this unit first"')+'>'+(trk(ui)==='qm'?'📝 Problem sheet':'📝 Exam-style')+'</button>';
+  var row=document.createElement('div');row.className='umix';row.innerHTML='<span class="umm" title="Lessons you have mastered">'+got+'/'+u.lessons.length+' mastered'+(gold?' · '+gold+' gold':'')+'</span><button type="button" class="wbtn" data-a="mix"'+(dn?'':' disabled title="Finish a lesson in this unit first"')+'>Mixed practice</button><button type="button" class="wbtn" data-a="exam"'+(dn?'':' disabled title="Finish a lesson in this unit first"')+'>'+(trk(ui)==='qm'?'Problem sheet':'Exam-style')+'</button>';
   var up=un.querySelector('.uprog');(up||un.querySelector('.uhead')).insertAdjacentElement('afterend',row);
   row.addEventListener('click',function(e){var bt=e.target.closest('button[data-a]');if(!bt||bt.disabled)return;if(bt.dataset.a==='mix')startMix(ui);else startExam(ui)})})}
 var rlLX=renderLearn;renderLearn=function(){var out=rlLX.apply(this,arguments);try{decorLearn()}catch(e){if(window.console)console.error(e)}return out};
 /* ---- the Review page: your open questions, and weak skills due ---- */
 function decorReview(){var pg=$('page-review');if(!pg||pg.querySelector('#lxRev'))return;var x=lxGet(),open=Object.keys(x.myq).filter(function(k){return !x.myq[k].done}).sort(function(a,b){return (x.myq[b].at||0)-(x.myq[a].at||0)}),due=lxDue(),all=Object.keys(x.weak).filter(function(k){return typeof CGEN[k]==='function'}).length;
  var c=document.createElement('div');c.id='lxRev';c.className='row2';
- c.innerHTML='<div class="card lxc"><h2>❓ Your questions</h2>'+(open.length?'<p class="note">Questions you asked at the start of a lesson that the lesson didn\'t answer yet.</p><ul class="lxq">'+open.slice(0,8).map(function(k){var q=x.myq[k];return '<li><b>'+qcEsc(q.q)+'</b><span>'+qcEsc(q.t||'')+'</span><div>'+(document.querySelector('.askpill')?'<button type="button" class="wbtn" data-ask="'+qcEsc(k)+'">💬 Ask</button>':'')+'<button type="button" class="wbtn" data-ok="'+qcEsc(k)+'">✓ Answered</button></div></li>'}).join('')+'</ul>':'<p class="note">At the start of each lesson you can type a question you want answered. Any that the lesson doesn\'t answer will wait here.</p>')+'</div>'+
-  '<div class="card lxc"><h2>🧠 Weak skills</h2><p class="note">'+(all?'Skills you slipped up on in practice come back here a day later, then after longer and longer gaps until they stick.':'Get something wrong in mastery practice and that skill comes back here for spaced review.')+'</p><div class="lxw"><b>'+due.length+'</b><span>due today'+(all>due.length?' · '+(all-due.length)+' waiting':'')+'</span></div>'+(due.length?'<button type="button" class="wbtn pri" id="lxWeakGo">Practise weak skills</button>':'')+'</div>';
+ c.innerHTML='<div class="card lxc"><h2>Your questions</h2>'+(open.length?'<p class="note">Questions you asked at the start of a lesson that the lesson didn\'t answer yet.</p><ul class="lxq">'+open.slice(0,8).map(function(k){var q=x.myq[k];return '<li><b>'+qcEsc(q.q)+'</b><span>'+qcEsc(q.t||'')+'</span><div>'+(document.querySelector('.askpill')?'<button type="button" class="wbtn" data-ask="'+qcEsc(k)+'">Ask</button>':'')+'<button type="button" class="wbtn" data-ok="'+qcEsc(k)+'">✓ Answered</button></div></li>'}).join('')+'</ul>':'<p class="note">At the start of each lesson you can type a question you want answered. Any that the lesson doesn\'t answer will wait here.</p>')+'</div>'+
+  '<div class="card lxc"><h2>Weak skills</h2><p class="note">'+(all?'Skills you slipped up on in practice come back here a day later, then after longer and longer gaps until they stick.':'Get something wrong in mastery practice and that skill comes back here for spaced review.')+'</p><div class="lxw"><b>'+due.length+'</b><span>due today'+(all>due.length?' · '+(all-due.length)+' waiting':'')+'</span></div>'+(due.length?'<button type="button" class="wbtn pri" id="lxWeakGo">Practise weak skills</button>':'')+'</div>';
  var first=pg.firstElementChild;if(first&&first.nextSibling)pg.insertBefore(c,first.nextSibling);else pg.appendChild(c);
  c.addEventListener('click',function(e){var a=e.target.closest('[data-ask]'),o=e.target.closest('[data-ok]');if(a){var q=lxGet().myq[a.dataset.ask];if(q){var b=document.querySelector('.askpill');if(b){b.click();setTimeout(function(){var t=document.querySelector('.asksheet textarea');if(t){t.value=q.q;try{t.focus()}catch(_){}}},150)}}}
   if(o){var y=lxGet();if(y.myq[o.dataset.ok]){y.myq[o.dataset.ok].done=true;y.myq[o.dataset.ok].at=Date.now();lxSet(y)}c.remove();decorReview()}if(e.target.id==='lxWeakGo')startWeak()})}
@@ -22082,8 +22082,8 @@ function encGet(){var x=lxGet();x.enc=x.enc&&typeof x.enc==='object'?x.enc:{m:0,
 function encTier(f){return f%10===0?'E':f%4===0?'R':'C'}
 /* every 250 XP fills the meter and drops a chest: every 4th is Rare, every 10th is Epic */
 function encGain(g){var x=encGet(),e=x.enc,won=[];e.m=(e.m||0)+g;while(e.m>=ENC_STEP){e.m-=ENC_STEP;e.f=(e.f||0)+1;var t=encTier(e.f);won.push(t);try{MOT.earn(t,'meter')}catch(_){}}lxSet(x);
- if(won.length){if(typeof P!=='undefined'&&P&&!P.finished){P.encWon=(P.encWon||[]).concat(won);var b=won.indexOf('E')>=0?'Epic':won.indexOf('R')>=0?'Rare':'Common';try{toast('🎁','Chest meter full!','+'+won.length+' '+b+' chest'+(won.length>1?'s':'')+' waiting at the end','badge')}catch(_){}}
-  else{try{toast('🎁','Chest meter full!','A chest is waiting in Rewards','badge')}catch(_){}}}
+ if(won.length){if(typeof P!=='undefined'&&P&&!P.finished){P.encWon=(P.encWon||[]).concat(won);var b=won.indexOf('E')>=0?'Epic':won.indexOf('R')>=0?'Rare':'Common';try{toast(glyph('gift'),'Chest meter full!','+'+won.length+' '+b+' chest'+(won.length>1?'s':'')+' waiting at the end','badge')}catch(_){}}
+  else{try{toast(glyph('gift'),'Chest meter full!','A chest is waiting in Rewards','badge')}catch(_){}}}
  try{encMeterDraw()}catch(_){}}
 var axENC=addXP;addXP=function(n,el){var x0=S.xp,out=axENC.apply(this,arguments),g=S.xp-x0;if(g>0)try{encGain(g)}catch(e){}return out};
 /* remember where you started, so the end screen can show the change */
@@ -22096,25 +22096,25 @@ function encChestHTML(){var c=[];try{c=MOT._C().pending||[]}catch(e){}if(!c.leng
 function encChestDraw(){var o=document.getElementById('encChest'),h=encChestHTML(),host=document.getElementById('encWrap');if(o){if(h)o.outerHTML=h;else o.remove()}else if(h&&host)host.insertAdjacentHTML('afterbegin',h);var b=document.getElementById('encOpen');if(b)b.onclick=function(){try{MOT.open(function(){encChestDraw();encMeterDraw()})}catch(e){}};var ba=document.getElementById('encOpenAll');if(ba)ba.onclick=function(){try{MOT.openAll(function(){encChestDraw();encMeterDraw()})}catch(e){}}}
 /* what was good about this session, in plain words */
 function encHighlights(acc){var o=[],t=today(),y=dstr(new Date(Date.now()-864e5)),xt=(S.hist&&S.hist[t])||0,xy=(S.hist&&S.hist[y])||0,g=S.goal||50,d0=P.encD0||0;
- if(d0<g&&xt>=g)o.push(['🎯','Daily goal reached!','You hit '+g+' XP today.']);
- if(P.best>=5&&P.best>(P.encB||0))o.push(['🔥','New best combo!',P.best+' right in a row.']);
- if(xy>0&&xt>xy&&d0<=xy)o.push(['📈','Better than yesterday','Already '+fmtInt(xt)+' XP today, beating yesterday\'s '+fmtInt(xy)+'.']);
- if(P.asked>=3&&acc>=90)o.push(['⭐',acc+'% right first time','That\'s mastery-level accuracy.']);
- else if(P.asked>=3&&acc>=70)o.push(['👍',acc+'% right first time','Solid. The mistakes are now in Fix my mistakes, ready to clear.']);
- var lt=encGet().enc;if(lt.d===t&&lt.n>=2)o.push(['📚',lt.n===2?'Second lesson today':lt.n+' lessons today','Every one adds up.']);
- if((S.streak||0)>=2)o.push(['🔥',S.streak+'-day streak','Come back tomorrow to make it '+(S.streak+1)+'.']);
- if(!o.length)o.push(['💪','Another one done','Every lesson moves you up the ranks.']);return o.slice(0,3)}
+ if(d0<g&&xt>=g)o.push(['GOAL','Daily goal reached!','You hit '+g+' XP today.']);
+ if(P.best>=5&&P.best>(P.encB||0))o.push(['COMBO','New best combo!',P.best+' right in a row.']);
+ if(xy>0&&xt>xy&&d0<=xy)o.push(['PACE','Better than yesterday','Already '+fmtInt(xt)+' XP today, beating yesterday\'s '+fmtInt(xy)+'.']);
+ if(P.asked>=3&&acc>=90)o.push(['ACCURACY',acc+'% right first time','That\'s mastery-level accuracy.']);
+ else if(P.asked>=3&&acc>=70)o.push(['ACCURACY',acc+'% right first time','Solid. The mistakes are now in Fix my mistakes, ready to clear.']);
+ var lt=encGet().enc;if(lt.d===t&&lt.n>=2)o.push(['LESSONS',lt.n===2?'Second lesson today':lt.n+' lessons today','Every one adds up.']);
+ if((S.streak||0)>=2)o.push(['STREAK',S.streak+'-day streak','Come back tomorrow to make it '+(S.streak+1)+'.']);
+ if(!o.length)o.push(['DONE','Another one done','Every lesson moves you up the ranks.']);return o.slice(0,3)}
 var finENC=finish;finish=function(){var lessonish=P&&!P.finished&&(P.mode==='lesson'||(P.mode==='review'&&!P.rev));var out=finENC.apply(this,arguments);
  if(!lessonish||!P||!P.finished)return out;
  try{var ds=document.querySelector('#pBody .done-screen');if(!ds)return out;var t=today(),x=encGet(),e=x.enc,bonus=[];
   /* first lesson of the day, and coming back after a break */
-  if(e.d!==t){if(e.ld&&dayDiff(e.ld,t)>=3)bonus.push(['👋 Welcome back',30]);bonus.push(['☀️ First lesson today',25]);e.d=t;e.n=0}
+  if(e.d!==t){if(e.ld&&dayDiff(e.ld,t)>=3)bonus.push(['Welcome back',30]);bonus.push(['First lesson today',25]);e.d=t;e.n=0}
   e.n=(e.n||0)+1;e.ld=t;lxSet(x);
   bonus.forEach(function(b){P.xp+=b[1];addXP(b[1])});
   if(bonus.length){var xb=ds.querySelector('.xpbreak');if(xb)xb.insertAdjacentHTML('beforeend',bonus.map(function(b){return '<div class="encb"><span>'+b[0]+'</span><b>+'+b[1]+'</b></div>'}).join(''));var dx=$('dsXP'),xpv=P.xp;if(dx)setTimeout(function(){dx.textContent='+'+fmtInt(xpv)},950);$('pXP').textContent='+'+P.xp+' XP'}
   var acc=P.asked?Math.round(P.right/P.asked*100):100,lv=level(),r0=P.encR0==null?lv.i:P.encR0,x0=P.encX0==null?S.xp-P.xp:P.encX0,lo=LEVELS[lv.i][0],hi=lv.i<LEVELS.length-1?LEVELS[lv.i+1][0]:lo+2000,f0=lv.i>r0?0:Math.max(0,Math.min(1,(x0-lo)/(hi-lo))),f1=lv.frac,gain=S.xp-x0,lessons=gain>0?Math.ceil(lv.toNext/gain):0;
   var h='<div id="encWrap"><div class="encrank"><div class="encrt"><span class="encrk">Rank '+(lv.i+1)+'</span><b>'+lv.name+'</b>'+(lv.i>r0?'<em class="encnew">New rank!</em>':'')+'</div><div class="encbar big"><i id="encRankBar" style="width:'+(f0*100).toFixed(1)+'%"></i><s style="left:'+(f0*100).toFixed(1)+'%;width:'+Math.max(0,(f1-f0)*100).toFixed(1)+'%"></s></div><div class="encrs"><span><b>+'+fmtInt(gain)+' XP</b> this session</span><span>'+(lv.next?fmtInt(lv.toNext)+' XP to <b>'+lv.next+'</b>'+(lessons&&lessons<40?' · about '+lessons+' more session'+(lessons>1?'s':'')+' like this':''):'Top rank!')+'</span></div></div>'+
-   encMeterHTML()+'<div class="enchl">'+encHighlights(acc).map(function(z){return '<div class="enchi"><span>'+z[0]+'</span><div><b>'+z[1]+'</b><em>'+z[2]+'</em></div></div>'}).join('')+'</div></div>';
+   encMeterHTML()+'<div class="enchl">'+encHighlights(acc).map(function(z){return '<div class="enchi"><span class="enctag">'+z[0]+'</span><div><b>'+z[1]+'</b><em>'+z[2]+'</em></div></div>'}).join('')+'</div></div>';
   var st=ds.querySelector('.done-stats');if(st)st.insertAdjacentHTML('afterend',h);else ds.insertAdjacentHTML('beforeend',h);
   setTimeout(function(){[].forEach.call(ds.querySelectorAll('.neorank'),function(n){n.remove()})},0);
   setTimeout(function(){var bar=document.getElementById('encRankBar');if(bar)bar.style.width=(f1*100).toFixed(1)+'%'},350);
@@ -22190,14 +22190,14 @@ function bedBuild(){var D=bedMerged(),out=[],used={},n=function(key){used[key]=(
 var bedEl=null;
 function bedClose(){if(bedEl){bedEl.remove();bedEl=null}document.body.classList.remove('noscroll');try{if(PAGE==='learn')renderLearn();else if(PAGE==='review')renderReview()}catch(e){}}
 function bedOpen(){if(bedEl)return;bedEl=document.createElement('div');bedEl.className='bedov';bedEl.setAttribute('role','dialog');bedEl.setAttribute('aria-label','Bedtime review');document.body.appendChild(bedEl);document.body.classList.add('noscroll');bedHome()}
-function bedTop(t){return '<div class="bedtop"><span>🌙 '+t+'</span><button type="button" class="bedx" data-a="close">Close</button></div>'}
+function bedTop(t){return '<div class="bedtop"><span>'+glyph('moon')+' '+t+'</span><button type="button" class="bedx" data-a="close">Close</button></div>'}
 function bedWire(){var x=bedEl.querySelector('[data-a=close]');if(x)x.onclick=bedClose}
 function bedHome(){var D=bedMerged(),xp=(S.hist&&S.hist[D.d])||0,acc=D.asked?Math.round(D.right/D.asked*100):null,dt=new Date(D.d+'T12:00:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'}),qs=bedBuild();bedEl._qs=qs;
  var mood=!D.asked&&!xp?'A quiet day. Five calm minutes now still counts.':acc!=null&&acc>=85?'A strong day. Let\'s lock it in.':D.miss.length?'You had a go at some tricky ones. Let\'s tidy them up.':'Nice work today.';
  bedEl.innerHTML='<div class="bedw">'+bedTop('Bedtime review')+'<div class="bedcard"><p class="bedk">'+dt+'</p><h1>Your day</h1><p class="bedmood">'+mood+'</p>'+
   '<div class="bedstats"><div><b>'+fmtInt(xp)+'</b><span>XP</span></div><div><b>'+D.nLessons+'</b><span>lesson'+(D.nLessons===1?'':'s')+'</span></div><div><b>'+D.asked+'</b><span>questions</span></div><div><b>'+(acc==null?'–':acc+'%')+'</b><span>right</span></div></div>'+
   (D.lessons.length?'<ul class="bedls">'+D.lessons.map(function(z){return '<li>✓ '+qcEsc(bedPlain(z.t))+'</li>'}).join('')+'</ul>':'')+
-  ((S.streak||0)>0?'<p class="bedmood">🔥 '+S.streak+'-day streak.</p>':'')+'</div>'+
+  ((S.streak||0)>0?'<p class="bedmood">'+S.streak+'-day streak.</p>':'')+'</div>'+
   '<div class="bedcard"><h2>'+(qs.length?qs.length+' questions, about 5 minutes':'Nothing to review tonight')+'</h2><p class="bedmood">'+(qs.length?(D.miss.length?'Each one is like something you got wrong today: the same idea, but a different question.':'Questions from what you\'ve been learning, to settle it before sleep.'):'Do a lesson tomorrow and tonight\'s review will be ready for you then.')+'</p>'+(qs.length?'<button type="button" class="bedgo" id="bedGo">Start</button>':'<button type="button" class="bedgo" data-a="close2">Good night</button>')+'</div>'+
   '<p class="bedtip">Reviewing just before sleep helps your brain keep what you learned. Keep the screen dim and stop when you\'re done.</p></div>';
  bedWire();var g=bedEl.querySelector('#bedGo');if(g)g.onclick=function(){bedRun(qs,0,0,[])};var c2=bedEl.querySelector('[data-a=close2]');if(c2)c2.onclick=bedClose}
@@ -22212,19 +22212,19 @@ function bedRun(qs,i,right,missed){if(!bedEl)return;if(i>=qs.length){bedEnd(qs.l
   var ins=A.querySelectorAll('input'),chk=A.querySelector('#bedChk');
   function check(){var vals=[].map.call(ins,function(x){return parseNum(x.value)});if(vals.some(function(v){return isNaN(v)})){fb.textContent='Type a number in each box.';return}
    var ok=q.b.every(function(bb,k){var tol=bb.tol==null?0.01:Math.max(bb.tol,0.005);return bb.a===0?Math.abs(vals[k])<1e-9:Math.abs(vals[k]-bb.a)<=Math.abs(bb.a)*(tol+1e-9)});[].forEach.call(ins,function(x){x.disabled=true});chk.remove();
-   var sl='';if(!ok&&q.b.length===1)try{sl=numSlip(vals[0],q.b[0].a)}catch(e){}fin(ok,q.b.map(function(bb){return cNum(bb.a)}).join(' and ')+(q.b[0].post&&q.b.length===1?' '+q.b[0].post:''));if(sl)fb.insertAdjacentHTML('beforeend','<div class="bede">🔎 '+sl+'</div>')}
+   var sl='';if(!ok&&q.b.length===1)try{sl=numSlip(vals[0],q.b[0].a)}catch(e){}fin(ok,q.b.map(function(bb){return cNum(bb.a)}).join(' and ')+(q.b[0].post&&q.b.length===1?' '+q.b[0].post:''));if(sl)fb.insertAdjacentHTML('beforeend','<div class="bede">'+glyph('eye')+' '+sl+'</div>')}
   chk.onclick=check;[].forEach.call(ins,function(x){x.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();check()}}});setTimeout(function(){try{ins[0].focus({preventScroll:true})}catch(e){}},80)}}
 function bedEnd(n,right,missed){var pc=n?Math.round(right/n*100):0;try{addXP(5+right*2)}catch(e){}
- bedEl.innerHTML='<div class="bedw">'+bedTop('Done')+'<div class="bedcard bedendc"><div class="bedmoon">🌙</div><h1>Sleep well</h1><p class="bedmood">You got <b>'+right+' of '+n+'</b>'+(pc>=80?'. That\'s it settled.':pc>=50?'. Good. The rest will make more sense tomorrow.':'. Tricky ones, but trying them tonight is what makes them stick.')+'</p>'+
-  (missed.length?'<p class="bedmood">'+missed.length+' to come back to: '+(missed.some(function(q){return q._k})?'they\'re in your weak skills, ready for tomorrow.':'have another look at those lessons tomorrow.')+'</p>':'')+'<p class="bedtip">+'+(5+right*2)+' XP. Phone down now. 😴</p><button type="button" class="bedgo" data-a="close2">Good night</button></div></div>';
+ bedEl.innerHTML='<div class="bedw">'+bedTop('Done')+'<div class="bedcard bedendc"><div class="bedmoon">'+glyph('moon')+'</div><h1>Sleep well</h1><p class="bedmood">You got <b>'+right+' of '+n+'</b>'+(pc>=80?'. That\'s it settled.':pc>=50?'. Good. The rest will make more sense tomorrow.':'. Tricky ones, but trying them tonight is what makes them stick.')+'</p>'+
+  (missed.length?'<p class="bedmood">'+missed.length+' to come back to: '+(missed.some(function(q){return q._k})?'they\'re in your weak skills, ready for tomorrow.':'have another look at those lessons tomorrow.')+'</p>':'')+'<p class="bedtip">+'+(5+right*2)+' XP. Phone down now.</p><button type="button" class="bedgo" data-a="close2">Good night</button></div></div>';
  bedWire();bedEl.querySelector('[data-a=close2]').onclick=bedClose}
 /* ---- where to find it: the Learn page (glowing in the evening) and the Review page ---- */
 function bedCard(){var pg=$('page-learn');if(!pg||document.getElementById('bedCard'))return;var h=new Date().getHours(),eve=h>=19||h<4,D=bedMerged(),c=document.createElement('section');c.id='bedCard';c.className='card bedcardl'+(eve?' eve':'');
- c.innerHTML='<div class="rcrow"><span class="rcic" aria-hidden="true">🌙</span><div class="rctx"><b>Bedtime review · 5 min</b><span>'+(D.asked?'Today: '+D.asked+' questions, '+D.miss.length+' to tidy up. Questions like the ones you got wrong, then sleep.':'A calm look back at your day, with questions like the ones you got wrong. Made for your phone in bed.')+'</span></div><div class="rcbtns"><button type="button" class="wbtn'+(eve?' pri':'')+'" id="bedBtn">Start</button></div></div>';
+ c.innerHTML='<div class="rcrow"><span class="rcic" aria-hidden="true">'+glyph('moon')+'</span><div class="rctx"><b>Bedtime review · 5 min</b><span>'+(D.asked?'Today: '+D.asked+' questions, '+D.miss.length+' to tidy up. Questions like the ones you got wrong, then sleep.':'A calm look back at your day, with questions like the ones you got wrong. Made for your phone in bed.')+'</span></div><div class="rcbtns"><button type="button" class="wbtn'+(eve?' pri':'')+'" id="bedBtn">Start</button></div></div>';
  var hero=pg.querySelector('#motCard')||pg.querySelector('.hero');if(eve&&hero&&hero.parentNode)hero.parentNode.insertBefore(c,hero.nextSibling);else{var rc=document.getElementById('raceCard'),u=pg.querySelector('.units');if(rc&&rc.parentNode)rc.parentNode.insertBefore(c,rc.nextSibling);else if(u)u.parentNode.insertBefore(c,u);else pg.appendChild(c)}
  c.querySelector('#bedBtn').onclick=bedOpen}
 var rlBED=renderLearn;renderLearn=function(){var out=rlBED.apply(this,arguments);try{setTimeout(bedCard,0)}catch(e){}return out};
-var rrBED=renderReview;renderReview=function(){var out=rrBED.apply(this,arguments);try{var pg=$('page-review');if(pg&&!pg.querySelector('#bedRev')){var d=document.createElement('div');d.id='bedRev';d.className='card bedcardl eve';d.innerHTML='<div class="rcrow"><span class="rcic">🌙</span><div class="rctx"><b>Bedtime review · 5 min</b><span>Your day, then questions like the ones you got wrong.</span></div><div class="rcbtns"><button type="button" class="wbtn pri">Start</button></div></div>';pg.insertBefore(d,pg.firstChild);d.querySelector('button').onclick=bedOpen}}catch(e){}return out};
+var rrBED=renderReview;renderReview=function(){var out=rrBED.apply(this,arguments);try{var pg=$('page-review');if(pg&&!pg.querySelector('#bedRev')){var d=document.createElement('div');d.id='bedRev';d.className='card bedcardl eve';d.innerHTML='<div class="rcrow"><span class="rcic">'+glyph('moon')+'</span><div class="rctx"><b>Bedtime review · 5 min</b><span>Your day, then questions like the ones you got wrong.</span></div><div class="rcbtns"><button type="button" class="wbtn pri">Start</button></div></div>';pg.insertBefore(d,pg.firstChild);d.querySelector('button').onclick=bedOpen}}catch(e){}return out};
 (function(){var st=document.createElement('style');st.textContent=
  '.bedcardl{padding:12px 14px!important;background:linear-gradient(110deg,rgba(255,196,110,.12),var(--panel) 60%)!important}.bedcardl.eve{background:linear-gradient(110deg,#1b1f3a,#2a2348 70%)!important;color:#efe7d8;border-color:#3b3566!important}.bedcardl.eve .rctx span{color:#c9bfae}'+
  '.bedov{position:fixed;inset:0;z-index:3300;overflow:auto;background:#0d0f1c;color:#e9e2d4;font:17px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:max(14px,env(safe-area-inset-top)) 16px max(28px,env(safe-area-inset-bottom))}'+
@@ -22250,26 +22250,26 @@ function ghSave(id,run){var x=lxGet();x.ghost=x.ghost&&typeof x.ghost==='object'
 function ghFmt(ms){var s=Math.round(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
 var ghEl=null;
 function ghClose(){if(ghEl){clearInterval(ghEl._iv);ghEl.remove();ghEl=null}document.body.classList.remove('noscroll');try{if(PAGE==='learn')renderLearn()}catch(e){}}
-function ghOpen(ui){var u=UNITS[ui],pool=ghostPool(ui);if(pool.length<5){toast('👻','Not enough questions here yet','Try another unit','');return}
+function ghOpen(ui){var u=UNITS[ui],pool=ghostPool(ui);if(pool.length<5){toast(glyph('ghost'),'Not enough questions here yet','Try another unit','');return}
  if(ghEl)ghClose();ghEl=document.createElement('div');ghEl.className='ghov';ghEl.setAttribute('role','dialog');ghEl.setAttribute('aria-label','Beat your ghost');document.body.appendChild(ghEl);document.body.classList.add('noscroll');ghStart(ui)}
-function ghTop(t){return '<div class="ghtop"><span>👻 '+t+'</span><button type="button" class="ghx" data-a="x">Close</button></div>'}
+function ghTop(t){return '<div class="ghtop"><span>'+glyph('ghost')+' '+t+'</span><button type="button" class="ghx" data-a="x">Close</button></div>'}
 function ghWire(){var b=ghEl.querySelector('[data-a=x]');if(b)b.onclick=ghClose}
 function ghStart(ui){var u=UNITS[ui],runs=ghRuns(u.id),last=runs[runs.length-1],before=runs.filter(function(r){return r.tag==='before'})[0],dn=u.lessons.filter(function(l){return S.done[l.id]}).length,pool=ghostPool(ui);
  var def=!runs.length&&!dn?'before':dn===u.lessons.length?'after':'practice';
  ghEl.innerHTML='<div class="ghw">'+ghTop('Beat your ghost')+'<div class="ghcard"><p class="ghk">'+qcEsc(u.title)+'</p><h1>'+(last?'Race your last attempt':'Set your first ghost')+'</h1>'+
-  '<p class="ghm">'+pool.length+' questions, the same ones every time. '+(last?'Your ghost mouse replays your last go at the exact pace you answered. Beat it to the cheese! 🧀':'Answer as well and as fast as you can. Next time, this attempt races you as a ghost.')+'</p>'+
+  '<p class="ghm">'+pool.length+' questions, the same ones every time. '+(last?'Your ghost mouse replays your last go at the exact pace you answered. Beat it to the cheese!':'Answer as well and as fast as you can. Next time, this attempt races you as a ghost.')+'</p>'+
   (runs.length?'<div class="ghhist">'+runs.slice(-6).map(function(r){return '<div class="ghh"><i style="height:'+Math.max(6,r.score/r.n*100)+'%"></i><b>'+r.score+'</b><span>'+(r.tag==='before'?'before':r.tag==='after'?'after':'')+'</span></div>'}).join('')+'</div><p class="ghm">'+(before?'Before learning: <b>'+before.score+'/'+before.n+'</b>. ':'')+'Best: <b>'+Math.max.apply(null,runs.map(function(r){return r.score}))+'/'+pool.length+'</b>.</p>':'')+
   '<p class="ghq"><b>When are you taking it?</b></p><div class="ghseg" id="ghTag"><button type="button" data-v="before" aria-pressed="'+(def==='before')+'">Before learning</button><button type="button" data-v="after" aria-pressed="'+(def==='after')+'">After learning</button><button type="button" data-v="practice" aria-pressed="'+(def==='practice')+'">Just practice</button></div>'+
   '<button type="button" class="ghgo" id="ghGo">'+(last?'Race my ghost':'Start')+'</button></div></div>';
  ghWire();var tg=ghEl.querySelector('#ghTag');tg.onclick=function(e){var b=e.target.closest('button');if(!b)return;[].forEach.call(tg.children,function(x){x.setAttribute('aria-pressed',x===b)})};
  ghEl.querySelector('#ghGo').onclick=function(){var t=(tg.querySelector('[aria-pressed=true]')||{}).dataset;ghRun(ui,(t&&t.v)||'practice',last||null)}}
 function ghRun(ui,tag,ghost){var u=UNITS[ui],pool=ghostPool(ui),order=shuffle(pool.map(function(_,i){return i})),t0=Date.now(),i=0,score=0,tl=[],per={},busy=false;
- ghEl.innerHTML='<div class="ghw">'+ghTop(qcEsc(u.title))+'<div class="ghtrack"><div class="ghlane"><span class="ghname">You</span><b class="ghme" id="ghMe">🐭</b><span class="ghcheese">🧀</span></div>'+(ghost?'<div class="ghlane gh"><span class="ghname">Ghost · '+(ghost.tag==='before'?'before learning':'last time')+'</span><b class="ghgh" id="ghGh">🐭</b><span class="ghcheese">🧀</span></div>':'')+'<div class="ghinfo"><span id="ghT">0:00</span><span id="ghS">0 / '+pool.length+' right</span>'+(ghost?'<span id="ghG"></span>':'')+'</div></div>'+
+ ghEl.innerHTML='<div class="ghw">'+ghTop(qcEsc(u.title))+'<div class="ghtrack"><div class="ghlane"><span class="ghname">You</span><b class="ghme" id="ghMe">'+glyph('bolt')+'</b><span class="ghcheese">'+glyph('flag')+'</span></div>'+(ghost?'<div class="ghlane gh"><span class="ghname">Ghost · '+(ghost.tag==='before'?'before learning':'last time')+'</span><b class="ghgh" id="ghGh">'+glyph('ghost')+'</b><span class="ghcheese">'+glyph('flag')+'</span></div>':'')+'<div class="ghinfo"><span id="ghT">0:00</span><span id="ghS">0 / '+pool.length+' right</span>'+(ghost?'<span id="ghG"></span>':'')+'</div></div>'+
   '<div class="ghcard" id="ghCard"><p class="ghk" id="ghN"></p><div class="ghqt" id="ghQ"></div><div id="ghA"></div><div class="ghfb" id="ghFb"></div></div></div>';
  ghWire();var me=ghEl.querySelector('#ghMe'),gg=ghEl.querySelector('#ghGh'),N=pool.length;
  function pos(el,f){if(el)el.style.left='calc('+(4+f*82).toFixed(1)+'% - 4px)'}
  function tick(){var ms=Date.now()-t0;ghEl.querySelector('#ghT').textContent=ghFmt(ms);if(ghost&&gg){var gr=0,ga=0;(ghost.tl||[]).forEach(function(e){if(e[0]<=ms){ga++;if(e[1])gr++}});pos(gg,gr/N);var g=ghEl.querySelector('#ghG');
-   if(g){var diff=score-gr;g.textContent=ga>=ghost.tl.length?'Ghost finished: '+ghost.score+'/'+ghost.n:diff>0?'You\'re ahead by '+diff+' 🐭':diff<0?'Ghost ahead by '+(-diff)+' 👻':'Neck and neck';g.className=diff>0?'ahead':diff<0?'behind':''}}}
+   if(g){var diff=score-gr;g.textContent=ga>=ghost.tl.length?'Ghost finished: '+ghost.score+'/'+ghost.n:diff>0?'You\'re ahead by '+diff+'':diff<0?'Ghost ahead by '+(-diff)+'':'Neck and neck';g.className=diff>0?'ahead':diff<0?'behind':''}}}
  ghEl._iv=setInterval(tick,200);tick();
  function show(){if(!ghEl)return;if(i>=N){finish();return}var q=pool[order[i]];busy=false;ghEl.querySelector('#ghN').textContent='Question '+(i+1)+' of '+N;ghEl.querySelector('#ghQ').innerHTML=q.p;var A=ghEl.querySelector('#ghA'),fb=ghEl.querySelector('#ghFb');fb.textContent='';fb.className='ghfb';A.innerHTML='';
   if(q.o){var box=document.createElement('div');box.className='opts ghopts';A.appendChild(box);shuffle(q.o.map(function(_,k){return k})).forEach(function(k){var b=document.createElement('button');b.type='button';b.className='opt';b.innerHTML=q.o[k];b.onclick=function(){if(busy)return;busy=true;[].forEach.call(box.children,function(x){x.disabled=true});b.classList.add(k===0?'right':'wrong');if(k!==0)[].forEach.call(box.children,function(x){if(x.innerHTML===q.o[0])x.classList.add('right')});done(k===0,q.o[0])};box.appendChild(b)})}
@@ -22277,12 +22277,12 @@ function ghRun(ui,tag,ghost){var u=UNITS[ui],pool=ghostPool(ui),order=shuffle(po
    var go=function(){if(busy)return;var v=[].map.call(ins,function(x){return parseNum(x.value)});if(v.some(function(z){return isNaN(z)})){fb.textContent='Type a number.';return}busy=true;var ok=q.b.every(function(bb,k){var tol=bb.tol==null?0.02:Math.max(bb.tol,0.005);return bb.a===0?Math.abs(v[k])<1e-9:Math.abs(v[k]-bb.a)<=Math.abs(bb.a)*(tol+1e-9)});[].forEach.call(ins,function(x){x.disabled=true});done(ok,q.b.map(function(bb){return cNum(bb.a)}).join(' and '))};
    A.querySelector('#ghOk').onclick=go;[].forEach.call(ins,function(x){x.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();go()}}});setTimeout(function(){try{ins[0].focus({preventScroll:true})}catch(e){}},40)}}
  function done(ok,ans){var q=pool[order[i]],fb=ghEl.querySelector('#ghFb');tl.push([Date.now()-t0,ok?1:0]);per[q.id]=ok?1:0;if(ok){score++;pos(me,score/N);ghEl.querySelector('#ghS').textContent=score+' / '+N+' right'}
-  fb.className='ghfb '+(ok?'ok':'no');fb.innerHTML=ok?'✓ Right':'✗ It was <b>'+ans+'</b>';try{sfx(ok?'right':'wrong')}catch(e){}i++;setTimeout(show,ok?500:1300)}
+  fb.className='ghfb '+(ok?'ok':'no');fb.innerHTML=ok?'✓ Right':glyph('x','Wrong')+' It was <b>'+ans+'</b>';try{sfx(ok?'right':'wrong')}catch(e){}i++;setTimeout(show,ok?500:1300)}
  function finish(){clearInterval(ghEl._iv);var time=Date.now()-t0,run={at:Date.now(),d:today(),tag:tag,score:score,n:N,time:time,tl:tl,per:per},runs=ghRuns(u.id),before=runs.filter(function(r){return r.tag==='before'})[0],prev=ghost;ghSave(u.id,run);
   var beat=prev&&(score>prev.score||(score===prev.score&&time<prev.time));try{addXP(score*2+(beat?15:0))}catch(e){}
   function cmp(a,b,lab){if(!b)return '';var ds=a.score-b.score,dt=Math.round((b.time-a.time)/1000);return '<div class="ghcmp"><b>'+lab+'</b><span>'+b.score+' → <b>'+a.score+'</b> right '+(ds>0?'<em class="up">+'+ds+'</em>':ds<0?'<em class="dn">'+ds+'</em>':'')+'</span><span>'+ghFmt(b.time)+' → <b>'+ghFmt(a.time)+'</b> '+(dt>0?'<em class="up">'+dt+' s faster</em>':dt<0?'<em class="dn">'+(-dt)+' s slower</em>':'')+'</span></div>'}
-  var rows=pool.map(function(q){var w=prev&&prev.per?prev.per[q.id]:undefined,n=per[q.id];return '<div class="ghrow"><span class="ghrq">'+bedPlain(q.p).slice(0,90)+'</span><span class="ghrr">'+(w===undefined?'':w?'✓':'✗')+(w===undefined?'':' → ')+(n?'✓':'✗')+'</span></div>'}).join('');
-  ghEl.innerHTML='<div class="ghw">'+ghTop('Results')+'<div class="ghcard ghend"><div class="ghbig">'+(beat?'🏆':prev?'🐭':'👻')+'</div><h1>'+(beat?'You beat your ghost!':prev?'The ghost wins this time':'Ghost saved!')+'</h1><p class="ghscore"><b>'+score+'</b>/'+N+' in '+ghFmt(time)+'</p>'+
+  var rows=pool.map(function(q){var w=prev&&prev.per?prev.per[q.id]:undefined,n=per[q.id];return '<div class="ghrow"><span class="ghrq">'+bedPlain(q.p).slice(0,90)+'</span><span class="ghrr">'+(w===undefined?'':w?glyph('check','Right'):glyph('x','Wrong'))+(w===undefined?'':' → ')+(n?'✓':'✗')+'</span></div>'}).join('');
+  ghEl.innerHTML='<div class="ghw">'+ghTop('Results')+'<div class="ghcard ghend"><div class="ghbig">'+(beat?glyph('award'):prev?glyph('bolt'):glyph('ghost'))+'</div><h1>'+(beat?'You beat your ghost!':prev?'The ghost wins this time':'Ghost saved!')+'</h1><p class="ghscore"><b>'+score+'</b>/'+N+' in '+ghFmt(time)+'</p>'+
    cmp(run,prev,prev&&prev.tag==='before'?'Since before learning':'Since last time')+(before&&(!prev||before.at!==prev.at)?cmp(run,before,'Since before learning'):'')+
    (!prev?'<p class="ghm">Next time you take this test, this attempt races you as a ghost mouse. Try it again after you\'ve done the lessons!</p>':'')+
    '<p class="ghm">+'+(score*2+(beat?15:0))+' XP'+(beat?' (including 15 for beating your ghost)':'')+'</p></div>'+
@@ -22293,7 +22293,7 @@ function ghRun(ui,tag,ghost){var u=UNITS[ui],pool=ghostPool(ui),order=shuffle(po
 var decorLearnGH=decorLearn;decorLearn=function(){var out=decorLearnGH.apply(this,arguments);try{var pg=$('page-learn');if(!pg)return out;
  [].forEach.call(pg.querySelectorAll('.unit'),function(un){if(un.querySelector('.ghbtn'))return;var f=un.querySelector('.lnode[data-u]');if(!f)return;var ui=+f.dataset.u,u=UNITS[ui];if(!u||ghostPool(ui).length<5)return;
   var row=un.querySelector('.umix');if(!row){row=document.createElement('div');row.className='umix';var up=un.querySelector('.uprog');(up||un.querySelector('.uhead')).insertAdjacentElement('afterend',row)}
-  var runs=ghRuns(u.id),b=document.createElement('button');b.type='button';b.className='wbtn ghbtn';b.textContent=runs.length?'👻 Beat your ghost ('+runs[runs.length-1].score+'/'+runs[runs.length-1].n+')':'👻 Test vs your ghost';b.onclick=function(){ghOpen(ui)};row.appendChild(b)})}catch(e){if(window.console)console.error(e)}return out};
+  var runs=ghRuns(u.id),b=document.createElement('button');b.type='button';b.className='wbtn ghbtn';b.textContent=runs.length?'Beat your ghost ('+runs[runs.length-1].score+'/'+runs[runs.length-1].n+')':'Test vs your ghost';b.onclick=function(){ghOpen(ui)};row.appendChild(b)})}catch(e){if(window.console)console.error(e)}return out};
 (function(){var st=document.createElement('style');st.textContent=
  '.ghov{position:fixed;inset:0;z-index:3300;overflow:auto;background:var(--bg);color:var(--text);padding:max(14px,env(safe-area-inset-top)) 16px max(28px,env(safe-area-inset-bottom))}.ghw{max-width:680px;margin:0 auto;display:flex;flex-direction:column;gap:12px}'+
  '.ghtop{display:flex;align-items:center;gap:10px;font-weight:800}.ghtop span{flex:1}.ghx{font:inherit;font-weight:700;border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:10px;padding:7px 12px;cursor:pointer}'+
@@ -23698,24 +23698,24 @@ var CHAL=(function(){
   var dk=el('button','linkbtn chdk','I don\'t know this yet',A);dk.type='button';dk.onclick=function(){if(done)return;[].forEach.call(A.querySelectorAll('button,input'),function(x){x.disabled=true});end(false,true)};
   function end(ok,idk){done=true;if(dk.parentNode)dk.remove();R.innerHTML='';
    if(ok){P.chalWon=1;try{sfx('combo')}catch(e){}award(XP);
-    R.innerHTML='<p class="chwin">🔥 You cracked it! +'+XP+' XP</p><p>You clearly know this. Skip the reading and just answer the rest of the lesson\'s questions? If one trips you up, its explanation shows up right there.</p><button type="button" class="wbtn pri chskip">⏩ Skip the explanations</button><p class="small">Or press Continue to go through the lesson anyway.</p>';
+    R.innerHTML='<p class="chwin">You cracked it! +'+XP+' XP</p><p>You clearly know this. Skip the reading and just answer the rest of the lesson\'s questions? If one trips you up, its explanation shows up right there.</p><button type="button" class="wbtn pri chskip">Skip the explanations</button><p class="small">Or press Continue to go through the lesson anyway.</p>';
     R.querySelector('.chskip').onclick=skip}
    else{P.chalMiss=1;if(!idk)try{sfx('wrong')}catch(e){}var t=topics();
-    R.innerHTML='<p class="chlose">'+(idk?'Fair enough.':'Not yet, and that\'s fine.')+' This question is where the lesson is heading.'+(t.length?' On the way you\'ll pick up:':'')+'</p>'+(t.length?'<ul class="chlist">'+t.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>':'')+'<p class="small">🎯 You\'ll get another shot at this exact question later on, with a +'+XP+' XP bonus if you crack it. Press Continue to start.</p>'}}
+    R.innerHTML='<p class="chlose">'+(idk?'Fair enough.':'Not yet, and that\'s fine.')+' This question is where the lesson is heading.'+(t.length?' On the way you\'ll pick up:':'')+'</p>'+(t.length?'<ul class="chlist">'+t.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>':'')+'<p class="small">You\'ll get another shot at this exact question later on, with a +'+XP+' XP bonus if you crack it. Press Continue to start.</p>'}}
   return {}};
  /* put the challenge at the front of every lesson you haven't done yet */
  var _pc=playCards;playCards=function(l){var out=_pc.apply(this,arguments);if(out._ch)return out;out._ch=1;
   try{if(S.done[l.id]||out.length<8)return out;var ci=pick(out);if(ci<0)return out;
    out[ci]=Object.assign({},out[ci],{_chalOrig:1});
-   var card=Object.assign(W('chalFirst',{c:out[ci]},'🧗 Challenge first',''),{_auto:1,_key:null}),i,ti=-1,front=0;
+   var card=Object.assign(W('chalFirst',{c:out[ci]},'Challenge first',''),{_auto:1,_key:null}),i,ti=-1,front=0;
    for(i=0;i<out.length;i++)if(out[i].t==='W'&&out[i].w==='testOut'){ti=i;break}
    if(ti>=0)out[ti]=card;else{for(i=0;i<out.length;i++)if(out[i].t==='S'){front=i+1;break}out.splice(front,0,card)}
    /* the challenge already asks you to try before you're taught, so the "predict first" guess isn't needed as well */
    for(i=out.length-1;i>=0;i--)if(out[i]._pre)out.splice(i,1)}catch(e){if(window.console)console.error(e)}return out};
  /* when the question comes back, remind you it's the challenge */
- var _sc=showCard;showCard=function(){var r=_sc.apply(this,arguments);try{var c=P&&P.cards[P.i];if(c&&c._chalOrig&&P.chalMiss&&P.mode==='lesson'){var k=document.querySelector('#pBody .pkick'),d=document.createElement('div');d.className='chback';d.innerHTML='🎯 <b>The challenge from the start.</b> You\'ve got the tools now. Go for it.';if(k)k.insertAdjacentElement('afterend',d);else $('pBody').insertBefore(d,$('pBody').firstChild)}}catch(e){if(window.console)console.error(e)}return r};
+ var _sc=showCard;showCard=function(){var r=_sc.apply(this,arguments);try{var c=P&&P.cards[P.i];if(c&&c._chalOrig&&P.chalMiss&&P.mode==='lesson'){var k=document.querySelector('#pBody .pkick'),d=document.createElement('div');d.className='chback';d.innerHTML=glyph('target')+' <b>The challenge from the start.</b> You\'ve got the tools now. Go for it.';if(k)k.insertAdjacentElement('afterend',d);else $('pBody').insertBefore(d,$('pBody').firstChild)}}catch(e){if(window.console)console.error(e)}return r};
  var _gr=gotRight;gotRight=function(c){var won=c&&c._chalOrig&&P&&P.chalMiss&&!P.chalBack&&!P.st.tries;var r=_gr.apply(this,arguments);
-  if(won){P.chalBack=1;award(XP);try{toast('🎯','Challenge cracked! +'+XP+' XP','You couldn\'t do it at the start of the lesson. Now you can.','quest')}catch(e){}}return r};
+  if(won){P.chalBack=1;award(XP);try{toast(glyph('target'),'Challenge cracked! +'+XP+' XP','You couldn\'t do it at the start of the lesson. Now you can.','quest')}catch(e){}}return r};
  var css=document.createElement('style');css.textContent='.chint{margin:0 0 10px}.chwin{font-weight:800;font-size:18px;color:var(--good-line);margin:12px 0 4px}.chlose{font-weight:700;margin:12px 0 4px}.chlist{margin:6px 0;padding-left:22px}.chlist li{margin:3px 0}.chdk{display:block;margin-top:10px}.chgo{margin-top:8px}.chskip{margin-top:4px}.chback{background:var(--soft);border-left:4px solid var(--accent);padding:8px 12px;border-radius:8px;margin:4px 0 12px;font-size:15px}';document.head.appendChild(css);
  return {pick:pick,fits:fits,skip:skip,XP:XP}})();
 try{window.CHAL=CHAL}catch(_){}
@@ -28364,9 +28364,9 @@ function gdPlan(q){if(q.gd&&q.gd.length)return q.gd;
 /* run guided mode inside host. o.onDone() is called once the last step is right. */
 function gdRun(host,q,o){o=o||{};var plan=gdPlan(q),i=0,tries=0,total=plan.length;host.innerHTML='';
  var box=el('div','gd',null,host),hd=el('div','gdhd',null,box),dn=el('ol','gddone',null,box),stp=el('div','gdstep',null,box);
- function head(){hd.innerHTML='🪜 Step by step <span class="gdn">'+Math.min(i+1,total)+' of '+total+'</span><span class="gddots">'+plan.map(function(_,k){return '<i class="'+(k<i?'on':k===i?'now':'')+'"></i>'}).join('')+'</span>'}
+ function head(){hd.innerHTML=glyph('steps')+' Step by step <span class="gdn">'+Math.min(i+1,total)+' of '+total+'</span><span class="gddots">'+plan.map(function(_,k){return '<i class="'+(k<i?'on':k===i?'now':'')+'"></i>'}).join('')+'</span>'}
  function T(f){try{f()}catch(e){}}
- function why(s){return s.why?'<div class="gdwhy"><b>💡 Why:</b> '+s.why+'</div>':''}
+ function why(s){return s.why?'<div class="gdwhy"><b>'+glyph('bulb')+' Why:</b> '+s.why+'</div>':''}
  function ok(s,shown){T(function(){sfx('right')});dn.insertAdjacentHTML('beforeend','<li>✓ '+(shown||'')+'</li>');i++;tries=0;if(i>=total)win();else setTimeout(step,450)}
  function step(){var s=plan[i];head();stp.innerHTML='';stp.className='gdstep';void stp.offsetWidth;
   T(function(){stp.scrollIntoView({block:'nearest',behavior:'smooth'})});
@@ -28376,16 +28376,16 @@ function gdRun(host,q,o){o=o||{};var plan=gdPlan(q),i=0,tries=0,total=plan.lengt
     if(k===s.a){b.classList.add('right');bs.forEach(function(x){x.disabled=true});fb.className='gdfb ok';fb.innerHTML='Yes, that\'s the one.';ok(s,'Picked the right one')}
     else{tries++;b.disabled=true;b.classList.add('wrong');fb.className='gdfb meh';fb.innerHTML='Not that one. That\'s fine: now you know which it is.';wb.innerHTML=why(s);var left=bs.filter(function(x){return !x.disabled});if(left.length===1)left[0].classList.add('gdpick')}}});return}
   var ln=el('div','gdline',null,stp);stp.insertBefore(ln,fb);if(s.pre)el('span','',s.pre,ln);var inp=el('input','numin',null,ln);inp.type='text';inp.setAttribute('inputmode','decimal');inp.setAttribute('autocomplete','off');inp.setAttribute('aria-label','Step '+(i+1)+' answer');if(s.post)el('span','',s.post,ln);
-  var bb2=el('div','gdbtns',null,stp);stp.insertBefore(bb2,fb);var cb=btn(bb2,'Check',chk,'pri'),hb=btn(bb2,'💡 Hint',function(){wb.innerHTML=why(s);hb.style.display='none'});if(!s.why)hb.style.display='none';
+  var bb2=el('div','gdbtns',null,stp);stp.insertBefore(bb2,fb);var cb=btn(bb2,'Check',chk,'pri'),hb=btn(bb2,'Hint',function(){wb.innerHTML=why(s);hb.style.display='none'});if(!s.why)hb.style.display='none';
   inp.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();e.stopPropagation();chk()}};T(function(){inp.focus({preventScroll:true})});
   function chk(){var r=gdOK(inp.value,s.a,s.tol);if(r.nan){fb.className='gdfb meh';fb.innerHTML='Type a number here, like 25 or 0.5.';return}
    if(r.ok){inp.disabled=true;inp.className='numin ok';cb.disabled=true;hb.style.display='none';fb.className='gdfb ok';fb.innerHTML='✓ '+(r.tip||'Yes!');ok(s,(s.pre||'')+'<b>'+(typeof fxN==='function'?fxN(s.a):s.a)+'</b>'+(s.post||''));return}
    tries++;inp.className='numin meh';var sl='';T(function(){sl=r.near||numSlip(r.v,s.a)});
    if(tries>=3){fb.className='gdfb meh';fb.innerHTML='Here it is: <b>'+(typeof fxN==='function'?fxN(s.a):s.a)+'</b>. Type it in and carry on. Seeing it worked out is how this sticks.';wb.innerHTML=why(s);hb.style.display='none'}
    else if(tries===2){fb.className='gdfb meh';fb.innerHTML=(sl?sl+' ':'Not yet. ')+'Here\'s the reason for this step: have another go with it.';wb.innerHTML=why(s);hb.style.display='none'}
-   else{fb.className='gdfb meh';fb.innerHTML=sl||'Not quite yet. Tap <b>💡 Hint</b> for the reason behind this step.'}
+   else{fb.className='gdfb meh';fb.innerHTML=sl||'Not quite yet. Tap <b>Hint</b> for the reason behind this step.'}
    T(function(){inp.select()})}}
- function win(){head();stp.innerHTML='<div class="gdwin"><div class="gdbig">🎉</div><b>You did it!</b><span>'+(o.winMsg||'Every step, done by you. That\'s exactly how it works.')+'</span></div>';T(function(){sfx('done')});T(function(){stp.scrollIntoView({block:'center',behavior:'smooth'})});
+ function win(){head();stp.innerHTML='<div class="gdwin"><div class="gdbig">'+glyph('done')+'</div><b>You did it!</b><span>'+(o.winMsg||'Every step, done by you. That\'s exactly how it works.')+'</span></div>';T(function(){sfx('done')});T(function(){stp.scrollIntoView({block:'center',behavior:'smooth'})});
   T(function(){var r=box.getBoundingClientRect();if(window.NEO&&NEO.burst)NEO.burst(r.left+r.width/2,r.top+30,{n:24})});if(o.onDone)T(o.onDone)}
  step();return {plan:plan}}
 /* ---------- forgiving marking and flow ----------
@@ -30836,6 +30836,88 @@ else if(e.key==='?'){e.preventDefault();helpShow()}
   '@media (prefers-reduced-motion:reduce){'+H+'*{animation:none!important;transition:none!important}}'
  ].join('\n');
  var st=document.createElement('style');st.id='cf-console-css';st.textContent=css;document.head.appendChild(st);
+})();
+/* ===== Console look: line glyphs for badges, ladders, encouragement, toasts and small status marks ===== */
+/* the map lives in a function so glyph() also works for files that render before this one loads */
+function glyphMap(){return {
+ /* badges */
+ first:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
+ ten:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM6 19h13"/>',
+ half:'<rect x="3" y="13" width="8" height="8"/><rect x="13" y="13" width="8" height="8"/><rect x="8" y="3" width="8" height="8"/>',
+ all:'<path d="M3 21h18M5 21V9l5 3V9l5 3V5h4v16"/>',
+ perfect1:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
+ perfect10:'<path d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z"/>',
+ combo5:'<path d="M12 3c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-6 1-10z"/>',
+ combo10:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+ combo20:'<circle cx="12" cy="12" r="1.5"/><ellipse cx="12" cy="12" rx="9" ry="4"/><ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(120 12 12)"/>',
+ streak3:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+ streak7:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M7 15h2M11 15h2M15 15h2"/>',
+ streak30:'<circle cx="12" cy="9" r="6"/><path d="m8.5 14-1.5 7 5-3 5 3-1.5-7"/>',
+ xp1000:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/>',
+ xp5000:'<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',
+ review5:'<path d="m17 2 4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3"/>',
+ fix10:'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/>',
+ chest1:'<rect x="3" y="8" width="18" height="4"/><path d="M5 12v9h14v-9M12 8v13M12 8c-2-5-6-4-5-1 .5 1.5 3 1 5 1zM12 8c2-5 6-4 5-1-.5 1.5-3 1-5 1z"/>',
+ chest7:'<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>',
+ fu1:'<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>',
+ fu10:'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',
+ test1:'<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h6M9 17h6"/>',
+ test100:'<circle cx="12" cy="15" r="6"/><path d="M8.5 3 11 10M15.5 3 13 10"/>',
+ testall:'<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/>',
+ m1:'<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',
+ m2:'<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>',
+ m3:'<path d="M9 3h6M10 3v6l-5 10a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-10V3M7.5 15h9"/>',
+ m4:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ /* ladders */
+ ops:'m1', eng:'combo20', sci:'<path d="M4 20V4l16 16zM8 16v-4M8 16h4"/>', gcse:'m3', app:'half', hab:'combo5',
+ cno:'<path d="M3 8l4 4 5-7 5 7 4-4-2 11H5z"/>',
+ /* encouragement, toasts, small marks */
+ goal:'perfect1', combo:'combo5', streak:'combo5', pace:'fu1', gift:'chest1', award:'streak30', lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+ x:'<path d="M6 6l12 12M18 6 6 18"/>', check:'<path d="m5 12 5 5 9-10"/>', done:'<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',
+ ghost:'<path d="M5 21V11a7 7 0 0 1 14 0v10l-3-2-2 2-2-2-2 2-2-2z"/><path d="M9.5 11h.01M14.5 11h.01"/>',
+ moon:'<path d="M20 14a8 8 0 1 1-10-10 6 6 0 0 0 10 10z"/>', eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+ bulb:'xp1000', note:'test1', mix:'<path d="M3 7h4l10 10h4M3 17h4l3-3M14 10l3-3h4M18 4l3 3-3 3M18 14l3 3-3 3"/>',
+ chat:'<path d="M4 5h16v11H9l-5 4z"/>', help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17v.5"/>',
+ steps:'<path d="M3 20h5v-5h5v-5h5V5h3"/>', back:'<path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/>', sun:'xp5000', bolt:'combo10', flag:'first', medal:'test100'
+}}
+/* glyph(key) returns a 24px line SVG for a badge, ladder or message key; label adds an accessible name.
+   Unknown keys return '' so callers can fall back to the old text. */
+function glyph(key,label){var M=glyph.M||(glyph.M=glyphMap()),d=M[key],n=0;while(d&&d.charAt(0)!=='<'&&n++<4)d=M[d];if(!d)return '';
+ return '<svg class="gl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"'+(label?' role="img" aria-label="'+label+'"':' aria-hidden="true"')+'>'+d+'</svg>'}
+window.glyph=glyph;
+(function(){
+ if(document.getElementById('ctlGlyphs'))return;
+ var X='html.ctl.ctl ',P=X+'#page-review ',MONO='var(--mono,"IBM Plex Mono",monospace)',ACC='var(--acc,#f0a63a)';
+ var css=[
+ 'svg.gl{width:1em;height:1em;flex:none;vertical-align:-.14em}',
+ /* badges and ladder tabs on Progress (1617 hides the old emoji tiles; bring them back as small line glyphs) */
+ P+'.badge{grid-template-columns:16px minmax(0,1fr) auto;column-gap:8px}',
+ P+'.badge .bic{display:flex;align-items:center;grid-column:1;grid-row:1;width:16px;height:16px;padding:0;margin:0;font-size:16px;background:none!important;color:var(--faint,#6e7177);border:0}',
+ P+'.badge.got .bic{color:'+ACC+'}',
+ P+'.badge .bic svg{width:16px;height:16px}',
+ P+'.badge .bn{grid-column:2}',
+ P+'.badge .bdate{grid-column:3}',
+ P+'.ladtab .li{display:inline-flex;align-self:center;font-size:14px;margin-right:2px}',
+ P+'.ladtab .li svg{width:14px;height:14px}',
+ /* badge chips in toasts and done screens */
+ X+'.tb{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:var(--r1,3px);background:var(--acc-dim,rgba(240,166,58,.14))!important;color:'+ACC+';font-size:0}',
+ X+'.tb svg{width:16px;height:16px}',
+ /* encouragement lines: a mono tag instead of an emoji */
+ X+'.enchi>span.enctag{font:500 var(--fs-xs,11px) '+MONO+';letter-spacing:.08em;text-transform:uppercase;color:'+ACC+';min-width:74px}',
+ X+'.encb span{font-family:'+MONO+';letter-spacing:.04em}',
+ /* lock, close and status marks */
+ X+'.rwit b svg.gl{width:12px;height:12px;margin-right:6px;vertical-align:-1px}',
+ X+'.stx svg,'+X+'.stdismiss svg{width:14px;height:14px}',
+ X+'.ghfb svg,'+X+'.ghrr svg{width:12px;height:12px}',
+ /* big marks in the ghost game, bedtime review, mixed practice and the stuck helper */
+ X+'.ghlane b svg{width:26px;height:26px}',
+ X+'.ghcheese svg{width:18px;height:18px}',
+ X+'.ghbig svg,'+X+'.bedmoon svg,'+X+'.gdbig svg,'+X+'.lxbig svg{width:44px;height:44px;color:'+ACC+'}',
+ X+'.lmed svg{width:20px;height:20px}',
+ X+'.lmed.m1{color:var(--t3,#6e7177)}'+X+'.lmed.m2{color:var(--t2,#a7a9ad)}'+X+'.lmed.m3{color:'+ACC+'}',
+ X+'.qckick svg,'+X+'.gdwhy svg,'+X+'.ghtop svg,'+X+'.bedtop svg{width:14px;height:14px;margin-right:4px}'
+ ];
+ var st=document.createElement('style');st.id='ctlGlyphs';st.textContent=css.join('\n');document.head.appendChild(st);
 })();
 UNITS.forEach(function(u){u.lessons.forEach(function(l){l.cards.forEach(function(c){if(c.t==='W'&&c.w==='calcDrill'&&c.par&&!c.par.rule&&c.e)c.par.rule=c.e})})});
 /* XP earned in other Critical apps (Chain) waits in critical_xp_inbox as {days:{'YYYY-MM-DD':xp}} until Critical is open, then lands here as normal XP on the day it was earned, so it counts for the streak, daily goal and season pass */
