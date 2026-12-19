@@ -188,26 +188,28 @@ var BH_FS = [
 '#else',
 '  n += 0.15 * 0.5;',
 '#endif',
-'  float rx = R * 18.0, rcell = floor(rx), rh = h11(rcell + 1.7), rfw = fwidth(rx);',
-'  float rw = 0.07 + 0.2 * rh * rh, rd = abs(fract(rx) - 0.5);',
-'  float rn = 0.35 * vn1(R * 3.0), rtri = max(0.0, 1.0 - abs(fract(rx + rn) - 0.5) * 2.0);',
-'  float rline = pow(rtri, 8.0) * (0.35 + 0.65 * h11(floor(rx + rn) + 9.0)) * 2.4;',
-'  float rx2 = R * 41.0, rc2 = floor(rx2), rd2 = abs(fract(rx2) - 0.5), rfw2 = fwidth(rx2);',
-'  rline += 0.55 * (1.0 - smoothstep(0.05 - rfw2 * 0.6, 0.05 + 0.1 * h11(rc2) + rfw2 * 0.6, rd2)) * step(0.45, h11(rc2 + 4.0)) * (1.0 - smoothstep(0.4, 0.9, rfw2));',
-'  float rings = mix(rline, 0.3, smoothstep(0.3, 0.8, rfw));',
+'  float rline = 0.0, rfw = 0.0;',
+'  { float x1 = R * 6.5, c1 = floor(x1), h1 = h11(c1 + 1.7), a1 = fwidth(x1), w1 = 0.05 + 0.13 * h11(c1 + 5.3);',
+'    float b1 = 1.0 - smoothstep(w1 - a1, w1 + a1, abs(fract(x1) - 0.5));',
+'    rline += b1 * (0.25 + 1.9 * h1 * h1) * (1.0 - smoothstep(0.7, 1.4, a1));',
+'    float x2 = R * 14.0, c2 = floor(x2), h2 = h11(c2 + 11.1), a2 = fwidth(x2), w2 = 0.04 + 0.09 * h11(c2 + 2.9);',
+'    float b2 = 1.0 - smoothstep(w2 - a2, w2 + a2, abs(fract(x2) - 0.5));',
+'    rline += b2 * step(0.35, h2) * (0.3 + 1.2 * h2) * (1.0 - smoothstep(0.6, 1.3, a2));',
+'    rfw = max(a1 * 0.7, a2 * 0.6); }',
+'  float rings = mix(rline, 0.3, smoothstep(0.5, 1.0, rfw)) * (0.35 + 1.1 * exp(-(R - RI) * 0.3)) * (1.0 - smoothstep(5.0, 11.0, R));',
 '  float ang = atan(xz.y, xz.x) / (2.0 * PI) + 0.5;',
 '  float om = 0.42 * pow(R, -0.5) / (2.0 * PI);',
 '  float T0 = 34.0, p0 = fract(t / T0), p1 = fract(t / T0 + 0.5), w0 = abs(1.0 - 2.0 * p0), w1 = 1.0 - w0;',
 '  float sn = (w0 * ns(ang, R, om * p0 * T0) + w1 * ns(ang, R, om * p1 * T0));',
 '  sn = 0.5 + (sn - 0.5) / max(sqrt(w0 * w0 + w1 * w1), 0.7);',
 '  float streak = smoothstep(0.2, 0.85, sn);',
-'  float dens = rings * (0.6 + 0.4 * streak) + 0.03;',
+'  float dens = rings * (0.7 + 0.3 * streak) + 0.015;',
 '  float prof = pow(RI / R, 1.05);',
 '  vec3 vel = normalize(vec3(-xz.y, 0.0, xz.x));',
 '  float beta = 0.72 / sqrt(R);',
 '  float D = 1.0 / (1.0 - beta * dot(vel, vd));',
 '  float Tm = pow(RI / R, 0.9);',
-'  float inten = clamp(pow(D, 3.0), 0.2, 3.0);',
+'  float inten = clamp(pow(D, 2.2), 0.3, 1.9);',
 '  vec3 col = ramp(min(Tm * D * (0.55 + 0.75 * dens), 1.15)) * inten * (0.4 + 1.3 * dens) * (0.6 + 2.0 * prof);',
 '  float al = inner * outer * clamp((0.05 + dens) * prof * 3.2, 0.0, 1.0);',
 '  return vec4(col * (1.0 + 0.7 * fr), al * (1.0 - 0.1 * fr)); }',
@@ -260,7 +262,7 @@ var BH_FS = [
 '      if (R > RI - 0.08 && R < RO) { vec4 dc = disc(h.xz, uTime, -rd, 1.0); col = mix(col, dc.rgb, dc.a * smoothstep(0.0, 0.9, tc - t)); } }',
 '  }',
 '  col *= 1.0 - 0.38 * pow(length(uv * vec2(0.8, 1.0)), 2.3);',
-'  col = aces(col * uExposure);',
+'  col *= uExposure; col = col / (1.0 + 0.35 * col); col = aces(col * 1.25);',
 '  col += (h21(gl_FragCoord.xy + fract(uTime)) - 0.5) / 255.0 * 1.6;',
 '  gl_FragColor = vec4(col, 1.0);',
 '}',
@@ -320,9 +322,9 @@ OCC,
 '  vec4 mv = viewMatrix * vec4(fxComet(k), 1.0); vec4 cp = projectionMatrix * mv;',
 '  vec4 cq = projectionMatrix * viewMatrix * vec4(fxComet(k + 1.0), 1.0);',
 '  vec2 dr = (cq.xy / cq.w - cp.xy / cp.w) * uRes; dr = dr / max(length(dr), 1e-4);',
-'  float size = mix(4.5, 0.3, f) * uPR;',
+'  float size = mix(6.0, 0.4, f) * uPR;',
 '  vC = vec4(mix(vec3(1.0, 0.97, 0.94), vec3(0.8, 0.85, 1.0), f), pow(1.0 - f, 2.4) * holeVis(mv.xyz));',
-'  if (uHead > 0.5) { size = 14.0 * uPR; vC.a *= 0.5; gl_PointSize = size; gl_Position = cp; return; }',
+'  if (uHead > 0.5) { size = 18.0 * uPR; vC.a = 0.9; gl_PointSize = size; gl_Position = cp; return; }',
 '  gl_Position = cp; gl_Position.xy += vec2(-dr.y, dr.x) * aSide * size * 0.5 / uRes * 2.0 * cp.w;',
 '  gl_PointSize = 1.0;',
 '}'
@@ -690,7 +692,7 @@ function mount(container, opts) {
     var cA = mk(NC * NS), hA = mk(NC);
     for (j = 0; j < NC; j++) {
       var a = 6 + r() * 5, e = 0.6 + r() * 0.25, M0 = r() * 6.2832, rx = r() * 6.2832, ry = (r() - 0.5) * 1.6, rz = r() * 6.2832;
-      if (j < 2) { a = 6.5 + j * 0.8; e = 0.6; M0 = 0.35; rx = j ? 5.1 : 2.3; ry = j ? -0.5 : 0.45; rz = 0; }
+      if (j < 4) { a = 6.5 + (j & 1) * 0.8 + (j > 1 ? 0.5 : 0); e = 0.6; M0 = 0.35 + (j > 1 ? 0.12 : 0); rx = (j & 1 ? 5.1 : 2.3) + (j > 1 ? 3.14 : 0); ry = (j & 1 ? -0.5 : 0.45); rz = 0; }
       for (k = 0; k <= NS; k++) {
         if (k === NS && false) break;
         var tg = k < NS ? cA : null, ii = j * NS + k; if (!tg) break;
@@ -743,10 +745,11 @@ function mount(container, opts) {
       var C3 = [m[0] / m[3], m[1] / m[3], m[2] / m[3]], p = proj(C3, c);
       if (!p || p[0] < 0 || p[0] > W || p[1] < 0 || p[1] > H || occluded(C3, c)) { e.style.display = 'none'; continue; }
       var lw = (e.offsetWidth || 90) / 2 + 6, lh = 20, lx = p[0], ly = p[1] - 18, hit = false;
-      for (var pj = 0; pj < placed.length; pj++) { var o = placed[pj]; if (Math.abs(lx - o[0]) < lw + o[2] && Math.abs(ly - o[1]) < lh + o[3]) { hit = true; break; } }
-      if (hit) { e.style.display = 'none'; continue; }
+      var nudge = [0, 26, -26, 52, -52], ni, ly0 = ly;
+      for (ni = 0; ni < nudge.length; ni++) { ly = ly0 + nudge[ni]; hit = false; for (var pj = 0; pj < placed.length; pj++) { var o = placed[pj]; if (Math.abs(lx - o[0]) < lw + o[2] && Math.abs(ly - o[1]) < lh + o[3]) { hit = true; break; } } if (!hit) break; }
+      if (hit || ly < 0 || ly > H) { e.style.display = 'none'; continue; }
       placed.push([lx, ly, lw, lh]);
-      e.style.display = ''; e.style.transform = 'translate(' + p[0].toFixed(1) + 'px,' + (p[1] - 18).toFixed(1) + 'px) translate(-50%,-50%)';
+      e.style.display = ''; e.style.transform = 'translate(' + p[0].toFixed(1) + 'px,' + ly.toFixed(1) + 'px) translate(-50%,-50%)';
     }
     var ls = S.sel ? S.byLid[S.sel] : null;
     if (ls) { var P = starPos(ls, S.time), q = proj(P, c); if (q && !occluded(P, c)) { xh.style.display = 'block'; xh.style.transform = 'translate(' + q[0].toFixed(1) + 'px,' + q[1].toFixed(1) + 'px)'; } else xh.style.display = 'none'; }
