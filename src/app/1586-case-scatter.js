@@ -1,4 +1,11 @@
 /* ===== Case files: a 3D wave packet hitting a step or a barrier, drawn as a landscape of |ψ(x, t)|² (the Level 6 finale) ===== */
+/* design tokens for canvas colours: read once from CSS custom properties */
+window.CFP=window.CFP||(function(){var P=null,V={acc:['--acc','#f0a63a'],t1:['--t1','#ecebe8'],t2:['--t2','#a7a9ad'],err:['--err','#ef6a5b'],ok:['--ok','#5fc48a'],s0:['--s0','#0b0c0e']};
+ function rd(){P={};var cs=getComputedStyle(document.documentElement);for(var k in V){var v=(cs.getPropertyValue(V[k][0])||'').trim();P[k]=/^#[0-9a-f]{6}$/i.test(v)?v:V[k][1]}}
+ function g(k){if(!P)rd();return P[k]}
+ function rgb(k){var h=g(k);return parseInt(h.slice(1,3),16)+','+parseInt(h.slice(3,5),16)+','+parseInt(h.slice(5,7),16)}
+ var o={rgba:function(k,a){return 'rgba('+rgb(k)+','+a+')'}};
+ Object.keys(V).forEach(function(k){Object.defineProperty(o,k,{get:function(){return g(k)}})});return o})();
 /* Card type 'scatter'. An electron wave packet (a Gaussian of width σ) is fired at a step, a cliff, a barrier
    or a well. It is built exactly the way Level 6 teaches: a Fourier sum of plane waves of momentum ħk, each
    one an exact stationary scattering state of the potential (ψ and ψ′ matched at every edge), each turning its
@@ -56,28 +63,28 @@
   function quad(a,b,c2,d,fill,stroke){var p=[a,b,c2,d].map(function(v){return P(v[0],v[1],v[2])});ctx.beginPath();ctx.moveTo(p[0][0],p[0][1]);for(var i=1;i<4;i++)ctx.lineTo(p[i][0],p[i][1]);ctx.closePath();if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.stroke()}}
   function edgeX(){return M?M.r.b:[0]}
   function slice(d,Z,alpha,bright){var xs=M.xs,i,p0=P(WX(xs[0]),0,Z),pts=[];for(i=0;i<NX;i++)pts.push(P(WX(xs[i]),H(d[i]),Z));var pn=P(WX(xs[NX-1]),0,Z);
-   ctx.beginPath();ctx.moveTo(p0[0],p0[1]);for(i=0;i<NX;i++)ctx.lineTo(pts[i][0],pts[i][1]);ctx.lineTo(pn[0],pn[1]);ctx.closePath();ctx.fillStyle=bright?'rgba(10,30,60,.82)':'rgba(4,12,28,.86)';ctx.fill();
-   var bx=edgeX(),fr=(bx[0]+XL)/(2*XL),fr2=(bx[bx.length-1]+XL)/(2*XL),gr=ctx.createLinearGradient(p0[0],p0[1],pn[0],pn[1]);gr.addColorStop(0,'rgba(255,217,168,'+alpha+')');gr.addColorStop(Math.max(0,Math.min(1,fr)),'rgba(255,190,150,'+alpha+')');gr.addColorStop(Math.max(0,Math.min(1,fr2)),'rgba(126,249,255,'+alpha+')');gr.addColorStop(1,'rgba(126,249,255,'+alpha+')');
-   ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);for(i=1;i<NX;i++)ctx.lineTo(pts[i][0],pts[i][1]);ctx.strokeStyle=gr;ctx.lineWidth=bright?2.4:1.1;if(bright){ctx.save();ctx.shadowColor='#7ef9ff';ctx.shadowBlur=10;ctx.stroke();ctx.restore()}else ctx.stroke()}
-  function wall(){var b=edgeX(),h=hV(),x0=WX(b[0]),x1=b.length>1?WX(b[1]):XW,y0=Math.min(0,h),y1=Math.max(0,h),warm=cfg.type==='well'||h<0?'rgba(120,180,255,':'rgba(255,170,90,';
+   ctx.beginPath();ctx.moveTo(p0[0],p0[1]);for(i=0;i<NX;i++)ctx.lineTo(pts[i][0],pts[i][1]);ctx.lineTo(pn[0],pn[1]);ctx.closePath();ctx.fillStyle=bright?CFP.rgba('s0',.82):CFP.rgba('s0',.86);ctx.fill();
+   var bx=edgeX(),fr=(bx[0]+XL)/(2*XL),fr2=(bx[bx.length-1]+XL)/(2*XL),gr=ctx.createLinearGradient(p0[0],p0[1],pn[0],pn[1]);gr.addColorStop(0,CFP.rgba('t1',alpha));gr.addColorStop(Math.max(0,Math.min(1,fr)),CFP.rgba('t1',alpha));gr.addColorStop(Math.max(0,Math.min(1,fr2)),CFP.rgba('acc',alpha));gr.addColorStop(1,CFP.rgba('acc',alpha));
+   ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);for(i=1;i<NX;i++)ctx.lineTo(pts[i][0],pts[i][1]);ctx.strokeStyle=gr;ctx.lineWidth=bright?2.4:1.1;if(bright){ctx.save();ctx.shadowColor=CFP.acc;ctx.shadowBlur=10;ctx.stroke();ctx.restore()}else ctx.stroke()}
+  function wall(){var b=edgeX(),h=hV(),x0=WX(b[0]),x1=b.length>1?WX(b[1]):XW,y0=Math.min(0,h),y1=Math.max(0,h),warm=cfg.type==='well'||h<0?CFP.rgba('t2','@').slice(0,-2):CFP.rgba('acc','@').slice(0,-2);
    if(cfg.type==='barrier'&&x1-x0<0.012)x1=x0+0.012;
    quad([x0,y1,-ZW],[x1,y1,-ZW],[x1,y1,ZW],[x0,y1,ZW],warm+'.16)',warm+'.6)');quad([x0,y0,ZW],[x1,y0,ZW],[x1,y1,ZW],[x0,y1,ZW],warm+'.13)',warm+'.55)');quad([x0,y0,-ZW],[x0,y1,-ZW],[x0,y1,ZW],[x0,y0,ZW],warm+'.10)',warm+'.5)');
    if(b.length>1||cfg.type==='step')quad([x1,y0,-ZW],[x1,y1,-ZW],[x1,y1,ZW],[x1,y0,ZW],warm+'.08)',warm+'.4)');
    /* the packet's energy, as a dashed line on the wall */
-   var e0=P(x0-0.1,0.34,ZW),e1=P(Math.min(XW,x1+0.1),0.34,ZW);ctx.save();ctx.setLineDash([5,4]);ctx.strokeStyle='rgba(255,95,162,.9)';ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(e0[0],e0[1]);ctx.lineTo(e1[0],e1[1]);ctx.stroke();ctx.restore();
-   label(x0-0.12,0.34,ZW,'E = '+fx(cfg.E)+' eV','#ff9fc8','bold 11px ui-monospace,monospace','right');
-   var vl=cfg.type==='well'?'well '+fx(Math.abs(cfg.V0))+' eV deep':cfg.V0<0?'drop of '+fx(-cfg.V0)+' eV':'V₀ = '+fx(cfg.V0)+' eV';label((x0+Math.min(x1,x0+0.5))/2,y1+0.07,-ZW,vl+(b.length>1?' · '+fx(cfg.a||0.2)+' nm':''),'#ffcf9a','bold 11px ui-monospace,monospace')}
+   var e0=P(x0-0.1,0.34,ZW),e1=P(Math.min(XW,x1+0.1),0.34,ZW);ctx.save();ctx.setLineDash([5,4]);ctx.strokeStyle=CFP.rgba('err',.9);ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(e0[0],e0[1]);ctx.lineTo(e1[0],e1[1]);ctx.stroke();ctx.restore();
+   label(x0-0.12,0.34,ZW,'E = '+fx(cfg.E)+' eV',CFP.err,'bold 11px ui-monospace,monospace','right');
+   var vl=cfg.type==='well'?'well '+fx(Math.abs(cfg.V0))+' eV deep':cfg.V0<0?'drop of '+fx(-cfg.V0)+' eV':'V₀ = '+fx(cfg.V0)+' eV';label((x0+Math.min(x1,x0+0.5))/2,y1+0.07,-ZW,vl+(b.length>1?' · '+fx(cfg.a||0.2)+' nm':''),CFP.t1,'bold 11px ui-monospace,monospace')}
   function fx(v){return (+(+v).toFixed(2)).toString()}
-  function floor(){var i;ctx.lineWidth=1;for(i=-10;i<=10;i+=5){var a=P(WX(i),0,-ZW),b=P(WX(i),0,ZW);ctx.strokeStyle='rgba(95,212,255,'+(i===0?0.22:0.1)+')';ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke()}
-   for(i=0;i<=4;i++){var z=-ZW+2*ZW*i/4,c=P(-XW,0,z),d=P(XW,0,z);ctx.strokeStyle='rgba(95,212,255,.1)';ctx.beginPath();ctx.moveTo(c[0],c[1]);ctx.lineTo(d[0],d[1]);ctx.stroke()}
-   for(i=-10;i<=10;i+=5)label(WX(i),-0.05,-ZW-0.1,i+(i===10?' nm':''),'rgba(190,225,255,.7)');
-   label(-XW-0.08,0,-ZW,'t = 0','rgba(190,225,255,.75)','11px ui-monospace,monospace','right');if(M)label(-XW-0.08,0,ZW,(M.tEnd).toFixed(0)+' fs','rgba(190,225,255,.75)','11px ui-monospace,monospace','right');
+  function floor(){var i;ctx.lineWidth=1;for(i=-10;i<=10;i+=5){var a=P(WX(i),0,-ZW),b=P(WX(i),0,ZW);ctx.strokeStyle=CFP.rgba('acc',(i===0?0.22:0.1));ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke()}
+   for(i=0;i<=4;i++){var z=-ZW+2*ZW*i/4,c=P(-XW,0,z),d=P(XW,0,z);ctx.strokeStyle=CFP.rgba('acc',.1);ctx.beginPath();ctx.moveTo(c[0],c[1]);ctx.lineTo(d[0],d[1]);ctx.stroke()}
+   for(i=-10;i<=10;i+=5)label(WX(i),-0.05,-ZW-0.1,i+(i===10?' nm':''),CFP.rgba('t2',.7));
+   label(-XW-0.08,0,-ZW,'t = 0',CFP.rgba('t2',.75),'11px ui-monospace,monospace','right');if(M)label(-XW-0.08,0,ZW,(M.tEnd).toFixed(0)+' fs',CFP.rgba('t2',.75),'11px ui-monospace,monospace','right');
    /* the two detectors */
-   quad([-XW,0,-ZW],[-XW,0.42,-ZW],[-XW,0.42,ZW],[-XW,0,ZW],'rgba(255,95,162,.08)','rgba(255,95,162,.55)');quad([XW,0,-ZW],[XW,0.42,-ZW],[XW,0.42,ZW],[XW,0,ZW],'rgba(126,249,255,.08)','rgba(126,249,255,.55)');
-   label(-XW+0.05,0.5,ZW,'← reflected','#ff9fc8','bold 11px ui-monospace,monospace','left');label(XW,0.5,0,'transmitted →','#9ff7ff','bold 11px ui-monospace,monospace','right')}
+   quad([-XW,0,-ZW],[-XW,0.42,-ZW],[-XW,0.42,ZW],[-XW,0,ZW],CFP.rgba('err',.08),CFP.rgba('err',.55));quad([XW,0,-ZW],[XW,0.42,-ZW],[XW,0.42,ZW],[XW,0,ZW],CFP.rgba('acc',.08),CFP.rgba('acc',.55));
+   label(-XW+0.05,0.5,ZW,'← reflected',CFP.err,'bold 11px ui-monospace,monospace','left');label(XW,0.5,0,'transmitted →',CFP.acc,'bold 11px ui-monospace,monospace','right')}
   function frame(ts){if(anim.stop)return;requestAnimationFrame(frame);if(!W||!M)return;if(!dirty&&!run&&!dots.length)return;dirty=false;
-   ctx.clearRect(0,0,W,Hh);var g=ctx.createRadialGradient(W/2,Hh/2,10,W/2,Hh/2,Math.max(W,Hh)/1.2);g.addColorStop(0,'rgba(40,90,160,.22)');g.addColorStop(1,'rgba(5,12,28,0)');ctx.fillStyle=g;ctx.fillRect(0,0,W,Hh);
-   stars.forEach(function(s){ctx.fillStyle='rgba(200,230,255,.28)';ctx.fillRect(s[0],s[1],s[2],s[2])});
+   ctx.clearRect(0,0,W,Hh);var g=ctx.createRadialGradient(W/2,Hh/2,10,W/2,Hh/2,Math.max(W,Hh)/1.2);g.addColorStop(0,CFP.rgba('acc',.22));g.addColorStop(1,CFP.rgba('s0',0));ctx.fillStyle=g;ctx.fillRect(0,0,W,Hh);
+   stars.forEach(function(s){ctx.fillStyle=CFP.rgba('t2',.28);ctx.fillRect(s[0],s[1],s[2],s[2])});
    floor();
    /* slices from the back to the front */
    var lastJ=full?NT-1:Math.min(NT-1,shown),zf=run&&run.ph==='ev'&&front?-ZW+2*ZW*Math.min(1,tNow/M.tEnd):null,items=[],j;
@@ -86,9 +93,9 @@
    var fwd=Math.cos(yaw)>0;items.sort(function(a,b){return fwd?a[0]-b[0]:b[0]-a[0]});
    items.forEach(function(it){if(it[1]<0)slice(front,it[0],1,true);else slice(M.dens[it[1]],it[0],(0.25+0.6*it[1]/(NT-1)).toFixed(2),!run&&it[1]===lastJ)});
    wall();
-   hits.forEach(function(h){var q=P(h[0],h[1],h[2]);ctx.fillStyle=h[3]?'rgba(126,249,255,.9)':'rgba(255,95,162,.9)';ctx.fillRect(q[0]-1.3,q[1]-1.3,2.6,2.6)});
-   dots.forEach(function(d){var u=Math.min(1,d.u),e=u<0.5?2*u*u:1-Math.pow(-2*u+2,2)/2,X=d.x+(d.tx-d.x)*e,Y=0.05+0.25*Math.sin(Math.PI*u),q=P(X,Y,d.z);ctx.save();ctx.shadowColor=d.t?'#7ef9ff':'#ff5fa2';ctx.shadowBlur=8;ctx.fillStyle=d.t?'#7ef9ff':'#ff5fa2';ctx.beginPath();ctx.arc(q[0],q[1],2.3,0,7);ctx.fill();ctx.restore()});
-   ctx.fillStyle='rgba(2,8,20,.66)';ctx.fillRect(10,10,190,42);ctx.fillStyle='#e8f4ff';ctx.font='bold 13px ui-monospace,monospace';ctx.fillText('t = '+(run&&run.ph==='ev'?tNow:shown>0||full?M.tEnd:0).toFixed(1)+' fs',18,28);ctx.fillStyle='#8fb3d9';ctx.font='12px ui-monospace,monospace';ctx.fillText('packet σ = '+fx(cfg.sig||1.5)+' nm · '+fx(cfg.E)+' eV',18,45)}
+   hits.forEach(function(h){var q=P(h[0],h[1],h[2]);ctx.fillStyle=h[3]?CFP.rgba('acc',.9):CFP.rgba('err',.9);ctx.fillRect(q[0]-1.3,q[1]-1.3,2.6,2.6)});
+   dots.forEach(function(d){var u=Math.min(1,d.u),e=u<0.5?2*u*u:1-Math.pow(-2*u+2,2)/2,X=d.x+(d.tx-d.x)*e,Y=0.05+0.25*Math.sin(Math.PI*u),q=P(X,Y,d.z);ctx.save();ctx.shadowColor=d.t?CFP.acc:CFP.err;ctx.shadowBlur=8;ctx.fillStyle=d.t?CFP.acc:CFP.err;ctx.beginPath();ctx.arc(q[0],q[1],2.3,0,7);ctx.fill();ctx.restore()});
+   ctx.fillStyle=CFP.rgba('s0',.66);ctx.fillRect(10,10,190,42);ctx.fillStyle=CFP.t1;ctx.font='bold 13px ui-monospace,monospace';ctx.fillText('t = '+(run&&run.ph==='ev'?tNow:shown>0||full?M.tEnd:0).toFixed(1)+' fs',18,28);ctx.fillStyle=CFP.t2;ctx.font='12px ui-monospace,monospace';ctx.fillText('packet σ = '+fx(cfg.sig||1.5)+' nm · '+fx(cfg.E)+' eV',18,45)}
   function tally(){if(!res){cnt.innerHTML='';return}var n=res.L+res.R2,pc=function(v){return (v*100).toFixed(v>0&&v<0.1?1:0)+'%'};
    cnt.innerHTML='<div><span>Electrons detected</span><b>'+n+'</b></div><div class="d"><span>← Reflected (left)</span><b>'+res.L+' · '+pc(n?res.L/n:0)+'</b></div><div class="u"><span>Transmitted (right) →</span><b>'+res.R2+' · '+pc(n?res.R2/n:0)+'</b></div>'}
   /* each electron goes left or right with the packet's own probability, then lands where |Ψ|² is on that side */
@@ -114,7 +121,7 @@
   if(card.mode==='lab'){var L={type:'barrier',E:4,V0:6,a:0.1,sig:1.5};
    ctl.innerHTML='<div class="cfsgrow cfsc"><label class="cfsl"><span>Potential</span><select data-k="type"><option value="barrier">Barrier (height V₀, width a)</option><option value="step">Step (up, or a drop if V₀ &lt; 0)</option><option value="well">Well (depth V₀, width a)</option></select></label><span></span></div>'+
     '<div class="cfsls"><div class="cfsl" data-s="E"><label><span>Packet energy E</span><b></b></label><input type="range" min="1" max="8" step="0.1"></div><div class="cfsl" data-s="V0"><label><span>V₀</span><b></b></label><input type="range" min="-6" max="9" step="0.1"></div><div class="cfsl" data-s="a"><label><span>Width a</span><b></b></label><input type="range" min="0.05" max="1" step="0.01"></div><div class="cfsl" data-s="sig"><label><span>Packet width σ</span><b></b></label><input type="range" min="0.8" max="2" step="0.1"></div></div>'+
-    '<p class="cfsmall cfscf"></p><div class="cf3dbtns"><button type="button" class="cfbtn pri cfscgo">⚡ Fire 200 electrons</button></div>';
+    '<p class="cfsmall cfscf"></p><div class="cf3dbtns"><button type="button" class="cfbtn pri cfscgo">Fire 200 electrons</button></div>';
    var U={E:' eV',V0:' eV',a:' nm',sig:' nm'},sel=ctl.querySelector('select'),fm=ctl.querySelector('.cfscf'),tm=null;
    function shape(){var st=L.type==='step',sv=ctl.querySelector('[data-s=V0] input');ctl.querySelector('[data-s=a]').style.display=st?'none':'';sv.min=st?-6:0.5;if(!st&&L.V0<0.5){L.V0=0.5}sv.value=L.V0;ctl.querySelector('[data-s=V0] b').textContent=fx(L.V0)+' eV'}
    function fx(v){return (+(+v).toFixed(2)).toString()}
@@ -125,11 +132,11 @@
    ctl.querySelector('.cfscgo').onclick=function(){if(S.busy())return;clearTimeout(tm);S.set(L);S.fire(200,function(r){S.say('<b>Done.</b> '+r.T+' of '+r.N+' electrons got through ('+Math.round(r.frac*100)+'%). The formula at exactly '+fx(L.E)+' eV gives T = '+pc(r.pw)+'; averaged over the packet\'s spread of energies it\'s '+pc(r.avg)+'. Each run wobbles by a few electrons.')})};
    return {}}
   /* predict, then fire */
-  var s=card.shot,N=s.n||200,box=el('div','cfopts',null,ctl),sel2=-1,fired=!!rec.ok,fb=el('div','cfexp',null,ctl),fb2=el('div','cf3dbtns','<button type="button" class="cfbtn pri cffire" disabled>🔒 Commit your prediction first</button>',ctl),fbtn=fb2.querySelector('button');S.set(s.cfg);
-  el('div','cfpt','YOUR PREDICTION',box);s.o.forEach(function(t,i){var b=el('button','cfopt',t,box);b.type='button';b.onclick=function(){if(fired)return;sel2=i;[].forEach.call(box.querySelectorAll('.cfopt'),function(x){x.classList.toggle('sel',x===b)});fbtn.disabled=false;fbtn.textContent='⚡ Fire '+N+' electrons'}});
-  if(fired){fbtn.disabled=false;fbtn.textContent='⚡ Fire again';box.querySelectorAll('.cfopt')[s.a].classList.add('good');fb.innerHTML=s.why}
+  var s=card.shot,N=s.n||200,box=el('div','cfopts',null,ctl),sel2=-1,fired=!!rec.ok,fb=el('div','cfexp',null,ctl),fb2=el('div','cf3dbtns','<button type="button" class="cfbtn pri cffire" disabled>LOCKED · Commit your prediction first</button>',ctl),fbtn=fb2.querySelector('button');S.set(s.cfg);
+  el('div','cfpt','YOUR PREDICTION',box);s.o.forEach(function(t,i){var b=el('button','cfopt',t,box);b.type='button';b.onclick=function(){if(fired)return;sel2=i;[].forEach.call(box.querySelectorAll('.cfopt'),function(x){x.classList.toggle('sel',x===b)});fbtn.disabled=false;fbtn.textContent='Fire '+N+' electrons'}});
+  if(fired){fbtn.disabled=false;fbtn.textContent='Fire again';box.querySelectorAll('.cfopt')[s.a].classList.add('good');fb.innerHTML=s.why}
   var inst={manual:function(go){inst._go=go}};
-  fbtn.onclick=function(){if(S.busy()||(sel2<0&&!fired))return;fbtn.disabled=true;S.set(s.cfg);S.fire(N,function(r){fbtn.disabled=false;fbtn.textContent='⚡ Fire again';S.say('<b>Done.</b> '+r.T+' of '+r.N+' got through and '+r.L+' bounced back. The formula at exactly '+s.cfg.E+' eV gives T = '+pc(r.pw)+'.');if(fired)return;fired=true;var ok=sel2===s.a;if(!ok){rec.w=(rec.w||0)+1;save()}
+  fbtn.onclick=function(){if(S.busy()||(sel2<0&&!fired))return;fbtn.disabled=true;S.set(s.cfg);S.fire(N,function(r){fbtn.disabled=false;fbtn.textContent='Fire again';S.say('<b>Done.</b> '+r.T+' of '+r.N+' got through and '+r.L+' bounced back. The formula at exactly '+s.cfg.E+' eV gives T = '+pc(r.pw)+'.');if(fired)return;fired=true;var ok=sel2===s.a;if(!ok){rec.w=(rec.w||0)+1;save()}
     [].forEach.call(box.querySelectorAll('.cfopt'),function(x,i){if(i===s.a)x.classList.add('good');else if(i===sel2)x.classList.add('meh')});
     fb.innerHTML=(ok?'<b>Your prediction was spot on.</b> ':'<b>Not what you predicted, and that\'s exactly why physicists run experiments.</b> ')+s.why+'<p class="cfsmall">Each electron lands on one side or the other at random, so with '+N+' of them the split wobbles by a few percent from run to run.</p>';if(inst._go)inst._go(ok?'<b>Prediction confirmed.</b>':'<b>Experiment done.</b> Now you know.')})};
   return inst};

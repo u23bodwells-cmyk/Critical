@@ -1,4 +1,26 @@
-⁺':'+'};
+b,fb);T(function(){g.focus({preventScroll:true})});return}
+  if(s.opts){var oc=el('div','gdopts',null,stp);stp.insertBefore(oc,fb);var bs=[];shuffle(s.opts.map(function(_,k){return k})).forEach(function(k){var b=el('button','opt',s.opts[k],oc);bs.push(b);b.onclick=function(){if(b.disabled)return;
+    if(k===s.a){b.classList.add('right');bs.forEach(function(x){x.disabled=true});fb.className='gdfb ok';fb.innerHTML='Yes, that\'s the one.';ok(s,'Picked the right one')}
+    else{tries++;b.disabled=true;b.classList.add('wrong');fb.className='gdfb meh';fb.innerHTML='Not that one. That\'s fine: now you know which it is.';wb.innerHTML=why(s);var left=bs.filter(function(x){return !x.disabled});if(left.length===1)left[0].classList.add('gdpick')}}});return}
+  var ln=el('div','gdline',null,stp);stp.insertBefore(ln,fb);if(s.pre)el('span','',s.pre,ln);var inp=el('input','numin',null,ln);inp.type='text';inp.setAttribute('inputmode','decimal');inp.setAttribute('autocomplete','off');inp.setAttribute('aria-label','Step '+(i+1)+' answer');if(s.post)el('span','',s.post,ln);
+  var bb2=el('div','gdbtns',null,stp);stp.insertBefore(bb2,fb);var cb=btn(bb2,'Check',chk,'pri'),hb=btn(bb2,'Hint',function(){wb.innerHTML=why(s);hb.style.display='none'});if(!s.why)hb.style.display='none';
+  inp.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();e.stopPropagation();chk()}};T(function(){inp.focus({preventScroll:true})});
+  function chk(){var r=gdOK(inp.value,s.a,s.tol);if(r.nan){fb.className='gdfb meh';fb.innerHTML='Type a number here, like 25 or 0.5.';return}
+   if(r.ok){inp.disabled=true;inp.className='numin ok';cb.disabled=true;hb.style.display='none';fb.className='gdfb ok';fb.innerHTML='✓ '+(r.tip||'Yes!');ok(s,(s.pre||'')+'<b>'+(typeof fxN==='function'?fxN(s.a):s.a)+'</b>'+(s.post||''));return}
+   tries++;inp.className='numin meh';var sl='';T(function(){sl=r.near||numSlip(r.v,s.a)});
+   if(tries>=3){fb.className='gdfb meh';fb.innerHTML='Here it is: <b>'+(typeof fxN==='function'?fxN(s.a):s.a)+'</b>. Type it in and carry on. Seeing it worked out is how this sticks.';wb.innerHTML=why(s);hb.style.display='none'}
+   else if(tries===2){fb.className='gdfb meh';fb.innerHTML=(sl?sl+' ':'Not yet. ')+'Here\'s the reason for this step: have another go with it.';wb.innerHTML=why(s);hb.style.display='none'}
+   else{fb.className='gdfb meh';fb.innerHTML=sl||'Not quite yet. Tap <b>Hint</b> for the reason behind this step.'}
+   T(function(){inp.select()})}}
+ function win(){head();stp.innerHTML='<div class="gdwin"><div class="gdbig">'+glyph('done')+'</div><b>You did it!</b><span>'+(o.winMsg||'Every step, done by you. That\'s exactly how it works.')+'</span></div>';T(function(){sfx('done')});T(function(){stp.scrollIntoView({block:'center',behavior:'smooth'})});
+  T(function(){var r=box.getBoundingClientRect();if(window.NEO&&NEO.burst)NEO.burst(r.left+r.width/2,r.top+30,{n:24})});if(o.onDone)T(o.onDone)}
+ step();return {plan:plan}}
+/* ---------- forgiving marking and flow ----------
+   Number answers: "n = 5", "5.0", "5 eV", "1/4", "3×10⁻⁵", "3e-5", "1,500" all read as numbers. Too many digits is
+   never wrong (with a tip on rounding). A sign slip, a power of ten, or a rounding slip gets "Nearly!" and doesn't
+   count on the first go. Also: tap anywhere to continue after a right answer, long explanations folded behind
+   "Why?" once you've got it right, and "3 quick cards" at the end of a lesson. */
+var NUM_SUP={'⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9','⁻':'-','⁺':'+'};
 /* the number part of what was typed, tidied: no "n =", no unit, plain e-notation */
 function numClean(s){var t=String(s==null?'':s).trim().replace(/[−–]/g,'-').replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺]+/g,function(m){return '^'+m.split('').map(function(c){return NUM_SUP[c]}).join('')});
  if(/=/.test(t))t=t.replace(/^[^=]{0,15}=\s*/,'');t=t.replace(/^(about|around|roughly|approx\.?|≈|~)\s*/i,'');
@@ -2059,48 +2081,4 @@ document.addEventListener('keydown',function(e){
 if(e.ctrlKey||e.metaKey||e.altKey)return;
 var t=e.target,tag=t&&t.tagName;if(tag==='INPUT'||tag==='TEXTAREA'||(t&&t.isContentEditable))return;
 if(helpOpen()){if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();helpClose()}return}
-var md=$('modal');if((md&&md.classList.contains('open'))||document.querySelector('.shmod')||document.querySelector('.calcsheet.open'))return;
-if(e.key==='Escape'){var p=$('player');if(p&&p.classList.contains('open')){e.preventDefault();$('pClose').click()}}
-else if(e.key==='?'){e.preventDefault();helpShow()}
-});
-})();
-/* ===== Console look: weekly plan sheet, study timer and plan banners ===== */
-(function(){
- var H='html.ctl.ctl ';
- var EY='font:500 var(--fs-xs,11px)/16px var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--t3,#6e7177);';
- var CARD='background:var(--s2,#171a1e);border:1px solid var(--hl,rgba(255,255,255,.07));border-radius:var(--r2,6px);';
- var HL2='var(--hl2,rgba(255,255,255,.12))',HL='var(--hl,rgba(255,255,255,.07))',ACC='var(--acc,#f0a63a)',DIM='var(--acc-dim,rgba(240,166,58,.14))',OK='var(--ok,#5fc48a)',T1='var(--t1,#ecebe8)',T2='var(--t2,#a7a9ad)',T3='var(--t3,#6e7177)',S3='var(--s3,#1e2227)',R1='var(--r1,3px)',R2='var(--r2,6px)',R3='var(--r3,10px)';
- var css=[
- /* sheets */
- H+':is(.plbox,.stbox){background:var(--s1,#111316);border:1px solid '+HL2+';border-radius:'+R3+';box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}',
- '@media (max-width:699px){'+H+':is(.plbox,.stbox){border-radius:'+R3+' '+R3+' 0 0}}',
- H+'.plsheet,'+H+'.stsheet{background:rgba(0,0,0,.6)}',
- H+'.plhd b,'+H+'.sthd b{font:600 var(--fs-lg,19px)/24px var(--sans);letter-spacing:-.01em}',
- H+'.plx,'+H+'.sthd .stx{border-radius:'+R2+';font-size:16px;width:32px;height:32px}',
- /* eyebrows */
- H+'.plgt{'+EY+'margin:0 0 var(--sp2,8px)}',
- H+'.plgt::before{content:"";display:inline-block;width:6px;height:1px;background:'+ACC+';vertical-align:middle;margin-right:6px}',
- /* cards */
- H+':is(.plwk,.plblk,.plh1,.pldr,.plx2r,.strem,.plauto,.smnow,.smq){'+CARD+'}',
- H+':is(.plpath,.plrun){background:var(--s2,#171a1e);border:1px solid '+HL2+';border-left:2px solid '+ACC+';border-radius:'+R2+'}',
- H+'.plx2o{background:transparent;border:1px dashed '+HL2+';border-radius:'+R2+'}',
- H+'.plblk.done,'+H+'.plh1.done,'+H+'.plh1.half{background:var(--s2,#171a1e);border-color:'+HL+'}',
- H+'.plblk.done .plt>span:first-child{text-decoration:none;color:'+T2+'}',
- H+'.plt,'+H+'.plhn,'+H+'.pldh b{font-weight:600;letter-spacing:-.005em}',
- H+'.plh,'+H+'.plht,'+H+'.plnote{color:'+T2+'}',
- /* chips */
- H+'.plm,'+H+'.plauto-t{border-radius:'+R1+';background:'+DIM+';color:'+ACC+';font:500 11px/16px var(--mono);letter-spacing:.04em;padding:1px 6px;font-variant-numeric:tabular-nums}',
- H+'.pldr .nowb{border-radius:'+R1+';background:'+ACC+';color:#1a1206;font:600 10px/14px var(--mono);letter-spacing:.06em;padding:1px 6px}',
- /* segments */
- H+'.plseg{background:transparent;border:1px solid '+HL+';border-radius:'+R2+';padding:2px;gap:2px}',
- H+'.plseg button{border-radius:'+R1+';font:500 var(--fs-sm,13px)/18px var(--sans);color:'+T2+'}',
- H+'.plseg button.on{background:'+S3+';color:'+T1+';box-shadow:inset 0 0 0 1px '+HL2+'}',
- /* week meter */
- H+'.plwkt{'+EY+'}',
- H+'.plwkt b{font:600 var(--fs-md,15px)/20px var(--mono);letter-spacing:0;text-transform:none;color:'+T1+'}',
- H+'.plbar,'+H+'.plhbar{height:2px;border-radius:0;background:'+HL2+'}',
- H+'.plbar i,'+H+'.plhbar i{border-radius:0;background:'+ACC+'}',
- /* day strip as a hairline table */
- H+'.pldays{gap:0;border:1px solid '+HL2+';border-radius:'+R2+';overflow:hidden}',
- H+'.pldays button{border:0;border-radius:0;border-left:1px solid '+HL+';background:var(--s1,#111316);color:'+T2+';font:500 var(--fs-xs,11px)/16px var(--mono);text-transform:uppercase;letter-spacing:.08em;padding:10px 0 12px;font-variant-numeric:tabular-nums}',
- 
+var md=$('modal');if((md&&md.classList.contains('open'))||document.querySelector('.shmod')||d

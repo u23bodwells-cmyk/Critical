@@ -1,4 +1,18 @@
- decay rate?',o:[
+ack hole entropy grows with area, not volume. Day 5: count a black hole\'s information.',
+  'Every symmetry gives a conservation law. Day 6: defend why energy and charge are conserved.',
+  'Each field mode is an oscillator, and E = √(p² + m²). Day 6: weigh a particle from its energies.',
+  'Local phase symmetry forces the photon into existence. Day 6: prove it has to be massless.'],
+ promise:['Predict how long the source atoms glow from Fermi\'s golden rule, and confirm it from data','Show why a reactor steadies itself, and why a spin carried round a loop comes back with its sign flipped','Derive Newton\'s second law from Feynman\'s sum over every path','Count the entanglement in a pair in bits, count a black hole\'s information and prove the photon must be massless','Run a live Bell test and beat the local limit of 2 with |S| = 2√2'],
+ intro:'<p>Your thesis says the universe is not locally real: entangled pairs from labs 1.3 km apart beat the limit <b>every local theory</b> must obey.</p><p>The examiners will test it chapter by chapter, then watch the Bell test run live.</p><p class="cfsmall">About 6 to 8 hours; Day 7 is the longest. This is the last case file in the course.</p>',
+ video:{yt:'qJZ1Ez28C-A',title:'The Strangest Implication of Quantum Mechanics',by:'Veritasium',
+  intro:'Before the defence, watch Veritasium ask whether light really takes every possible path at once. It\'s Feynman\'s sum over histories from this level, starting from Planck\'s quantum of action. On Day 4 you\'ll add up the arrows for every path yourself and show why a thrown ball still follows just one.',
+  watch:['What is the "quantum of action", and what does Planck\'s constant have to do with it?','In Feynman\'s way of doing quantum mechanics, which paths does light take, and what does each one contribute?','Why do most of the paths cancel out, and which ones are left?','What experiment shows that light really does use the paths that seem "wrong"?'],
+  reflect:['In your own words, how can "every path at once" still give the single straight line you see a beam of light take?','Why does the size of the action compared with ħ decide whether something behaves classically or quantum mechanically?']},
+ days:[
+ /* ---------------- DAY 1 ---------------- */
+ {t:'The atom that keeps time',sub:'Derive Fermi\'s golden rule, predict how long the source atoms stay excited, then measure it',mins:45,cards:[
+  {k:'T',h:`<h2>Exhibit A: the source</h2><p>Chapter 1. In each lab a laser excites a single atom, which decays by sending out a photon entangled with its spin. The thesis says the excited state lasts <b>26 ns</b>. The first examiner: "Where does that number come from?" Your theory chapter uses Fermi's golden rule:</p><div class="eq">Γ = (2π/ħ) |V<sub>fi</sub>|² ρ(E<sub>f</sub>), &nbsp; ħ = 6.58 × 10<sup>−16</sup> eV s</div><ul class="cfdata"><li><b>Decay</b> a constant rate Γ leaves N = N₀e<sup>−t/τ</sup> still excited</li><li><b>Lifetime</b> τ = 1/Γ</li><li><b>Lab data</b> 1000 atoms excited, then counted:</li></ul><table class="cftab"><tr><th>Time after the pulse (ns)</th><td>0</td><td>10</td><td>20</td><td>30</td><td>40</td><td>50</td><td>60</td><td>70</td><td>80</td><td>90</td><td>100</td></tr><tr><th>Still excited</th><td>1021</td><td>681</td><td>467</td><td>324</td><td>215</td><td>145</td><td>101</td><td>73</td><td>47</td><td>34</td><td>25</td></tr></table>`},
+  {k:'think',p:'To first order, the chance of having decayed grows in proportion to the time t. Why does that give a constant decay rate?',o:[
    ['A rate is the probability per second, d(probability)/dt, and a straight line has a constant slope. So each excited atom has the same chance of decaying in every nanosecond.',1,'Exactly the step at the end of the golden rule derivation: P ∝ t means a fixed number of transitions per second.'],
    ['Because the push from the light is small.',0,'A small push is why first order works. It doesn\'t by itself make the rate constant.'],
    ['Because energy is conserved.',0,'Energy conservation picks out which final states count (the delta function). The constant rate comes from P growing linearly with t.'],
@@ -1138,26 +1152,4 @@ function gdRun(host,q,o){o=o||{};var plan=gdPlan(q),i=0,tries=0,total=plan.lengt
  function step(){var s=plan[i];head();stp.innerHTML='';stp.className='gdstep';void stp.offsetWidth;
   T(function(){stp.scrollIntoView({block:'nearest',behavior:'smooth'})});
   el('div','gdask',s.ask,stp);var fb=el('p','gdfb',null,stp),wb=el('div','',null,stp);
-  if(s.info){var bb=el('div','gdbtns',null,stp);var g=btn(bb,'Got it →',function(){ok(s,'Plan')},'pri');stp.insertBefore(bb,fb);T(function(){g.focus({preventScroll:true})});return}
-  if(s.opts){var oc=el('div','gdopts',null,stp);stp.insertBefore(oc,fb);var bs=[];shuffle(s.opts.map(function(_,k){return k})).forEach(function(k){var b=el('button','opt',s.opts[k],oc);bs.push(b);b.onclick=function(){if(b.disabled)return;
-    if(k===s.a){b.classList.add('right');bs.forEach(function(x){x.disabled=true});fb.className='gdfb ok';fb.innerHTML='Yes, that\'s the one.';ok(s,'Picked the right one')}
-    else{tries++;b.disabled=true;b.classList.add('wrong');fb.className='gdfb meh';fb.innerHTML='Not that one. That\'s fine: now you know which it is.';wb.innerHTML=why(s);var left=bs.filter(function(x){return !x.disabled});if(left.length===1)left[0].classList.add('gdpick')}}});return}
-  var ln=el('div','gdline',null,stp);stp.insertBefore(ln,fb);if(s.pre)el('span','',s.pre,ln);var inp=el('input','numin',null,ln);inp.type='text';inp.setAttribute('inputmode','decimal');inp.setAttribute('autocomplete','off');inp.setAttribute('aria-label','Step '+(i+1)+' answer');if(s.post)el('span','',s.post,ln);
-  var bb2=el('div','gdbtns',null,stp);stp.insertBefore(bb2,fb);var cb=btn(bb2,'Check',chk,'pri'),hb=btn(bb2,'Hint',function(){wb.innerHTML=why(s);hb.style.display='none'});if(!s.why)hb.style.display='none';
-  inp.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();e.stopPropagation();chk()}};T(function(){inp.focus({preventScroll:true})});
-  function chk(){var r=gdOK(inp.value,s.a,s.tol);if(r.nan){fb.className='gdfb meh';fb.innerHTML='Type a number here, like 25 or 0.5.';return}
-   if(r.ok){inp.disabled=true;inp.className='numin ok';cb.disabled=true;hb.style.display='none';fb.className='gdfb ok';fb.innerHTML='✓ '+(r.tip||'Yes!');ok(s,(s.pre||'')+'<b>'+(typeof fxN==='function'?fxN(s.a):s.a)+'</b>'+(s.post||''));return}
-   tries++;inp.className='numin meh';var sl='';T(function(){sl=r.near||numSlip(r.v,s.a)});
-   if(tries>=3){fb.className='gdfb meh';fb.innerHTML='Here it is: <b>'+(typeof fxN==='function'?fxN(s.a):s.a)+'</b>. Type it in and carry on. Seeing it worked out is how this sticks.';wb.innerHTML=why(s);hb.style.display='none'}
-   else if(tries===2){fb.className='gdfb meh';fb.innerHTML=(sl?sl+' ':'Not yet. ')+'Here\'s the reason for this step: have another go with it.';wb.innerHTML=why(s);hb.style.display='none'}
-   else{fb.className='gdfb meh';fb.innerHTML=sl||'Not quite yet. Tap <b>Hint</b> for the reason behind this step.'}
-   T(function(){inp.select()})}}
- function win(){head();stp.innerHTML='<div class="gdwin"><div class="gdbig">'+glyph('done')+'</div><b>You did it!</b><span>'+(o.winMsg||'Every step, done by you. That\'s exactly how it works.')+'</span></div>';T(function(){sfx('done')});T(function(){stp.scrollIntoView({block:'center',behavior:'smooth'})});
-  T(function(){var r=box.getBoundingClientRect();if(window.NEO&&NEO.burst)NEO.burst(r.left+r.width/2,r.top+30,{n:24})});if(o.onDone)T(o.onDone)}
- step();return {plan:plan}}
-/* ---------- forgiving marking and flow ----------
-   Number answers: "n = 5", "5.0", "5 eV", "1/4", "3×10⁻⁵", "3e-5", "1,500" all read as numbers. Too many digits is
-   never wrong (with a tip on rounding). A sign slip, a power of ten, or a rounding slip gets "Nearly!" and doesn't
-   count on the first go. Also: tap anywhere to continue after a right answer, long explanations folded behind
-   "Why?" once you've got it right, and "3 quick cards" at the end of a lesson. */
-var NUM_SUP={'⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9','⁻':'-','
+  if(s.info){var bb=el('div','gdbtns',null,stp);var g=btn(bb,'Got it →',function(){ok(s,'Plan')},'pri');stp.insertBefore(b
