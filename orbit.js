@@ -36,7 +36,7 @@ var ORBIT_GLSL = [
 ].join('\n');
 
 var STAR_VS = [
-'attribute float aRadius, aPhase, aInc, aStr, aSel, aDim, aSeed, aRecent;',
+'attribute float aRadius, aPhase, aInc, aStr, aSel, aDim, aSeed, aRecent, aGlow;',
 'uniform float uTime, uPR, uDist, uNext, uDust;',
 'varying vec4 vC; varying float vS;',
 OCC, ORBIT_GLSL,
@@ -58,11 +58,12 @@ OCC, ORBIT_GLSL,
 '    vec3 cRed = vec3(0.353, 0.102, 0.055);',
 '    col = mix(cRed, vec3(1.0, 0.95, 0.88), smoothstep(0.05, 0.4, s));',
 '    float pulse = 0.5 + 0.5 * sin(uTime * 3.0);',
-'    size = (2.6 + 4.6 * s * s) * persp * (1.0 + aSel * 0.45) * (1.0 + aRecent * 0.3 * pulse);',
-'    alpha = (0.75 + 0.25 * s) * (0.92 + 0.08 * sin(uTime * 1.3 + aPhase * 7.0)) * (1.0 + aRecent * 0.6 * pulse);',
-'    vS = s;',
+'    float g = clamp(aGlow, 0.0, 1.0); /* test score */',
+'    size = (2.4 + 5.0 * g * g) * persp * (1.0 + aSel * 0.45) * (1.0 + aRecent * 0.3 * pulse);',
+'    alpha = (0.34 + 0.66 * g) * (0.92 + 0.08 * sin(uTime * 1.3 + aPhase * 7.0)) * (1.0 + aRecent * 0.6 * pulse);',
+'    vS = g;',
 '#ifdef GLOW',
-'    size *= 2.4; alpha *= 0.4 * s;',
+'    size *= 1.6 + 2.6 * g; alpha *= (0.02 + 0.98 * g * g * g) * mix(0.35, 1.0, smoothstep(0.05, 0.3, s));',
 '#endif',
 '  }',
 '  gl_Position = projectionMatrix * mv;',
@@ -76,9 +77,9 @@ var STAR_FS = [
 '  vec2 d = gl_PointCoord - 0.5; float q = dot(d, d) * 4.0;',
 '  if (q > 1.0) discard;',
 '#ifdef GLOW',
-'  float g = exp(-q * 2.0) * (1.0 - smoothstep(0.55, 1.0, q));',
+'  float g = (0.62 * exp(-q * 14.0) + 0.17 * exp(-q * 3.0)) * (1.0 - smoothstep(0.4, 1.0, q));',
 '  float sp = (exp(-abs(d.x) * 90.0) * exp(-abs(d.y) * 7.0) + exp(-abs(d.y) * 90.0) * exp(-abs(d.x) * 7.0)) * smoothstep(0.965, 0.985, vS);',
-'  gl_FragColor = vec4(mix(vC.rgb, vec3(1.0, 0.94, 0.85), 0.5), vC.a * (g + sp * 1.6));',
+'  gl_FragColor = vec4(mix(vC.rgb, vec3(0.80, 0.88, 1.0), 0.35), vC.a * (g + sp * 0.5));',
 '  return;',
 '#endif',
 '  float core, halo;',
@@ -91,23 +92,27 @@ var STAR_FS = [
 ].join('\n');
 
 var THREAD_GLSL = 'vec3 threadPos(vec3 PA, vec3 PB, float t) { return mix(PA, PB, t) + normalize(PA + PB + 1e-4) * sin(3.14159 * t) * 0.12 * length(PB - PA); }';
+/* links are thin ribbons, not GL lines: phones draw GL lines one pixel wide, which is too faint to see */
 var THREAD_VS = [
-'attribute vec4 aA, aB; attribute vec2 aDimAB; attribute float aSA, aSB, aT, aKind;',
-'uniform float uSeg, uAlpha, uOff;',
-'uniform float uTime;',
-'varying float vA;',
+'attribute vec4 aA, aB; attribute vec2 aDimAB; attribute float aSA, aSB, aT, aKind, aSide;',
+'uniform float uSeg, uAlpha, uTime, uPR; uniform vec2 uRes;',
+'varying float vA, vS, vT;',
 OCC, ORBIT_GLSL, THREAD_GLSL,
 'void main() {',
 '  vec3 PA = orbPos(orbR(aA.x, aSA, aA.w), aA.x, aA.y, aA.z, uTime);',
 '  vec3 PB = orbPos(orbR(aB.x, aSB, aB.w), aB.x, aB.y, aB.z, uTime);',
-'  vec3 P = threadPos(PA, PB, min(aT / uSeg, 1.0));',
-'  vec4 mv = viewMatrix * vec4(P, 1.0);',
-'  gl_Position = projectionMatrix * mv; gl_Position.x += step(2.5, aKind) * uOff * gl_Position.w;',
-'  float dim = min(aDimAB.x, aDimAB.y);',
-'  vA = uAlpha * smoothstep(0.15, 0.55, min(aSA, aSB)) * dim * (aKind > 1.5 ? 0.0 : (aKind > 0.5 ? 0.0 : 1.4)) * holeVis(mv.xyz);',
+'  float t = min(aT / uSeg, 1.0), hot = step(1.2, aDimAB.x);',
+'  vec4 mv = viewMatrix * vec4(threadPos(PA, PB, t), 1.0), cp = projectionMatrix * mv;',
+'  vec4 c0 = projectionMatrix * viewMatrix * vec4(threadPos(PA, PB, t - 0.02), 1.0), c1 = projectionMatrix * viewMatrix * vec4(threadPos(PA, PB, t + 0.02), 1.0);',
+'  vec2 d = (c1.xy / c1.w - c0.xy / c0.w) * uRes; d /= max(length(d), 1e-4);',
+'  float wpx = (2.6 + 1.4 * hot) * uPR;',
+'  gl_Position = cp; gl_Position.xy += vec2(-d.y, d.x) * aSide * wpx / uRes * cp.w;',
+'  float s = min(clamp(aSA, 0.0, 1.0), clamp(aSB, 0.0, 1.0));',
+'  vA = uAlpha * smoothstep(0.03, 0.18, s) * mix(0.55, 1.0, s) * min(aDimAB.x, aDimAB.y) * (aKind > 0.5 && aKind < 1.5 ? 0.45 : 1.0) * holeVis(mv.xyz);',
+'  vS = aSide; vT = t;',
 '}'
 ].join('\n');
-var THREAD_FS = 'varying float vA; void main() { gl_FragColor = vec4(0.86, 0.9, 1.0, vA); }';
+var THREAD_FS = 'varying float vA, vS, vT; void main() { float q = vS * vS; float a = exp(-q * 9.0) + 0.22 * exp(-q * 2.0) * (1.0 - q); gl_FragColor = vec4(mix(vec3(0.62, 0.78, 1.0), vec3(0.85, 0.78, 1.0), vT), min(vA * a, 1.0)); }';
 
 var BG_VS = [
 'attribute float aB; attribute float aCol; attribute float aTw; uniform float uPR, uAspect, uTanV, uTime; varying float vB; varying float vCol; varying float vTw;',
@@ -377,10 +382,12 @@ function mount(container, opts) {
     var gidx = {}; gl.forEach(function (g, i) { gidx[g.id] = i; });
     var gOf = function (o) { var id = o.group != null ? o.group : o.subject; if (gidx[id] == null) { gidx[id] = gl.length; gl.push({ id: id, name: String(id) }); } return gidx[id]; };
     var sg = st.map(gOf), dg = du.map(gOf), G = Math.max(1, gl.length);
-    var GP = gl.map(function (g, gi) { var h = rng(hashStr('g' + g.id)); var u = (gi * 0.37) % 1, low = gi % 3 === 2; return { phi: gi / G * 6.2832 + 0.4 * h(), base: 3.2 - 0.7 * u, inc: low ? -1.7 - 0.8 * u : 1.9 + 0.9 * u }; });
+    /* space out only the subjects that have stars, so they go all the way round */
+    var used = [], ord = gl.map(function () { return -1; }); sg.forEach(function (g) { if (ord[g] < 0) { ord[g] = 0; used.push(g); } }); used.sort(function (a, b) { return a - b; }).forEach(function (g, k) { ord[g] = k; }); var U = Math.max(1, used.length);
+    var GP = gl.map(function (g, gi) { var h = rng(hashStr('g' + g.id)); var u = (gi * 0.37) % 1, low = gi % 3 === 2; return { phi: (ord[gi] < 0 ? (gi + 0.5) / G : ord[gi] / U) * 6.2832 + 0.25 * h(), base: 3.2 - 0.7 * u, inc: low ? -1.7 - 0.8 * u : 1.9 + 0.9 * u }; });
     S.stars = st.map(function (o, k) {
       var h = rng(hashStr(o.lid)), gi = sg[k], P = GP[gi];
-      return { lid: o.lid, subject: o.subject, title: o.title, si: gi, gi: gi, base: P.base, str: clamp(o.strength == null ? 0.5 : o.strength, 0, 1), phase: P.phi + gauss(h) * 0.30, inc: P.inc + gauss(h) * 0.24, seed: h() * 2 - 1, dim: 1, lit: 1, next: !!o.next, recent: clamp(o.recent || 0, 0, 1) };
+      return { lid: o.lid, subject: o.subject, title: o.title, si: gi, gi: gi, base: P.base, str: clamp(o.strength == null ? 0.5 : o.strength, 0, 1), score: clamp(o.score == null ? 0.5 : o.score, 0, 1), phase: P.phi + gauss(h) * 0.30, inc: P.inc + gauss(h) * 0.24, seed: h() * 2 - 1, dim: 1, lit: 1, next: !!o.next, recent: clamp(o.recent || 0, 0, 1) };
     });
     S.dust = du.map(function (o, k) {
       var h = rng(hashStr('d' + o.lid)), gi = dg[k], P = GP[gi];
@@ -414,14 +421,14 @@ function mount(container, opts) {
     if (canvas) canvas.setAttribute('aria-label', 'Orbit: ' + S.stars.length + ' lessons in orbit as stars, ' + f + ' fading. Arrow keys move between stars, Enter opens one, Escape closes.');
   }
   function buildGeo(n) {
-    var geo = new THREE.BufferGeometry(), a = { aRadius: new Float32Array(n), aPhase: new Float32Array(n), aInc: new Float32Array(n), aStr: new Float32Array(n), aSel: new Float32Array(n), aDim: new Float32Array(n), aSeed: new Float32Array(n), aRecent: new Float32Array(n) };
+    var geo = new THREE.BufferGeometry(), a = { aRadius: new Float32Array(n), aPhase: new Float32Array(n), aInc: new Float32Array(n), aStr: new Float32Array(n), aSel: new Float32Array(n), aDim: new Float32Array(n), aSeed: new Float32Array(n), aRecent: new Float32Array(n), aGlow: new Float32Array(n) };
     geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
     for (var k in a) geo.setAttribute(k, new THREE.BufferAttribute(a[k], 1));
     geo.attrs = a; return geo;
   }
   function fillGeo(geo, list, dust) {
     var a = geo.attrs;
-    for (var i = 0; i < list.length; i++) { var s = list[i]; a.aRadius[i] = s.base; a.aPhase[i] = s.phase; a.aInc[i] = s.inc; a.aStr[i] = s.str; a.aSeed[i] = s.seed; a.aRecent[i] = s.recent || 0; a.aDim[i] = s.dim; a.aSel[i] = dust ? (s.next ? 1 : 0) : (s.lid === S.sel ? 1 : 0); }
+    for (var i = 0; i < list.length; i++) { var s = list[i]; a.aRadius[i] = s.base; a.aPhase[i] = s.phase; a.aInc[i] = s.inc; a.aStr[i] = s.str; a.aSeed[i] = s.seed; a.aRecent[i] = s.recent || 0; a.aGlow[i] = s.score || 0; a.aDim[i] = s.dim; a.aSel[i] = dust ? (s.next ? 1 : 0) : (s.lid === S.sel ? 1 : 0); }
   }
   function buildPoints() {
     if (mode !== 'webgl' || !A) return;
@@ -434,27 +441,27 @@ function mount(container, opts) {
     A.glow = new THREE.Points(A.stars.geometry, A.mats.glow); A.glow.frustumCulled = false; A.glow.renderOrder = 4; A.main.add(A.glow);
     buildThreads();
   }
-  function segN() { var t = tierB(); return t >= 2 ? 1 : t >= 1 ? 4 : 6; }
+  function segN() { var t = tierB(); return t >= 2 ? 3 : t >= 1 ? 6 : 10; }
   function buildThreads() {
     if (mode !== 'webgl' || !A) return;
     if (A.thr) { A.main.remove(A.thr); A.thr.geometry.dispose(); A.thr = null; }
     var L = S.links, TL = []; { var ds = L.map(function (l, ix) { var p = starPos(l.a, 0), q = starPos(l.b, 0); return [Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]) * (l.kind === 'x' ? 0 : 1), ix]; }).sort(function (x, y) { return y[0] - x[0]; }); S.longLinks = {}; for (var di = 0; di < Math.min(5, ds.length); di++) if (ds[di][0] > 0) S.longLinks[ds[di][1]] = 1;
-    L.forEach(function (l, i) { TL.push({ l: l, k: l.kind === 'x' ? 1 : (S.longLinks[i] ? 2 : 0) }); if (S.longLinks[i]) TL.push({ l: l, k: 3 }); }); S.thrList = TL; }
-    var seg = segN(), nv = TL.length * seg * 2; A.thrSeg = seg; A.ut.uSeg.value = seg; S.linkVer++;
+    L.forEach(function (l, i) { TL.push({ l: l, k: l.kind === 'x' ? 1 : (S.longLinks[i] ? 2 : 0) }); }); S.thrList = TL; }
+    var seg = segN(), nv = TL.length * seg * 6; A.thrSeg = seg; A.ut.uSeg.value = seg; S.linkVer++;
     if (!nv) return;
-    var geo = new THREE.BufferGeometry(), at = { aA: new Float32Array(nv * 4), aB: new Float32Array(nv * 4), aDimAB: new Float32Array(nv * 2), aSA: new Float32Array(nv), aSB: new Float32Array(nv), aT: new Float32Array(nv), aKind: new Float32Array(nv) };
+    var geo = new THREE.BufferGeometry(), at = { aA: new Float32Array(nv * 4), aB: new Float32Array(nv * 4), aDimAB: new Float32Array(nv * 2), aSA: new Float32Array(nv), aSB: new Float32Array(nv), aT: new Float32Array(nv), aKind: new Float32Array(nv), aSide: new Float32Array(nv) };
     geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(nv * 3), 3));
-    var sizes = { aA: 4, aB: 4, aDimAB: 2, aSA: 1, aSB: 1, aT: 1, aKind: 1 };
+    var sizes = { aA: 4, aB: 4, aDimAB: 2, aSA: 1, aSB: 1, aT: 1, aKind: 1, aSide: 1 };
     for (var k in at) geo.setAttribute(k, new THREE.BufferAttribute(at[k], sizes[k]));
     var v = 0;
     for (var i = 0; i < TL.length; i++) {
       var a = TL[i].l.a, b = TL[i].l.b, kd = TL[i].k;
-      for (var j = 0; j < seg; j++) for (var e = 0; e < 2; e++, v++) {
-        at.aA.set([a.base, a.phase, a.inc, a.seed], v * 4); at.aB.set([b.base, b.phase, b.inc, b.seed], v * 4); at.aT[v] = j + e; at.aKind[v] = kd;
+      for (var j = 0; j < seg; j++) for (var e = 0; e < 6; e++, v++) {
+        at.aA.set([a.base, a.phase, a.inc, a.seed], v * 4); at.aB.set([b.base, b.phase, b.inc, b.seed], v * 4); at.aT[v] = j + (e === 2 || e > 3 ? 1 : 0); at.aSide[v] = e === 1 || e === 3 || e === 4 ? 1 : -1; at.aKind[v] = kd;
       }
     }
     geo.attrs = at; geo.seg = seg;
-    A.thr = new THREE.LineSegments(geo, A.mats.thr); A.thr.frustumCulled = false; A.thr.renderOrder = 3; A.main.add(A.thr);
+    A.thr = new THREE.Mesh(geo, A.mats.thr); A.thr.frustumCulled = false; A.thr.renderOrder = 3; A.main.add(A.thr);
     syncThreads();
   }
   function syncThreads() {
@@ -462,7 +469,8 @@ function mount(container, opts) {
     var g = A.thr.geometry, at = g.attrs, seg = g.seg, L = S.thrList, v = 0;
     for (var i = 0; i < L.length; i++) {
       var a = L[i].l.a, b = L[i].l.b;
-      for (var n = seg * 2; n > 0; n--, v++) { at.aSA[v] = a.str; at.aSB[v] = b.str; at.aDimAB[v * 2] = a.dim; at.aDimAB[v * 2 + 1] = b.dim; }
+      var hot = S.sel && (a.lid === S.sel || b.lid === S.sel) ? 2 : 1;
+      for (var n = seg * 6; n > 0; n--, v++) { at.aSA[v] = a.str; at.aSB[v] = b.str; at.aDimAB[v * 2] = a.dim * hot; at.aDimAB[v * 2 + 1] = b.dim * hot; }
     }
     ['aSA', 'aSB', 'aDimAB'].forEach(function (k) { g.getAttribute(k).needsUpdate = true; });
   }
@@ -511,8 +519,8 @@ function mount(container, opts) {
       var mkMat = function (vs, fs, u) { return new THREE.ShaderMaterial({ uniforms: u, vertexShader: vs, fragmentShader: fs, transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending }); };
       var us = common(); us.uDust = { value: 0 }; us.uNext = { value: calm ? 0 : 1 };
       var ud = common(); ud.uDust = { value: 1 }; ud.uNext = { value: calm ? 0 : 1 };
-      var ub = common(); var ut = common(); ut.uSeg = { value: 6 }; ut.uAlpha = { value: 0.12 }; ut.uOff = { value: 0.002 };
-      var mats = { star: mkMat(STAR_VS, STAR_FS, us), dust: mkMat(STAR_VS, STAR_FS, ud), bg: mkMat(BG_VS, BG_FS, ub), thr: mkMat(THREAD_VS, THREAD_FS, ut) };
+      var ub = common(); var ut = common(); ut.uSeg = { value: 6 }; ut.uAlpha = { value: 0.48 }; ut.uRes = { value: new THREE.Vector2(1, 1) };
+      var mats = { star: mkMat(STAR_VS, STAR_FS, us), dust: mkMat(STAR_VS, STAR_FS, ud), bg: mkMat(BG_VS, BG_FS, ub), thr: mkMat(THREAD_VS, THREAD_FS, ut) }; mats.thr.side = THREE.DoubleSide;
       mats.glow = mkMat(STAR_VS, STAR_FS, us); mats.glow.defines = { GLOW: '' };
       var BGN = 4000, bgPos = new Float32Array(BGN * 3), bgB = new Float32Array(BGN), bgC = new Float32Array(BGN), bgT = new Float32Array(BGN), r1 = rng(78);
       for (var si = 0; si < BGN; si++) { var su = r1() * 2 - 1, sph = r1() * Math.PI * 2, ssq = Math.sqrt(1 - su * su); bgPos[si * 3] = ssq * Math.cos(sph) * 90; bgPos[si * 3 + 1] = su * 90; bgPos[si * 3 + 2] = ssq * Math.sin(sph) * 90;
@@ -731,9 +739,9 @@ function mount(container, opts) {
     U.uTanV.value = c.tanV; U.uAspect.value = c.aspect; U.uTime.value = S.time;
     var pr = renderer.getPixelRatio();
     if (A.thr && A.thrSeg !== segN()) buildThreads();
-    if (A.glow) A.glow.visible = tierB() < 2;
+    
     [A.us, A.ud, A.ub, A.ut].forEach(function (u) { u.uTime.value = S.time; u.uPR.value = pr; u.uDist.value = c.hd; u.uAspect.value = c.aspect; u.uTanV.value = c.tanV; });
-    A.ut.uOff.value = 2.0 / S.w; fxUpdate(c, pr);
+    A.ut.uRes.value.set(S.w * pr, S.h * pr); fxUpdate(c, pr);
     renderer.setRenderTarget(null); renderer.clear();
     renderer.setRenderTarget(A.rt); renderer.render(A.bhs, A.oc);
     var pass = function (src, dst, dx, dy) { A.blU.tex.value = src.texture; A.blU.uRes.value.set(dst.width, dst.height); A.blU.uDir.value.set(dx / dst.width, dy / dst.height); renderer.setRenderTarget(dst); renderer.render(A.bls, A.oc); };
@@ -762,13 +770,13 @@ function mount(container, opts) {
         var s = L[i], P = starPos(s, S.time), q = proj(P, c); if (!q || occluded(P, c)) continue;
         var pers = clamp(11 / q[2], 0.55, 2.2), a;
         if (dust) { a = (s.next ? 0.35 + 0.65 * (0.5 + 0.5 * (calm ? 1 : Math.sin(S.time * 4.2))) : 0.5) * s.dim; g.fillStyle = s.next ? 'rgba(232,163,61,' + a.toFixed(2) + ')' : 'rgba(77,84,79,' + a.toFixed(2) + ')'; g.beginPath(); g.arc(q[0], q[1], (s.next ? 2.2 : 1.1) * pers, 0, 6.2832); g.fill(); continue; }
-        var st = s.str, r = st < 0.5 ? [90 + (184 - 90) * st * 2, 26 + (92 - 26) * st * 2, 14 + (31 - 14) * st * 2] : [184 + (232 - 184) * (st - 0.5) * 2, 92 + (163 - 92) * (st - 0.5) * 2, 31 + (61 - 31) * (st - 0.5) * 2], rad = (1.6 + 4.2 * st) * pers * (s.lid === S.sel ? 1.4 : 1);
-        a = (0.42 + 0.58 * st) * s.dim; var gr = g.createRadialGradient(q[0], q[1], 0, q[0], q[1], rad * 2.2);
+        var st = s.str, r = st < 0.5 ? [90 + (184 - 90) * st * 2, 26 + (92 - 26) * st * 2, 14 + (31 - 14) * st * 2] : [184 + (232 - 184) * (st - 0.5) * 2, 92 + (163 - 92) * (st - 0.5) * 2, 31 + (61 - 31) * (st - 0.5) * 2], gw = s.score, rad = (1.6 + 4.2 * gw) * pers * (s.lid === S.sel ? 1.4 : 1);
+        a = (0.3 + 0.7 * gw) * s.dim; var gr = g.createRadialGradient(q[0], q[1], 0, q[0], q[1], rad * 2.2);
         gr.addColorStop(0, 'rgba(' + Math.min(255, r[0] + 30 | 0) + ',' + Math.min(255, r[1] + 40 | 0) + ',' + Math.min(255, r[2] + 60 | 0) + ',' + a.toFixed(2) + ')'); gr.addColorStop(0.3, 'rgba(' + (r[0] | 0) + ',' + (r[1] | 0) + ',' + (r[2] | 0) + ',' + (a * 0.8).toFixed(2) + ')'); gr.addColorStop(1, 'rgba(' + (r[0] | 0) + ',' + (r[1] | 0) + ',' + (r[2] | 0) + ',0)');
         g.fillStyle = gr; g.fillRect(q[0] - rad * 2.2, q[1] - rad * 2.2, rad * 4.4, rad * 4.4);
       }
     };
-    g.strokeStyle = 'rgba(255,235,205,0.06)'; g.lineWidth = 1; g.beginPath();
+    g.strokeStyle = 'rgba(170,200,255,0.3)'; g.lineWidth = 1; g.beginPath();
     for (i = 0; i < S.links.length; i++) { var la = S.links[i], pa = proj(starPos(la.a, S.time), c), pb = proj(starPos(la.b, S.time), c); if (pa && pb) { g.moveTo(pa[0], pa[1]); g.lineTo(pb[0], pb[1]); } }
     g.stroke();
     draw(S.dust, true); draw(S.stars, false);

@@ -1,9 +1,11 @@
-n(s){return s.subject===sj}),ds=d.dust.filter(function(x){return x.subject===sj}),tot=st.length+ds.length,fd=st.filter(function(s){return s.fading}).length;
+t seen</dt><dd>'+escH(sel.lastSeen?fmtD(sel.lastSeen)+' ('+ago(sel.lastSeen).toLowerCase()+')':'\u2014')+'</dd><dt>Test score</dt><dd>'+(sel.score==null?'None saved':pct(sel.score)+'%')+'</dd><dt>Memory</dt><dd>'+pct(sel.strength)+'%'+(sel.unknown?' (unknown)':'')+cellsBar(sel.strength)+'</dd><dt>Cards</dt><dd>'+sel.cards+' \u00b7 wrong '+sel.wrong+'</dd></dl>'+
+   '<div class="ob-act"><button type="button" class="ob-amber" id="obRev">Review now</button><button type="button" class="ob-ghost" id="obOpen">Open lesson</button></div></div>'}
+  var subs=SUBJ.map(function(sj){var st=d.stars.filter(function(s){return s.subject===sj}),ds=d.dust.filter(function(x){return x.subject===sj}),tot=st.length+ds.length,fd=st.filter(function(s){return s.fading}).length;
    var cells=st.slice().sort(function(a,b){return a.ui-b.ui||a.li-b.li}).map(function(s){return '<i class="d" data-lid="'+escH(s.lid)+'" title="'+escH(s.title+' \u00b7 '+pct(s.strength)+'%')+'" style="background:'+col(s.strength)+'"></i>'}).join('')+ds.sort(function(a,b){return a.ui-b.ui||a.li-b.li}).map(function(x){return '<i'+(x.next?' class="nx"':'')+' title="'+escH(x.title)+'"></i>'}).join('');
    return '<button type="button" class="ob-sub" data-sj="'+sj+'" aria-pressed="'+(V.subject===sj)+'"><span class="r"><span>'+sj+'</span><span>'+st.length+'/'+tot+'</span><span'+(fd?' class="fd"':'')+'>'+fd+' fading</span></span><span class="ob-strip" aria-hidden="true">'+cells+'</span></button>'}).join('');
   h+='<div class="ob-sec"><div class="ob-filt" role="group" aria-label="Filter">'+[['all','All'],['fading','Fading'],['strong','Strong'],['due','Due']].map(function(f){return '<button type="button" data-f="'+f[0]+'" aria-pressed="'+(V.filter===f[0])+'">'+f[1]+'</button>'}).join('')+'</div></div>'+
    '<div class="ob-sec"><p class="ob-h">Subjects \u00b7 learnt/total \u00b7 fading</p>'+subs+'</div>'+
-   '<div class="ob-sec ob-leg"><p><i style="background:#e8a33d"></i>Bright white, further out: remembered</p><p><i style="background:#8a3a22"></i>Dim and red, sinking in: fading</p><p><i style="background:#4d544f"></i>Grey dust: not learnt yet</p></div>';
+   '<div class="ob-sec ob-leg"><p><i style="background:#fff;box-shadow:0 0 8px 2px #fff"></i>Brighter glow: higher test score</p><p><i style="background:#8a3a22"></i>Red, sinking in: you’re forgetting it</p><p><i style="background:#4d544f"></i>Grey dust: not learnt yet</p></div>';
   side.innerHTML=h;
   var x=$o('obX');if(x)x.onclick=function(){select(null)};var r=$o('obRev');if(r)r.onclick=function(){reviewNow(sel.lid)};var o=$o('obOpen');if(o)o.onclick=function(){openLesson(sel.lid)};
   [].forEach.call(side.querySelectorAll('[data-f]'),function(b){b.onclick=function(){V.filter=b.dataset.f;refresh(true)}});
@@ -29,7 +31,7 @@ n(s){return s.subject===sj}),ds=d.dust.filter(function(x){return x.subject===sj}
   if(V.handle){try{V.handle.setData(feed(d))}catch(e){}applyFilter();if(Object.keys(ch).length)try{V.handle.animateStrength(ch,calm()?0:1200)}catch(e){}}}
 
  /* ---------- scene ---------- */
- function feed(d){return {stars:d.stars.map(function(s){return {lid:s.lid,subject:s.subject,title:s.title,strength:s.strength,next:false,group:s.group,recent:s.recent}}),dust:d.dust.map(function(x){return {lid:x.lid,subject:x.subject,group:x.group,next:!!x.next}}),groups:d.groups,links:d.links}}
+ function feed(d){return {stars:d.stars.map(function(s){return {lid:s.lid,subject:s.subject,title:s.title,strength:s.strength,score:s.score,next:false,group:s.group,recent:s.recent}}),dust:d.dust.map(function(x){return {lid:x.lid,subject:x.subject,group:x.group,next:!!x.next}}),groups:d.groups,links:d.links}}
  function fail(msg){V.failed=true;V.loading=false;V.mounted=null;if(V.handle){try{V.handle.destroy()}catch(e){}V.handle=null}try{if(window.console&&msg)console.warn('Orbit scene unavailable: '+msg)}catch(e){}if(pg()&&pg().classList.contains('show'))paintStage()}
  function loadScene(){
   if(V.handle||V.loading)return;

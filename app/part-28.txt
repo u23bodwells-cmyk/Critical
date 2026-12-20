@@ -1788,6 +1788,9 @@ var ORBIT=(function(){
  /* ---------- data ---------- */
  var cache=null;
  function invalidate(){cache=null}
+ /* how well you did, 0 to 1: your lesson score or best follow-up, whichever is higher, averaged with the unit test once you've taken it. null = no score saved */
+ function scoreOf(id,uid){var f=(S.fu||{})[id]||{},a=[f.last,f.best].filter(function(v){return typeof v==='number'}),t=((S.tests||{})[uid]||{}).best,l=a.length?Math.max.apply(null,a):null;
+  if(typeof t!=='number')t=null;if(l==null&&t==null)return null;return Math.max(0,Math.min(1,(l==null?t:t==null?l:(l+t)/2)/100))}
  function build(){
   var t=today(),M=(S.mem&&typeof S.mem==='object')?S.mem:{},Wr=S.wrong||{},DA=S.doneAt||{},stars=[],dust=[],totals={},lids={};
   UNITS.forEach(function(u){u.lessons.forEach(function(l){lids[l.id]=1})});
@@ -1804,7 +1807,7 @@ var ORBIT=(function(){
    if(n){s=sum/n}else if(da){s=Math.exp(-Math.max(0,dBetween(da,t))/3);last=da}else{s=0.55;unknown=true}
    s=Math.max(0,Math.min(1,s*Math.pow(0.85,Math.min(3,w))));
    if(!n&&da&&dBetween(da,t)>=1)anyDue=true;
-   stars.push({lid:l.id,ui:ui,li:li,group:trk(ui),subject:sub,title:l.title,unit:u.title,learntAt:da,lastSeen:last,strength:s,fading:s<FADE,strong:s>=STRONG,due:anyDue,unknown:unknown,cards:cards,wrong:w,next:false})})});
+   stars.push({lid:l.id,ui:ui,li:li,group:trk(ui),subject:sub,title:l.title,unit:u.title,learntAt:da,lastSeen:last,strength:s,score:scoreOf(l.id,u.id),fading:s<FADE,strong:s>=STRONG,due:anyDue,unknown:unknown,cards:cards,wrong:w,next:false})})});
   if(!dust.some(function(d){return d.next})&&dust.length){var m=dust.filter(function(d){return d.subject===(TSUB[curMode()]||'Maths')})[0]||dust[0];m.next=true}
   stars.forEach(function(s){var nw=s.lastSeen&&(!s.learntAt||s.lastSeen>s.learntAt)?s.lastSeen:s.learntAt,r=0;if(nw){var dd=dBetween(nw,t);r=dd<=0?1:dd===1?.6:dd<=3?.3:0}s.recent=r});
   var groups=GORD.map(function(g){return {id:g,name:TNAME[g]}});
@@ -1988,7 +1991,7 @@ var ORBIT=(function(){
  function greet(){var h=new Date().getHours();return h<12?'Good morning.':h<18?'Good afternoon.':'Good evening.'}
  var IC={m:'<path d="M5 12h14"/>',p:'<path d="M12 5v14M5 12h14"/>',r:'<path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4v4.5h4.5"/>',f:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>'};
  function ibtn(k,label){return '<button type="button" data-ctl="'+k+'" aria-label="'+label+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+IC[k]+'</svg></button>'}
- function overlayHTML(){return '<div class="ob-hd"><h3>'+greet()+'</h3><p>Every lesson you’ve learnt is a star.</p></div>'+
+ function overlayHTML(){return '<div class="ob-hd"><h3>'+greet()+'</h3><p>Every lesson is a star. Higher test scores glow brighter.</p></div>'+
   '<div class="ob-ctl" role="group" aria-label="Camera">'+ibtn('m','Zoom out')+ibtn('p','Zoom in')+ibtn('r','Reset view')+ibtn('f','Toggle fullscreen')+'</div><span id="obCnt"></span>'}
  function paintCnt(){var e=$o('obCnt');if(!e)return;var d=orbitData(),n=d.stars.length,g=d.groups.length,l=d.links.length;
   try{var st=V.handle&&V.handle.stats&&V.handle.stats();if(st&&st.groups!=null)g=st.groups}catch(x){}
@@ -2010,6 +2013,4 @@ var ORBIT=(function(){
 
  function paintSide(){var side=$o('obSide');if(!side)return;var d=orbitData(),sel=V.sel&&d.stars.filter(function(s){return s.lid===V.sel})[0],h='';
   if(sel){var phone=innerWidth<=760;h+='<div class="ob-dt'+(sel.fading?' fd':'')+(phone?' sheet':' ob-sec')+'" id="obDt" role="region" aria-label="Lesson detail"><button type="button" class="ob-x" id="obX" aria-label="Close detail">Close</button><h3>'+escH(sel.title)+'</h3><p class="sub">'+escH(sel.subject)+' \u00b7 '+escH(sel.unit)+'</p>'+
-   '<dl><dt>Learnt</dt><dd>'+escH(fmtD(sel.learntAt))+'</dd><dt>Last seen</dt><dd>'+escH(sel.lastSeen?fmtD(sel.lastSeen)+' ('+ago(sel.lastSeen).toLowerCase()+')':'\u2014')+'</dd><dt>Strength</dt><dd>'+pct(sel.strength)+'%'+(sel.unknown?' (unknown)':'')+cellsBar(sel.strength)+'</dd><dt>Cards</dt><dd>'+sel.cards+' \u00b7 wrong '+sel.wrong+'</dd></dl>'+
-   '<div class="ob-act"><button type="button" class="ob-amber" id="obRev">Review now</button><button type="button" class="ob-ghost" id="obOpen">Open lesson</button></div></div>'}
-  var subs=SUBJ.map(function(sj){var st=d.stars.filter(functio
+   '<dl><dt>Learnt</dt><dd>'+escH(fmtD(sel.learntAt))+'</dd><dt>Las
