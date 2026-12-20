@@ -220,7 +220,7 @@ var ORBIT=(function(){
  function greet(){var h=new Date().getHours();return h<12?'Good morning.':h<18?'Good afternoon.':'Good evening.'}
  var IC={m:'<path d="M5 12h14"/>',p:'<path d="M12 5v14M5 12h14"/>',r:'<path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4v4.5h4.5"/>',f:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>'};
  function ibtn(k,label){return '<button type="button" data-ctl="'+k+'" aria-label="'+label+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+IC[k]+'</svg></button>'}
- function overlayHTML(){return '<div class="ob-hd"><h3>'+greet()+'</h3><p>Everything you’ve learnt, as space: every lesson a star, every link a thread of light.</p></div>'+
+ function overlayHTML(){return '<div class="ob-hd"><h3>'+greet()+'</h3><p>Every lesson you’ve learnt is a star.</p></div>'+
   '<div class="ob-ctl" role="group" aria-label="Camera">'+ibtn('m','Zoom out')+ibtn('p','Zoom in')+ibtn('r','Reset view')+ibtn('f','Toggle fullscreen')+'</div><span id="obCnt"></span>'}
  function paintCnt(){var e=$o('obCnt');if(!e)return;var d=orbitData(),n=d.stars.length,g=d.groups.length,l=d.links.length;
   try{var st=V.handle&&V.handle.stats&&V.handle.stats();if(st&&st.groups!=null)g=st.groups}catch(x){}
