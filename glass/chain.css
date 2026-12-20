@@ -1,1 +1,172 @@
-/* Glass look: chain. Loaded after glass.css. Selectors start with html.glass.glass.glass. */
+/* Glass look: chain + race. Loaded after glass.css. Selectors start with html.glass.glass.glass.
+   Chain: top bar, side buttons, sheets, menus, stories screen, quiz options. Videos and story art keep their own look.
+   Race: lobby and menus (race.js). The 3D scene is not touched. */
+html.glass.glass.glass{--gold:#ffd45e;--good:#6fe28c;--bad:#ff8a78;--line:rgba(255,255,255,.16)}
+html.glass.glass.glass :is(button,a,input,.opt,.cropt):focus-visible{outline:2px solid #7db8ff;outline-offset:2px}
+
+/* ---------- Chain: top bar ---------- */
+html.glass.glass.glass .top{left:10px;right:10px;top:calc(var(--st) + 6px);padding:5px 6px;gap:6px;border:1px solid var(--g-edge);border-radius:18px;background:var(--g-bar);-webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3)}
+html.glass.glass.glass .back,html.glass.glass.glass .savedBtn{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.1);border:1px solid var(--g-edge);color:#fff;transition:background .18s}
+html.glass.glass.glass .back:hover,html.glass.glass.glass .savedBtn:hover,html.glass.glass.glass .xp:hover{background:rgba(255,255,255,.18)}
+html.glass.glass.glass .savedBtn[aria-selected="true"]{background:#fff;color:#0c0d16;border-color:#fff}
+html.glass.glass.glass .xp{height:40px;padding:4px 12px 4px 6px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid var(--g-edge);font:600 14px var(--sans);color:#fff}
+html.glass.glass.glass .ring .tr{stroke:var(--g-track)}
+html.glass.glass.glass .ring .pr{stroke:#a66bff}
+html.glass.glass.glass .tabs{background:rgba(255,255,255,.1);border:1px solid var(--g-edge);border-radius:999px;padding:3px;gap:0;flex:1 1 0}
+html.glass.glass.glass .tabs button{font:600 13px var(--sans);letter-spacing:0;min-height:34px;padding:0 7px;border-radius:999px;color:rgba(255,255,255,.78);transition:background .18s,color .18s}
+html.glass.glass.glass .tabs button[aria-selected="true"]{background:#fff;color:#0c0d16}
+html.glass.glass.glass .tabs button[aria-selected="true"]::after{display:none}
+html.glass.glass.glass .tabs button:first-child{margin-left:0}
+html.glass.glass.glass .tabs button:last-child{margin-right:0}
+@media (max-width:400px){html.glass.glass.glass .top{left:6px;right:6px;gap:4px;padding:5px}html.glass.glass.glass .back,html.glass.glass.glass .savedBtn{width:38px;height:38px}html.glass.glass.glass .xp{padding:4px 9px 4px 4px;gap:5px}html.glass.glass.glass .tabs button{padding:0 5px;font-size:12.5px}}
+
+/* ---------- side buttons ---------- */
+html.glass.glass.glass .rb{font:600 12px var(--sans);letter-spacing:0}
+html.glass.glass.glass .rb span.c{background:rgba(17,20,38,.62);border:1px solid var(--g-edge);transition:transform .18s,background .18s}
+html.glass.glass.glass .rb.on[data-act="save"] svg{fill:#fff;stroke:#fff}
+html.glass.glass.glass .snd,html.glass.glass.glass .snd.live{background:rgba(17,20,38,.7);border:1px solid var(--g-edge);color:#fff;font-weight:600;min-height:36px}
+html.glass.glass.glass .snd:not(.live){background:var(--g-btn);border-color:transparent;color:#fff;animation:none}
+
+/* ---------- buttons ---------- */
+html.glass.glass.glass .sbtn{background:var(--g-btn);color:#fff;border:0;border-radius:999px;min-height:40px;padding:9px 18px;font-weight:600;transition:filter .18s,transform .18s}
+html.glass.glass.glass .sbtn:hover{filter:brightness(1.1)}
+html.glass.glass.glass .sbtn.ghost,html.glass.glass.glass .tend .sbtn.ghost{background:rgba(255,255,255,.1);border:1px solid var(--g-edge);color:#fff}
+html.glass.glass.glass .tend .sbtn,html.glass.glass.glass .win .sbtn,html.glass.glass.glass .ytform .sbtn{background:var(--g-btn);color:#fff}
+/* sheet buttons that carry their own inline colours */
+html.glass.glass.glass .sheet .sbtn[style]{background:var(--g-btn)!important;color:#fff!important}
+html.glass.glass.glass .sheet .sbtn.ghost[style],html.glass.glass.glass .sheet .sbtn.ghost{background:rgba(255,255,255,.1)!important;border:1px solid var(--g-edge)}
+html.glass.glass.glass .hold{background:var(--g-btn);color:#fff;border-radius:999px;min-height:52px;font-weight:600}
+html.glass.glass.glass .chend button,html.glass.glass.glass .vend button,html.glass.glass.glass .mt button,html.glass.glass.glass .yti button{background:rgba(255,255,255,.1);border:1px solid var(--g-edge);color:#fff;font-weight:600}
+html.glass.glass.glass .chend em{color:#fff;font-weight:700}
+
+/* ---------- sheet ---------- */
+html.glass.glass.glass .sheet{left:8px;right:8px;bottom:calc(var(--sb) + 8px);max-height:80%;border:1px solid var(--g-edge);border-radius:24px;padding:10px 18px 20px;background:linear-gradient(rgba(26,29,51,.95),rgba(17,20,38,.97));-webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3);transform:translateY(calc(100% + 40px));transition:transform .2s ease-out}
+html.glass.glass.glass .sheet.show{transform:none}
+html.glass.glass.glass .sheet .grab{background:rgba(255,255,255,.28)}
+html.glass.glass.glass .sheet h3{font-size:22px;font-weight:700;color:#fff}
+html.glass.glass.glass .sheet p{color:rgba(255,255,255,.76)}
+html.glass.glass.glass .sheet p b{color:#fff}
+html.glass.glass.glass .sheet .close{min-height:40px;padding:0 16px;background:rgba(255,255,255,.1);border:1px solid var(--g-edge);color:#fff;font-weight:600}
+html.glass.glass.glass .sheet a.go{color:#a5cfff}
+html.glass.glass.glass .sheet code{background:rgba(255,255,255,.12);font-family:var(--code)}
+html.glass.glass.glass .scrim{background:rgba(6,8,20,.55)}
+html.glass.glass.glass .spb{background:var(--g-card);border:1px solid var(--g-edge);border-radius:18px;padding:16px;gap:10px}
+html.glass.glass.glass .sph{font-size:16px;font-weight:600}
+html.glass.glass.glass .sph span{font:700 16px var(--sans);color:#fff}
+html.glass.glass.glass .spbar{height:10px;border-radius:999px;background:var(--g-track)}
+html.glass.glass.glass .spbar i{border-radius:999px;background:var(--g-prog);box-shadow:none}
+html.glass.glass.glass .spn{color:rgba(255,255,255,.76)}
+html.glass.glass.glass .stats{gap:10px}
+html.glass.glass.glass .st,html.glass.glass.glass .nudge,html.glass.glass.glass .pwal div,html.glass.glass.glass .gbox,html.glass.glass.glass .gm{background:var(--g-card);border:1px solid var(--g-edge);border-radius:18px;padding:16px}
+html.glass.glass.glass .st b,html.glass.glass.glass .pwal b{font:700 28px var(--sans)}
+html.glass.glass.glass .st span,html.glass.glass.glass .pwal small{color:rgba(255,255,255,.76);font-size:13px;font-weight:500}
+html.glass.glass.glass .pwal b.neg,html.glass.glass.glass .lrow .lneg{color:#ff8a78}
+html.glass.glass.glass .lrow .lok{color:#6fe28c}
+html.glass.glass.glass .lrow,html.glass.glass.glass .yti{background:rgba(255,255,255,.07);border-radius:12px}
+html.glass.glass.glass .lday button{min-height:40px;border-color:var(--g-edge);color:rgba(255,255,255,.78)}
+html.glass.glass.glass .lday button.on{background:#fff;color:#0c0d16;border-color:#fff}
+html.glass.glass.glass .vcode i{background:var(--g-card);border-radius:14px;font-family:var(--code)}
+html.glass.glass.glass .pb{background:var(--g-btn);border-radius:18px;min-height:56px}
+html.glass.glass.glass .pb.no{background:rgba(255,255,255,.08);color:rgba(255,255,255,.7)}
+html.glass.glass.glass .abar{height:10px;background:var(--g-track)}
+html.glass.glass.glass .abar i{background:var(--g-prog)}
+html.glass.glass.glass .arow.neg .abar i{background:var(--g-coral)}
+html.glass.glass.glass .ytform input{min-height:44px;border-color:var(--g-edge);background:rgba(255,255,255,.08)}
+html.glass.glass.glass .ytmsg{color:#ff9a8a}
+
+/* saved list, topics, music */
+html.glass.glass.glass .si{background:rgba(255,255,255,.07);border:1px solid var(--g-edge);border-radius:14px;padding:10px 12px}
+html.glass.glass.glass .si .g{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;font-size:19px;background:var(--g-teal)}
+html.glass.glass.glass .si:nth-child(6n+2) .g{background:var(--g-violet)}html.glass.glass.glass .si:nth-child(6n+3) .g{background:var(--g-coral)}
+html.glass.glass.glass .si:nth-child(6n+4) .g{background:var(--g-blue)}html.glass.glass.glass .si:nth-child(6n+5) .g{background:var(--g-green)}html.glass.glass.glass .si:nth-child(6n) .g{background:var(--g-violet)}
+html.glass.glass.glass .si small,html.glass.glass.glass .mt small{color:rgba(255,255,255,.7)}
+html.glass.glass.glass .tp{min-height:40px;border:1px solid var(--g-edge);background:rgba(255,255,255,.1);font-weight:600}
+html.glass.glass.glass .tp[aria-pressed="false"]{opacity:.55}
+html.glass.glass.glass .mtog{display:flex;background:rgba(255,255,255,.1);border:1px solid var(--g-edge);border-radius:999px;padding:3px;gap:0}
+html.glass.glass.glass .mtog button{flex:1;min-height:40px;border:0;border-radius:999px;background:transparent;font-weight:600;color:rgba(255,255,255,.8)}
+html.glass.glass.glass .mtog button[aria-pressed="true"]{background:#fff;color:#0c0d16}
+html.glass.glass.glass .mt{background:rgba(255,255,255,.07);border:1px solid var(--g-edge);border-radius:14px}
+html.glass.glass.glass .mt.cur{border-color:var(--g-edge-hi);background:var(--g-card-hi)}
+html.glass.glass.glass .mt button{min-height:36px}
+html.glass.glass.glass .madd{border:1px solid var(--g-edge);background:rgba(255,255,255,.1);border-radius:999px;min-height:44px;padding:10px 16px;font-weight:600}
+html.glass.glass.glass .toast{background:var(--g-solid);border-color:var(--g-edge);font-weight:600}
+html.glass.glass.glass .win{background:linear-gradient(rgba(34,38,68,.97),rgba(20,22,42,.98));border:1px solid var(--g-edge-hi);border-radius:24px}
+
+/* ---------- quiz options and game choices ---------- */
+html.glass.glass.glass .opt,html.glass.glass.glass .lie,html.glass.glass.glass .hlc,html.glass.glass.glass .sbin,html.glass.glass.glass .gitems button,html.glass.glass.glass .bch button,html.glass.glass.glass .eltabs button{background:var(--g-card),rgba(12,13,22,.42);border:1px solid var(--g-edge);border-radius:18px;font-weight:600;transition:transform .18s,background .18s,border-color .18s}
+html.glass.glass.glass .gitems button,html.glass.glass.glass .bch button,html.glass.glass.glass .eltabs button{border-radius:14px}
+html.glass.glass.glass .opt{min-height:48px;padding:12px 16px}
+html.glass.glass.glass .opt:hover,html.glass.glass.glass .lie:hover,html.glass.glass.glass .hlc:hover{border-color:var(--g-edge-hi)}
+html.glass.glass.glass .opt .k{width:28px;height:28px;border-radius:9px;background:var(--g-teal);color:#fff;font:700 13px var(--sans)}
+html.glass.glass.glass .opt:nth-child(4n+2) .k{background:var(--g-violet)}html.glass.glass.glass .opt:nth-child(4n+3) .k{background:var(--g-coral)}html.glass.glass.glass .opt:nth-child(4n) .k{background:var(--g-blue)}
+html.glass.glass.glass .opt.ok,html.glass.glass.glass .hlc.ok,html.glass.glass.glass .lie.istrue{background:rgba(43,165,88,.3);border-color:#6fe28c}
+html.glass.glass.glass .opt.no,html.glass.glass.glass .hlc.no,html.glass.glass.glass .lie.islie{background:rgba(240,96,63,.3);border-color:#ff8a78}
+html.glass.glass.glass .bch button.on,html.glass.glass.glass .gitems button.on{background:rgba(255,255,255,.2);border-color:var(--g-edge-hi)}
+html.glass.glass.glass .eltabs button.on{background:#fff;border-color:#fff;color:#0c0d16}
+html.glass.glass.glass .bopts .opt{font-family:var(--code)}
+html.glass.glass.glass .qbar,html.glass.glass.glass .stimer,html.glass.glass.glass .sttimer{height:8px;border-radius:999px;background:var(--g-track)}
+html.glass.glass.glass .qbar i,html.glass.glass.glass .stimer i{background:var(--g-prog);border-radius:999px}
+html.glass.glass.glass .sttimer i{background:var(--g-prog)}
+html.glass.glass.glass :is(.chip,.chchip,.rchip,.stkind,.tek,.dchip,.brow small,.chrep .rq,.exp small,.chartm small,.tlk,.sttile .tk,.stsay b,.strisk,.stend .tier){text-transform:none;letter-spacing:0}
+html.glass.glass.glass .chip,html.glass.glass.glass .chchip{background:rgba(17,20,38,.55);font-weight:600}
+html.glass.glass.glass .chat,html.glass.glass.glass .vlog,html.glass.glass.glass .eltext{border-radius:18px}
+html.glass.glass.glass .chrep button{border-color:var(--g-edge);background:rgba(255,255,255,.12);border-radius:18px}
+html.glass.glass.glass .tier.bad,html.glass.glass.glass .stend .tier.bad{background:#ffd45e}
+
+/* ---------- Stories screen ---------- */
+html.glass.glass.glass .stv{background:transparent}
+html.glass.glass.glass .stv h2{font-size:28px;font-weight:700}
+html.glass.glass.glass .sttile{background:var(--g-card);border:1px solid var(--g-edge);border-radius:18px;padding:16px 14px}
+html.glass.glass.glass .sttile.done{border-color:rgba(111,226,140,.55)}
+html.glass.glass.glass .sttile .tk{font-size:12px;font-weight:600}
+html.glass.glass.glass .sttile .tf,html.glass.glass.glass .stfound{color:rgba(255,255,255,.8);font:600 12px var(--sans)}
+html.glass.glass.glass .sttile small{font-size:12px;color:rgba(255,255,255,.74)}
+html.glass.glass.glass .sto .stx{width:40px;height:40px;background:rgba(255,255,255,.1);border:1px solid var(--g-edge)}
+html.glass.glass.glass .strisk{font:600 12px var(--sans)}
+html.glass.glass.glass .rbar{height:8px;border-radius:999px;background:var(--g-track)}
+html.glass.glass.glass .stch button{background:var(--g-card),rgba(12,13,22,.5);border:1px solid var(--g-edge);border-radius:18px;min-height:48px;font-weight:600}
+html.glass.glass.glass .stend .row button{background:var(--g-btn);color:#fff;font-weight:600;min-height:44px}
+html.glass.glass.glass .stend .row button.ghost{background:rgba(255,255,255,.1);border:1px solid var(--g-edge)}
+html.glass.glass.glass .stend .xpw,html.glass.glass.glass .stend .found{font-family:var(--sans)}
+html.glass.glass.glass .sttxt .cur{display:none}
+
+/* ---------- Race: lobby and menus ---------- */
+html.glass.glass.glass .crace{background:transparent;color:#fff;font-family:var(--sans)}
+html.glass.glass.glass .crace .crtop{position:sticky;top:0;z-index:2;padding:8px 8px 8px 16px;border:1px solid var(--g-edge);border-radius:18px;background:var(--g-bar);-webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3)}
+html.glass.glass.glass .crace .crtop h1{font-size:22px;font-weight:700;letter-spacing:0}
+html.glass.glass.glass .crace .crx{min-height:40px;padding:0 16px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid var(--g-edge);color:#fff;font-weight:600}
+html.glass.glass.glass .crace .crc{background:var(--g-card);border:1px solid var(--g-edge);border-radius:18px;padding:20px}
+html.glass.glass.glass .crace .crc h2{font-size:20px;font-weight:700}
+html.glass.glass.glass .crace .crmuted{color:rgba(255,255,255,.76)}
+html.glass.glass.glass .crace .crcode{background:rgba(255,255,255,.08);color:#fff;border:1px solid var(--g-edge);border-radius:18px;padding:16px 0 10px;font-family:var(--code)}
+html.glass.glass.glass .crace .crb{background:var(--g-btn);color:#fff;border:0;border-radius:999px;min-height:44px;padding:11px 22px;font-weight:600;transition:filter .18s}
+html.glass.glass.glass .crace .crb:hover:not(:disabled){filter:brightness(1.1)}
+html.glass.glass.glass .crace .crb.alt{background:rgba(255,255,255,.1);border:1px solid var(--g-edge)}
+html.glass.glass.glass .crace .crb.big{min-height:52px;font-size:18px}
+html.glass.glass.glass .crace .crin{border:1px solid var(--g-edge);background:rgba(255,255,255,.08);border-radius:14px;min-height:48px}
+html.glass.glass.glass .crace .crin:focus{border-color:#7db8ff;box-shadow:0 0 0 2px #10121f,0 0 0 4px #7db8ff}
+html.glass.glass.glass .crace .crin.code{font-family:var(--code);text-transform:uppercase}
+html.glass.glass.glass .crace .crseg{display:inline-flex;gap:0;padding:3px;border:1px solid var(--g-edge);border-radius:999px;background:rgba(255,255,255,.1)}
+html.glass.glass.glass .crace .crseg button{min-height:40px;border:0;border-radius:999px;background:transparent;color:rgba(255,255,255,.8);font-weight:600;padding:0 16px;transition:background .18s}
+html.glass.glass.glass .crace .crseg button[aria-pressed=true]{background:#fff;color:#0c0d16}
+html.glass.glass.glass .crace .cremo button{width:48px;height:48px;border:1px solid var(--g-edge);background:rgba(255,255,255,.08);border-radius:12px}
+html.glass.glass.glass .crace .cremo button[aria-pressed=true]{border-color:#fff;background:rgba(255,255,255,.22)}
+html.glass.glass.glass .crace .crp{background:rgba(255,255,255,.08);border:1px solid var(--g-edge);border-radius:14px}
+html.glass.glass.glass .crace .crp em{color:rgba(255,255,255,.76);font-size:12px}
+html.glass.glass.glass .crace .crlane{height:42px;border-radius:999px;background:var(--g-track)}
+html.glass.glass.glass .crace .crlane.me{box-shadow:0 0 0 2px rgba(255,255,255,.7)}
+html.glass.glass.glass .crace .crlane i{background:var(--g-prog);opacity:.75}
+html.glass.glass.glass .crace .crln{font-family:var(--sans);font-weight:600;color:rgba(255,255,255,.85)}
+html.glass.glass.glass .crace .crlane em,html.glass.glass.glass .crace .crstreak b,html.glass.glass.glass .crace .crpod em,html.glass.glass.glass .crace .crhud em{font-family:var(--sans);font-weight:700}
+html.glass.glass.glass .crace .cropt{background:var(--g-card),rgba(12,13,22,.42);border:1px solid var(--g-edge);border-radius:18px;min-height:52px;color:#fff;font-weight:600;transition:border-color .18s,background .18s}
+html.glass.glass.glass .crace .cropt:hover:not(:disabled){border-color:var(--g-edge-hi)}
+html.glass.glass.glass .crace .cropt.ok{background:rgba(43,165,88,.3);border-color:#6fe28c}
+html.glass.glass.glass .crace .cropt.no{background:rgba(240,96,63,.3);border-color:#ff8a78}
+html.glass.glass.glass .crace .crstreak span{color:rgba(255,255,255,.76)}
+html.glass.glass.glass .crace .crfb.ok{color:#6fe28c}html.glass.glass.glass .crace .crfb.no,html.glass.glass.glass .crace .crerr{color:#ff9a8a}
+html.glass.glass.glass .crace .crpod div{background:rgba(255,255,255,.08);border:1px solid var(--g-edge);border-radius:14px}
+html.glass.glass.glass .crace .crpod div:first-child{background:linear-gradient(90deg,rgba(255,212,94,.28),rgba(255,255,255,.08))}
+html.glass.glass.glass .crace .crspin{border-color:var(--g-track);border-top-color:#7db8ff}
+html.glass.glass.glass .crhud{background:var(--g-bar);border:1px solid var(--g-edge);border-radius:18px;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);font-family:var(--sans)}
+html.glass.glass.glass .crhud b{text-transform:none;letter-spacing:0;font-size:12px;color:#a5cfff}
+@media (prefers-reduced-motion:reduce){html.glass.glass.glass .sheet,html.glass.glass.glass .opt,html.glass.glass.glass .tabs button,html.glass.glass.glass .rb span.c{transition:none}}

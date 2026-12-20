@@ -1,4 +1,8 @@
-hmax=Math.min(78,Hh-base+70),n=res?res.n:0;ctx.save();ctx.strokeStyle=CFP.rgba('acc',.25);ctx.beginPath();ctx.moveTo(bx,base);ctx.lineTo(bx+4*bw,base);ctx.stroke();
+(tok==='W'){ctx.fillStyle=on?CFP.rgba('acc',.25):CFP.rgba('acc',.16);ctx.strokeStyle=on?c:CFP.t1;ctx.lineWidth=1.5;ctx.beginPath();ctx.rect(x-Math.min(24,sp/2-3),y0-12,2*Math.min(24,sp/2-3),y1-y0+24);ctx.fill();ctx.stroke();ctx.fillStyle=on?c:CFP.t1;ctx.font='bold 11px ui-monospace,monospace';ctx.textAlign='center';ctx.fillText('wait',x,(y0+y1)/2-2);ctx.font='10px ui-monospace,monospace';ctx.fillText((+cfg.t).toFixed(cfg.t%1?1:0)+' µs',x,(y0+y1)/2+11);ctx.textAlign='left'}
+    else{var y=tok[1]==='0'?y0:y1,s=Math.min(11,sp/2-3);ctx.fillStyle=on?CFP.rgba('acc',.3):CFP.s0;ctx.strokeStyle=c;ctx.lineWidth=1.6;ctx.beginPath();ctx.rect(x-s,y-s,2*s,2*s);ctx.fill();ctx.stroke();ctx.fillStyle=c;ctx.font='bold 13px ui-monospace,monospace';ctx.textAlign='center';ctx.fillText(tok[0],x,y+5);ctx.textAlign='left'}ctx.shadowBlur=0});
+   [y0,y1].forEach(function(y){ctx.strokeStyle=hi==='m'?CFP.acc:CFP.err;ctx.lineWidth=1.4;ctx.beginPath();ctx.rect(xb+14,y-9,22,18);ctx.stroke();ctx.beginPath();ctx.arc(xb+25,y+5,7,Math.PI,2*Math.PI);ctx.stroke();ctx.beginPath();ctx.moveTo(xb+25,y+5);ctx.lineTo(xb+31,y-5);ctx.stroke()});
+   if(!n){ctx.fillStyle=CFP.t2;ctx.font='12px system-ui,sans-serif';ctx.fillText('no gates yet',xa+6,(y0+y1)/2+4)}ctx.restore()}
+  function bars(pred){var bx=W*0.1,bw=W*0.8/4,base=Hh-24,hmax=Math.min(78,Hh-base+70),n=res?res.n:0;ctx.save();ctx.strokeStyle=CFP.rgba('acc',.25);ctx.beginPath();ctx.moveTo(bx,base);ctx.lineTo(bx+4*bw,base);ctx.stroke();
    for(var i=0;i<4;i++){var x=bx+i*bw+bw*0.2,w=bw*0.6,f=n?res.c[i]/n:0;if(pred){ctx.strokeStyle=CFP.rgba('t1',.45);ctx.setLineDash([4,3]);ctx.strokeRect(x,base-hmax*pred[i],w,hmax*pred[i]);ctx.setLineDash([])}
     if(f>0){ctx.fillStyle=COL[i];ctx.globalAlpha=0.8;ctx.fillRect(x,base-hmax*f,w,hmax*f);ctx.globalAlpha=1}
     ctx.fillStyle=COL[i];ctx.font='bold 13px ui-monospace,monospace';ctx.textAlign='center';ctx.fillText('|'+LAB[i]+'⟩',x+w/2,base+16);if(n){ctx.fillStyle=CFP.t1;ctx.font='11px ui-monospace,monospace';ctx.fillText(res.c[i],x+w/2,base-hmax*f-5)}ctx.textAlign='left'}ctx.restore();return [bx,bw,base,hmax]}
@@ -943,11 +947,4 @@ window.CFP=window.CFP||(function(){var P=null,V={acc:['--acc','#f0a63a'],t1:['--
  function sgn(v){return (v<0?'−':'')+Math.abs(v).toFixed(2)}
  function chsh(box){var cv=document.createElement('canvas'),wrap=el('div','cf3d',null,box);wrap.appendChild(cv);var info=el('div','cf3dinfo',null,box),cnt=el('div','cfsgc',null,box),tab=el('div','cfchw',null,box);
   var ctx=cv.getContext('2d'),W=0,Hh=380,SC=1,yaw=0.32,pitch=0.3,drag=null,anim={stop:false},cfg={src:'q',vis:1,a:0,b:0},da=0,db=0,pairs=[],lamp={ap:0,am:0,bp:0,bm:0},run=null,res=null,stars=[],lastT=0,seq=null;CF._raf(anim);
-  function size(){var r=wrap.getBoundingClientRect(),dpr=window.devicePixelRatio||1;W=Math.max(280,r.width);Hh=W<520?310:390;cv.width=W*dpr;cv.height=Hh*dpr;cv.style.height=Hh+'px';ctx.setTransform(dpr,0,0,dpr,0,0);SC=Math.min(W/2.45,Hh/1.05);stars=[];for(var i=0;i<80;i++)stars.push([Math.random()*W,Math.random()*Hh,Math.random()*1.2+0.2,Math.random()*6.3])}
-  /* physics (x along the beam, Alice on the left; y away from you; z up) → screen */
-  function P(p){var cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch),x1=p[0]*cy-p[1]*sy,d1=p[0]*sy+p[1]*cy,y2=-p[2]*cp-d1*sp,d2=d1*cp-p[2]*sp,f=3.2/(3.2+d2);return [W/2+x1*SC*f,Hh/2+12+y2*SC*f,d2,f]}
-  function dir(side,ang){return [side*XA,Math.sin(ang*D2R),Math.cos(ang*D2R)]}
-  function lampPos(side,ang,s){return [side*XL,s*LO*Math.sin(ang*D2R),s*LO*Math.cos(ang*D2R)]}
-  function glow(x,y,c,r,b){ctx.save();ctx.shadowColor=c;ctx.shadowBlur=b||12;ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();ctx.restore()}
-  function label(p,t,col,font,al){var q=P(p);ctx.fillStyle=col;ctx.font=font||'12px ui-monospace,monospace';ctx.textAlign=al||'center';ctx.fillText(t,q[0],q[1]);ctx.textAlign='left'}
-  function line(a,b,col,w,dash){var p=P(a),q=P(b);ctx.save();ctx.strokeStyle=col;ctx.lineWidth=w||1;if(dash)ctx.setLineDash(dash);ctx.beginPath()
+  function size(){var

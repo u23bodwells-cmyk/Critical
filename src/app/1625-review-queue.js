@@ -18,7 +18,7 @@
  X+'#rqCard .rq-b:hover{background:var(--s3,#1e2227)}',
  X+'#rqCard .rq-b:active{transform:translateY(1px)}',
  X+'#rqCard .rq-b.p{background:var(--acc,#f0a63a);border-color:var(--acc,#f0a63a);color:#1a1206}',
- X+'#rqCard .rq-b:focus-visible{outline:0;box-shadow:0 0 0 2px var(--s0,#0b0c0e),0 0 0 4px var(--acc-line,rgba(240,166,58,.45))}',
+ X+'#rqCard .rq-b:focus-visible{outline:0;box-shadow:0 0 0 2px var(--s0,#0b0c0e),0 0 0 4px var(--acc-line,rgba(var(--acc-rgb,240,166,58),.45))}',
  X+'#ctlStatus .si.rqs b.am{color:var(--acc,#f0a63a)}',
  '@media (max-width:899px){'+X+'#rqCard{padding:12px}'+X+'#rqCard .rq-h .rq-b{width:100%}}'
  ].join('\n');

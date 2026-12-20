@@ -1,1 +1,293 @@
-/* Glass look: learn. Loaded after glass.css. Selectors start with html.glass.glass.glass. */
+/* Glass look: learn page. Loaded after glass.css. Selectors start with html.glass.glass.glass.
+   Page = separate glass cards on the gradient: hero, levels pill row, subjects rows, readout cards, units. */
+html.glass.glass.glass #page-learn#page-learn{--gl-gap:14px}
+html.glass.glass.glass #page-learn#page-learn.show{background:transparent!important;background-image:none!important;border:0;gap:var(--gl-gap);padding:16px 20px 28px;align-content:start;grid-template-rows:auto;color:#fff}
+html.glass.glass.glass #page-learn#page-learn::before{display:none}
+html.glass.glass.glass #page-learn#page-learn.show>*{align-self:start}
+@media (min-width:900px){
+ html.glass.glass.glass #page-learn#page-learn.show{grid-template-columns:minmax(0,1fr) minmax(320px,400px);grid-template-areas:"hero ro" "lv ro" "subj ro";grid-template-rows:auto auto 1fr;padding:18px 24px 32px}
+}
+@media (max-width:899px){
+ html.glass.glass.glass #page-learn#page-learn.show{padding:12px 12px 24px;grid-template-areas:"hero" "lv" "ro" "subj"}
+}
+
+/* ---- shared card look ---- */
+html.glass.glass.glass #page-learn#page-learn>:is(.hero,.modesw,.card,.row2>.card,.unit,.cl-ro>*,#saveCard,.mycard,.bosscard,.lvtcard,.tlbtn),
+html.glass.glass.glass #page-learn#page-learn .units>.unit,
+html.glass.glass.glass #page-learn#page-learn .cl-ro>:not(.cl-nd){background:var(--g-card)!important;border:1px solid var(--g-edge)!important;border-radius:var(--g-r)!important;box-shadow:none!important;margin:0!important}
+html.glass.glass.glass #page-learn#page-learn>:is(.card,#saveCard,.mycard,.bosscard,.lvtcard){padding:18px 20px!important}
+html.glass.glass.glass #page-learn#page-learn>.cl-ro{background:none!important;border:0!important;padding:0;display:flex;flex-direction:column;gap:var(--gl-gap);align-self:start}
+html.glass.glass.glass #page-learn#page-learn>.row2{background:none!important;border:0!important;padding:0!important;gap:var(--gl-gap);grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+html.glass.glass.glass #page-learn#page-learn>.row2>.card{background:var(--g-card)!important;border:1px solid var(--g-edge)!important;border-radius:var(--g-r)!important;box-shadow:none!important;margin:0!important;padding:18px 20px!important}
+html.glass.glass.glass #page-learn#page-learn>.units{background:none!important;border:0!important;padding:0!important;display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:var(--gl-gap);align-items:start}
+@media (max-width:899px){html.glass.glass.glass #page-learn#page-learn>.units{grid-template-columns:minmax(0,1fr)}html.glass.glass.glass #page-learn#page-learn>.row2{grid-template-columns:minmax(0,1fr)}}
+html.glass.glass.glass #page-learn#page-learn>.tlrow{background:none!important;border:0!important;padding:0!important;gap:10px;display:flex;flex-wrap:wrap}
+html.glass.glass.glass #page-learn#page-learn .card h2,
+html.glass.glass.glass #page-learn#page-learn .card .gkick{font:600 17px/24px var(--sans);letter-spacing:0;text-transform:none;color:#fff;border:0;padding:0 0 4px;margin:0}
+html.glass.glass.glass #page-learn#page-learn .card .gkick{font-size:13px;line-height:18px;color:rgba(255,255,255,.74);font-weight:500}
+html.glass.glass.glass #page-learn#page-learn .card p.note,
+html.glass.glass.glass #page-learn#page-learn .note{color:rgba(255,255,255,.74);font-size:14px;line-height:21px}
+html.glass.glass.glass #page-learn#page-learn :is(.hero,.card,.unit)::before,
+html.glass.glass.glass #page-learn#page-learn :is(.hero,.card,.unit)::after{display:none!important}
+
+/* ---- hero ---- */
+html.glass.glass.glass #page-learn#page-learn>.hero{padding:22px 24px 24px;overflow:hidden}
+html.glass.glass.glass #page-learn#page-learn .hero h1{font:700 24px/30px var(--sans);letter-spacing:-.01em;color:#fff;margin:0}
+html.glass.glass.glass #page-learn#page-learn .hero>div>p{color:rgba(255,255,255,.74);font-size:15px;line-height:22px;margin:6px 0 0;max-width:62ch}
+html.glass.glass.glass #page-learn#page-learn .nextup{display:block;margin:20px 0 18px;padding:16px 0 0;border:0;border-top:1px solid var(--g-edge);border-radius:0;background:none;box-shadow:none}
+html.glass.glass.glass #page-learn#page-learn .nextup .nk{font:500 13px/18px var(--sans);text-transform:none;letter-spacing:0;color:rgba(255,255,255,.74)}
+html.glass.glass.glass #page-learn#page-learn .nextup>b{font:700 32px/38px var(--sans);letter-spacing:-.015em;color:#fff;margin-top:4px;display:block}
+html.glass.glass.glass #page-learn#page-learn .nextup>b::after{display:none}
+html.glass.glass.glass #page-learn#page-learn .nextup .nh{color:rgba(255,255,255,.74);font-size:15px;line-height:22px;max-width:56ch;margin-top:6px}
+html.glass.glass.glass #page-learn#page-learn .nextup.warn{border-left:0;border-top-color:rgba(255,138,120,.5)}
+html.glass.glass.glass #page-learn#page-learn .hero :is(.big,.ghost){display:inline-flex;align-items:center;justify-content:center;height:42px;min-height:42px;padding:0 20px;margin:0 8px 8px 0;border-radius:999px;font:600 15px var(--sans);width:auto;box-shadow:none;letter-spacing:0;text-transform:none}
+html.glass.glass.glass #page-learn#page-learn .hero .big{background:var(--g-btn);border:0;color:#fff}
+html.glass.glass.glass #page-learn#page-learn .hero .big:hover{background:var(--g-btn-hi)}
+html.glass.glass.glass #page-learn#page-learn .hero .ghost{background:rgba(255,255,255,.1);border:1px solid var(--g-edge);color:#fff;font-weight:500}
+html.glass.glass.glass #page-learn#page-learn .hero .ghost:hover{background:rgba(255,255,255,.18)}
+@media (max-width:899px){
+ html.glass.glass.glass #page-learn#page-learn>.hero{padding:18px 16px 16px}
+ html.glass.glass.glass #page-learn#page-learn .hero h1{font-size:21px;line-height:27px}
+ html.glass.glass.glass #page-learn#page-learn .nextup>b{font-size:26px;line-height:32px}
+ html.glass.glass.glass #page-learn#page-learn .hero .big{width:100%;margin-right:0}
+ html.glass.glass.glass #page-learn#page-learn .hero .ghost{flex:1 1 auto;min-height:44px}
+}
+
+/* ---- levels: pill row ---- */
+html.glass.glass.glass #page-learn#page-learn>.lvpick{background:none!important;border:0!important;padding:0!important;display:flex;flex-wrap:wrap;gap:8px;overflow:visible;align-items:center;border-radius:0}
+html.glass.glass.glass #page-learn#page-learn>.lvpick::before{display:none}
+html.glass.glass.glass #page-learn#page-learn .lvb{flex:0 0 auto;min-width:0;display:inline-flex;align-items:baseline;gap:6px;height:auto;min-height:40px;padding:0 16px;margin:0;border:1px solid var(--g-edge);border-radius:999px;background:rgba(255,255,255,.1);color:#fff;text-align:left;white-space:nowrap;align-items:center;transition:background .18s ease}
+html.glass.glass.glass #page-learn#page-learn .lvb:hover{background:rgba(255,255,255,.18)}
+html.glass.glass.glass #page-learn#page-learn .lvb>b{font:600 14px/20px var(--sans);color:inherit;display:inline-flex;align-items:center}
+html.glass.glass.glass #page-learn#page-learn .lvb>span:not(.lvn){display:inline;font:500 14px/20px var(--sans);color:rgba(255,255,255,.74);margin:0;white-space:nowrap}
+html.glass.glass.glass #page-learn#page-learn .lvb .lvn{display:inline;font:500 12px/16px var(--sans);color:rgba(255,255,255,.74);margin:0}
+html.glass.glass.glass #page-learn#page-learn .lvb.on{background:#fff;border-color:#fff;color:#0c0d16}
+html.glass.glass.glass #page-learn#page-learn .lvb.on>b{color:#0c0d16}
+html.glass.glass.glass #page-learn#page-learn .lvb.on>span:not(.lvn),html.glass.glass.glass #page-learn#page-learn .lvb.on .lvn{color:#2a2d44}
+html.glass.glass.glass #page-learn#page-learn .lvb.lk{opacity:.62}
+html.glass.glass.glass #page-learn#page-learn .lvb.lk svg{display:none!important}
+html.glass.glass.glass #page-learn#page-learn .lvb>i,html.glass.glass.glass #page-learn#page-learn .lvb>b::after,html.glass.glass.glass #page-learn#page-learn .lvb>b::before{display:none!important}
+html.glass.glass.glass #page-learn#page-learn .lvb:focus-visible{outline:0;box-shadow:0 0 0 2px #10121f,0 0 0 4px #7db8ff}
+@media (max-width:899px){
+ html.glass.glass.glass #page-learn#page-learn>.lvpick{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -12px;padding:0 12px!important}
+ html.glass.glass.glass #page-learn#page-learn>.lvpick::-webkit-scrollbar{display:none}
+ html.glass.glass.glass #page-learn#page-learn .lvb{min-height:44px}
+}
+
+/* ---- subjects: rows with gradient tiles ---- */
+html.glass.glass.glass #page-learn#page-learn>.modesw{display:flex;flex-direction:column;align-self:stretch!important;position:relative;padding:12px 12px 12px!important;overflow:hidden}
+html.glass.glass.glass #page-learn#page-learn>.modesw::before{display:block!important;content:"Subjects";position:static;font:600 17px/24px var(--sans);color:#fff;padding:6px 8px 8px;border:0;width:auto;height:auto;opacity:1}
+html.glass.glass.glass #page-learn#page-learn .msb{flex:1 1 auto;display:grid;grid-template-columns:36px minmax(120px,240px) minmax(0,1fr) auto;align-items:center;column-gap:14px;width:100%;min-height:60px;padding:10px 12px;margin:0;border:0;border-radius:14px;background:none;box-shadow:none;text-align:left;color:#fff;position:relative}
+html.glass.glass.glass #page-learn#page-learn .msb:hover{background:rgba(255,255,255,.08)}
+html.glass.glass.glass #page-learn#page-learn .msb.on{background:rgba(255,255,255,.12)}
+html.glass.glass.glass #page-learn#page-learn .msb.on::before,html.glass.glass.glass #page-learn#page-learn .msb::after{display:none!important}
+html.glass.glass.glass #page-learn#page-learn .msb .msi{display:flex;align-items:center;justify-content:center;grid-column:1;grid-row:1;width:36px;height:36px;border-radius:10px;background:var(--g-violet);color:#fff;font:600 16px/1 var(--sans);box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+html.glass.glass.glass #page-learn#page-learn .msb:nth-child(6n+1) .msi{background:var(--g-teal)}
+html.glass.glass.glass #page-learn#page-learn .msb:nth-child(6n+2) .msi{background:var(--g-violet)}
+html.glass.glass.glass #page-learn#page-learn .msb:nth-child(6n+3) .msi{background:var(--g-coral)}
+html.glass.glass.glass #page-learn#page-learn .msb:nth-child(6n+4) .msi{background:var(--g-blue)}
+html.glass.glass.glass #page-learn#page-learn .msb:nth-child(6n+5) .msi{background:var(--g-green)}
+html.glass.glass.glass #page-learn#page-learn .msb:nth-child(6n) .msi{background:var(--g-blue)}
+html.glass.glass.glass #page-learn#page-learn .msb .msi svg{width:18px;height:18px}
+html.glass.glass.glass #page-learn#page-learn .msb .mst{grid-column:2;grid-row:1;display:block;text-align:left}
+html.glass.glass.glass #page-learn#page-learn .msb .mst b{display:block;font:600 16px/22px var(--sans);color:#fff}
+html.glass.glass.glass #page-learn#page-learn .msb .mst span{display:block;font:400 13px/18px var(--sans);color:rgba(255,255,255,.74)}
+html.glass.glass.glass #page-learn#page-learn .msb .cl-cells{grid-column:3;grid-row:1;display:flex;flex-wrap:nowrap;gap:0;height:8px;border-radius:999px;background:var(--g-track);overflow:hidden;align-content:normal}
+html.glass.glass.glass #page-learn#page-learn .msb .cl-cells i{flex:1 1 0;width:auto;height:100%;min-width:0;background:transparent;opacity:1;outline:0;animation:none;display:block}
+html.glass.glass.glass #page-learn#page-learn .msb .cl-cells i.d{background:#8f86ff}
+html.glass.glass.glass #page-learn#page-learn .msb .cl-cells i.nx{background:transparent;outline:0;animation:none}
+html.glass.glass.glass #page-learn#page-learn .msb .msp{grid-column:4;grid-row:1;font:600 14px/20px var(--sans);color:rgba(255,255,255,.86);background:none;border:0;padding:0;min-width:52px;text-align:right}
+html.glass.glass.glass #page-learn#page-learn .msb.mslk .msi{background:rgba(255,255,255,.14);box-shadow:none;color:rgba(255,255,255,.7)}
+html.glass.glass.glass #page-learn#page-learn .msb.mslk .mst b,html.glass.glass.glass #page-learn#page-learn .msb.mslk .mst span,html.glass.glass.glass #page-learn#page-learn .msb.mslk .msp{color:rgba(255,255,255,.62)}
+html.glass.glass.glass #page-learn#page-learn .msb.mslk .mst b::after{content:"Locked";font:500 12px/16px var(--sans);margin-left:8px;padding:1px 8px;border-radius:999px;background:rgba(255,255,255,.12);color:rgba(255,255,255,.74)}
+html.glass.glass.glass #page-learn#page-learn .msb .newb{font-size:12px;line-height:16px;border:0;padding:1px 8px;margin-left:8px;border-radius:999px;background:var(--g-btn);color:#fff;vertical-align:middle;font-weight:600;letter-spacing:0;text-transform:none}
+html.glass.glass.glass #page-learn#page-learn .msb .newb::before{display:none}
+html.glass.glass.glass #page-learn#page-learn .msb:focus-visible{outline:0;box-shadow:0 0 0 2px #10121f,0 0 0 4px #7db8ff}
+@media (max-width:899px){
+ html.glass.glass.glass #page-learn#page-learn .msb{grid-template-columns:36px minmax(0,1fr) auto;row-gap:8px;min-height:64px}
+ html.glass.glass.glass #page-learn#page-learn .msb .msi{grid-row:1}
+ html.glass.glass.glass #page-learn#page-learn .msb .mst{grid-column:2}
+ html.glass.glass.glass #page-learn#page-learn .msb .msp{grid-column:3}
+ html.glass.glass.glass #page-learn#page-learn .msb .cl-cells{grid-column:2/-1;grid-row:2}
+}
+@media (min-width:900px) and (max-width:1199px){
+ html.glass.glass.glass #page-learn#page-learn .msb{grid-template-columns:36px minmax(0,1fr) auto;row-gap:8px}
+ html.glass.glass.glass #page-learn#page-learn .msb .cl-cells{grid-column:2/-1;grid-row:2}
+ html.glass.glass.glass #page-learn#page-learn .msb .msp{grid-column:3}
+}
+
+/* ---- right-hand readouts: reactor power, today, rank ---- */
+html.glass.glass.glass #page-learn#page-learn .cl-ro>*{padding:18px 20px}
+html.glass.glass.glass #page-learn#page-learn .neocore{display:flex;flex-direction:column;align-items:stretch;text-align:left;min-height:0;width:auto;height:auto}
+html.glass.glass.glass #page-learn#page-learn .neocore .lbl{font:500 14px/20px var(--sans);color:rgba(255,255,255,.74);text-transform:none;letter-spacing:0}
+html.glass.glass.glass #page-learn#page-learn .neocore .lbl b{font:600 16px/22px var(--sans);color:#fff;text-transform:none;letter-spacing:0}
+html.glass.glass.glass #page-learn#page-learn .neocore.full .lbl b{color:#fff}
+html.glass.glass.glass #page-learn#page-learn .neocore .lbl::after,html.glass.glass.glass #page-learn#page-learn .neocore .ncw::after{font:500 13px/18px var(--sans);color:rgba(255,255,255,.74)}
+html.glass.glass.glass #page-learn#page-learn .neocore .ncw::after{display:none}
+html.glass.glass.glass #page-learn#page-learn .neocore .ncw{padding-bottom:26px;margin-top:6px}
+html.glass.glass.glass #page-learn#page-learn .neocore .ncv b{font:700 56px/60px var(--sans);letter-spacing:-.02em;color:#fff}
+html.glass.glass.glass #page-learn#page-learn .neocore .ncw::before{left:0;right:0;bottom:0;height:10px;border-radius:999px;background:var(--g-track)}
+html.glass.glass.glass #page-learn#page-learn .neocore .cl-nd{left:0;bottom:0;width:var(--p,0%);height:10px;margin:0;border-radius:999px;background:var(--g-prog);transition:width .2s ease}
+html.glass.glass.glass #page-learn#page-learn .cl-xp .cl-h,html.glass.glass.glass #page-learn#page-learn .lvl .lvltxt{font:500 14px/20px var(--sans);color:rgba(255,255,255,.74);text-transform:none;letter-spacing:0}
+html.glass.glass.glass #page-learn#page-learn .cl-xp .cl-h span:first-child{font:600 16px/22px var(--sans);color:#fff}
+html.glass.glass.glass #page-learn#page-learn .cl-xp .cl-v{font:700 32px/36px var(--sans);margin:6px 0 12px;color:#fff;letter-spacing:-.01em}
+html.glass.glass.glass #page-learn#page-learn .cl-xp .cl-v small{font:500 15px var(--sans);color:rgba(255,255,255,.74)}
+html.glass.glass.glass #page-learn#page-learn .cl-seg,html.glass.glass.glass #page-learn#page-learn .lvlbar{display:block;height:10px;border-radius:999px;-webkit-mask-image:none;mask-image:none;-webkit-mask-size:auto;mask-size:auto;background:var(--g-prog) 0 0/var(--f,0%) 100% no-repeat,var(--g-track)!important;overflow:hidden}
+html.glass.glass.glass #page-learn#page-learn .lvlbar{background:var(--g-track)!important;margin-top:12px}
+html.glass.glass.glass #page-learn#page-learn .lvlbar>div{height:100%;border-radius:999px;background:var(--g-prog)!important}
+html.glass.glass.glass #page-learn#page-learn .lvl{margin:0!important;display:flex;flex-direction:column}
+html.glass.glass.glass #page-learn#page-learn .lvl .lvlrow svg{display:none}
+html.glass.glass.glass #page-learn#page-learn .lvl .lvltxt span:first-child{font:500 14px/22px var(--sans);color:rgba(255,255,255,.74)}
+html.glass.glass.glass #page-learn#page-learn .lvl .lvltxt b{font:700 22px/28px var(--sans);color:#fff}
+
+/* first-run card */
+html.glass.glass.glass #page-learn#page-learn .ft-card{padding:18px 20px}
+html.glass.glass.glass #page-learn#page-learn .ft-eb{font:600 16px/22px var(--sans);text-transform:none;letter-spacing:0;color:#fff;margin:0 0 10px}
+html.glass.glass.glass #page-learn#page-learn .ft-card ol{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:8px}
+html.glass.glass.glass #page-learn#page-learn .ft-card li{display:flex;align-items:center;gap:12px;text-transform:none;letter-spacing:0;font:500 14px/20px var(--sans);color:#fff;border:0;padding:0;background:none}
+html.glass.glass.glass #page-learn#page-learn .ft-card li b{flex:none;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:8px;background:var(--g-blue);font:600 13px var(--sans);color:#fff;letter-spacing:0}
+html.glass.glass.glass #page-learn#page-learn .ft-card li:nth-child(2) b{background:var(--g-violet)}
+html.glass.glass.glass #page-learn#page-learn .ft-card li:nth-child(3) b{background:var(--g-teal)}
+html.glass.glass.glass #page-learn#page-learn .ft-b{height:42px;padding:0 20px;border:0;border-radius:999px;background:var(--g-btn);color:#fff;font:600 15px var(--sans);letter-spacing:0;text-transform:none;box-shadow:none}
+html.glass.glass.glass #page-learn#page-learn .ft-b:hover{background:var(--g-btn-hi)}
+
+/* today card */
+html.glass.glass.glass #page-learn#page-learn .cl-ro>#motCard{position:relative;padding:14px 12px 10px!important}
+html.glass.glass.glass #page-learn#page-learn .cl-ro>#motCard::before{display:block!important;content:"Today";position:static;font:600 17px/24px var(--sans);color:#fff;padding:4px 8px 8px;border:0;width:auto;height:auto;opacity:1}
+html.glass.glass.glass #page-learn#page-learn #motCard .mt{display:grid;grid-template-columns:64px minmax(0,1fr);column-gap:10px;align-items:center;min-height:56px;padding:8px 8px;margin:0;border:0;border-radius:12px;background:none;color:#fff;text-align:left}
+html.glass.glass.glass #page-learn#page-learn #motCard .mt:first-child{padding-top:8px}
+html.glass.glass.glass #page-learn#page-learn #motCard .mt:hover{background:rgba(255,255,255,.08)}
+html.glass.glass.glass #page-learn#page-learn #motCard .mt[data-k]::before{display:inline-flex!important;align-items:center;justify-content:center;justify-self:start;grid-row:1/3;min-width:48px;height:26px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.12);font:600 12px/16px var(--sans);color:#fff;white-space:nowrap}
+html.glass.glass.glass #page-learn#page-learn #motCard .mt.mgo[data-k]::before{background:var(--g-btn);color:#fff}
+html.glass.glass.glass #page-learn#page-learn #motCard .mt>b{font:600 15px/20px var(--sans);color:#fff}
+html.glass.glass.glass #page-learn#page-learn #motCard .mt>span{font:400 13px/18px var(--sans);color:rgba(255,255,255,.74)}
+html.glass.glass.glass #page-learn#page-learn #motCard .mt:hover>b{color:#fff}
+html.glass.glass.glass #page-learn#page-learn #motCard .mt:focus-visible{outline:0;box-shadow:0 0 0 2px #10121f,0 0 0 4px #7db8ff}
+
+/* ---- extras cards (arena, race, bedtime, mystery...) ---- */
+html.glass.glass.glass #page-learn#page-learn>:is(#arnCard,#raceCard,#bedCard,.bedcardl,#cpnCard,#memCard,#scnCard){padding:14px 18px!important;border-bottom:1px solid var(--g-edge)!important}
+html.glass.glass.glass #page-learn#page-learn :is(.arnrow,.rcrow){display:grid;grid-template-columns:36px minmax(0,1fr) auto;column-gap:14px;align-items:center;background:none;border:0;padding:0}
+html.glass.glass.glass #page-learn#page-learn :is(.arnic,.rcic,.cpnic2){display:flex;align-items:center;justify-content:center;grid-column:1;grid-row:1;width:36px;height:36px;border-radius:10px;background:var(--g-violet)!important;border:0!important;filter:none!important;color:#fff;font-size:17px;line-height:1;box-shadow:inset 0 1px 0 rgba(255,255,255,.25)!important}
+html.glass.glass.glass #page-learn#page-learn .rcic svg{width:18px;height:18px}
+html.glass.glass.glass #page-learn#page-learn #raceCard .rcic{background:var(--g-coral)!important}
+html.glass.glass.glass #page-learn#page-learn #bedCard .rcic,html.glass.glass.glass #page-learn#page-learn .bedcardl .rcic{background:var(--g-blue)!important}
+html.glass.glass.glass #page-learn#page-learn #cpnCard .arnic{background:var(--g-green)!important}
+html.glass.glass.glass #page-learn#page-learn #scnCard .arnic{background:var(--g-teal)!important}
+html.glass.glass.glass #page-learn#page-learn :is(.arntx,.rctx){display:block;grid-column:2;min-width:0}
+html.glass.glass.glass #page-learn#page-learn :is(.arntx,.rctx)>b{display:block;font:600 16px/22px var(--sans);color:#fff;grid-column:auto}
+html.glass.glass.glass #page-learn#page-learn :is(.arntx,.rctx)>span{display:block;font:400 13px/19px var(--sans);color:rgba(255,255,255,.74);max-width:70ch;grid-column:auto;margin-top:2px}
+html.glass.glass.glass #page-learn#page-learn :is(.arnrow,.rcrow) :is(.xbtn,.wbtn,.arngo,.cpngo2){grid-column:3;grid-row:1;display:inline-flex;align-items:center;justify-content:center;height:40px;min-height:40px;padding:0 18px!important;margin:0;border-radius:999px;background:rgba(255,255,255,.1)!important;border:1px solid var(--g-edge)!important;color:#fff!important;font:600 14px var(--sans);white-space:nowrap;text-decoration:none;box-shadow:none!important}
+html.glass.glass.glass #page-learn#page-learn :is(.arnrow,.rcrow) :is(.xbtn,.wbtn):hover{background:rgba(255,255,255,.18)!important;text-decoration:none}
+html.glass.glass.glass #page-learn#page-learn :is(.arnrow,.rcrow) :is(.arngo,.cpngo2,.wbtn.pri){background:var(--g-btn)!important;border:0!important}
+html.glass.glass.glass #page-learn#page-learn .rcbtns{grid-column:3;grid-row:1;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+html.glass.glass.glass #page-learn#page-learn .rcbtns .wbtn{grid-column:auto}
+@media (max-width:899px){
+ html.glass.glass.glass #page-learn#page-learn :is(.arnrow,.rcrow){grid-template-columns:36px minmax(0,1fr)}
+ html.glass.glass.glass #page-learn#page-learn :is(.arnrow,.rcrow) :is(.xbtn,.wbtn,.arngo,.cpngo2),html.glass.glass.glass #page-learn#page-learn .rcbtns{grid-column:1/-1;grid-row:auto;justify-content:flex-start;margin-top:10px}
+ html.glass.glass.glass #page-learn#page-learn :is(.arnrow,.rcrow) :is(.xbtn,.wbtn,.arngo,.cpngo2){min-height:44px;width:100%}
+ html.glass.glass.glass #page-learn#page-learn .rcbtns .wbtn{flex:1 1 auto}
+}
+
+/* generic buttons inside page cards */
+html.glass.glass.glass #page-learn#page-learn .card .wbtn,html.glass.glass.glass #page-learn#page-learn .unit .wbtn,html.glass.glass.glass #page-learn#page-learn .card .shopt,html.glass.glass.glass #page-learn#page-learn .card .ghost{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 16px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid var(--g-edge);color:#fff;font:500 14px var(--sans);letter-spacing:0;text-transform:none;box-shadow:none}
+html.glass.glass.glass #page-learn#page-learn .card .wbtn:hover,html.glass.glass.glass #page-learn#page-learn .unit .wbtn:hover:not(:disabled),html.glass.glass.glass #page-learn#page-learn .card .shopt:hover{background:rgba(255,255,255,.18)}
+html.glass.glass.glass #page-learn#page-learn .card .wbtn.pri,html.glass.glass.glass #page-learn#page-learn .card .bossgo{background:var(--g-btn);border:0;color:#fff;font-weight:600}
+html.glass.glass.glass #page-learn#page-learn .wbtn:disabled{opacity:.5}
+html.glass.glass.glass #page-learn#page-learn .card .skip{background:none;border:0;color:rgba(255,255,255,.74);text-decoration:underline;font:400 13px var(--sans);min-height:40px;box-shadow:none}
+html.glass.glass.glass #page-learn#page-learn :is(.wbtn,.xbtn,.ft-b,.lnode,.fuchip,.tlbtn,.shopt,.big,.ghost,.skip):focus-visible{outline:0;box-shadow:0 0 0 2px #10121f,0 0 0 4px #7db8ff!important}
+
+/* tools row */
+html.glass.glass.glass #page-learn#page-learn .tlrow .tlbtn{flex:0 0 auto;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;background:rgba(255,255,255,.1)!important;border:1px solid var(--g-edge)!important;color:#fff;font:500 14px var(--sans)}
+html.glass.glass.glass #page-learn#page-learn .tlrow .tlbtn:hover{background:rgba(255,255,255,.18)!important}
+
+/* quests, station, save, boss, level test */
+html.glass.glass.glass #page-learn#page-learn .qhead{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+html.glass.glass.glass #page-learn#page-learn .qlv{font:600 12px/16px var(--sans);padding:2px 10px;border-radius:999px;background:rgba(255,255,255,.12);color:#fff;text-transform:none;letter-spacing:0}
+html.glass.glass.glass #page-learn#page-learn .quest{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 0;border:0;background:none}
+html.glass.glass.glass #page-learn#page-learn .quest .qi{display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:10px;background:var(--g-violet);color:#fff}
+html.glass.glass.glass #page-learn#page-learn .quest:nth-child(4n+1) .qi{background:var(--g-teal)}
+html.glass.glass.glass #page-learn#page-learn .quest:nth-child(4n+2) .qi{background:var(--g-violet)}
+html.glass.glass.glass #page-learn#page-learn .quest:nth-child(4n+3) .qi{background:var(--g-coral)}
+html.glass.glass.glass #page-learn#page-learn .quest:nth-child(4n) .qi{background:var(--g-blue)}
+html.glass.glass.glass #page-learn#page-learn .quest .qi svg{width:18px;height:18px}
+html.glass.glass.glass #page-learn#page-learn .qt{font:500 14px/20px var(--sans);color:#fff}
+html.glass.glass.glass #page-learn#page-learn .qp{font:600 13px var(--sans);color:rgba(255,255,255,.86)}
+html.glass.glass.glass #page-learn#page-learn .qbar,html.glass.glass.glass #page-learn#page-learn .gbar{height:8px;border-radius:999px;background:var(--g-track);overflow:hidden;margin-top:6px}
+html.glass.glass.glass #page-learn#page-learn .qbar>div,html.glass.glass.glass #page-learn#page-learn .gbar>div{height:100%;border-radius:999px;background:var(--g-prog)!important}
+html.glass.glass.glass #page-learn#page-learn .bossh,html.glass.glass.glass #page-learn#page-learn .lvth,html.glass.glass.glass #page-learn#page-learn .savehead{display:flex;align-items:center;gap:14px;margin-bottom:6px}
+html.glass.glass.glass #page-learn#page-learn :is(.bossi,.lvti,.saveicon){display:flex;align-items:center;justify-content:center;flex:none;width:36px;height:36px;border-radius:10px;background:var(--g-coral);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+html.glass.glass.glass #page-learn#page-learn .lvti{background:var(--g-blue)}
+html.glass.glass.glass #page-learn#page-learn .saveicon{background:var(--g-teal)}
+html.glass.glass.glass #page-learn#page-learn :is(.bossi,.lvti,.saveicon) svg{width:18px;height:18px}
+html.glass.glass.glass #page-learn#page-learn .lvtcard.locked{opacity:.85}
+html.glass.glass.glass #page-learn#page-learn .lvtsum summary{color:rgba(255,255,255,.86);cursor:pointer;min-height:32px}
+html.glass.glass.glass #page-learn#page-learn .card .stbar{height:8px;border-radius:999px;background:var(--g-track);overflow:hidden}
+html.glass.glass.glass #page-learn#page-learn .card .stbar>div{background:var(--g-prog)!important;height:100%}
+html.glass.glass.glass #page-learn#page-learn .card textarea{background:rgba(0,0,0,.25);border:1px solid var(--g-edge);border-radius:12px;color:#fff;font:13px var(--code)}
+html.glass.glass.glass #page-learn#page-learn .myhead .myk{font:600 13px/18px var(--sans);text-transform:none;letter-spacing:0;color:rgba(255,255,255,.86)}
+html.glass.glass.glass #page-learn#page-learn .myclues li{color:rgba(255,255,255,.86)}
+html.glass.glass.glass #page-learn#page-learn .myclues li.lk{color:rgba(255,255,255,.62)}
+
+/* ---- units: one glass card each, lesson path as rows ---- */
+html.glass.glass.glass #page-learn#page-learn .units>.unit{display:block;padding:16px 12px 12px!important;position:relative}
+html.glass.glass.glass #page-learn#page-learn .uhead{position:static;display:flex;gap:14px;align-items:flex-start;padding:0 8px 12px;background:none;border:0;box-shadow:none}
+html.glass.glass.glass #page-learn#page-learn .uicon{display:flex!important;align-items:center;justify-content:center;flex:none;width:40px;height:40px;border-radius:11px;color:#fff;font:600 17px/1 var(--sans);box-shadow:inset 0 1px 0 rgba(255,255,255,.25);background:var(--g-violet)!important}
+html.glass.glass.glass #page-learn#page-learn .unit:nth-child(6n+1) .uicon{background:var(--g-teal)!important}
+html.glass.glass.glass #page-learn#page-learn .unit:nth-child(6n+2) .uicon{background:var(--g-violet)!important}
+html.glass.glass.glass #page-learn#page-learn .unit:nth-child(6n+3) .uicon{background:var(--g-coral)!important}
+html.glass.glass.glass #page-learn#page-learn .unit:nth-child(6n+4) .uicon{background:var(--g-blue)!important}
+html.glass.glass.glass #page-learn#page-learn .unit:nth-child(6n+5) .uicon{background:var(--g-green)!important}
+html.glass.glass.glass #page-learn#page-learn .unit:nth-child(6n) .uicon{background:var(--g-violet)!important}
+html.glass.glass.glass #page-learn#page-learn .uhead>div:last-child{min-width:0}
+html.glass.glass.glass #page-learn#page-learn .uhead h2{display:block;font:600 17px/24px var(--sans);letter-spacing:0;text-transform:none;color:#fff;margin:0;padding:0;border:0}
+html.glass.glass.glass #page-learn#page-learn .uhead h2::before{display:none!important;content:none}
+html.glass.glass.glass #page-learn#page-learn .uhead p{margin:2px 0 0;font:400 13px/19px var(--sans);color:rgba(255,255,255,.74);max-width:none}
+html.glass.glass.glass #page-learn#page-learn .uhead p.builds{font:500 12px/16px var(--sans);letter-spacing:0;text-transform:none;color:rgba(255,255,255,.74);margin-top:4px}
+html.glass.glass.glass #page-learn#page-learn .unit.full .uhead p.builds{color:#6fe28c}
+html.glass.glass.glass #page-learn#page-learn .uprog{height:8px;border-radius:999px;background:var(--g-track);margin:0 8px 10px;overflow:hidden}
+html.glass.glass.glass #page-learn#page-learn .uprog>div{height:100%;border-radius:999px;background:var(--g-prog)!important}
+html.glass.glass.glass #page-learn#page-learn .unit.full .uprog>div{background:linear-gradient(90deg,#2ba558,#6fe28c)!important}
+html.glass.glass.glass #page-learn#page-learn .umix{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:0 8px 8px}
+html.glass.glass.glass #page-learn#page-learn .umix .wbtn{min-height:36px;padding:0 14px;font-size:13px}
+html.glass.glass.glass #page-learn#page-learn .umix .umm{font:500 12px/16px var(--sans);color:rgba(255,255,255,.74);margin-right:auto}
+html.glass.glass.glass #page-learn#page-learn .path{list-style:none;margin:0;padding:6px 0 0;border-top:1px solid var(--g-edge);display:grid;gap:2px}
+html.glass.glass.glass #page-learn#page-learn .path li{display:block;border:0;animation:none}
+html.glass.glass.glass #page-learn#page-learn .path li::before,html.glass.glass.glass #page-learn#page-learn .path li::after{display:none!important}
+html.glass.glass.glass #page-learn#page-learn .lnode{display:grid;grid-template-columns:32px minmax(0,1fr) auto;column-gap:12px;align-items:center;width:100%;min-height:48px;padding:8px 10px;border-radius:12px;border:0;background:none;box-shadow:none;color:#fff;text-align:left;transition:background .16s ease}
+html.glass.glass.glass #page-learn#page-learn .lnode:hover:not(.locked){background:rgba(255,255,255,.1)}
+html.glass.glass.glass #page-learn#page-learn .lnode .dot{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:9px;background:rgba(255,255,255,.14)!important;border:0;color:#fff!important;font:600 13px/1 var(--sans);box-shadow:none}
+html.glass.glass.glass #page-learn#page-learn .lnode .dot svg{width:15px;height:15px}
+html.glass.glass.glass #page-learn#page-learn .lnode .lt{grid-column:2;grid-row:1;font:500 15px/21px var(--sans);color:#fff}
+html.glass.glass.glass #page-learn#page-learn .lnode .lm{grid-column:2;grid-row:2;font:400 12px/16px var(--sans);letter-spacing:0;color:rgba(255,255,255,.74);white-space:normal}
+html.glass.glass.glass #page-learn#page-learn .lnode>span:last-child{display:contents}
+html.glass.glass.glass #page-learn#page-learn .lnode .lablive{grid-column:3;grid-row:1/3;justify-self:end;font:500 12px/16px var(--sans);letter-spacing:0;text-transform:none;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.12);border:0;color:#fff}
+html.glass.glass.glass #page-learn#page-learn .lnode.done .dot{background:var(--g-teal)!important}
+html.glass.glass.glass #page-learn#page-learn .lnode.done .lt{color:rgba(255,255,255,.86)}
+html.glass.glass.glass #page-learn#page-learn .lnode.next{background:rgba(255,255,255,.1);box-shadow:none}
+html.glass.glass.glass #page-learn#page-learn .lnode.next .dot{background:#fff!important;color:#0c0d16!important}
+html.glass.glass.glass #page-learn#page-learn .lnode.next .lt{font-weight:700}
+html.glass.glass.glass #page-learn#page-learn .lnode.next .lm::before{content:"Next \00b7  ";color:#fff;font-weight:600;letter-spacing:0}
+html.glass.glass.glass #page-learn#page-learn .lnode.locked .lt{color:rgba(255,255,255,.62);font-weight:400}
+html.glass.glass.glass #page-learn#page-learn .lnode.locked .lm{color:rgba(255,255,255,.58)}
+html.glass.glass.glass #page-learn#page-learn .lnode.tnode .dot{background:var(--g-coral)!important}
+html.glass.glass.glass #page-learn#page-learn .lnode.tnode.locked .dot{background:rgba(255,255,255,.14)!important}
+html.glass.glass.glass #page-learn#page-learn .fuchip{align-self:center;margin:0 0 0 8px;min-height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--g-edge);background:rgba(255,255,255,.1);color:#fff;font:500 12px/16px var(--sans);letter-spacing:0}
+html.glass.glass.glass #page-learn#page-learn .fuchip.need{background:var(--g-btn);border:0;color:#fff}
+html.glass.glass.glass #page-learn#page-learn .path li:has(.fuchip){display:flex;align-items:center}
+@media (max-width:899px){
+ html.glass.glass.glass #page-learn#page-learn .units>.unit{padding:14px 8px 10px!important}
+ html.glass.glass.glass #page-learn#page-learn .lnode{min-height:52px}
+}
+@media (prefers-reduced-motion:reduce){html.glass.glass.glass #page-learn#page-learn *{animation:none!important;transition:none!important}}
+
+/* fixes: no card in a card, smooth capsules, no stray hairlines */
+html.glass.glass.glass #page-learn#page-learn .syncbox{background:none!important;border:0!important;border-top:1px solid var(--g-edge)!important;border-radius:0!important;padding:14px 0 6px!important;margin:12px 0 0!important}
+html.glass.glass.glass #page-learn#page-learn .synchd{color:#fff}
+html.glass.glass.glass #page-learn#page-learn .savebtns{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+html.glass.glass.glass #page-learn#page-learn .wmsg:empty{display:none}
+html.glass.glass.glass #page-learn#page-learn .savebox{background:none;border:0;border-top:1px solid var(--g-edge);border-radius:0;padding:12px 0 0}
+html.glass.glass.glass #page-learn#page-learn :is(.qbar,.qbar>div,.stbar,.stbar>div,.gbar,.gbar>div,.uprog,.uprog>div,.lvlbar,.lvlbar>div,.cl-seg){-webkit-mask-image:none!important;mask-image:none!important}
+html.glass.glass.glass #page-learn#page-learn :is(.qbar,.stbar,.gbar){background:var(--g-track)!important;height:8px;border-radius:999px;overflow:hidden}
+html.glass.glass.glass #page-learn#page-learn :is(.qbar,.stbar,.gbar)>div{background:var(--g-prog)!important;height:100%;border-radius:999px}
+html.glass.glass.glass #page-learn#page-learn#page-learn#page-learn#page-learn#page-learn#page-learn#page-learn>:is(.tlrow,.units,.row2){border:0!important;border-top:0!important}
+html.glass.glass.glass #page-learn#page-learn .shopt{width:100%;justify-content:flex-start;padding:10px 18px;text-align:left;border-radius:14px}

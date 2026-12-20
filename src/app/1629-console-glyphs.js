@@ -67,7 +67,7 @@ try{var _qg={xp:'combo10',book:'ten',fire:'combo5',star:'perfect10',loop:'review
  P+'.ladtab .li{display:inline-flex;align-self:center;font-size:14px;margin-right:2px}',
  P+'.ladtab .li svg{width:14px;height:14px}',
  /* badge chips in toasts and done screens */
- X+'.tb{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:var(--r1,3px);background:var(--acc-dim,rgba(240,166,58,.14))!important;color:'+ACC+';font-size:0}',
+ X+'.tb{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:var(--r1,3px);background:var(--acc-dim,rgba(var(--acc-rgb,240,166,58),.14))!important;color:'+ACC+';font-size:0}',
  X+'.tb svg{width:16px;height:16px}',
  /* encouragement lines: a mono tag instead of an emoji */
  X+'.enchi>span.enctag{font:500 var(--fs-xs,11px) '+MONO+';letter-spacing:.08em;text-transform:uppercase;color:'+ACC+';min-width:74px}',

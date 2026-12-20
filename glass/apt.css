@@ -1,1 +1,411 @@
-/* Glass look: apt. Loaded after glass.css. Selectors start with html.glass.glass.glass. */
+/* Glass look: apt. Loaded after glass.css. Selectors start with html.glass.glass.glass.
+   One sheet for Aptitude Gym (data-app="apt"), Shift Ready (has nav.tabs) and Career Route (has .tabsr).
+   The older layers (html.arc, #arcCss, #ui-sys) use :not(#u) and !important, so each rule here carries :not(#u) too. */
+
+/* ---------- tokens: the pages' own names, recoloured ---------- */
+html.glass.glass.glass:not(#u){color-scheme:dark;background:#0c0d16;
+ --bg:rgba(255,255,255,.07);--card:rgba(255,255,255,.08);--panel:rgba(255,255,255,.08);--ink:#fff;--text:#fff;--muted:rgba(255,255,255,.74);--faint:rgba(255,255,255,.62);--line:rgba(255,255,255,.14);--line2:rgba(255,255,255,.26);
+ --brand:#7db8ff;--brand-soft:rgba(125,184,255,.2);--on-brand:#0c0d16;--accent:#7db8ff;--on-acc:#0c0d16;
+ --gold:#ffd45e;--gold-soft:rgba(255,212,94,.16);--gold-ink:#ffd45e;--on-gold:#0c0d16;
+ --ok-soft:rgba(43,165,88,.24);--good:#6fe28c;--good-bg:rgba(43,165,88,.24);--warn:#ff8a78;--warn-soft:rgba(240,96,63,.24);--bad:#ff8a78;
+ --num:#7db8ff;--num-soft:rgba(125,184,255,.2);--verb:#7fe3d4;--verb-soft:rgba(127,227,212,.18);--logic:#d6a0f5;--logic-soft:rgba(207,138,240,.2);--mech:#a9b8ff;--mech-soft:rgba(169,184,255,.2);--check:#ffa994;--check-soft:rgba(255,138,120,.2);
+ --code-ink:#e9ecff;--hero-track:var(--g-track);--glow:#7db8ff;--glow2:#a66bff;--hot:#ff8a78;--np:rgba(255,255,255,.08);--nedge:rgba(255,255,255,.16);--nglass:rgba(17,20,38,.72);--nsh:none;--heroa:#2f76ea;--herob:#7a4be6;
+ --code:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace}
+
+/* ---------- ground ---------- */
+html.glass.glass.glass:not(#u) body{color:#fff;font-size:16px}
+html.glass.glass.glass:not(#u) body::before{display:none}
+html.glass.glass.glass:not(#u) #arcBg{display:none!important}
+html.glass.glass.glass:not(#u) .app{position:relative;z-index:1}
+html.glass.glass.glass:not(#u) h1,html.glass.glass.glass:not(#u) h2,html.glass.glass.glass:not(#u) h3{color:#fff;font-family:var(--sans);letter-spacing:-.01em}
+html.glass.glass.glass:not(#u) h1{font-weight:700}
+html.glass.glass.glass:not(#u) h2,html.glass.glass.glass:not(#u) h3{font-weight:600}
+html.glass.glass.glass:not(#u) :focus-visible,html.glass.glass.glass:not(#u) button:focus-visible,html.glass.glass.glass:not(#u) a:focus-visible,html.glass.glass.glass:not(#u) .btn:focus-visible,html.glass.glass.glass:not(#u) .pill:focus-visible,html.glass.glass.glass:not(#u) input:focus-visible,html.glass.glass.glass:not(#u) textarea:focus-visible,html.glass.glass.glass:not(#u) select:focus-visible{outline:2px solid #fff;outline-offset:2px;box-shadow:0 0 0 5px rgba(125,184,255,.55)}
+html.glass.glass.glass:not(#u) ::placeholder{color:rgba(255,255,255,.58)}
+
+/* ---------- label type: sentence case, no wide tracking, no mono ---------- */
+html.glass.glass.glass:not(#u) .eyebrow,html.glass.glass.glass:not(#u) h2.eyebrow,html.glass.glass.glass:not(#u) .lbl,html.glass.glass.glass:not(#u) .stat span,html.glass.glass.glass:not(#u) .wkh,html.glass.glass.glass:not(#u) .day .dl,html.glass.glass.glass:not(#u) .arch h2,html.glass.glass.glass:not(#u) .arch span,html.glass.glass.glass:not(#u) .arcc .am,html.glass.glass.glass:not(#u) .sbox .when,html.glass.glass.glass:not(#u) .arcev,html.glass.glass.glass:not(#u) .arcintro .badge,html.glass.glass.glass:not(#u) .arcrep h3,html.glass.glass.glass:not(#u) .arcmeter,html.glass.glass.glass:not(#u) .arcsay small,html.glass.glass.glass:not(#u) .arcsc small,html.glass.glass.glass:not(#u) .hstats span,html.glass.glass.glass:not(#u) .pill,html.glass.glass.glass:not(#u) .chip,html.glass.glass.glass:not(#u) .tabs button,html.glass.glass.glass:not(#u) .arcstats span,html.glass.glass.glass:not(#u) .arcrules span,html.glass.glass.glass:not(#u) .arcrep .ln .tm{text-transform:none;letter-spacing:0;font-family:var(--sans)}
+html.glass.glass.glass:not(#u) .eyebrow,html.glass.glass.glass:not(#u) h2.eyebrow,html.glass.glass.glass:not(#u) .lbl,html.glass.glass.glass:not(#u) .arcev,html.glass.glass.glass:not(#u) .arcintro .badge,html.glass.glass.glass:not(#u) .arcrep h3{font-size:13px;font-weight:600;color:rgba(255,255,255,.74);margin:0}
+html.glass.glass.glass:not(#u) h2.eyebrow{margin:6px 0 -4px}
+html.glass.glass.glass:not(#u) .arch h2{font-size:19px;font-weight:600;color:#fff}
+html.glass.glass.glass:not(#u) .arch span{font-size:13px;font-weight:500;color:rgba(255,255,255,.74)}
+html.glass.glass.glass:not(#u) .callsign{letter-spacing:0;color:#fff;text-shadow:none;font-weight:600}
+html.glass.glass.glass:not(#u) .muted,html.glass.glass.glass:not(#u) .small.muted,html.glass.glass.glass:not(#u) .note{color:rgba(255,255,255,.74)}
+html.glass.glass.glass:not(#u) .sub{color:rgba(255,255,255,.74)}
+
+/* ---------- top bar: floating glass ---------- */
+html.glass.glass.glass:not(#u) .top{position:sticky;top:8px;z-index:10;background:var(--g-bar);-webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3);border:1px solid var(--g-edge);border-radius:var(--g-r);padding:8px 10px 8px 12px;margin-bottom:0}
+html.glass.glass.glass:has(.tabsr):not(#u) .top{margin-bottom:14px}
+html.glass.glass.glass:not(#u) .brand{color:#fff;font-weight:600;font-size:18px}
+html.glass.glass.glass:not(#u) .mark{width:34px;height:34px;border-radius:10px;background:var(--g-teal);color:#fff;box-shadow:none}
+html.glass.glass.glass:has(nav.tabs):not(#u) .mark{background:var(--g-blue)}
+html.glass.glass.glass:has(.tabsr):not(#u) .mark{background:var(--g-violet)}
+html.glass.glass.glass:not(#u) .mark svg [fill="#F2C46D"]{fill:#fff}
+html.glass.glass.glass:not(#u) .mark svg [stroke="#F2C46D"]{stroke:#fff}
+html.glass.glass.glass:not(#u) .pills{gap:6px;flex-wrap:wrap;justify-content:flex-end}
+html.glass.glass.glass:not(#u) .pill{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);color:#fff;font-size:13px;font-weight:600;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
+html.glass.glass.glass:not(#u) .pill:hover{background:rgba(255,255,255,.16)}
+html.glass.glass.glass:not(#u) .pill.menu,html.glass.glass.glass:not(#u) .pill.ask{min-height:40px;font-family:var(--sans)}
+html.glass.glass.glass:not(#u) .pill .dot{width:8px;height:8px;background:#a66bff}
+html.glass.glass.glass:not(#u) .pill.xp .dot{background:#7db8ff}
+html.glass.glass.glass:not(#u) .pill .fl{fill:#ff9a80}
+@media (max-width:420px){html.glass.glass.glass:not(#u) .top{padding:8px}html.glass.glass.glass:not(#u) .pills{gap:4px}html.glass.glass.glass:not(#u) .pill{padding:6px 10px}}
+
+/* ---------- cards: one level ---------- */
+html.glass.glass.glass:not(#u) .card,html.glass.glass.glass:not(#u) .arcc,html.glass.glass.glass:not(#u) .sbox,html.glass.glass.glass:not(#u) .stat{background:var(--g-card)!important;border:1px solid var(--g-edge);border-radius:var(--g-r);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;color:#fff}
+html.glass.glass.glass:not(#u) .card{padding:16px}
+html.glass.glass.glass:not(#u) .card:has(.btn:hover){border-color:var(--g-edge)}
+html.glass.glass.glass:not(#u) .hero{background:var(--g-card-hi)!important;border:1px solid var(--g-edge-hi)!important;border-radius:var(--g-r);color:#fff!important;box-shadow:none;overflow:visible}
+html.glass.glass.glass:not(#u) .hero::before,html.glass.glass.glass:not(#u) .hero::after,html.glass.glass.glass:not(#u) .arcc.big::before,html.glass.glass.glass:not(#u) .arcc.big::after{content:none!important;display:none!important}
+html.glass.glass.glass:not(#u) .hero h1{color:#fff;font-size:clamp(26px,6vw,34px);font-weight:700;line-height:1.15}
+html.glass.glass.glass:not(#u) .hero p,html.glass.glass.glass:not(#u) .hero .sub,html.glass.glass.glass:not(#u) .hero .muted{color:rgba(255,255,255,.78)!important}
+html.glass.glass.glass:not(#u) .hstats{gap:8px}
+html.glass.glass.glass:not(#u) .hstats div{background:transparent!important;border:0!important;border-radius:0;padding:6px 0}
+html.glass.glass.glass:not(#u) .hstats b{font:700 26px/1.1 var(--sans);color:#fff}
+html.glass.glass.glass:not(#u) .hstats span{font-size:12.5px;color:rgba(255,255,255,.74)}
+html.glass.glass.glass:not(#u) .stats{gap:10px}
+html.glass.glass.glass:not(#u) .stat{padding:12px 14px}
+html.glass.glass.glass:not(#u) .stat b{font:700 26px/1.15 var(--sans);letter-spacing:0;color:#fff}
+html.glass.glass.glass:not(#u) .stat span{font-size:12.5px;color:rgba(255,255,255,.74)}
+html.glass.glass.glass:not(#u) .rankrow{color:rgba(255,255,255,.86)}
+html.glass.glass.glass:not(#u) .hero .hp b,html.glass.glass.glass:not(#u) .hero .rankrow b{color:#fff}
+
+/* ---------- buttons ---------- */
+html.glass.glass.glass:not(#u) .btn,html.glass.glass.glass:not(#u) .arcbtn,html.glass.glass.glass:not(#u) .link.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:10px 18px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);color:#fff;font-weight:600;font-size:14.5px;box-shadow:none;filter:none;transition:background .18s,border-color .18s,transform .18s}
+html.glass.glass.glass:not(#u) .btn:hover,html.glass.glass.glass:not(#u) .arcbtn:hover:not([disabled]){background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.28);transform:none;box-shadow:none}
+html.glass.glass.glass:not(#u) .btn:active,html.glass.glass.glass:not(#u) .arcbtn:active{transform:scale(.98)}
+html.glass.glass.glass:not(#u) .btn.sm,html.glass.glass.glass:not(#u) .arcbtn{min-height:40px;padding:8px 16px;font-size:14px}
+html.glass.glass.glass:not(#u) .btn.block{width:100%}
+html.glass.glass.glass:not(#u) .btn[disabled],html.glass.glass.glass:not(#u) .arcbtn[disabled]{opacity:.5}
+html.glass.glass.glass:not(#u) .btn.primary,html.glass.glass.glass:not(#u) .btn.gold,html.glass.glass.glass:not(#u) .arcbtn.play,html.glass.glass.glass:not(#u) .arcgo,html.glass.glass.glass:not(#u) .arcc .am .go{background:var(--g-btn);color:#fff;border:0;font-weight:600;box-shadow:none;filter:none}
+html.glass.glass.glass:not(#u) .btn.primary:hover,html.glass.glass.glass:not(#u) .btn.gold:hover,html.glass.glass.glass:not(#u) .arcbtn.play:hover:not([disabled]),html.glass.glass.glass:not(#u) .arcgo:hover{background:var(--g-btn-hi);filter:none;transform:none;box-shadow:none}
+html.glass.glass.glass:not(#u) .arcbtn.hot{background:linear-gradient(135deg,#f0603f,#c2381c);color:#fff;border:0}
+html.glass.glass.glass:has(.tabsr):not(#u) .btn:not(.alt):not(.rec){background:var(--g-btn);color:#fff;border:0}
+html.glass.glass.glass:has(.tabsr):not(#u) .btn:not(.alt):not(.rec):hover{background:var(--g-btn-hi)}
+html.glass.glass.glass:has(.tabsr):not(#u) .btn.rec{background:linear-gradient(135deg,#f0603f,#c2381c);color:#fff;border:0}
+html.glass.glass.glass:has(.tabsr):not(#u) .btn.alt{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);color:#fff}
+html.glass.glass.glass:not(#u) .link{color:#9fcbff;font-weight:600;min-height:40px}
+html.glass.glass.glass:not(#u) .back{color:rgba(255,255,255,.86);min-height:40px;font-weight:600}
+html.glass.glass.glass:not(#u) .back:hover{color:#fff}
+html.glass.glass.glass:not(#u) .arcc .am .go{display:inline-flex;align-items:center;min-height:32px;padding:6px 16px;font-size:13.5px}
+
+/* ---------- chips ---------- */
+html.glass.glass.glass:not(#u) .chip{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:600;padding:3px 10px;border-radius:999px!important;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.1);color:rgba(255,255,255,.9)}
+html.glass.glass.glass[data-app="apt"]:not(#u) .chip{background:var(--cs);color:var(--c);border-color:transparent}
+html.glass.glass.glass:not(#u) .chip.py,html.glass.glass.glass:not(#u) .chip.cm{background:rgba(125,184,255,.2);color:#b9d8ff;border-color:transparent}
+html.glass.glass.glass:not(#u) .chip.cm{background:rgba(207,138,240,.22);color:#e2baf8}
+html.glass.glass.glass:not(#u) .chip.ok{background:var(--ok-soft);color:#8ff0a6;border-color:transparent}
+
+/* ---------- progress: smooth capsules ---------- */
+html.glass.glass.glass:not(#u) .bar,html.glass.glass.glass:not(#u) .hero .bar,html.glass.glass.glass:not(#u) .hero .hbar,html.glass.glass.glass:not(#u) .pbar,html.glass.glass.glass:not(#u) .sbox .mini{height:10px!important;border-radius:999px!important;background:var(--g-track)!important;overflow:hidden;border:0}
+html.glass.glass.glass:not(#u) .bar::after{display:none}
+html.glass.glass.glass:not(#u) .bar i,html.glass.glass.glass:not(#u) .hero .bar i,html.glass.glass.glass:not(#u) .hero .hbar i,html.glass.glass.glass:not(#u) .pbar i,html.glass.glass.glass:not(#u) .sbox .mini i{background:var(--g-prog)!important;border-radius:999px!important;box-shadow:none}
+html.glass.glass.glass:not(#u) .gtx .bar,html.glass.glass.glass:not(#u) .quest .bar{height:8px!important;margin-top:6px}
+html.glass.glass.glass:not(#u) .sbox .mini{height:8px!important}
+html.glass.glass.glass:not(#u) .arcmeter .mt{height:10px;border-radius:999px;background:var(--g-track);border:0}
+html.glass.glass.glass:not(#u) .arcmeter .mt i,html.glass.glass.glass:not(#u) .arcmeter.hp .mt i,html.glass.glass.glass:not(#u) .arcmeter.hl .mt i,html.glass.glass.glass:not(#u) .arcmeter.hl.warn .mt i,html.glass.glass.glass:not(#u) .arcmeter.hl.bad .mt i{border-radius:999px}
+html.glass.glass.glass:not(#u) .arcmeter .mt i{background:var(--g-prog)}
+html.glass.glass.glass:not(#u) .arcmeter.hp .mt i,html.glass.glass.glass:not(#u) .arcmeter.hl.bad .mt i{background:linear-gradient(90deg,#f0603f,#ff8a78)}
+html.glass.glass.glass:not(#u) .arcmeter.hl .mt i{background:linear-gradient(90deg,#2ba558,#6fe28c)}
+html.glass.glass.glass:not(#u) .arcmeter.hl.warn .mt i{background:linear-gradient(90deg,#d9b13a,#ffd45e)}
+html.glass.glass.glass:not(#u) .arcmeter{font-size:12.5px;font-weight:600;color:rgba(255,255,255,.8)}
+html.glass.glass.glass:not(#u) .arcmeter b{font-size:13px}
+html.glass.glass.glass:not(#u) .arctime{height:6px;border-radius:999px;background:var(--g-track)}
+html.glass.glass.glass:not(#u) .arctime i,html.glass.glass.glass:not(#u) .arctime.low i{box-shadow:none;border-radius:999px}
+html.glass.glass.glass:not(#u) .arctime i{background:var(--g-prog)}
+html.glass.glass.glass:not(#u) .arctime.low i{background:linear-gradient(90deg,#f0603f,#ff8a78)}
+html.glass.glass.glass:not(#u) .ring circle,html.glass.glass.glass:not(#u) .gring circle{stroke-width:6px;stroke-linecap:round}
+html.glass.glass.glass:not(#u) .ring circle:first-child,html.glass.glass.glass:not(#u) .gring circle:first-child{stroke:rgba(255,255,255,.16)}
+html.glass.glass.glass:not(#u) .ring circle+circle,html.glass.glass.glass:not(#u) .gring circle+circle{stroke:#7db8ff!important}
+
+/* ---------- segmented controls and tabs ---------- */
+html.glass.glass.glass:not(#u) .seg{display:inline-flex;gap:4px;padding:4px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);flex-wrap:wrap}
+html.glass.glass.glass:not(#u) .seg button{min-height:40px;padding:6px 16px;border-radius:999px;border:0;background:transparent;color:rgba(255,255,255,.86);font:600 14px var(--sans);letter-spacing:0}
+html.glass.glass.glass:not(#u) .seg button[aria-pressed="true"]{background:#fff;color:#0c0d16}
+html.glass.glass.glass:has(.tabsr):not(#u) .tabsr{display:flex;gap:4px;padding:4px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);margin:0 0 14px}
+html.glass.glass.glass:has(.tabsr):not(#u) .tabsr button{flex:1;min-height:44px;padding:8px 14px;border-radius:999px;border:0;background:transparent;color:rgba(255,255,255,.86);font-weight:600;font-size:14.5px}
+html.glass.glass.glass:has(.tabsr):not(#u) .tabsr button[aria-selected="true"]{background:#fff;color:#0c0d16}
+html.glass.glass.glass:has(.tabsr):not(#u) .cats{gap:6px}
+html.glass.glass.glass:has(.tabsr):not(#u) .cat{min-height:40px;padding:8px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.1);color:#fff;font-weight:600}
+html.glass.glass.glass:has(.tabsr):not(#u) .cat.on{background:#fff;color:#0c0d16;border-color:#fff}
+/* shift ready: floating bottom bar */
+html.glass.glass.glass:has(nav.tabs):not(#u) .tabs{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));max-width:620px;margin:0 auto;padding:6px;background:var(--g-bar)!important;-webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3);border:1px solid var(--g-edge);border-radius:var(--g-r)}
+html.glass.glass.glass:has(nav.tabs):not(#u) .tabs .in{gap:2px}
+html.glass.glass.glass:has(nav.tabs):not(#u) .tabs button{min-height:48px;margin-top:0;padding:6px 0;border:0;border-radius:14px;color:rgba(255,255,255,.8);font:600 12px var(--sans);letter-spacing:0;text-transform:none}
+html.glass.glass.glass:has(nav.tabs):not(#u) .tabs button[aria-current="page"]{background:#fff;color:#0c0d16;border:0}
+html.glass.glass.glass:has(nav.tabs):not(#u) .toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+html.glass.glass.glass:has(nav.tabs):not(#u) .prun{bottom:calc(88px + env(safe-area-inset-bottom,0px))}
+
+/* ---------- toasts, floating chips, sheets ---------- */
+html.glass.glass.glass:not(#u) .toast{background:var(--g-solid);color:#fff;border:1px solid var(--g-edge-hi);border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.4);font-weight:600}
+html.glass.glass.glass:not(#u) .prun,html.glass.glass.glass:not(#u) .pbn{background:var(--g-solid)!important;color:#fff!important;border:1px solid var(--g-edge-hi)!important;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+html.glass.glass.glass:not(#u) .pbn button,html.glass.glass.glass:not(#u) .prun .pe{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.18);border-radius:999px;min-height:36px;padding:6px 14px}
+html.glass.glass.glass:not(#u) .ask-bg{background:rgba(8,9,18,.6)}
+html.glass.glass.glass:not(#u) .ask-sh{background:var(--g-solid);border:1px solid var(--g-edge);border-bottom:0;border-radius:var(--g-r) var(--g-r) 0 0;color:#fff}
+html.glass.glass.glass:not(#u) .askq{background:var(--g-btn);color:#fff;border-radius:16px}
+html.glass.glass.glass:not(#u) .aska{background:rgba(255,255,255,.08);border:1px solid var(--g-edge);border-radius:16px}
+html.glass.glass.glass:not(#u) .askchip{border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);min-height:40px;padding:6px 14px;color:#fff}
+html.glass.glass.glass:not(#u) .banner{background:rgba(125,184,255,.16);border:1px solid rgba(125,184,255,.4);border-radius:var(--g-r-sm);color:#fff}
+
+/* ---------- inputs ---------- */
+html.glass.glass.glass:not(#u) input[type=text],html.glass.glass.glass:not(#u) input[type=search],html.glass.glass.glass:not(#u) input[type=number],html.glass.glass.glass:not(#u) textarea,html.glass.glass.glass:not(#u) select{background:rgba(8,10,24,.45);border:1px solid rgba(255,255,255,.2);border-radius:12px;color:#fff;font-family:var(--sans);padding:10px 14px}
+html.glass.glass.glass:not(#u) select{min-height:40px;border-radius:999px;padding:8px 14px}
+html.glass.glass.glass:not(#u) textarea:focus,html.glass.glass.glass:not(#u) input[type=text]:focus,html.glass.glass.glass:not(#u) select:focus{outline:2px solid #fff;outline-offset:1px;border-color:#7db8ff;box-shadow:0 0 0 5px rgba(125,184,255,.4)}
+html.glass.glass.glass:not(#u) .drill-in{gap:10px}
+html.glass.glass.glass:not(#u) .drill-in input{min-height:48px;border-radius:999px;padding:10px 18px}
+html.glass.glass.glass:has(.tabsr):not(#u) textarea{background:rgba(8,10,24,.45);color:#fff}
+
+/* ---------- code keeps its monospace ---------- */
+html.glass.glass.glass:not(#u) pre,html.glass.glass.glass:not(#u) .aska pre,html.glass.glass.glass:not(#u) .arcqc pre.arccode,html.glass.glass.glass:not(#u) .chk .chk-code,html.glass.glass.glass:not(#u) .chk-out textarea,html.glass.glass.glass:not(#u) .ans code,html.glass.glass.glass:not(#u) .aska code,html.glass.glass.glass:not(#u) .arccode{font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace}
+html.glass.glass.glass:not(#u) pre,html.glass.glass.glass:not(#u) .arcqc pre.arccode{background:#0b0e1c;color:#e9ecff;border:1px solid rgba(255,255,255,.14);border-radius:12px}
+html.glass.glass.glass:not(#u) .chk .chk-code{background:#0b0e1c;color:#e9ecff;border:1px solid rgba(255,255,255,.16);border-radius:12px}
+html.glass.glass.glass:not(#u) .chk-out textarea{background:#0b0e1c;color:#e9ecff}
+html.glass.glass.glass:not(#u) .copy{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.22);border-radius:999px;font:600 12.5px var(--sans);min-height:32px;padding:4px 12px}
+html.glass.glass.glass:not(#u) .arccode .nu{color:#ff9a80}
+html.glass.glass.glass:not(#u) .ans code,html.glass.glass.glass:not(#u) .aska code,html.glass.glass.glass:not(#u) .chk-sec code{background:rgba(125,184,255,.2);border-radius:6px}
+html.glass.glass.glass:not(#u) .chk-ans{border:1px solid var(--g-edge-hi);background:rgba(255,255,255,.07);border-radius:12px}
+html.glass.glass.glass:not(#u) .chk-ans>b{color:#fff}
+html.glass.glass.glass:not(#u) .chk-sec{border:0;border-top:1px solid rgba(255,255,255,.14);border-radius:0;padding:10px 0 0}
+html.glass.glass.glass:not(#u) .chk-sec.qk{border-style:solid}
+html.glass.glass.glass:not(#u) .chk-sec.ch b{color:#9fcbff}
+html.glass.glass.glass:not(#u) .chk-sec.wr b{color:#ffa994}
+html.glass.glass.glass:not(#u) .chk-sec.dn b{color:#8ff0a6}
+html.glass.glass.glass:not(#u) .chk-v.ok{background:var(--ok-soft);color:#8ff0a6}
+html.glass.glass.glass:not(#u) .chk-v.no{background:var(--warn-soft);color:#ffb4a6}
+html.glass.glass.glass:not(#u) .chk-st i{border-color:rgba(255,255,255,.4)}
+html.glass.glass.glass:not(#u) .chk-st i.x{background:#ff8a78;border-color:#ff8a78}
+html.glass.glass.glass:not(#u) .chk-out summary,html.glass.glass.glass:not(#u) .more summary{min-height:40px;display:flex;align-items:center}
+
+/* ---------- list-row icon tiles ---------- */
+html.glass.glass.glass:not(#u) .arcc .ai{width:36px;height:36px;border-radius:10px;background:var(--g-blue);color:#fff;border:0;box-shadow:none}
+html.glass.glass.glass:not(#u) .arcc .ai svg{width:20px;height:20px}
+html.glass.glass.glass:not(#u) .arcgrid .arcc:nth-child(2n) .ai{background:var(--g-violet)}
+html.glass.glass.glass:not(#u) .arcgrid .arcc:nth-child(3n) .ai{background:var(--g-teal)}
+html.glass.glass.glass:not(#u) .arcc.big .ai{background:var(--g-teal)}
+html.glass.glass.glass:not(#u) .arcc.boss .ai{background:var(--g-coral);box-shadow:none}
+html.glass.glass.glass:not(#u) .arcc.boss.won .ai{background:var(--g-green);color:#fff}
+html.glass.glass.glass:not(#u) .arcc.big{background:var(--g-card-hi)!important;border-color:var(--g-edge-hi);color:#fff;padding:20px}
+html.glass.glass.glass:not(#u) .arcc.big p,html.glass.glass.glass:not(#u) .arcc.big .am{color:rgba(255,255,255,.78)}
+html.glass.glass.glass:not(#u) .arcc.big b{font-size:20px}
+html.glass.glass.glass:not(#u) .arcc{padding:16px;gap:8px;transition:background .18s,border-color .18s}
+html.glass.glass.glass:not(#u) .arcc:hover{transform:none;background:var(--g-card-hi)!important;border-color:var(--g-edge-hi)}
+html.glass.glass.glass:not(#u) .arcc b{font:600 17px/1.3 var(--sans);color:#fff;letter-spacing:0}
+html.glass.glass.glass:not(#u) .arcc p{font-size:14px;color:rgba(255,255,255,.76)}
+html.glass.glass.glass:not(#u) .arcc .am{font-size:13px;font-weight:600;color:rgba(255,255,255,.76)}
+html.glass.glass.glass:not(#u) .arcc.lock{opacity:.78}
+html.glass.glass.glass:not(#u) .arcc.lock:hover{background:var(--g-card)!important;border-color:var(--g-edge)}
+html.glass.glass.glass:not(#u) .arcc .tro,html.glass.glass.glass:not(#u) html .arcc .tro{color:#ffd45e;font:600 13px var(--sans)}
+html.glass.glass.glass:not(#u) .arcsec{gap:12px}
+html.glass.glass.glass:not(#u) .arcgrid{gap:12px}
+html.glass.glass.glass:not(#u) .arcrow{gap:8px}
+/* aptitude: test-type tiles */
+html.glass.glass.glass[data-app="apt"]:not(#u) .sec{grid-template-columns:44px minmax(0,1fr);gap:14px}
+html.glass.glass.glass[data-app="apt"]:not(#u) .sic{width:44px;height:44px;border-radius:12px;color:#fff;font:700 15px var(--sans);background:var(--g-blue)}
+html.glass.glass.glass[data-app="apt"]:not(#u) .s-verb .sic{background:var(--g-teal)}
+html.glass.glass.glass[data-app="apt"]:not(#u) .s-logic .sic{background:var(--g-violet)}
+html.glass.glass.glass[data-app="apt"]:not(#u) .s-mech .sic{background:var(--g-green)}
+html.glass.glass.glass[data-app="apt"]:not(#u) .s-check .sic{background:var(--g-coral)}
+html.glass.glass.glass[data-app="apt"]:not(#u) .s-mix .sic{background:var(--g-violet)}
+html.glass.glass.glass[data-app="apt"]:not(#u) .sec h3{font-size:18px}
+html.glass.glass.glass[data-app="apt"]:not(#u) .sec .meta{color:rgba(255,255,255,.76);font-size:14px}
+html.glass.glass.glass[data-app="apt"]:not(#u) .br{color:rgba(255,255,255,.86)}
+html.glass.glass.glass[data-app="apt"]:not(#u) .stmt{border-left:0;padding-left:0}
+html.glass.glass.glass[data-app="apt"]:not(#u) .opt .k,html.glass.glass.glass[data-app="apt"]:not(#u) .arco .k{background:rgba(255,255,255,.14);color:#fff;border-radius:8px}
+
+/* ---------- aptitude: lesson and quiz ---------- */
+html.glass.glass.glass[data-app="apt"]:not(#u) .passage,html.glass.glass.glass[data-app="apt"]:not(#u) .tbl,html.glass.glass.glass[data-app="apt"]:not(#u) .diag,html.glass.glass.glass[data-app="apt"]:not(#u) .ans,html.glass.glass.glass[data-app="apt"]:not(#u) .exq,html.glass.glass.glass[data-app="apt"]:not(#u) .pr{background:rgba(8,10,24,.35);border:0;border-radius:12px}
+html.glass.glass.glass[data-app="apt"]:not(#u) .passage h4{color:rgba(255,255,255,.76);font-size:13px}
+html.glass.glass.glass[data-app="apt"]:not(#u) .qmeta{color:rgba(255,255,255,.76)}
+html.glass.glass.glass[data-app="apt"]:not(#u) .clock{font:600 16px var(--sans);color:#fff}
+html.glass.glass.glass[data-app="apt"]:not(#u) .clock.low{color:#ff8a78}
+html.glass.glass.glass[data-app="apt"]:not(#u) .qbody{color:#fff}
+html.glass.glass.glass[data-app="apt"]:not(#u) .seq{font-family:var(--sans)}
+html.glass.glass.glass[data-app="apt"]:not(#u) th,html.glass.glass.glass[data-app="apt"]:not(#u) td{border-bottom-color:rgba(255,255,255,.14)}
+html.glass.glass.glass[data-app="apt"]:not(#u) thead th{color:rgba(255,255,255,.76);font-size:12.5px}
+html.glass.glass.glass[data-app="apt"]:not(#u) .fr .frb{fill:rgba(255,255,255,.06);stroke:rgba(255,255,255,.3)}
+html.glass.glass.glass[data-app="apt"]:not(#u) .fr .arw{stroke:#fff}
+html.glass.glass.glass[data-app="apt"]:not(#u) .fr .dt{fill:#d6a0f5}
+html.glass.glass.glass[data-app="apt"]:not(#u) .fr .sqf{fill:#ffd45e}
+html.glass.glass.glass[data-app="apt"]:not(#u) .fr .sqe{stroke:#ffd45e}
+html.glass.glass.glass[data-app="apt"]:not(#u) .fq{border-color:rgba(255,255,255,.3);color:rgba(255,255,255,.76)}
+html.glass.glass.glass[data-app="apt"]:not(#u) .diag .gb{fill:rgba(169,184,255,.2);stroke:#a9b8ff}
+html.glass.glass.glass[data-app="apt"]:not(#u) .diag .gt{stroke:#a9b8ff}
+html.glass.glass.glass[data-app="apt"]:not(#u) .diag .gl{fill:#cdd6ff;font-family:var(--sans)}
+html.glass.glass.glass[data-app="apt"]:not(#u) .diag .rot,html.glass.glass.glass[data-app="apt"]:not(#u) .diag .lt{fill:#fff;font-family:var(--sans)}
+html.glass.glass.glass[data-app="apt"]:not(#u) .diag .beam{stroke:#fff}
+html.glass.glass.glass[data-app="apt"]:not(#u) .diag .piv{fill:rgba(255,255,255,.7)}
+html.glass.glass.glass[data-app="apt"]:not(#u) .diag .load{fill:rgba(255,212,94,.18);stroke:#ffd45e}
+html.glass.glass.glass[data-app="apt"]:not(#u) .diag .eff{stroke:#ff8a78}
+html.glass.glass.glass[data-app="apt"]:not(#u) .diag .dim{stroke:rgba(255,255,255,.5)}
+html.glass.glass.glass[data-app="apt"]:not(#u) .diag .dl{fill:rgba(255,255,255,.8);font-family:var(--sans)}
+html.glass.glass.glass[data-app="apt"]:not(#u) mark{background:rgba(255,212,94,.26);color:#ffe9a0}
+html.glass.glass.glass[data-app="apt"]:not(#u) .opts{gap:10px}
+html.glass.glass.glass[data-app="apt"]:not(#u) .opt{border:1.5px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);border-radius:14px;color:#fff;min-height:52px;box-shadow:none;transition:background .18s,border-color .18s}
+html.glass.glass.glass[data-app="apt"]:not(#u) .opt:hover:not([disabled]){background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.4);box-shadow:none}
+html.glass.glass.glass[data-app="apt"]:not(#u) .opt.sel{border-color:#7db8ff;background:rgba(125,184,255,.2)}
+html.glass.glass.glass[data-app="apt"]:not(#u) .opt.right{border-color:#6fe28c;background:rgba(43,165,88,.26)}
+html.glass.glass.glass[data-app="apt"]:not(#u) .opt.wrong{border-color:#ff8a78;background:rgba(240,96,63,.26)}
+html.glass.glass.glass[data-app="apt"]:not(#u) .opt.right .k{background:#6fe28c;color:#06240f}
+html.glass.glass.glass[data-app="apt"]:not(#u) .opt.wrong .k{background:#ff8a78;color:#2a0a04}
+html.glass.glass.glass[data-app="apt"]:not(#u) .fb{border:1px solid rgba(255,255,255,.18);border-radius:14px}
+html.glass.glass.glass[data-app="apt"]:not(#u) .fb.ok{background:var(--ok-soft);border-color:rgba(111,226,140,.5)}
+html.glass.glass.glass[data-app="apt"]:not(#u) .fb.no{background:var(--warn-soft);border-color:rgba(255,138,120,.5)}
+html.glass.glass.glass[data-app="apt"]:not(#u) .fb.ok h3{color:#8ff0a6}
+html.glass.glass.glass[data-app="apt"]:not(#u) .fb.no h3{color:#ffb4a6}
+html.glass.glass.glass[data-app="apt"]:not(#u) .expl{color:rgba(255,255,255,.9)}
+html.glass.glass.glass[data-app="apt"]:not(#u) .score{font:700 56px/1 var(--sans);color:#fff}
+html.glass.glass.glass[data-app="apt"]:not(#u) .rv{border:0;border-top:1px solid rgba(255,255,255,.14);border-radius:0;background:transparent}
+html.glass.glass.glass[data-app="apt"]:not(#u) .rv .mk.ok{color:#8ff0a6}
+html.glass.glass.glass[data-app="apt"]:not(#u) .rv .mk.no{color:#ff8a78}
+html.glass.glass.glass[data-app="apt"]:not(#u) .steps li::before{background:var(--cs);color:var(--c);font-family:var(--sans)}
+html.glass.glass.glass[data-app="apt"]:not(#u) .extlink{color:#9fcbff}
+
+/* ---------- shift ready ---------- */
+html.glass.glass.glass:has(nav.tabs):not(#u) .hero{padding:18px}
+html.glass.glass.glass:has(nav.tabs):not(#u) .herog{gap:16px}
+html.glass.glass.glass:has(nav.tabs):not(#u) .next .t{font-size:19px;font-weight:600}
+html.glass.glass.glass:has(nav.tabs):not(#u) .next .m{color:rgba(255,255,255,.76)}
+html.glass.glass.glass:has(nav.tabs):not(#u) .chal{border-left:0;padding-left:0}
+html.glass.glass.glass:has(nav.tabs):not(#u) .chal b{color:#9fcbff}
+html.glass.glass.glass:has(nav.tabs):not(#u) .chal input{accent-color:#6fe28c;width:22px;height:22px}
+html.glass.glass.glass:has(nav.tabs):not(#u) .week{gap:6px}
+html.glass.glass.glass:has(nav.tabs):not(#u) .week h2 .mono{color:rgba(255,255,255,.74);font-size:13px}
+html.glass.glass.glass:has(nav.tabs):not(#u) .wkh{color:#9fcbff;font-size:13px;font-weight:600}
+html.glass.glass.glass:has(nav.tabs):not(#u) .day{grid-template-columns:44px minmax(0,1fr);border-top:1px solid rgba(255,255,255,.12);padding:4px 0}
+html.glass.glass.glass:has(nav.tabs):not(#u) .day .dl{font-size:13px;font-weight:600;color:rgba(255,255,255,.74);padding-top:14px}
+html.glass.glass.glass:has(nav.tabs):not(#u) .sbtn{grid-template-columns:28px minmax(0,1fr) auto;gap:12px;border-left:0;border-radius:12px;padding:10px;min-height:48px;transition:background .18s}
+html.glass.glass.glass:has(nav.tabs):not(#u) .sbtn:hover{background:rgba(255,255,255,.1)}
+html.glass.glass.glass:has(nav.tabs):not(#u) .sbtn .k{width:28px;height:28px;border-radius:8px;background:var(--g-blue)}
+html.glass.glass.glass:has(nav.tabs):not(#u) .sbtn.cm .k{background:var(--g-violet)}
+html.glass.glass.glass:has(nav.tabs):not(#u) .sbtn.done .k{background:var(--g-green);display:grid;place-items:center;color:#fff;font:700 15px/1 var(--sans)}
+html.glass.glass.glass:has(nav.tabs):not(#u) .sbtn.done .k::after{content:"\2713"}
+html.glass.glass.glass:has(nav.tabs):not(#u) .sbtn .st{color:rgba(255,255,255,.76);font-size:13px}
+html.glass.glass.glass:has(nav.tabs):not(#u) .sbtn.done .tt{color:rgba(255,255,255,.74)}
+html.glass.glass.glass:has(nav.tabs):not(#u) .sbtn.done .st{color:#8ff0a6}
+html.glass.glass.glass:has(nav.tabs):not(#u) .sbtn.nx{border-left:0;background:rgba(125,184,255,.18)}
+html.glass.glass.glass:has(nav.tabs):not(#u) .steps li{border-top:1px solid rgba(255,255,255,.12);padding:12px 0}
+html.glass.glass.glass:has(nav.tabs):not(#u) .steps .num{width:28px;height:28px;border-radius:8px;border:0;background:rgba(255,255,255,.14);color:#fff;font:600 13px var(--sans)}
+html.glass.glass.glass:has(nav.tabs):not(#u) .steps input:checked + .num{background:var(--g-green);color:#fff}
+html.glass.glass.glass:has(nav.tabs):not(#u) .steps input:focus-visible + .num{outline:2px solid #fff;outline-offset:2px;box-shadow:0 0 0 5px rgba(125,184,255,.55)}
+html.glass.glass.glass:has(nav.tabs):not(#u) .steps input:checked ~ label.txt{color:rgba(255,255,255,.74)}
+html.glass.glass.glass:has(nav.tabs):not(#u) .gs{grid-template-columns:32px minmax(0,1fr);border-top:1px solid rgba(255,255,255,.12)}
+html.glass.glass.glass:has(nav.tabs):not(#u) .gdot{width:28px;height:28px;border-radius:8px;border:0;background:rgba(255,255,255,.14);color:#fff;font:600 12px var(--sans)}
+html.glass.glass.glass:has(nav.tabs):not(#u) .gs.done .gdot{background:var(--g-green);color:#fff}
+html.glass.glass.glass:has(nav.tabs):not(#u) .gs.now .gdot{background:var(--g-blue);color:#fff}
+html.glass.glass.glass:has(nav.tabs):not(#u) .gs.final .gdot{border:0}
+html.glass.glass.glass:has(nav.tabs):not(#u) .gs.final.done .gdot{background:var(--g-violet);color:#fff}
+html.glass.glass.glass:has(nav.tabs):not(#u) .gtx span{color:rgba(255,255,255,.76)}
+html.glass.glass.glass:has(nav.tabs):not(#u) .quest{grid-template-columns:34px minmax(0,1fr) auto;border-top:1px solid rgba(255,255,255,.12);padding:10px 0}
+html.glass.glass.glass:has(nav.tabs):not(#u) .qi{width:32px;height:32px;border-radius:10px;border:0;background:var(--g-blue);color:#fff}
+html.glass.glass.glass:has(nav.tabs):not(#u) .quest:nth-child(2n) .qi{background:var(--g-violet)}
+html.glass.glass.glass:has(nav.tabs):not(#u) .quest:nth-child(3n) .qi{background:var(--g-teal)}
+html.glass.glass.glass:has(nav.tabs):not(#u) .quest.done .qi{background:var(--g-green);color:#fff}
+html.glass.glass.glass:has(nav.tabs):not(#u) .quest.chest .qi{background:var(--g-violet);color:#fff;border:0}
+html.glass.glass.glass:has(nav.tabs):not(#u) .quest .qp{color:rgba(255,255,255,.76);font-size:13px}
+html.glass.glass.glass:has(nav.tabs):not(#u) .quest.done .qp{color:#8ff0a6}
+html.glass.glass.glass:has(nav.tabs):not(#u) .quest.done .qt,html.glass.glass.glass:has(nav.tabs):not(#u) .quest.chest .qt{color:rgba(255,255,255,.74)}
+html.glass.glass.glass:has(nav.tabs):not(#u) .quest.chest.done .qt{color:#8ff0a6}
+html.glass.glass.glass:has(nav.tabs):not(#u) .entry .when{color:rgba(255,255,255,.74);font-size:13px}
+html.glass.glass.glass:has(nav.tabs):not(#u) .badge{background:rgba(8,10,24,.3);border:0;border-radius:14px}
+html.glass.glass.glass:has(nav.tabs):not(#u) .hex{clip-path:none;border-radius:10px;background:rgba(255,255,255,.14);color:#fff}
+html.glass.glass.glass:has(nav.tabs):not(#u) .badge.on .hex{background:var(--g-violet);color:#fff}
+html.glass.glass.glass:has(nav.tabs):not(#u) .badge:not(.on) b{color:rgba(255,255,255,.8)}
+html.glass.glass.glass:has(nav.tabs):not(#u) .badge span:not(.hex){color:rgba(255,255,255,.76);font-size:12.5px}
+html.glass.glass.glass:has(nav.tabs):not(#u) .alpha{background:rgba(8,10,24,.35);border:0;border-radius:12px;font-family:var(--sans)}
+html.glass.glass.glass:has(nav.tabs):not(#u) .alpha b{color:#9fcbff}
+html.glass.glass.glass:has(nav.tabs):not(#u) .ring .tval b{font-weight:700}
+html.glass.glass.glass:has(nav.tabs):not(#u) .gring .gv b{font-weight:700}
+html.glass.glass.glass:has(nav.tabs):not(#u) .gring .gv span,html.glass.glass.glass:has(nav.tabs):not(#u) .ring .tval span{font-size:12px;color:rgba(255,255,255,.76)}
+html.glass.glass.glass:has(nav.tabs):not(#u) .setrow{color:#fff}
+html.glass.glass.glass:has(nav.tabs):not(#u) .fb{font-size:14.5px}
+
+/* ---------- career route ---------- */
+html.glass.glass.glass:has(.tabsr):not(#u) .hero h1{font-size:clamp(26px,6vw,34px)}
+html.glass.glass.glass:has(.tabsr):not(#u) .hero .hp{gap:14px}
+html.glass.glass.glass:has(.tabsr):not(#u) .route{gap:0}
+html.glass.glass.glass:has(.tabsr):not(#u) .stage{grid-template-columns:44px minmax(0,1fr);gap:14px}
+html.glass.glass.glass:has(.tabsr):not(#u) .stage::before{left:21px;width:2px;background:rgba(255,255,255,.18)}
+html.glass.glass.glass:has(.tabsr):not(#u) .stage .dot{width:44px;height:44px;border-radius:12px;border:0;background:var(--g-blue);color:#fff}
+html.glass.glass.glass:has(.tabsr):not(#u) .stage:nth-child(2n) .dot{background:var(--g-violet)}
+html.glass.glass.glass:has(.tabsr):not(#u) .stage:nth-child(3n) .dot{background:var(--g-teal)}
+html.glass.glass.glass:has(.tabsr):not(#u) .stage.now .dot{box-shadow:0 0 0 3px rgba(255,255,255,.55)}
+html.glass.glass.glass:has(.tabsr):not(#u) .stage.done .dot{background:var(--g-green);border:0}
+html.glass.glass.glass:has(.tabsr):not(#u) .stage.goal .dot{background:var(--g-violet);border:0}
+html.glass.glass.glass:has(.tabsr):not(#u) .sbox{padding:16px;gap:4px}
+html.glass.glass.glass:has(.tabsr):not(#u) .stage.now .sbox{border-color:var(--g-edge-hi);background:var(--g-card-hi)!important}
+html.glass.glass.glass:has(.tabsr):not(#u) .sbox .when{font-size:13px;font-weight:600;color:rgba(255,255,255,.76)}
+html.glass.glass.glass:has(.tabsr):not(#u) .sbox .when .you{background:#fff;color:#0c0d16;border-radius:999px;padding:2px 10px;font-weight:600}
+html.glass.glass.glass:has(.tabsr):not(#u) .sbox h3{font-size:19px;margin:6px 0 2px}
+html.glass.glass.glass:has(.tabsr):not(#u) .sbox .sum{color:rgba(255,255,255,.78)}
+html.glass.glass.glass:has(.tabsr):not(#u) .sdet{margin-top:12px}
+html.glass.glass.glass:has(.tabsr):not(#u) .sdet p,html.glass.glass.glass:has(.tabsr):not(#u) .sdet ul{color:rgba(255,255,255,.92)}
+html.glass.glass.glass:has(.tabsr):not(#u) .chk{padding:12px 4px;border:0;border-top:1px solid rgba(255,255,255,.12);border-radius:0;background:transparent;grid-template-columns:28px minmax(0,1fr);gap:10px}
+html.glass.glass.glass:has(.tabsr):not(#u) .chk input{width:22px;height:22px;accent-color:#6fe28c}
+html.glass.glass.glass:has(.tabsr):not(#u) .chk.on{background:transparent;border-color:rgba(255,255,255,.12)}
+html.glass.glass.glass:has(.tabsr):not(#u) .chk small{color:rgba(255,255,255,.76)}
+html.glass.glass.glass:has(.tabsr):not(#u) .star div{border:0;background:rgba(8,10,24,.32);border-radius:12px}
+html.glass.glass.glass:has(.tabsr):not(#u) .star b{color:#9fcbff}
+html.glass.glass.glass:has(.tabsr):not(#u) .timer{font-family:var(--sans);font-weight:700;color:#fff}
+html.glass.glass.glass:has(.tabsr):not(#u) .timer.warn{color:#ff8a78}
+html.glass.glass.glass:has(.tabsr):not(#u) .qlist button{border:0;border-top:1px solid rgba(255,255,255,.12);border-radius:0;background:transparent;color:#fff;min-height:48px;padding:12px 4px}
+html.glass.glass.glass:has(.tabsr):not(#u) .qlist button:hover{background:rgba(255,255,255,.08)}
+html.glass.glass.glass:has(.tabsr):not(#u) .done-q{color:#8ff0a6;font-family:var(--sans);font-size:13px}
+html.glass.glass.glass:has(.tabsr):not(#u) .iq{color:#fff}
+html.glass.glass.glass:has(.tabsr):not(#u) .btns{gap:10px}
+
+/* ---------- the game screen (an interface around the game) ---------- */
+html.glass.glass.glass:not(#u) .arcov{background:var(--g-ground);--bg:#10121f;--card:rgba(255,255,255,.08);--ink:#fff;--muted:rgba(255,255,255,.76);--line:rgba(255,255,255,.16);--brand:#7db8ff;--brand-soft:rgba(125,184,255,.2);--on-brand:#0c0d16;--gold:#ffd45e;--gold-soft:rgba(255,212,94,.16);--gold-ink:#ffd45e;--on-gold:#0c0d16;--ok:#6fe28c;--ok-soft:rgba(43,165,88,.26);--warn:#ff8a78;--warn-soft:rgba(240,96,63,.26);--num:#7db8ff;--num-soft:rgba(125,184,255,.2);--verb:#7fe3d4;--verb-soft:rgba(127,227,212,.18);--logic:#d6a0f5;--logic-soft:rgba(207,138,240,.2);--mech:#a9b8ff;--mech-soft:rgba(169,184,255,.2);--check:#ffa994;--check-soft:rgba(255,138,120,.2);--acc:#7db8ff;--acc2:#a66bff;font-family:var(--sans)}
+html.glass.glass.glass:not(#u) .arcov.boss{--acc:#ff8a78;--acc2:#f0603f}
+html.glass.glass.glass:not(#u) .arcov .scan{display:none}
+html.glass.glass.glass:not(#u) .arcov .shake{animation:none!important}
+html.glass.glass.glass:not(#u) .arcbar .ttl{font:600 16px var(--sans);letter-spacing:0;text-transform:none;color:#fff}
+html.glass.glass.glass:not(#u) .arcx,html.glass.glass.glass:not(#u) .arcsnd{width:40px;height:40px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);color:#fff}
+html.glass.glass.glass:not(#u) .arcx.armed{background:#ff8a78;border-color:#ff8a78;color:#2a0a04;border-radius:999px;width:auto;padding:0 14px}
+html.glass.glass.glass:not(#u) .arcsc{font:700 30px var(--sans);text-shadow:none;color:#fff}
+html.glass.glass.glass:not(#u) .arcsc small{font-size:12.5px;font-weight:600;color:rgba(255,255,255,.76)}
+html.glass.glass.glass:not(#u) .arccombo{font:600 14px var(--sans);background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);color:#fff}
+html.glass.glass.glass:not(#u) .arccombo.hot{background:var(--g-btn);border-color:transparent;color:#fff;box-shadow:none}
+html.glass.glass.glass:not(#u) .arclives i{width:12px;height:12px;background:var(--g-btn);box-shadow:none}
+html.glass.glass.glass:not(#u) .arclives i.gone{background:var(--g-track);filter:none;opacity:1}
+html.glass.glass.glass:not(#u) .arcev{color:#9fcbff}
+html.glass.glass.glass:not(#u) .arcev .tm{background:rgba(255,255,255,.12);color:#fff;border-radius:999px;padding:2px 10px;font-family:var(--sans)}
+html.glass.glass.glass:not(#u) .arcstory{color:rgba(255,255,255,.84)}
+html.glass.glass.glass:not(#u) .arcqc,html.glass.glass.glass:not(#u) .arcrep,html.glass.glass.glass:not(#u) .arcrv details,html.glass.glass.glass:not(#u) .arcstats div{background:var(--g-card)!important;border:1px solid var(--g-edge)!important;border-radius:var(--g-r);box-shadow:none;color:#fff}
+html.glass.glass.glass:not(#u) .arcqc{padding:18px}
+html.glass.glass.glass:not(#u) .arcstats div{padding:12px 14px}
+html.glass.glass.glass:not(#u) .arcstats b{font:700 22px var(--sans);color:#fff}
+html.glass.glass.glass:not(#u) .arcstats span{font-size:12.5px;color:rgba(255,255,255,.76)}
+html.glass.glass.glass:not(#u) .arco{border:1.5px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);border-radius:14px;color:#fff;font-family:var(--sans);box-shadow:none;transition:background .18s,border-color .18s}
+html.glass.glass.glass:not(#u) .arco .k{background:rgba(255,255,255,.14);color:#fff;font-family:var(--sans);border-radius:8px}
+html.glass.glass.glass:not(#u) .arco:hover:not([disabled]){background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.4);box-shadow:none}
+html.glass.glass.glass:not(#u) .arco.right{border-color:#6fe28c;background:rgba(43,165,88,.28);box-shadow:none}
+html.glass.glass.glass:not(#u) .arco.right .k{background:#6fe28c;color:#06240f}
+html.glass.glass.glass:not(#u) .arco.wrong{border-color:#ff8a78;background:rgba(240,96,63,.28)}
+html.glass.glass.glass:not(#u) .arco.wrong .k{background:#ff8a78;color:#2a0a04}
+html.glass.glass.glass:not(#u) .arcsay{font-family:var(--sans);letter-spacing:0;text-shadow:none;font-weight:700;color:#fff}
+html.glass.glass.glass:not(#u) .arcsay small{letter-spacing:0;text-transform:none;color:rgba(255,255,255,.76)}
+html.glass.glass.glass:not(#u) .arcpop{font-family:var(--sans);text-shadow:none}
+html.glass.glass.glass:not(#u) .arcpop.big{color:#ffd45e;text-shadow:none}
+html.glass.glass.glass:not(#u) .arcpop.bad{color:#ff8a78;text-shadow:none}
+html.glass.glass.glass:not(#u) .arcintro h2{background:none!important;-webkit-text-fill-color:#fff;color:#fff;filter:none;font-weight:700}
+html.glass.glass.glass:not(#u) .arcintro p{color:rgba(255,255,255,.84)}
+html.glass.glass.glass:not(#u) .arcrules span{font:600 13px var(--sans);background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:999px;color:#fff}
+html.glass.glass.glass:not(#u) .arcgo{min-height:48px;padding:12px 26px;font-size:16px;border-radius:999px;font-weight:600;box-shadow:none}
+html.glass.glass.glass:not(#u) .arcgo.alt{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18)}
+html.glass.glass.glass:not(#u) .arccount{font-family:var(--sans);text-shadow:none;font-weight:700}
+html.glass.glass.glass:not(#u) .arcres .big{font-family:var(--sans);text-shadow:none;font-weight:700;color:#fff}
+html.glass.glass.glass:not(#u) .arcres .nb{font-family:var(--sans);letter-spacing:0;text-transform:none;text-shadow:none;color:#ffd45e;font-size:15px}
+html.glass.glass.glass:not(#u) .arcres .gr{background:none!important;-webkit-text-fill-color:#fff;color:#fff;filter:none;font-family:var(--sans)}
+html.glass.glass.glass:not(#u) .arcwin{font-family:var(--sans);color:#fff}
+html.glass.glass.glass:not(#u) .arcwin.lose{color:#ff8a78}
+html.glass.glass.glass:not(#u) .arcrep .ln .ok{color:#8ff0a6}
+html.glass.glass.glass:not(#u) .arcrep .ln .no{color:#ff8a78}
+html.glass.glass.glass:not(#u) .arcrep .ln .tm{color:rgba(255,255,255,.7);font-size:12.5px}
+html.glass.glass.glass:not(#u) .arcrv summary{color:#fff;min-height:40px;align-items:center}
+html.glass.glass.glass:not(#u) .arcrv summary .x{color:#ff8a78}
+html.glass.glass.glass:not(#u) .arcrv .rb{color:rgba(255,255,255,.86)}
+html.glass.glass.glass:not(#u) .arcov .passage,html.glass.glass.glass:not(#u) .arcov .pr{background:rgba(8,10,24,.35);border:0}
+html.glass.glass.glass:not(#u) .arcov th,html.glass.glass.glass:not(#u) .arcov td{border-color:rgba(255,255,255,.2)}
+html.glass.glass.glass:not(#u) .arcov mark{background:rgba(255,212,94,.26);color:#ffe9a0}
+@media (prefers-reduced-motion:reduce){html.glass.glass.glass:not(#u) *,html.glass.glass.glass:not(#u) *::before,html.glass.glass.glass:not(#u) *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+@media (max-width:520px){html.glass.glass.glass:not(#u) .card{padding:16px}html.glass.glass.glass:not(#u) .arcqc{padding:16px}}

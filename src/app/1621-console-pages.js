@@ -4,7 +4,7 @@
  var E='html.ctl.ctl #page-exam ',F='html.ctl.ctl #page-ref ',G='html.ctl.ctl #page-go ',O='html.ctl.ctl .tlov ';
  var MONO='var(--mono,"IBM Plex Mono",monospace)',HL='1px solid var(--hl,rgba(255,255,255,.07))',HL2='1px solid var(--hl2,rgba(255,255,255,.12))';
  var S1='var(--s1,#111316)',S2='var(--s2,#171a1e)',S3='var(--s3,#1e2227)',S0='var(--s0,#0b0c0e)',R1='var(--r1,3px)',R2='var(--r2,6px)';
- var T1='var(--t1,#ecebe8)',T2='var(--t2,#a7a9ad)',T3='var(--t3,#6e7177)',ACC='var(--acc,#f0a63a)',ACL='var(--acc-line,rgba(240,166,58,.45))',ACD='var(--acc-dim,rgba(240,166,58,.14))',ERR='var(--err,#ef6a5b)',OK='var(--ok,#5fc48a)';
+ var T1='var(--t1,#ecebe8)',T2='var(--t2,#a7a9ad)',T3='var(--t3,#6e7177)',ACC='var(--acc,#f0a63a)',ACL='var(--acc-line,rgba(var(--acc-rgb,240,166,58),.45))',ACD='var(--acc-dim,rgba(var(--acc-rgb,240,166,58),.14))',ERR='var(--err,#ef6a5b)',OK='var(--ok,#5fc48a)';
  var EYE='font:500 11px/1.2 '+MONO+';letter-spacing:.08em;text-transform:uppercase;color:'+T3;
  var PANEL='background:'+S1+';border:'+HL+';border-radius:'+R2+';box-shadow:inset 0 1px 0 rgba(255,255,255,.04)';
  var BTN='font:500 13px var(--sans,"IBM Plex Sans",sans-serif);background:transparent;color:'+T1+';border:'+HL2+';border-radius:'+R2+';box-shadow:none;cursor:pointer;transition:background var(--d1,120ms) var(--e-out,ease),transform var(--d1,120ms)';

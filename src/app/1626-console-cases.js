@@ -24,7 +24,7 @@
   H+'.cfbtn:active:not(:disabled){transform:translateY(1px)}',
   H+'.cfbtn.pri{background:'+ACC+';border-color:'+ACC+';color:#1a1206;box-shadow:none;font-weight:600}',
   H+'.cfbtn.pri:hover:not(:disabled){background:'+ACC+';filter:brightness(1.08)}',
-  H+'.cfbtn:focus-visible,'+H+'textarea:focus-visible,'+H+'input:focus-visible{outline:none;box-shadow:0 0 0 2px var(--s0,#0b0c0e),0 0 0 4px var(--acc-line,rgba(240,166,58,.45))}',
+  H+'.cfbtn:focus-visible,'+H+'textarea:focus-visible,'+H+'input:focus-visible{outline:none;box-shadow:0 0 0 2px var(--s0,#0b0c0e),0 0 0 4px var(--acc-line,rgba(var(--acc-rgb,240,166,58),.45))}',
   H+'textarea,'+H+'input[type=text],'+H+'input[type=number],'+H+'input:not([type]){background:var(--s0,#0b0c0e);border:1px solid '+HL2+';border-radius:'+R1+';color:'+T1+'}',
   /* corner ticks stay, in hairline-strong */
   H+'.cfhud i{border-color:var(--hl-strong,rgba(255,255,255,.2))}',

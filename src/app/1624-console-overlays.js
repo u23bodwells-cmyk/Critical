@@ -8,7 +8,7 @@
  H+'.toast{display:flex;align-items:center;gap:10px;background:'+S2+';border:'+HL+';border-left:2px solid '+ACC+';border-radius:'+R2+';box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}',
  H+'.toast .ti{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;font-size:0;flex:none;color:'+ACC+'}',
  H+'.toast .ti svg{width:16px;height:16px;display:block}',
- H+'.toast .ti i{width:7px;height:7px;border-radius:50%;background:'+ACC+';box-shadow:0 0 0 3px var(--acc-dim,rgba(240,166,58,.14))}',
+ H+'.toast .ti i{width:7px;height:7px;border-radius:50%;background:'+ACC+';box-shadow:0 0 0 3px var(--acc-dim,rgba(var(--acc-rgb,240,166,58),.14))}',
  H+'.toast b{font:600 var(--fs-sm,13px) var(--sans,"IBM Plex Sans",sans-serif);color:var(--t1,#ecebe8)}',
  H+'.toast span:not(.ti){font:var(--fs-xs,11px) '+MONO+';color:'+T2+'}',
  /* full-screen overlays */
