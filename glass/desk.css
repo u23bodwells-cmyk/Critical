@@ -1,1 +1,83 @@
-/* Glass look: desk. Loaded after glass.css. Selectors start with html.glass.glass.glass. */
+/* Glass look: desk (paper-desk.html and prompter.html). Loaded after glass.css. Selectors start with html.glass.glass.glass.
+   Paper Desk is scoped by :has(.app), Prompter by #setup / #player, so each page keeps its own rules. */
+
+/* ===== Paper Desk ===== */
+html.glass.glass.glass:has(.app){--ground:transparent;--bg:rgba(255,255,255,.06);--pane:rgba(18,21,38,.55);--pane2:rgba(255,255,255,.05);--raise:#23274a;
+ --line:rgba(255,255,255,.12);--line2:rgba(255,255,255,.24);--fg:#fff;--muted:rgba(255,255,255,.76);--dim:rgba(255,255,255,.6);
+ --up:#33e09a;--up-deep:#14683f;--up-bg:rgba(51,224,154,.14);--down:#ff6b6b;--down-deep:#7a2430;--down-bg:rgba(255,107,107,.15);
+ --accent:#7db8ff;--accent-bg:rgba(125,184,255,.18);--gold:#ffd45e;--head:var(--sans)}
+html.glass.glass.glass:has(.app) :focus-visible{outline:2px solid #7db8ff;outline-offset:2px;box-shadow:none}
+html.glass.glass.glass .app{background:transparent}
+html.glass.glass.glass .app .nav{margin:8px 10px 0;border:1px solid var(--g-edge);border-radius:18px;background:var(--g-bar);-webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3)}
+html.glass.glass.glass .app .strip{background:transparent;border-bottom:1px solid var(--line);margin:0 10px}
+html.glass.glass.glass .app .strip button{border-right:0}
+html.glass.glass.glass .app .strip button:hover{background:rgba(255,255,255,.08);border-radius:10px}
+html.glass.glass.glass .app .main{gap:10px;padding:10px}
+html.glass.glass.glass .app .panel{background:var(--g-card);border:1px solid var(--g-edge);border-radius:18px;overflow:hidden}
+html.glass.glass.glass .app .ph,html.glass.glass.glass .app .whead{border-bottom-color:var(--line)}
+/* labels: sentence case, no wide spacing, nothing under 12px */
+html.glass.glass.glass .app :is(.logo small,.nw small,.ph,.wcols,.acct .lbl,.stats div,.bkcols th,.pcard .k,.pgrid div,.posbox .lbl,.lbl2,.logo,.navtabs button,.btab,.mode button,.otabs button,.submit,.newsbar,.brk,.ntag,.viewseg button,.gtip h4,.gh-h,.gh-btn,.qtitle,.scard .k,.jlist div.h,.menubtn,.tag,.lbl){text-transform:none;letter-spacing:0}
+html.glass.glass.glass .app :is(.logo small,.nw small,.tag,.wcols,.wcols span,.bkcols th,.ntag,.catmenu .c,.wrow .n,.strip .chg){font-size:12px}
+html.glass.glass.glass .app .logo .slash{display:none}
+html.glass.glass.glass .app .logo i{border-radius:9px;background:var(--g-btn)}
+/* tabs: underline becomes a glass pill with a solid white selected state */
+html.glass.glass.glass .app :is(.navtabs,.btabs,.mode,.otabs){background:rgba(255,255,255,.08);border:1px solid var(--g-edge);border-radius:999px;padding:3px;gap:2px;margin-left:0;margin-right:0}
+html.glass.glass.glass .app .navtabs{height:36px;align-self:center}
+html.glass.glass.glass .app .mode{position:static;margin:0 0 12px}
+html.glass.glass.glass .app .btabs{margin:8px}
+html.glass.glass.glass .app .otabs{gap:2px;margin-top:10px}
+html.glass.glass.glass .app :is(.navtabs button,.btab,.mode button,.otabs button){height:auto;min-height:32px;padding:0 12px;border:0;border-radius:999px;margin:0;transition:background .18s,color .18s}
+html.glass.glass.glass .app :is(.navtabs button.on,.btab.on,.mode button.on,.otabs button.on){background:#fff;color:#0c0d16;border:0}
+html.glass.glass.glass .app .btab.on .n{color:#2a4d8f}
+/* buttons */
+html.glass.glass.glass .app :is(.iconbtn,.grade,.tbtn,.tb,.chips button,.sellrow button,.menubtn,.side button){border-radius:999px;border:1px solid var(--g-edge);background:rgba(255,255,255,.08);color:#fff}
+html.glass.glass.glass .app :is(.tbtn,.tb){border-color:transparent;background:transparent;color:var(--muted)}
+html.glass.glass.glass .app :is(.tbtn.on,.tb.on){background:#fff;color:#0c0d16}
+html.glass.glass.glass .app .tb{border-radius:10px}
+html.glass.glass.glass .app :is(.iconbtn,.menubtn):hover,html.glass.glass.glass .app :is(.chips button,.sellrow button,.side button):hover{background:rgba(255,255,255,.16);border-color:var(--g-edge-hi)}
+html.glass.glass.glass .app .iconbtn.warn{color:var(--down);border-color:var(--down)}
+html.glass.glass.glass .app .side button.buy.on,html.glass.glass.glass .app .submit.buy{background:linear-gradient(#2ba558,#12703a);border-color:transparent;color:#fff}
+html.glass.glass.glass .app .side button.sell.on,html.glass.glass.glass .app .submit.sell{background:linear-gradient(#f0603f,#be3014);border-color:transparent;color:#fff}
+html.glass.glass.glass .app .submit{height:44px;border-radius:999px}
+html.glass.glass.glass .app .submit.stop{background:rgba(255,255,255,.1);border:1px solid var(--g-edge)}
+html.glass.glass.glass .app :is(.search,.catmenu,.toast){border-radius:14px}
+html.glass.glass.glass .app .search{border-radius:999px;background:rgba(255,255,255,.08);border-color:var(--g-edge)}
+html.glass.glass.glass .app .catmenu{background:var(--g-solid);border-color:var(--g-edge-hi)}
+html.glass.glass.glass .app .toast{border-left:1px solid var(--line2);background:var(--g-solid)}
+html.glass.glass.glass .app .wrow{border-left:0}
+html.glass.glass.glass .app .wrow.on{background:var(--accent-bg)}
+html.glass.glass.glass .app input:not([type=range]):not([type=checkbox]){border-radius:12px}
+html.glass.glass.glass .app .lvl .trk{stroke:var(--g-track)}
+html.glass.glass.glass .app .lvl .prg{stroke:#a66bff}
+/* news wire: coral, not a console banner */
+html.glass.glass.glass .app .newsbar{border-radius:12px;margin:0 10px}
+@media (max-width:760px){html.glass.glass.glass .app .nav{margin:6px 6px 0}html.glass.glass.glass .app .strip{margin:0 6px}html.glass.glass.glass .app .main{padding:6px;gap:8px}}
+
+/* ===== Prompter: controls and panels. The colour wash (.bg), its theme picker and the reading text stay as they are. ===== */
+html.glass.glass.glass #setup .card{background:var(--g-card);-webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3);border:1px solid var(--g-edge);border-radius:18px;box-shadow:none;padding:20px}
+html.glass.glass.glass #setup .lab{text-transform:none;letter-spacing:0;font-size:14px;font-weight:600;color:rgba(255,255,255,.84)}
+html.glass.glass.glass #setup .top h1{font-weight:700;letter-spacing:0}
+html.glass.glass.glass #setup .top p,html.glass.glass.glass #setup .hint,html.glass.glass.glass #setup .est .sub{color:rgba(255,255,255,.76)}
+html.glass.glass.glass #setup textarea,html.glass.glass.glass #setup .lim input{background:rgba(255,255,255,.07);border:1px solid var(--g-edge);border-radius:14px}
+html.glass.glass.glass #setup textarea:focus,html.glass.glass.glass #setup .lim input:focus{border-color:#7db8ff;box-shadow:0 0 0 2px rgba(125,184,255,.35)}
+html.glass.glass.glass #setup .seg,html.glass.glass.glass #player .spd{background:rgba(255,255,255,.1);border:1px solid var(--g-edge);border-radius:999px;padding:3px}
+html.glass.glass.glass #setup .seg button,html.glass.glass.glass #player .spd button{border-radius:999px;min-height:36px;color:rgba(255,255,255,.82);transition:background .18s,color .18s}
+html.glass.glass.glass #setup .seg button[aria-pressed=true]{background:#fff;color:#0c0d16}
+html.glass.glass.glass #setup .primary,html.glass.glass.glass #done .primary{background:var(--g-btn);color:#fff;font-weight:600;min-height:48px}
+html.glass.glass.glass #setup .menubtn,html.glass.glass.glass #player .ghost{border-radius:999px;background:rgba(255,255,255,.1);border:1px solid var(--g-edge);min-height:40px}
+html.glass.glass.glass #setup .sw button:focus-visible,html.glass.glass.glass #player button:focus-visible,html.glass.glass.glass #setup :is(button,a):focus-visible{outline:2px solid #fff;outline-offset:2px;box-shadow:none}
+html.glass.glass.glass #setup .est{border-top-color:var(--g-edge)}
+html.glass.glass.glass #setup .est .warn{color:#ffd45e}
+html.glass.glass.glass #player .stat .over{color:#ff9a8a}
+html.glass.glass.glass #player .bar{border:1px solid var(--g-edge);border-radius:24px}
+html.glass.glass.glass #player .ib.play{background:#fff;color:#0c0d16}
+html.glass.glass.glass #player .prog input,html.glass.glass.glass #setup input[type=range]{accent-color:#a66bff}
+html.glass.glass.glass #done .card{background:var(--g-card);border-radius:18px}
+/* Paper Desk: side rail and status bar */
+html.glass.glass.glass .rail{background:transparent;border-right:0;padding:10px 0}
+html.glass.glass.glass .rail button{border-radius:12px;width:38px;height:38px}
+html.glass.glass.glass .rail button.on{color:#0c0d16;background:#fff}
+html.glass.glass.glass .rail button.on::before{display:none}
+html.glass.glass.glass .rail .sep{background:var(--g-edge)}
+html.glass.glass.glass .app .status{background:transparent;border-top:1px solid var(--line)}
+html.glass.glass.glass .app .botstat{background:rgba(255,255,255,.06);border-radius:14px}

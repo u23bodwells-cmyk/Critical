@@ -637,7 +637,10 @@ var h='<div class="c-frame"><nav class="c-rail" aria-label="Apps"><div class="c-
 +'<section class="sec" aria-labelledby="s-ap"><header class="sh"><h2 id="s-ap" class="eb">02 — '+esc(((document.querySelector('.wrap .ask')||{}).textContent||'Apps').replace(/\?$/,'').toUpperCase())+'</h2><span class="num sh-r">'+(cards.length-1)+' MORE APPS</span></header><nav class="xi" aria-label="More apps">'+idx+'</nav></section></div></main></div>'
 +'<footer class="c-status"><span><i class="c-dot"></i><b>On this device</b></span><span class="grow">'+esc(fn[0]||'')+'</span><span class="cp">'+esc(fn[1]||'')+'</span><span><b class="num" id="c-clock"></b></span></footer>'
 +'<nav class="c-bbar" aria-label="Apps">'+bb+'</nav>';
-var con=document.createElement('div');con.id='con';con.innerHTML=h;document.body.appendChild(con);
+var con=document.createElement('div');con.id='con';con.innerHTML=h;
+/* Glass look: labels in sentence case, no "01 —" numbers */
+if(document.documentElement.classList.contains('glass')){var tw=document.createTreeWalker(con,NodeFilter.SHOW_TEXT),tn;while(tn=tw.nextNode()){var v=tn.nodeValue;if(!/[A-Z]{3}/.test(v)||/[a-z]/.test(v))continue;v=v.replace(/^\d\d — /,'');tn.nodeValue=/^[A-Z]{3} \d\d /.test(v)?v.replace(/[A-Z]{3}/g,function(w){return w[0]+w.slice(1).toLowerCase()}):v.toLowerCase().replace(/[a-z]/,function(c,i){return /^\s*$/.test(v.slice(0,i))?c.toUpperCase():c}).replace(/\bxp\b/g,'XP').replace(/^gcse$/i,'GCSE')}}
+document.body.appendChild(con);
 var less=0;try{less=localStorage.getItem('critical_motion')==='less'}catch(e){}if(less)con.classList.add('c-calm');
 con.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('[data-app]');if(a)try{localStorage.setItem('critical_last_app',a.getAttribute('data-app'))}catch(_){}});
 var rm=matchMedia('(prefers-reduced-motion:reduce)').matches||less;if(!rm)[].forEach.call(con.querySelectorAll('.k-v'),function(el){var n=+el.getAttribute('data-n');if(!n)return;var t0=performance.now();el.textContent='0';(function f(now){var q=Math.min(1,(now-t0)/320);el.textContent=Math.round(n*(1-Math.pow(1-q,3)));if(q<1)requestAnimationFrame(f)})(t0)});

@@ -695,7 +695,7 @@ function todayHTML(){var n=nightInfo(),dc=doneCount(),mins=0,dx=dayXP();SESS.for
   '<section class="card hero"><div class="herog"><div style="min-width:0;display:flex;flex-direction:column;gap:6px"><span class="eyebrow">'+new Date().toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"})+'</span><h1>'+n[0]+'</h1><p class="sub">'+n[1]+'</p></div>'+
   '<div class="gring" role="img" aria-label="'+dx+' of '+S.goal+' XP today">'+ringSVG(dx/S.goal)+'<div class="gv"><b>'+dx+'</b><span>of '+S.goal+' XP</span></div></div></div>'+
   '<p class="sub" style="font-weight:600">'+(dx>=S.goal?'Daily goal reached. Nice work.':'Daily goal: '+(S.goal-dx)+' XP to go')+'</p>'+rankBlock(true)+'</section>'+
-  '<h2 class="eyebrow">01 — Next up</h2>'+nextCard(nextOf("py"),"Python")+nextCard(nextOf("cm"),"Comms")+(window.SRX?SRX.today():'')+
+  '<h2 class="eyebrow">'+(document.documentElement.classList.contains('glass')?'':'01 — ')+'Next up</h2>'+nextCard(nextOf("py"),"Python")+nextCard(nextOf("cm"),"Comms")+(window.SRX?SRX.today():'')+
   questCard()+goalCard()+
   '<div class="stats"><div class="stat"><b>'+liveStreak()+'</b><span>Day streak</span></div><div class="stat"><b>'+dc+'/32</b><span>Sessions</span></div><div class="stat"><b>'+mins+'</b><span>Minutes trained</span></div></div>'+
   '<p class="small muted">Each week: three 25-minute Python sessions and five 15-minute comms sessions, 75 minutes of each. Weekends never break your streak.</p>';}
